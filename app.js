@@ -431,11 +431,8 @@ document.addEventListener('keydown', (event) => {
 
 
 // --- AUTENTICAÇÃO ---
-async 
 
-async 
 
-async 
 
 
 
@@ -741,17 +738,12 @@ function salvarCampanhaLocalmente() {
   } catch (err) {}
 }
 
-async 
-
-async 
-
-async 
-
-async 
 
 
 
-async 
+
+
+
 
 async function selecionarCampanha(campanhaId, mostrarFeedback = true) {
   const campanha = MAMUS_STATE.campaign.available.find(c => c.id === campanhaId);
