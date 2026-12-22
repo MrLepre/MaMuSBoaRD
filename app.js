@@ -2859,6 +2859,7 @@ function registrarRolagemHistorico(descricao, resultado, veioDoBroadcast = false
 
   if (!veioDoBroadcast) {
     registrarRolagemNaSessao(descricao, textoRes);
+    if (typeof window.publicarRolagemTts === 'function') window.publicarRolagemTts(descricao, textoRes);
     centralAdicionarAtividade('🎲', String(descricao || 'Nova rolagem'), String(textoRes || ''));
   }
 
