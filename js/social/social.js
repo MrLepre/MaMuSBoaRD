@@ -353,8 +353,13 @@
       .subscribe();
   }
   async function carregarNovidadesSocial(){
-    const sb=client(), me=uid(), el=document.getElementById('social-novidades');
-    if(!sb||!me||!el) return;
+    const sb=client(), el=document.getElementById('social-novidades');
+    if(!sb||!el) return;
+    const vazio='<p class="texto-vazio">Nada novo por aqui ainda. Quando alguém procurar mesa ou jogadores, aparece neste mural.</p>';
+    try{
+    let me=uid();
+    if(!me){ const u=await currentUser(); me=u?.id||uid(); }
+    if(!me){ el.innerHTML=vazio; return; }
     const [mesas,procurando]=await Promise.all([
       sb.from('campanhas').select('id,nome,mestre_id,horario_texto,vagas_jogadores,created_at')
         .eq('publica',true).eq('procurando_jogadores',true).neq('status','encerrada')
@@ -369,8 +374,8 @@
       `<div class="social-user-row"><div class="social-user-info" onclick="abrirPerfilPublico('${p.id}')" role="button" tabindex="0"><strong>${esc(p.display_name||p.username)}</strong><small>${p.procurando_mesa?'Procurando mesa':''}${p.procurando_mesa&&p.procurando_jogadores?' · ':''}${p.procurando_jogadores?'Procurando jogadores':''}${p.cidade?' · '+esc(p.cidade):''}</small></div><span class="social-badge">${esc(PAPEL_LABEL[p.papel]||'Jogador').toUpperCase()}</span></div>`));
     el.innerHTML=itens.length?itens.join('')
       :'<p class="texto-vazio">Nada novo por aqui ainda. Quando alguém procurar mesa ou jogadores, aparece neste mural.</p>';
+    }catch(e){ el.innerHTML=vazio; }
   }
-
   async function carregarDescobertaSocial(){
     ensureSocialState();
     const sb=client(), user=await currentUser(), me=user?.id||uid(); if(!sb||!me)return;
