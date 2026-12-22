@@ -3003,12 +3003,21 @@ async function prepararUrlsGaleria(imagens) {
 async function carregarGaleria(forcar = false) {
   if (!supabaseClient) return;
   const status = document.getElementById('status-galeria');
+  const campanhaId = obterCampanhaIdAtual();
+  if (!campanhaId) {
+    dadosGaleriaAtual = [];
+    renderizarPastasGaleria(dadosGaleriaAtual);
+    const grid = document.getElementById('galeria-grid');
+    if (grid) grid.innerHTML = '<div class="estado-galeria">Faça login e selecione uma campanha para ver a biblioteca.</div>';
+    if (status) status.textContent = 'Selecione uma campanha';
+    return;
+  }
   if (status) status.textContent = 'Sincronizando...';
 
   let query = supabaseClient
     .from('galeria_imagens')
     .select('id,url,categoria,pasta,nome,publico,storage_path,criado_em,criado_por,campanha_id')
-    .eq('campanha_id', obterCampanhaIdAtual())
+    .eq('campanha_id', campanhaId)
     .order('criado_em', { ascending: false });
 
   if (!ehMestreDaCampanhaAtual()) query = query.eq('publico', true);
