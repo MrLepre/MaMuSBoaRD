@@ -3272,8 +3272,10 @@ function renderizarMenuMobileMais() {
   const disponiveis = MOBILE_NAV_ITEMS.filter(item => {
     const btn = document.querySelector(`.abas-navegacao button[onclick*="'${item.aba}'"]`);
     if (!btn) return false;
-    const st = getComputedStyle(btn);
-    return st.display !== 'none' && st.visibility !== 'hidden';
+    // No mobile a sidebar inteira é display/visibility none, então o estilo
+    // computado esconde todos os módulos. A disponibilidade real de cada aba
+    // (sistema/campanha/papel) é marcada no display inline do botão.
+    return btn.style.display !== 'none';
   });
   grid.innerHTML = disponiveis.map(item => `
     <button type="button" class="mobile-more-item" onclick="navegarMobile('${item.aba}')">
