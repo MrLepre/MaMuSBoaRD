@@ -156,10 +156,56 @@
     el.innerHTML='<h3>🚀 Primeiros passos</h3>'+passos.map(x=>`<p>${x.ok?'✅':'⬜'} ${x.ok?esc(x.txt):`<a href="#" onclick="mudarAba('${x.aba}');return false;">${esc(x.txt)}</a>`}</p>`).join('');
   }
 
+
+  /* ---------- Agenda + presença ---------- */
+  async function carregarAgenda(){
+    const c=sb(), el=document.getElementById('agenda-lista'); if(!c||!el) return;
+    const campanhaId=typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null;
+    if(!campanhaId){ el.innerHTML='<p class="texto-vazio">Selecione uma campanha para ver a agenda.</p>'; return; }
+    const uid=await me();
+    const {data,error}=await c.from('sessoes_agendadas').select('id,titulo,quando').eq('campanha_id',campanhaId).gte('quando',new Date(Date.now()-864e5).toISOString()).order('quando').limit(5);
+    if(error||!data?.length){ el.innerHTML='<p class="texto-vazio">Nenhuma sessão agendada. Mestre: marque a próxima!</p>'; return; }
+    const ids=data.map(x=>x.id);
+    const {data:pres}=await c.from('presencas').select('sessao_id,usuario_id,vou').in('sessao_id',ids);
+    el.innerHTML=data.map(x=>{
+      const ps=(pres||[]).filter(y=>y.sessao_id===x.id);
+      const vou=ps.filter(y=>y.vou).length, nao=ps.filter(y=>!y.vou).length;
+      const minha=ps.find(y=>y.usuario_id===uid);
+      return `<article class="nota-card"><header><strong>📅 ${esc(x.titulo)}</strong><small>${new Date(x.quando).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></header>
+      <p>✅ ${vou} confirmado(s) · ❌ ${nao} não pode(m) ${minha?(minha.vou?'· você vai':'· você não vai'):''}</p>
+      <p><button type="button" class="btn-secundario" onclick="confirmarPresenca('${x.id}',true)">✅ Eu vou</button>
+      <button type="button" class="btn-secundario" onclick="confirmarPresenca('${x.id}',false)">❌ Não posso</button></p></article>`;
+    }).join('');
+  }
+  async function agendarSessao(){
+    const c=sb(), uid=await me(); if(!c||!uid) return;
+    const campanhaId=typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null;
+    const titulo=document.getElementById('agenda-titulo')?.value.trim()||'Sessão';
+    const quando=document.getElementById('agenda-quando')?.value;
+    if(!campanhaId) return alert('Selecione uma campanha primeiro.');
+    if(!quando) return alert('Escolha data e hora.');
+    const {error}=await c.from('sessoes_agendadas').insert({campanha_id:campanhaId,titulo,quando:new Date(quando).toISOString(),criado_por:uid});
+    if(error) return alert('Não foi possível agendar: '+error.message);
+    carregarAgenda(); if(typeof mostrarPopup==='function') mostrarPopup('📅 Sessão agendada!');
+  }
+  async function confirmarPresenca(sessaoId,vou){
+    const c=sb(), uid=await me(); if(!c||!uid) return;
+    const {error}=await c.from('presencas').upsert({sessao_id:sessaoId,usuario_id:uid,vou});
+    if(error) return alert(error.message);
+    carregarAgenda();
+  }
+  /* ---------- Elogio (reputação leve) ---------- */
+  async function alternarElogio(paraId,btn){
+    const c=sb(), uid=await me(); if(!c||!uid) return;
+    const {data}=await c.from('elogios').select('de_usuario').eq('de_usuario',uid).eq('para_usuario',paraId).maybeSingle();
+    if(data){ await c.from('elogios').delete().eq('de_usuario',uid).eq('para_usuario',paraId); if(btn) btn.textContent='⭐ Elogiar'; }
+    else { const {error}=await c.from('elogios').insert({de_usuario:uid,para_usuario:paraId}); if(!error&&btn) btn.textContent='⭐ Elogiado'; }
+  }
+
   function iniciar(){
-    atualizarNotificacoes(); carregarVitrine(); carregarPosts(); carregarPrimeirosPassos();
+    atualizarNotificacoes(); carregarVitrine(); carregarPosts(); carregarPrimeirosPassos(); carregarAgenda();
     setInterval(atualizarNotificacoes, 60000);
   }
   document.addEventListener('DOMContentLoaded', ()=>setTimeout(iniciar, 800));
-  Object.assign(window,{atualizarNotificacoes,carregarNotas,salvarNota,limparNota,editarNota,apagarNota,alternarSeguir,publicarPost,carregarPosts,carregarVitrine,carregarPrimeirosPassos});
+  Object.assign(window,{atualizarNotificacoes,carregarNotas,salvarNota,limparNota,editarNota,apagarNota,alternarSeguir,publicarPost,carregarPosts,carregarVitrine,carregarPrimeirosPassos,carregarAgenda,agendarSessao,confirmarPresenca,alternarElogio});
 })();
