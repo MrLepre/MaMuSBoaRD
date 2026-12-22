@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=fase2-perfil-v2">
+  <link rel="stylesheet" href="style.css?v=fase2-dm-v1">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -24,7 +24,7 @@
   <script src="js/realtime.js?v=marco12-realtime-v3"></script>
   <script src="js/auth/auth.js?v=marco4-auth-v1"></script>
   <script src="js/campaigns/campaigns.js?v=marco4-campaigns-v1"></script>
-  <script src="js/social/social.js?v=fase2-perfil-v2"></script>
+  <script src="js/social/social.js?v=fase2-dm-v1"></script>
   <script src="js/systems/systems.js?v=marco5-systems-v1"></script>
 </head>
 <body>
@@ -334,6 +334,18 @@
           <div id="social-amigos" class="social-lista"><p class="texto-vazio">Você ainda não adicionou amigos.</p></div>
         </section>
 
+        <section class="card-secao comunidade-card comunidade-mensagens-card">
+          <div class="comunidade-card-titulo"><div><span class="eyebrow-galeria">MENSAGENS</span><h3>Conversas</h3></div><span id="dm-nao-lidas" class="social-badge" style="display:none;">0</span></div>
+          <div id="dm-lista" class="social-lista"><p class="texto-vazio">Nenhuma conversa ainda. Abra o perfil de um jogador e toque em Mensagem.</p></div>
+          <div id="dm-conversa" style="display:none;">
+            <div class="dm-conversa-topo"><strong id="dm-titulo">Conversa</strong><button type="button" class="btn-secundario btn-social" onclick="fecharConversaDireta()">Voltar</button></div>
+            <div id="dm-thread" class="chat-lista dm-thread"></div>
+            <div class="chat-envio">
+              <input id="dm-texto" maxlength="2000" placeholder="Mensagem..." onkeydown="if(event.key==='Enter')enviarMensagemDireta()">
+              <button type="button" class="btn-ficha-principal" onclick="enviarMensagemDireta()">Enviar</button>
+            </div>
+          </div>
+        </section>
         <section class="card-secao comunidade-card comunidade-mesas-card">
           <div class="comunidade-card-titulo"><div><span class="eyebrow-galeria">EXPLORAR</span><h3>Mesas procurando jogadores</h3></div><button type="button" class="btn-secundario" onclick="carregarDescobertaSocial()">Atualizar</button></div>
           <div class="social-filtros"><input id="social-filtro-mesas" type="search" maxlength="80" placeholder="Buscar mesa ou sistema" oninput="filtrarMesasSocial()"><select id="social-filtro-vagas" onchange="filtrarMesasSocial()"><option value="todas">Todas as mesas</option><option value="vagas">Com vagas</option></select></div>
