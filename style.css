@@ -2479,7 +2479,7 @@ input:focus, select:focus, textarea:focus {
   position:absolute;
   right:24px; top:18px;
   width:120px; height:120px;
-  background:url('assets/mamus-logo.png') center/contain no-repeat;
+  background:url('assets/mamus-logo-512.webp') center/contain no-repeat;
   opacity:.065;
   filter:grayscale(1) brightness(1.8);
   pointer-events:none;
@@ -2539,15 +2539,15 @@ textarea:focus-visible {
   pointer-events: none;
 }
 .logo-layer-base {
-  background-image: url('assets/mamus-logo.png');
+  background-image: url('assets/mamus-logo-512.webp');
   filter: brightness(0);
   opacity: .98;
   z-index: 0;
 }
 .logo-layer-red {
   background: var(--logo-red, #c41624);
-  -webkit-mask-image: url('assets/mamus-logo-red-mask.png');
-  mask-image: url('assets/mamus-logo-red-mask.png');
+  -webkit-mask-image: url('assets/mamus-logo-red-mask-256.webp');
+  mask-image: url('assets/mamus-logo-red-mask-256.webp');
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-position: center;
@@ -2558,8 +2558,8 @@ textarea:focus-visible {
 }
 .logo-layer-gold {
   background: var(--logo-gold, #d9a52e);
-  -webkit-mask-image: url('assets/mamus-logo-gold-mask.png');
-  mask-image: url('assets/mamus-logo-gold-mask.png');
+  -webkit-mask-image: url('assets/mamus-logo-gold-mask-256.webp');
+  mask-image: url('assets/mamus-logo-gold-mask-256.webp');
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-position: center;
