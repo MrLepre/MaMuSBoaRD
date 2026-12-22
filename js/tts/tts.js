@@ -1,0 +1,124 @@
+/**
+ * MaMuSBoaRD — Mesa ao vivo do Tabletop Simulator
+ * O script Lua no TTS publica os objetos; aqui a gente desenha em 2D
+ * para quem assiste pelo celular/site. Somente leitura.
+ */
+(function (global) {
+  'use strict';
+  let timer = null;
+  let ultimoEstado = null;
+  function cliente() { return global.MAMUS_SUPABASE || null; }
+  function campanhaId() {
+    return typeof global.obterCampanhaIdAtual === 'function' ? global.obterCampanhaIdAtual() : null;
+  }
+  function ehMestre() {
+    return typeof global.ehMestreDaCampanhaAtual === 'function' && global.ehMestreDaCampanhaAtual();
+  }
+  function esc(v) {
+    return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function desenhar(objetos) {
+    const canvas = document.getElementById('tts-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    const lista = (objetos || []).filter(o => Number.isFinite(Number(o.x)) && Number.isFinite(Number(o.z)));
+    if (!lista.length) {
+      ctx.fillStyle = 'rgba(255,255,255,.55)';
+      ctx.font = '16px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Nenhum objeto recebido ainda.', W / 2, H / 2);
+      return;
+    }
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    lista.forEach(o => {
+      minX = Math.min(minX, o.x); maxX = Math.max(maxX, o.x);
+      minZ = Math.min(minZ, o.z); maxZ = Math.max(maxZ, o.z);
+    });
+    const margem = 2;
+    minX -= margem; maxX += margem; minZ -= margem; maxZ += margem;
+    const escala = Math.min(W / (maxX - minX || 1), H / (maxZ - minZ || 1));
+    const px = x => (x - minX) * escala + (W - (maxX - minX) * escala) / 2;
+    const pz = z => (z - minZ) * escala + (H - (maxZ - minZ) * escala) / 2;
+    ctx.strokeStyle = 'rgba(255,255,255,.07)';
+    ctx.lineWidth = 1;
+    for (let gx = Math.ceil(minX); gx <= maxX; gx++) {
+      ctx.beginPath(); ctx.moveTo(px(gx), 0); ctx.lineTo(px(gx), H); ctx.stroke();
+    }
+    for (let gz = Math.ceil(minZ); gz <= maxZ; gz++) {
+      ctx.beginPath(); ctx.moveTo(0, pz(gz)); ctx.lineTo(W, pz(gz)); ctx.stroke();
+    }
+    const estilo = getComputedStyle(document.documentElement);
+    const corToken = estilo.getPropertyValue('--cam-primary').trim() || '#7a1f1f';
+    const corBorda = estilo.getPropertyValue('--cam-gold').trim() || '#c5a059';
+    const corTexto = estilo.getPropertyValue('--cam-text').trim() || '#f3e9d2';
+    lista.forEach(o => {
+      const x = px(Number(o.x)), y = pz(Number(o.z));
+      const raio = Math.max(12, Math.min(30, escala * 0.45));
+      ctx.beginPath();
+      ctx.arc(x, y, raio, 0, Math.PI * 2);
+      ctx.fillStyle = corToken;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = corBorda;
+      ctx.stroke();
+      const nome = String(o.nome || 'Objeto').slice(0, 24);
+      ctx.font = '600 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = corTexto;
+      ctx.fillText(nome, x, y + raio + 14);
+    });
+  }
+  async function atualizarMesaAoVivo() {
+    const sb = cliente(), id = campanhaId();
+    const status = document.getElementById('tts-status');
+    if (!sb || !id) {
+      if (status) status.textContent = 'Selecione uma campanha para ver a mesa ao vivo.';
+      return;
+    }
+    const { data, error } = await sb.from('tts_estado')
+      .select('objetos,atualizado_em').eq('campanha_id', id).maybeSingle();
+    if (error) {
+      if (status) status.textContent = 'Não foi possível carregar a mesa ao vivo.';
+      return;
+    }
+    if (!data) {
+      if (status) status.textContent = 'A mesa do Tabletop ainda não enviou nada. O mestre precisa ligar a conexão no jogo.';
+      desenhar([]);
+      return;
+    }
+    ultimoEstado = data;
+    desenhar(data.objetos || []);
+    const quando = new Date(data.atualizado_em);
+    const segundos = Math.max(0, Math.round((Date.now() - quando.getTime()) / 1000));
+    if (status) {
+      status.textContent = segundos < 15
+        ? `🔴 Ao vivo · atualizado há ${segundos}s · ${(data.objetos || []).length} objeto(s)`
+        : `Último envio há ${segundos}s — o Tabletop pode estar pausado ou fechado.`;
+    }
+  }
+  function ligarMesaAoVivo() {
+    atualizarMesaAoVivo();
+    if (timer) clearInterval(timer);
+    timer = setInterval(atualizarMesaAoVivo, 3000);
+    const painelMestre = document.getElementById('tts-painel-mestre');
+    if (painelMestre) painelMestre.style.display = ehMestre() ? 'block' : 'none';
+  }
+  async function gerarCodigoTts() {
+    const sb = cliente(), id = campanhaId();
+    const saida = document.getElementById('tts-codigo');
+    if (!sb || !id || !saida) return;
+    saida.textContent = 'Gerando...';
+    const { data, error } = await sb.rpc('tts_gerar_codigo', { p_campanha: id });
+    if (error) { saida.textContent = '❌ ' + error.message; return; }
+    saida.innerHTML =
+      'Cole no script do Tabletop:<br>' +
+      `<code>CAMPANHA_ID = "${esc(id)}"</code><br>` +
+      `<code>CODIGO = "${esc(data)}"</code><br>` +
+      '<small>Gerar de novo invalida o código anterior.</small>';
+  }
+  global.atualizarMesaAoVivo = atualizarMesaAoVivo;
+  global.ligarMesaAoVivo = ligarMesaAoVivo;
+  global.gerarCodigoTts = gerarCodigoTts;
+})(window);
