@@ -124,3 +124,24 @@ function onLoad()
   Wait.time(enviar, INTERVALO, -1)
   Wait.time(buscarComandos, 5, -1)
 end
+
+-- Rolagens: dado girado no Tabletop aparece no MaMuSBoaRD com o nome.
+function onObjectRandomize(objeto, corDoJogador)
+  Wait.time(function()
+    local valor = objeto.getValue()
+    if valor == nil then return end
+    local nome = "Jogador"
+    local jogador = Player[corDoJogador]
+    if jogador and jogador.steam_name and jogador.steam_name ~= "" then
+      nome = jogador.steam_name
+    end
+    local descricao = objeto.getName()
+    if descricao == nil or descricao == "" then descricao = "dado" end
+    rpc("tts_publicar_rolagem", string.format(
+      '{"p_campanha":"%s","p_codigo":"%s","p_nick":"%s","p_descricao":"%s","p_resultado":"%s"}',
+      CAMPANHA_ID, CODIGO, escapar(nome), escapar(descricao), escapar(tostring(valor))),
+      function() end)
+    broadcastToAll("[MaMuSBoaRD] " .. nome .. " rolou " .. descricao .. ": " .. tostring(valor),
+      {1, 0.85, 0.4})
+  end, 1.5)
+end
