@@ -89,6 +89,7 @@
       return;
     }
     ultimoEstado = data;
+    carregarRolagensTts();
     desenhar(data.objetos || []);
     const quando = new Date(data.atualizado_em);
     const segundos = Math.max(0, Math.round((Date.now() - quando.getTime()) / 1000));
@@ -140,8 +141,44 @@
     }
   }
 
+  async function carregarRolagensTts() {
+    const sb = cliente(), id = campanhaId();
+    const el = document.getElementById('tts-rolagens');
+    if (!sb || !id || !el) return;
+    const { data, error } = await sb.from('tts_rolagens')
+      .select('nick,descricao,resultado,origem,criado_em')
+      .eq('campanha_id', id).order('criado_em', { ascending: false }).limit(12);
+    if (error || !data?.length) {
+      el.innerHTML = '<p class="texto-vazio">Nenhuma rolagem compartilhada ainda.</p>';
+      return;
+    }
+    el.innerHTML = data.map(r => {
+      const hora = new Date(r.criado_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      const onde = r.origem === 'tabletop' ? 'Tabletop' : 'MaMuSBoaRD';
+      return `<div class="tts-rolagem"><span>🎲 <strong>${esc(r.nick)}</strong> · ${esc(r.descricao)} <small>(${onde} · ${hora})</small></span><strong>${esc(r.resultado)}</strong></div>`;
+    }).join('');
+  }
+
+  async function publicarRolagemTts(descricao, resultado) {
+    const sb = cliente(), id = campanhaId();
+    if (!sb || !id) return;
+    const nick = document.getElementById('user-nick-display')?.innerText || 'Jogador';
+    try {
+      await sb.from('tts_rolagens').insert({
+        campanha_id: id, nick, descricao: String(descricao || '').slice(0, 500),
+        resultado: String(resultado || '').slice(0, 500), origem: 'mamusboard'
+      });
+      await sb.from('tts_comandos').insert({
+        campanha_id: id, tipo: 'anunciar',
+        dados: { texto: `🎲 ${resultado}` }
+      });
+      carregarRolagensTts();
+    } catch (e) { console.warn('[TTS] rolagem não compartilhada:', e); }
+  }
+
   global.atualizarMesaAoVivo = atualizarMesaAoVivo;
   global.ligarMesaAoVivo = ligarMesaAoVivo;
   global.gerarCodigoTts = gerarCodigoTts;
   global.spawnTokenTts = spawnTokenTts;
+  global.publicarRolagemTts = publicarRolagemTts;
 })(window);
