@@ -37,7 +37,7 @@
     if(!c||!el) return;
     if(!uid){ el.innerHTML='<p class="texto-vazio">Faça login para ver suas notas.</p>'; return; }
     const busca=(document.getElementById('notas-busca')?.value||'').trim().toLowerCase();
-    const {data,error}=await c.from('notas_pessoais').select('*').eq('mestre_id',uid).order('atualizado_em',{ascending:false}).limit(100);
+    const {data,error}=await c.from('notas_pessoais').select('*').eq('dono_id',uid).order('atualizado_em',{ascending:false}).limit(100);
     if(error){ el.innerHTML='<p class="texto-vazio">Não foi possível carregar as notas.</p>'; return; }
     notasCache=data||[];
     const lista=notasCache.filter(n=>!busca||n.titulo.toLowerCase().includes(busca)||n.conteudo.toLowerCase().includes(busca));
@@ -59,8 +59,8 @@
     const conteudo=document.getElementById('nota-conteudo').value;
     const tipo=document.getElementById('nota-tipo').value;
     if(!titulo){ alert('Dê um título à nota.'); return; }
-    const payload={dono_id:uid,titulo,conteudo,tipo,atualizado_em:new Date().toISOString()};
-    const r=id?await c.from('notas_pessoais').update(payload).eq('id',id).eq('mestre_id',uid)
+    const comp=document.getElementById('nota-compartilhar')?.checked||false; const campanhaId=typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null; const payload={dono_id:uid,titulo,conteudo,tipo,compartilhada:comp,campanha_id:comp?campanhaId:null,atualizado_em:new Date().toISOString()};
+    const r=id?await c.from('notas_pessoais').update(payload).eq('id',id).eq('dono_id',uid)
               :await c.from('notas_pessoais').insert(payload);
     if(r.error){ alert('Não foi possível salvar: '+r.error.message); return; }
     limparNota(); carregarNotas();
@@ -79,7 +79,7 @@
   async function apagarNota(id){
     const c=sb(), uid=await me(); if(!c||!uid) return;
     if(!confirm('Apagar esta nota?')) return;
-    await c.from('notas_pessoais').delete().eq('id',id).eq('mestre_id',uid);
+    await c.from('notas_pessoais').delete().eq('id',id).eq('dono_id',uid);
     carregarNotas();
   }
 
@@ -141,7 +141,7 @@
       c.from('perfis').select('bio,cidade,sistemas_joga,sistemas_mestra,avatar_url').eq('id',uid).single(),
       c.from('campanhas').select('id').eq('mestre_id',uid).eq('publica',true).eq('procurando_jogadores',true),
       c.from('amizades').select('id').or(`user_a.eq.${uid},user_b.eq.${uid}`),
-      c.from('notas_pessoais').select('id').eq('mestre_id',uid)
+      c.from('notas_pessoais').select('id').eq('dono_id',uid)
     ]);
     const pf=perfil.data||{};
     const passos=[
@@ -186,13 +186,13 @@
     if(!quando) return alert('Escolha data e hora.');
     const {error}=await c.from('sessoes_agendadas').insert({campanha_id:campanhaId,titulo,quando:new Date(quando).toISOString(),criado_por:uid});
     if(error) return alert('Não foi possível agendar: '+error.message);
-    carregarAgenda(); if(typeof mostrarPopup==='function') mostrarPopup('📅 Sessão agendada!');
+    carregarAgenda(); carregarNotasCampanha(); if(typeof mostrarPopup==='function') mostrarPopup('📅 Sessão agendada!');
   }
   async function confirmarPresenca(sessaoId,vou){
     const c=sb(), uid=await me(); if(!c||!uid) return;
     const {error}=await c.from('presencas').upsert({sessao_id:sessaoId,usuario_id:uid,vou});
     if(error) return alert(error.message);
-    carregarAgenda();
+    carregarAgenda(); carregarNotasCampanha();
   }
   /* ---------- Elogio (reputação leve) ---------- */
   async function alternarElogio(paraId,btn){
@@ -202,10 +202,20 @@
     else { const {error}=await c.from('elogios').insert({de_usuario:uid,para_usuario:paraId}); if(!error&&btn) btn.textContent='⭐ Elogiado'; }
   }
 
+
+  async function carregarNotasCampanha(){
+    const c=sb(), el=document.getElementById('notas-campanha-lista'); if(!c||!el) return;
+    const campanhaId=typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null;
+    if(!campanhaId){ el.innerHTML='<p class="texto-vazio">Selecione uma campanha.</p>'; return; }
+    const {data,error}=await c.from('notas_pessoais').select('titulo,conteudo,tipo').eq('campanha_id',campanhaId).eq('compartilhada',true).order('atualizado_em',{ascending:false}).limit(30);
+    if(error||!data?.length){ el.innerHTML='<p class="texto-vazio">Nenhuma nota compartilhada ainda. Marque "Compartilhar com a campanha" ao salvar uma nota.</p>'; return; }
+    el.innerHTML=data.map(n=>`<article class="nota-card"><header><strong>${esc(n.titulo)}</strong></header><p>${esc(n.conteudo.slice(0,400))}</p></article>`).join('');
+  }
+
   function iniciar(){
-    atualizarNotificacoes(); carregarVitrine(); carregarPosts(); carregarPrimeirosPassos(); carregarAgenda();
+    atualizarNotificacoes(); carregarVitrine(); carregarPosts(); carregarPrimeirosPassos(); carregarAgenda(); carregarNotasCampanha();
     setInterval(atualizarNotificacoes, 60000);
   }
   document.addEventListener('DOMContentLoaded', ()=>setTimeout(iniciar, 800));
-  Object.assign(window,{atualizarNotificacoes,carregarNotas,salvarNota,limparNota,editarNota,apagarNota,alternarSeguir,publicarPost,carregarPosts,carregarVitrine,carregarPrimeirosPassos,carregarAgenda,agendarSessao,confirmarPresenca,alternarElogio});
+  Object.assign(window,{atualizarNotificacoes,carregarNotas,salvarNota,limparNota,editarNota,apagarNota,alternarSeguir,publicarPost,carregarPosts,carregarVitrine,carregarPrimeirosPassos,carregarAgenda,agendarSessao,confirmarPresenca,alternarElogio,carregarNotasCampanha});
 })();
