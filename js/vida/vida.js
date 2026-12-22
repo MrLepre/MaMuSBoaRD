@@ -37,7 +37,7 @@
     if(!c||!el) return;
     if(!uid){ el.innerHTML='<p class="texto-vazio">Faça login para ver suas notas.</p>'; return; }
     const busca=(document.getElementById('notas-busca')?.value||'').trim().toLowerCase();
-    const {data,error}=await c.from('notas_pessoais').select('*').eq('dono_id',uid).order('atualizado_em',{ascending:false}).limit(100);
+    const {data,error}=await c.from('notas_pessoais').select('*').eq('mestre_id',uid).order('atualizado_em',{ascending:false}).limit(100);
     if(error){ el.innerHTML='<p class="texto-vazio">Não foi possível carregar as notas.</p>'; return; }
     notasCache=data||[];
     const lista=notasCache.filter(n=>!busca||n.titulo.toLowerCase().includes(busca)||n.conteudo.toLowerCase().includes(busca));
@@ -60,7 +60,7 @@
     const tipo=document.getElementById('nota-tipo').value;
     if(!titulo){ alert('Dê um título à nota.'); return; }
     const payload={dono_id:uid,titulo,conteudo,tipo,atualizado_em:new Date().toISOString()};
-    const r=id?await c.from('notas_pessoais').update(payload).eq('id',id).eq('dono_id',uid)
+    const r=id?await c.from('notas_pessoais').update(payload).eq('id',id).eq('mestre_id',uid)
               :await c.from('notas_pessoais').insert(payload);
     if(r.error){ alert('Não foi possível salvar: '+r.error.message); return; }
     limparNota(); carregarNotas();
@@ -79,7 +79,7 @@
   async function apagarNota(id){
     const c=sb(), uid=await me(); if(!c||!uid) return;
     if(!confirm('Apagar esta nota?')) return;
-    await c.from('notas_pessoais').delete().eq('id',id).eq('dono_id',uid);
+    await c.from('notas_pessoais').delete().eq('id',id).eq('mestre_id',uid);
     carregarNotas();
   }
 
@@ -132,10 +132,34 @@
       <p><strong>Crie sua conta no topo da página</strong> para entrar numa mesa.</p>`;
   }
 
+
+  /* ---------- Primeiros passos (onboarding) ---------- */
+  async function carregarPrimeirosPassos(){
+    const c=sb(), el=document.getElementById('primeiros-passos'); if(!c||!el) return;
+    const uid=await me(); if(!uid){ el.style.display='none'; return; }
+    const [perfil,mesas,amigos,notas]=await Promise.all([
+      c.from('perfis').select('bio,cidade,sistemas_joga,sistemas_mestra,avatar_url').eq('id',uid).single(),
+      c.from('campanhas').select('id').eq('mestre_id',uid).eq('publica',true).eq('procurando_jogadores',true),
+      c.from('amizades').select('id').or(`user_a.eq.${uid},user_b.eq.${uid}`),
+      c.from('notas_pessoais').select('id').eq('mestre_id',uid)
+    ]);
+    const pf=perfil.data||{};
+    const passos=[
+      {ok:!!(pf.cidade||pf.sistemas_joga?.length||pf.sistemas_mestra?.length), txt:'Complete seu perfil de jogador/mestre', aba:'comunidade'},
+      {ok:!!pf.avatar_url, txt:'Coloque uma foto no perfil', aba:'comunidade'},
+      {ok:(mesas.data||[]).length>0, txt:'Publique sua mesa procurando jogadores', aba:'comunidade'},
+      {ok:(amigos.data||[]).length>0, txt:'Adicione um amigo da mesa', aba:'comunidade'},
+      {ok:(notas.data||[]).length>0, txt:'Crie sua primeira nota no cofre', aba:'notas'}
+    ];
+    if(passos.every(x=>x.ok)){ el.style.display='none'; return; }
+    el.style.display='';
+    el.innerHTML='<h3>🚀 Primeiros passos</h3>'+passos.map(x=>`<p>${x.ok?'✅':'⬜'} ${x.ok?esc(x.txt):`<a href="#" onclick="mudarAba('${x.aba}');return false;">${esc(x.txt)}</a>`}</p>`).join('');
+  }
+
   function iniciar(){
-    atualizarNotificacoes(); carregarVitrine(); carregarPosts();
+    atualizarNotificacoes(); carregarVitrine(); carregarPosts(); carregarPrimeirosPassos();
     setInterval(atualizarNotificacoes, 60000);
   }
   document.addEventListener('DOMContentLoaded', ()=>setTimeout(iniciar, 800));
-  Object.assign(window,{atualizarNotificacoes,carregarNotas,salvarNota,limparNota,editarNota,apagarNota,alternarSeguir,publicarPost,carregarPosts,carregarVitrine});
+  Object.assign(window,{atualizarNotificacoes,carregarNotas,salvarNota,limparNota,editarNota,apagarNota,alternarSeguir,publicarPost,carregarPosts,carregarVitrine,carregarPrimeirosPassos});
 })();
