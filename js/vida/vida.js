@@ -104,7 +104,9 @@
   }
   async function carregarPosts(){
     const c=sb(), el=document.getElementById('posts-lista'); if(!c||!el) return;
-    const {data,error}=await c.from('posts_campanha').select('id,titulo,texto,criado_em,campanha_id').order('criado_em',{ascending:false}).limit(10);
+    let q=c.from('posts_campanha').select('id,titulo,texto,criado_em,campanha_id,autor_id').order('criado_em',{ascending:false}).limit(20);
+    if(document.getElementById('posts-so-seguindo')?.checked){ const uid=await me(); const {data:seg}=await c.from('seguidores').select('seguido_id').eq('seguidor_id',uid); const ids=(seg||[]).map(x=>x.seguido_id); if(!ids.length){ el.innerHTML='<p class="texto-vazio">Você ainda não segue ninguém. Abra o perfil de um mestre e toque em Seguir.</p>'; return; } q=q.in('autor_id',ids); }
+    const {data,error}=await q;
     if(error||!data?.length){ el.innerHTML='<p class="texto-vazio">Nenhum post ainda. Mestres: contem o que rolou na sessão!</p>'; return; }
     el.innerHTML=data.map(p=>`
       <article class="nota-card">
@@ -186,13 +188,13 @@
     if(!quando) return alert('Escolha data e hora.');
     const {error}=await c.from('sessoes_agendadas').insert({campanha_id:campanhaId,titulo,quando:new Date(quando).toISOString(),criado_por:uid});
     if(error) return alert('Não foi possível agendar: '+error.message);
-    carregarAgenda(); carregarNotasCampanha(); if(typeof mostrarPopup==='function') mostrarPopup('📅 Sessão agendada!');
+    carregarAgenda(); carregarNotasCampanha(); [1500,4000].forEach(t=>setTimeout(()=>{carregarAgenda();carregarNotasCampanha();carregarPrimeirosPassos();},t)); if(typeof mostrarPopup==='function') mostrarPopup('📅 Sessão agendada!');
   }
   async function confirmarPresenca(sessaoId,vou){
     const c=sb(), uid=await me(); if(!c||!uid) return;
     const {error}=await c.from('presencas').upsert({sessao_id:sessaoId,usuario_id:uid,vou});
     if(error) return alert(error.message);
-    carregarAgenda(); carregarNotasCampanha();
+    carregarAgenda(); carregarNotasCampanha(); [1500,4000].forEach(t=>setTimeout(()=>{carregarAgenda();carregarNotasCampanha();carregarPrimeirosPassos();},t));
   }
   /* ---------- Elogio (reputação leve) ---------- */
   async function alternarElogio(paraId,btn){
@@ -213,7 +215,7 @@
   }
 
   function iniciar(){
-    atualizarNotificacoes(); carregarVitrine(); carregarPosts(); carregarPrimeirosPassos(); carregarAgenda(); carregarNotasCampanha();
+    atualizarNotificacoes(); carregarVitrine(); carregarPosts(); carregarPrimeirosPassos(); carregarAgenda(); carregarNotasCampanha(); [1500,4000].forEach(t=>setTimeout(()=>{carregarAgenda();carregarNotasCampanha();carregarPrimeirosPassos();},t));
     setInterval(atualizarNotificacoes, 60000);
   }
   document.addEventListener('DOMContentLoaded', ()=>setTimeout(iniciar, 800));
