@@ -114,6 +114,10 @@
           call('carregarResumoCentralCampanha', true);
         }
       })
+      .on('broadcast', { event: 'chat_nova_mensagem' }, (message) => {
+        if (!isCurrentCampaign(message)) return;
+        call('chatAoReceberNovaMensagem');
+      })
       .on('broadcast', { event: 'calendario_atualizado' }, (message) => {
         if (!isCurrentCampaign(message)) return;
         const data = message.payload || {};
