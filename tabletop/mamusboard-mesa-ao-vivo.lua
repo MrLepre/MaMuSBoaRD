@@ -27,45 +27,84 @@ local function imagemDoObjeto(objeto)
   return ""
 end
 
+local fundoGuid = nil
+local ultimoFundoUrl = nil
+
+local function tamanhoDoObjeto(objeto)
+  local ok, bounds = pcall(function() return objeto.getBoundsNormalized() end)
+  if ok and type(bounds) == "table" and type(bounds.size) == "table" then
+    return tonumber(bounds.size.x) or 0, tonumber(bounds.size.y) or 0,
+      tonumber(bounds.size.z) or 0
+  end
+  return 0, 0, 0
+end
+
+-- O mapa costuma ser um tabuleiro/tile grande SOBRE a mesa (sem nome),
+-- nao a mesa em si. Entao o fundo e o maior objeto fino com imagem.
 local function coletarFundo()
-  local mesa = nil
+  local candidatos = {}
   if Tables ~= nil and Tables.getTableObject ~= nil then
     local ok, obj = pcall(function() return Tables.getTableObject() end)
-    if ok then mesa = obj end
+    if ok and obj ~= nil then table.insert(candidatos, obj) end
   end
-  if mesa == nil then return "{}" end
-  local url = imagemDoObjeto(mesa)
-  if url == "" then return "{}" end
-  local pos = mesa.getPosition()
-  local rot = mesa.getRotation()
-  local largura, altura = 0, 0
-  local ok, bounds = pcall(function() return mesa.getBoundsNormalized() end)
-  if ok and type(bounds) == "table" and type(bounds.size) == "table" then
-    largura = tonumber(bounds.size.x) or 0
-    altura = tonumber(bounds.size.z) or 0
+  for _, objeto in ipairs(getAllObjects()) do
+    table.insert(candidatos, objeto)
   end
-  if largura <= 0 or altura <= 0 then
-    local escala = mesa.getScale()
-    largura = (tonumber(escala.x) or 1) * 10
-    altura = (tonumber(escala.z) or 1) * 10
+  local melhor, melhorUrl, melhorArea, melhorL, melhorA = nil, "", 0, 0, 0
+  for _, objeto in ipairs(candidatos) do
+    local url = imagemDoObjeto(objeto)
+    if url ~= "" then
+      local l, espessura, a = tamanhoDoObjeto(objeto)
+      local area = l * a
+      -- fundo de verdade: grande e fino (tabuleiro, tile, mesa custom)
+      if area > melhorArea and l >= 8 and a >= 8 and espessura <= 3 then
+        melhor, melhorUrl, melhorArea, melhorL, melhorA = objeto, url, area, l, a
+      end
+    end
   end
+  if melhor == nil then
+    fundoGuid = nil
+    if ultimoFundoUrl ~= "" then
+      print("[MaMuSBoaRD] Nenhum fundo encontrado (nenhum tabuleiro grande com imagem).")
+      ultimoFundoUrl = ""
+    end
+    return "{}"
+  end
+  fundoGuid = melhor.guid
+  if ultimoFundoUrl ~= melhorUrl then
+    print("[MaMuSBoaRD] Fundo da mesa: " .. melhorUrl)
+    ultimoFundoUrl = melhorUrl
+  end
+  local pos = melhor.getPosition()
+  local rot = melhor.getRotation()
   return string.format(
     '{"url":"%s","x":%.3f,"z":%.3f,"largura":%.3f,"altura":%.3f,"rot":%.1f}',
-    escapar(url), pos.x, pos.z, largura, altura, rot.y)
+    escapar(melhorUrl), pos.x, pos.z, melhorL, melhorA, rot.y)
 end
 
 local function coletarObjetos()
   local partes = {}
   for _, objeto in ipairs(getAllObjects()) do
-    local nome = objeto.getName()
-    if nome ~= nil and nome ~= "" then
-      local pos = objeto.getPosition()
-      local rot = objeto.getRotation()
-      table.insert(partes, string.format(
-        '{"guid":"%s","nome":"%s","x":%.3f,"z":%.3f,"rot":%.1f,"imagem":"%s"}',
-        escapar(objeto.guid), escapar(nome), pos.x, pos.z, rot.y,
-        escapar(imagemDoObjeto(objeto))))
-      if #partes >= 300 then break end
+    if objeto.guid ~= fundoGuid then
+      local nome = objeto.getName()
+      if nome == nil or nome == "" then
+        local ok, desc = pcall(function() return objeto.getDescription() end)
+        if ok and desc ~= nil and desc ~= "" then nome = desc end
+      end
+      local imagem = imagemDoObjeto(objeto)
+      -- Miniatura 3D muitas vezes nao tem nome; se tem imagem, ela entra
+      -- como token mesmo sem nome (o site associa pelo nome quando houver).
+      if (nome ~= nil and nome ~= "") or imagem ~= "" then
+        if nome == nil or nome == "" then nome = "Miniatura" end
+        local pos = objeto.getPosition()
+        local rot = objeto.getRotation()
+        local l = tamanhoDoObjeto(objeto)
+        table.insert(partes, string.format(
+          '{"guid":"%s","nome":"%s","x":%.3f,"z":%.3f,"rot":%.1f,"imagem":"%s","largura":%.3f}',
+          escapar(objeto.guid), escapar(nome), pos.x, pos.z, rot.y,
+          escapar(imagem), l))
+        if #partes >= 300 then break end
+      end
     end
   end
   return "[" .. table.concat(partes, ",") .. "]"
@@ -76,10 +115,11 @@ local function enviar()
     print("[MaMuSBoaRD] Configure CAMPANHA_ID e CODIGO no script.")
     return
   end
+  local fundo = coletarFundo()
   local objetos = coletarObjetos()
   local corpo = string.format(
     '{"p_campanha":"%s","p_codigo":"%s","p_objetos":%s,"p_fundo":%s}',
-    CAMPANHA_ID, CODIGO, objetos, coletarFundo())
+    CAMPANHA_ID, CODIGO, objetos, fundo)
   WebRequest.custom(
     SUPABASE_URL .. "/rest/v1/rpc/tts_publicar_estado",
     "POST", true, corpo,

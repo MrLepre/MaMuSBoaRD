@@ -12,7 +12,7 @@
   function normalizarNome(n){return String(n||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
   function imagem(url){
     if(!url || !/^https?:\/\//i.test(url)) return null;
-    if(!imagensCache.has(url)){const img=new Image(); img.crossOrigin='anonymous'; img.src=url; img.onload=()=>{if(ultimoEstado) desenhar(ultimoEstado.objetos||[], ultimoEstado.fundo||null);}; imagensCache.set(url,img);}
+    if(!imagensCache.has(url)){const img=new Image(); img.crossOrigin='anonymous'; img.onload=()=>{if(ultimoEstado) desenhar(ultimoEstado.objetos||[], ultimoEstado.fundo||null);}; img.onerror=()=>{if(img.crossOrigin){img.removeAttribute('crossorigin'); img.src=url;}}; img.src=url; imagensCache.set(url,img);}
     const img=imagensCache.get(url); return (img.complete && img.naturalWidth) ? img : null;
   }
   function cliente() { return global.MAMUS_SUPABASE || null; }
@@ -85,7 +85,7 @@
       const x = px(Number(o.x)), y = pz(Number(o.z));
       const urlImg = o.imagem || imagensPorNome[normalizarNome(o.nome)] || '';
       const img = imagem(urlImg);
-      const raio = img ? Math.max(20, Math.min(42, escala * 0.7)) : Math.max(12, Math.min(30, escala * 0.45));
+      const raioBase = Number(o.largura) > 0 ? (Number(o.largura) * escala) / 2 : escala * 0.7; const raio = img ? Math.max(18, Math.min(64, raioBase)) : Math.max(12, Math.min(30, escala * 0.45));
       ctx.save();
       ctx.beginPath(); ctx.arc(x, y, raio, 0, Math.PI * 2); ctx.clip();
       if (img) {
