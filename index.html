@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=fase2-perfil-v1">
+  <link rel="stylesheet" href="style.css?v=fase2-perfil-v2">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -24,7 +24,7 @@
   <script src="js/realtime.js?v=marco12-realtime-v3"></script>
   <script src="js/auth/auth.js?v=marco4-auth-v1"></script>
   <script src="js/campaigns/campaigns.js?v=marco4-campaigns-v1"></script>
-  <script src="js/social/social.js?v=fase2-perfil-v1"></script>
+  <script src="js/social/social.js?v=fase2-perfil-v2"></script>
   <script src="js/systems/systems.js?v=marco5-systems-v1"></script>
 </head>
 <body>
@@ -325,6 +325,10 @@
         <section class="card-secao comunidade-card">
           <div class="comunidade-card-titulo"><div><span class="eyebrow-galeria">AMIGOS</span><h3>Minha rede</h3></div><span id="social-amigos-count" class="social-badge">0</span></div>
           <div class="social-search-row"><input id="social-busca-usuario" type="search" maxlength="60" placeholder="Buscar por username ou nome"><button type="button" class="btn-secundario" onclick="buscarUsuariosSocial()">Buscar</button></div>
+          <div class="social-filtros-busca">
+            <select id="social-filtro-papel" onchange="buscarUsuariosSocial()"><option value="">Jogadores e mestres</option><option value="jogador">Só jogadores</option><option value="mestre">Só mestres</option><option value="ambos">Mestre e jogador</option></select>
+            <select id="social-filtro-procura" onchange="buscarUsuariosSocial()"><option value="">Qualquer situação</option><option value="mesa">Procurando mesa</option><option value="jogadores">Procurando jogadores</option></select>
+          </div>
           <div id="social-resultados-busca" class="social-lista"><p class="texto-vazio">Procure jogadores para adicionar à sua rede.</p></div>
           <div id="social-solicitacoes" class="social-sublista"></div>
           <div id="social-amigos" class="social-lista"><p class="texto-vazio">Você ainda não adicionou amigos.</p></div>
@@ -351,6 +355,13 @@
       </div>
     </section>
 
+    <div id="modal-perfil-publico" class="modal-perfil-publico" style="display:none;" role="dialog" aria-label="Perfil do jogador">
+      <div class="modal-perfil-fundo" onclick="fecharPerfilPublico()"></div>
+      <section class="modal-perfil-card">
+        <button type="button" class="modal-perfil-fechar" onclick="fecharPerfilPublico()" aria-label="Fechar">✕</button>
+        <div id="perfil-publico-conteudo"><p class="texto-vazio">Carregando perfil...</p></div>
+      </section>
+    </div>
     <section id="aba-campanhas" class="painel">
       <div class="cabecalho-campanhas">
         <div>
