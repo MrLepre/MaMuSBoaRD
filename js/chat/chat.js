@@ -2,7 +2,7 @@
   'use strict';
   let campanhaCarregadaId = null;
   let carregando = false;
-  function cliente() { return global.supabaseClient || null; }
+  function cliente() { return global.MAMUS_SUPABASE || null; }
   function campanhaId() {
     try { return typeof global.obterCampanhaIdAtual === 'function' ? global.obterCampanhaIdAtual() : null; }
     catch (_) { return null; }
