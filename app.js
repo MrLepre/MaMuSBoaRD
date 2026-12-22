@@ -822,7 +822,7 @@ async function selecionarCampanha(campanhaId, mostrarFeedback = true) {
   if (MAMUS_STATE.ui.currentTab === 'jornais') carregarJornaisAtual(true);
 
   if (MAMUS_STATE.ui.currentTab === 'mapa') { abasCarregadas.mapa = true; carregarMapaAtual(); }
-  if (MAMUS_STATE.ui.currentTab === 'galeria') { abasCarregadas.galeria = true; carregarGaleria(true); }
+  if (MAMUS_STATE.ui.currentTab === 'galeria') { abasCarregadas.galeria = true; carregarGaleria(true); window.carregarChatCampanha?.(true); }
   if (MAMUS_STATE.ui.currentTab === 'diario') carregarDiarioAtual();
   if (MAMUS_STATE.ui.currentTab === 'sessoes' && ehMestreDaCampanhaAtual()) carregarSessoesCampanha();
   if (MAMUS_STATE.ui.currentTab === 'inicio') carregarResumoCentralCampanha(true);
@@ -2760,6 +2760,7 @@ function mudarAba(nomeAba, evento) {
     abasCarregadas.galeria = true;
     carregarGaleria();
   }
+  if (nomeAba === 'galeria' && supabaseClient) { window.carregarChatCampanha?.(); }
   if (nomeAba === 'sistemas' && supabaseClient) {
     globalThis.MAMUS_SYSTEMS?.load?.();
   }
