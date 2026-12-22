@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=tts-v1">
+  <link rel="stylesheet" href="style.css?v=tts-v2">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -674,6 +674,13 @@
           <p><strong>Conexão do mestre:</strong> gere o código, cole no script do Tabletop e a mesa aparece aqui para todo mundo da campanha.</p>
           <button type="button" class="btn-ficha-principal" onclick="gerarCodigoTts()">Gerar código de conexão</button>
           <p id="tts-codigo"></p>
+          <div class="tts-spawn">
+            <strong>Montar na mesa:</strong>
+            <input id="tts-token-nome" maxlength="60" placeholder="Nome do token">
+            <input id="tts-token-imagem" maxlength="500" placeholder="URL da imagem (opcional)">
+            <button type="button" class="btn-secundario" onclick="spawnTokenTts()">＋ Criar token no Tabletop</button>
+            <p id="tts-comando-status"></p>
+          </div>
         </div>
       </section>
     </section>
@@ -896,7 +903,7 @@
   <script src="js/systems-modules/registry.js?v=marco8-modules-v1"></script>
   <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
   <script src="js/chat/chat.js?v=fase1-chat-v2"></script>
-<script src="js/tts/tts.js?v=tts-v1"></script>
+<script src="js/tts/tts.js?v=tts-v2"></script>
   <script src="app.js?v=fase1-mobile-v1"></script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
 </body>
