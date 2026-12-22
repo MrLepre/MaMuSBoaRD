@@ -280,11 +280,16 @@ async function carregarFichasDoGrupo() {
 
   const { data: { session } } = await supabase().auth.getSession();
   const meuUserId = session?.user?.id || null;
+  const campanhaId = obterCampanhaIdAtual();
+  if (!campanhaId) {
+    lista.innerHTML = '<p style="color: #a8a8b3;">Faça login e selecione uma campanha para ver as fichas do grupo.</p>';
+    return;
+  }
 
   const { data, error } = await supabase()
     .from('fichas')
     .select('*')
-    .eq('campanha_id', obterCampanhaIdAtual());
+    .eq('campanha_id', campanhaId);
 
   if (error || !data || data.length === 0) {
     lista.innerHTML = '<p style="color: #a8a8b3;">Nenhuma ficha encontrada no grupo.</p>';
