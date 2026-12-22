@@ -2862,3 +2862,5 @@ body.tema-base .logo-marca-imagem .logo-layer-gold {
 #tts-codigo code{display:inline-block;margin:4px 0;padding:4px 8px;background:var(--cam-panel-alt);border:1px solid var(--cam-border);border-radius:6px;color:var(--cam-text);word-break:break-all}
 .tts-spawn{display:grid;gap:8px;margin-top:14px}
 .tts-spawn input{box-sizing:border-box;width:100%;background:var(--cam-panel-alt);color:var(--cam-text);border:1px solid var(--cam-border);border-radius:6px;padding:8px}
+.tts-rolagem{display:flex;justify-content:space-between;gap:12px;padding:7px 10px;margin-bottom:6px;background:var(--cam-panel);border:1px solid var(--cam-border);border-radius:8px;color:var(--cam-text)}
+.tts-rolagem small{opacity:.75}
