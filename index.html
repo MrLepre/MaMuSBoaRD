@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=fase1-mobile-v1">
+  <link rel="stylesheet" href="style.css?v=fase2-perfil-v1">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -24,7 +24,7 @@
   <script src="js/realtime.js?v=marco12-realtime-v3"></script>
   <script src="js/auth/auth.js?v=marco4-auth-v1"></script>
   <script src="js/campaigns/campaigns.js?v=marco4-campaigns-v1"></script>
-  <script src="js/social/social.js?v=marco11-social-v2"></script>
+  <script src="js/social/social.js?v=fase2-perfil-v1"></script>
   <script src="js/systems/systems.js?v=marco5-systems-v1"></script>
 </head>
 <body>
@@ -298,11 +298,26 @@
       <div id="comunidade-conteudo" class="comunidade-grid">
         <section class="card-secao comunidade-card comunidade-perfil-card">
           <div class="comunidade-card-titulo"><div><span class="eyebrow-galeria">SEU PERFIL</span><h3 id="social-perfil-nome">Carregando...</h3></div><span id="social-perfil-status" class="social-badge">ONLINE</span></div>
-          <p id="social-perfil-bio" class="social-bio">Configure seu perfil para aparecer na comunidade.</p>
+          <div class="social-perfil-topo">
+            <img id="social-avatar" class="social-avatar" alt="Foto do perfil" style="display:none;">
+            <div id="social-avatar-fallback" class="social-avatar social-avatar-fallback" aria-hidden="true">🎲</div>
+            <div class="social-perfil-resumo">
+              <p id="social-perfil-bio" class="social-bio">Configure seu perfil para aparecer na comunidade.</p>
+              <div id="social-perfil-selos" class="social-selos"></div>
+            </div>
+          </div>
           <div class="social-form">
+            <label>Foto do perfil<input id="social-avatar-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="enviarAvatarSocial(this)"></label>
             <label>Username<input id="social-username" maxlength="32" placeholder="seu_username"></label>
             <label>Nome de exibição<input id="social-display-name" maxlength="80" placeholder="Como você quer ser chamado"></label>
             <label>Bio<textarea id="social-bio-input" maxlength="240" rows="3" placeholder="Mestre de fantasia, jogador casual, procurando grupo...\"></textarea></label>
+            <label>Você é<select id="social-papel"><option value="jogador">Jogador</option><option value="mestre">Mestre</option><option value="ambos">Mestre e jogador</option></select></label>
+            <label>Cidade<input id="social-cidade" maxlength="80" placeholder="Ex.: São João de Meriti, RJ"></label>
+            <label>Sistemas que joga<input id="social-sistemas-joga" maxlength="200" placeholder="Separados por vírgula: D&D 5e, Tormenta20"></label>
+            <label>Sistemas que mestra<input id="social-sistemas-mestra" maxlength="200" placeholder="Separados por vírgula: Elarion, D&D 5e"></label>
+            <label>Disponibilidade<input id="social-disponibilidade" maxlength="120" placeholder="Ex.: sáb e dom à noite"></label>
+            <label class="social-toggle"><input id="social-procurando-mesa" type="checkbox"><span>Estou procurando mesa</span></label>
+            <label class="social-toggle"><input id="social-procurando-jogadores" type="checkbox"><span>Estou procurando jogadores</span></label>
             <button type="button" class="btn-ficha-principal" onclick="salvarPerfilSocial()">Salvar perfil</button>
           </div>
         </section>
