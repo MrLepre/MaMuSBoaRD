@@ -139,8 +139,15 @@
     ensureSocialState();
     const sb=client(), user=await currentUser(), id=user?.id||uid(); if(!sb||!id) return toast('❌ Faça login primeiro.');
     const q=String(document.getElementById('social-busca-usuario')?.value||'').trim().replace(/[^a-zA-Z0-9_ áéíóúãõçÁÉÍÓÚÃÕÇ-]/g,'');
-    if(q.length<2) return toast('Digite pelo menos 2 caracteres.');
-    const {data,error}=await sb.from('perfis').select('id,username,display_name,bio,avatar_url,papel,cidade,sistemas_joga,sistemas_mestra,disponibilidade,procurando_mesa,procurando_jogadores').neq('id',id).or(`username.ilike.%${q}%,display_name.ilike.%${q}%`).limit(12);
+    const papel=document.getElementById('social-filtro-papel')?.value||'';
+    const procura=document.getElementById('social-filtro-procura')?.value||'';
+    if(q.length<2 && !papel && !procura) return toast('Digite pelo menos 2 caracteres ou escolha um filtro.');
+    let consulta=sb.from('perfis').select('id,username,display_name,bio,avatar_url,papel,cidade,sistemas_joga,sistemas_mestra,disponibilidade,procurando_mesa,procurando_jogadores').neq('id',id);
+    if(q.length>=2) consulta=consulta.or(`username.ilike.%${q}%,display_name.ilike.%${q}%`);
+    if(papel) consulta=consulta.eq('papel',papel);
+    if(procura==='mesa') consulta=consulta.eq('procurando_mesa',true);
+    if(procura==='jogadores') consulta=consulta.eq('procurando_jogadores',true);
+    const {data,error}=await consulta.limit(24);
     if(error) return toast('❌ Busca indisponível: '+error.message);
     state.social.searchResults=data||[]; renderSearchResults();
   }
@@ -149,7 +156,7 @@
     const el=document.getElementById('social-resultados-busca'); if(!el) return;
     if(!state.social.searchResults.length){ el.innerHTML='<p class="texto-vazio">Nenhum jogador encontrado.</p>'; return; }
     const friendIds=new Set((state.social.friends||[]).map(x=>x.id));
-    el.innerHTML=state.social.searchResults.map(p=>`<div class="social-user-row"><div><strong>${esc(p.display_name||p.username)}</strong><small>@${esc(p.username)}${p.cidade?' · '+esc(p.cidade):''}</small><span class="social-selos">${selosPerfil(p).map(x=>`<span class="social-badge">${esc(x)}</span>`).join('')}</span></div>${friendIds.has(p.id)?'<span class="social-badge">AMIGO</span>':`<button type="button" class="btn-secundario btn-social" onclick="enviarSolicitacaoAmizade('${p.id}')">Adicionar</button>`}</div>`).join('');
+    el.innerHTML=state.social.searchResults.map(p=>`<div class="social-user-row"><div class="social-user-info" onclick="abrirPerfilPublico('${p.id}')" role="button" tabindex="0"><strong>${esc(p.display_name||p.username)}</strong><small>@${esc(p.username)}${p.cidade?' · '+esc(p.cidade):''}</small><span class="social-selos">${selosPerfil(p).map(x=>`<span class="social-badge">${esc(x)}</span>`).join('')}</span></div>${friendIds.has(p.id)?'<span class="social-badge">AMIGO</span>':`<button type="button" class="btn-secundario btn-social" onclick="enviarSolicitacaoAmizade('${p.id}')">Adicionar</button>`}</div>`).join('');
   }
 
   async function loadFriends(){
@@ -183,9 +190,52 @@
   function renderFriends(){
     const el=document.getElementById('social-amigos'); if(!el)return;
     const f=state.social.friends||[];
-    el.innerHTML=f.length?f.map(p=>`<div class="social-user-row"><div><strong>${esc(p.display_name||p.username)}</strong><small>@${esc(p.username)}</small></div><button type="button" class="btn-secundario btn-social" onclick="verCampanhasAmigoSocial('${p.id}','${esc(p.display_name||p.username)}')">Ver mesas</button></div>`).join(''):'<p class="texto-vazio">Você ainda não adicionou amigos.</p>';
+    el.innerHTML=f.length?f.map(p=>`<div class="social-user-row"><div class="social-user-info" onclick="abrirPerfilPublico('${p.id}')" role="button" tabindex="0"><strong>${esc(p.display_name||p.username)}</strong><small>@${esc(p.username)}</small></div><button type="button" class="btn-secundario btn-social" onclick="verCampanhasAmigoSocial('${p.id}','${esc(p.display_name||p.username)}')">Ver mesas</button></div>`).join(''):'<p class="texto-vazio">Você ainda não adicionou amigos.</p>';
   }
 
+  function fecharPerfilPublico(){
+    const modal=document.getElementById('modal-perfil-publico');
+    if(modal) modal.style.display='none';
+  }
+  async function abrirPerfilPublico(id){
+    const sb=client(), me=uid();
+    const modal=document.getElementById('modal-perfil-publico');
+    const box=document.getElementById('perfil-publico-conteudo');
+    if(!sb||!modal||!box) return;
+    modal.style.display='block';
+    box.innerHTML='<p class="texto-vazio">Carregando perfil...</p>';
+    const {data:p,error}=await sb.from('perfis')
+      .select('id,username,display_name,bio,avatar_url,papel,cidade,sistemas_joga,sistemas_mestra,disponibilidade,procurando_mesa,procurando_jogadores,created_at')
+      .eq('id',id).maybeSingle();
+    if(error||!p){ box.innerHTML='<p class="texto-vazio">Não foi possível carregar este perfil.</p>'; return; }
+    const {data:mesas}=await sb.from('campanhas')
+      .select('id,nome,descricao,sistema_id,procurando_jogadores,vagas_jogadores,horario_texto,status')
+      .eq('mestre_id',id).eq('publica',true).neq('status','encerrada')
+      .order('created_at',{ascending:false}).limit(12);
+    let systems=[];
+    const sysIds=[...new Set((mesas||[]).map(c=>c.sistema_id).filter(Boolean))];
+    if(sysIds.length){ const r=await sb.from('sistemas').select('id,nome').in('id',sysIds); if(!r.error) systems=r.data||[]; }
+    const amigo=(state.social.friends||[]).some(x=>x.id===id);
+    const sistemas=(titulo,lista)=>lista?.length
+      ? `<div class="perfil-publico-sistemas"><strong>${titulo}</strong><span class="social-selos">${lista.map(x=>`<span class="social-badge">${esc(x)}</span>`).join('')}</span></div>` : '';
+    box.innerHTML=`
+      <div class="social-perfil-topo">
+        ${p.avatar_url?`<img class="social-avatar" src="${esc(p.avatar_url)}" alt="Foto de ${esc(p.display_name||p.username)}">`:'<div class="social-avatar social-avatar-fallback" aria-hidden="true">🎲</div>'}
+        <div class="social-perfil-resumo">
+          <h3 class="perfil-publico-nome">${esc(p.display_name||p.username)}</h3>
+          <small>@${esc(p.username)}</small>
+          <div class="social-selos">${selosPerfil(p).map(x=>`<span class="social-badge">${esc(x)}</span>`).join('')}</div>
+        </div>
+      </div>
+      <p class="social-bio">${esc(p.bio||'Este jogador ainda não escreveu uma bio.')}</p>
+      ${sistemas('Sistemas que mestra',p.sistemas_mestra)}
+      ${sistemas('Sistemas que joga',p.sistemas_joga)}
+      <div class="perfil-publico-acoes">
+        ${id===me?'<span class="social-badge">SEU PERFIL</span>':amigo?'<span class="social-badge">AMIGO</span>':`<button type="button" class="btn-ficha-principal" onclick="enviarSolicitacaoAmizade('${p.id}')">Adicionar amigo</button>`}
+      </div>
+      <h4 class="perfil-publico-subtitulo">Mesas públicas</h4>
+      ${(mesas||[]).length?(mesas||[]).map(c=>`<article class="social-mesa"><div class="social-mesa-top"><div><span class="social-mesa-sistema">${esc(systems.find(x=>x.id===c.sistema_id)?.nome||'Sistema não informado')}</span><h4>${esc(c.nome)}</h4></div>${c.procurando_jogadores?`<span class="social-vagas">${Number(c.vagas_jogadores)||0} vaga(s)</span>`:''}</div><p>${esc(c.descricao||'Uma nova aventura está procurando jogadores.')}</p><div class="social-mesa-meta"><span>🕐 ${esc(c.horario_texto||'Horário a combinar')}</span></div>${c.procurando_jogadores&&id!==me?`<button type="button" class="btn-ficha-principal" onclick="solicitarEntradaMesaSocial('${c.id}')">Quero jogar</button>`:''}</article>`).join(''):'<p class="texto-vazio">Nenhuma mesa pública por aqui.</p>'}`;
+  }
   async function enviarSolicitacaoAmizade(id){
     const sb=client(), me=uid(); if(!sb||!me||id===me)return;
     const {error}=await sb.from('solicitacoes_amizade').insert({de_usuario:me,para_usuario:id,status:'pendente'});
@@ -294,5 +344,5 @@
   }
 
   global.MAMUS_SOCIAL={load,buscarUsuarios:buscarUsuariosSocial,salvarPerfil:salvarPerfilSocial,carregarDescoberta:carregarDescobertaSocial};
-  global.salvarPerfilSocial=salvarPerfilSocial; global.enviarAvatarSocial=enviarAvatarSocial; global.buscarUsuariosSocial=buscarUsuariosSocial; global.enviarSolicitacaoAmizade=enviarSolicitacaoAmizade; global.resolverSolicitacaoAmizade=resolverSolicitacaoAmizade; global.carregarDescobertaSocial=carregarDescobertaSocial; global.filtrarMesasSocial=filtrarMesasSocial; global.solicitarEntradaMesaSocial=solicitarEntradaMesaSocial; global.verCampanhasAmigoSocial=verCampanhasAmigoSocial; global.salvarPublicacaoMesaSocial=salvarPublicacaoMesaSocial;
+  global.salvarPerfilSocial=salvarPerfilSocial; global.enviarAvatarSocial=enviarAvatarSocial; global.buscarUsuariosSocial=buscarUsuariosSocial; global.enviarSolicitacaoAmizade=enviarSolicitacaoAmizade; global.abrirPerfilPublico=abrirPerfilPublico; global.fecharPerfilPublico=fecharPerfilPublico; global.resolverSolicitacaoAmizade=resolverSolicitacaoAmizade; global.carregarDescobertaSocial=carregarDescobertaSocial; global.filtrarMesasSocial=filtrarMesasSocial; global.solicitarEntradaMesaSocial=solicitarEntradaMesaSocial; global.verCampanhasAmigoSocial=verCampanhasAmigoSocial; global.salvarPublicacaoMesaSocial=salvarPublicacaoMesaSocial;
 })(window);
