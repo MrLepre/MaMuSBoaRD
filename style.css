@@ -2901,3 +2901,17 @@ body.tema-base .logo-marca-imagem .logo-layer-gold {
 @media (max-width: 700px) {
   #container-mapa { margin-inline: -4px; }
 }
+
+
+/* Tela cheia do mapa: só mapa e dados */
+#aba-mapa:fullscreen > div:first-child h2,
+#aba-mapa:fullscreen #painel-upload-mestre,
+#aba-mapa:fullscreen .tts-card { display: none !important; }
+#aba-mapa:fullscreen > div:first-child { margin-bottom: 6px !important; }
+#aba-mapa:fullscreen #container-mapa > div:first-child {
+  padding: 4px !important;
+  margin-bottom: 4px !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+}
+#aba-mapa:fullscreen #vtt-canvas { height: calc(100dvh - 175px) !important; }
