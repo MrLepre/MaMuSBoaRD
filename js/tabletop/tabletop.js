@@ -13,25 +13,26 @@ async function fazerUploadMapa() {
   if (!file.type.startsWith('image/')) return mostrarPopup('❌ O mapa precisa ser uma imagem.');
   if (file.size > 12 * 1024 * 1024) return mostrarPopup('❌ O mapa deve ter no máximo 12 MB.');
   const extensao = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const campanhaId = obterCampanhaIdAtual();
+  if (!campanhaId) return alert('Selecione uma campanha antes de publicar o mapa.');
   const fileName = `mapa_${Date.now()}_${crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)}.${extensao}`;
+  const caminho = `${campanhaId}/${fileName}`;
 
   const { error } = await supabaseClient.storage
     .from('galeria')
-    .upload(fileName, file);
+    .upload(caminho, file);
 
   if (error) return alert('Erro ao subir imagem: ' + error.message);
 
   const { data } = supabaseClient.storage
     .from('galeria')
-    .getPublicUrl(fileName);
+    .getPublicUrl(caminho);
   const publicUrl = data.publicUrl;
 
-  const campanhaId = obterCampanhaIdAtual();
-  if (!campanhaId) return alert('Selecione uma campanha antes de publicar o mapa.');
-  const { data: mapaExistente } = await supabaseClient.from('mapas').select('id').eq('campanha_id', campanhaId).limit(1).maybeSingle();
-  if (mapaExistente?.id) await supabaseClient.from('mapas').update({ url_mapa: publicUrl }).eq('id', mapaExistente.id).eq('campanha_id', campanhaId);
-  else await supabaseClient.from('mapas').insert({ url_mapa: publicUrl, campanha_id: campanhaId });
 
+  const { data: mapaExistente } = await supabaseClient.from('mapas').select('id').eq('campanha_id', campanhaId).limit(1).maybeSingle();
+    if (mapaExistente?.id) await supabaseClient.from('mapas').update({ url_mapa: publicUrl }).eq('id', mapaExistente.id).eq('campanha_id', campanhaId);
+    else await supabaseClient.from('mapas').insert({ url_mapa: publicUrl, campanha_id: campanhaId });
   exibirMapaNaTela(publicUrl);
   if (canalMesa) {
     canalMesa.send({ type: 'broadcast', event: 'novo_mapa', payload: { url: publicUrl, campanha_id: obterCampanhaIdAtual() } });
@@ -39,7 +40,7 @@ async function fazerUploadMapa() {
   mostrarPopup('🗺️ Mapa atualizado com sucesso!');
 }
 
-async function carregarMapaAtual() {
+async function carregarMapaAtual() { 
   if (!supabaseClient) return;
   const campanhaId = obterCampanhaIdAtual();
   const container = document.getElementById('container-mapa');
@@ -948,5 +949,4 @@ function mostrarPopup(texto) {
     setTimeout(() => toast.remove(), 300);
   }, 3500);
 }
-
 
