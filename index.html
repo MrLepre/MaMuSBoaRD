@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=fase2-dm-v1">
+  <link rel="stylesheet" href="style.css?v=tts-v1">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -666,6 +666,16 @@
       <div id="container-mapa">
         <p style="color: #a8a8b3;">Nenhum mapa carregado no momento.</p>
       </div>
+      <section class="card-secao tts-card">
+        <div class="comunidade-card-titulo"><div><span class="eyebrow-galeria">TABLETOP SIMULATOR</span><h3>🎲 Mesa ao vivo</h3></div><button type="button" class="btn-secundario btn-social" onclick="ligarMesaAoVivo()">↻ Atualizar</button></div>
+        <p id="tts-status" class="texto-vazio">Toque em Atualizar para ver a mesa do Tabletop.</p>
+        <canvas id="tts-canvas" width="900" height="560" aria-label="Mesa do Tabletop ao vivo"></canvas>
+        <div id="tts-painel-mestre" style="display:none;">
+          <p><strong>Conexão do mestre:</strong> gere o código, cole no script do Tabletop e a mesa aparece aqui para todo mundo da campanha.</p>
+          <button type="button" class="btn-ficha-principal" onclick="gerarCodigoTts()">Gerar código de conexão</button>
+          <p id="tts-codigo"></p>
+        </div>
+      </section>
     </section>
 
     <section id="aba-rolagens" class="painel">
@@ -886,6 +896,7 @@
   <script src="js/systems-modules/registry.js?v=marco8-modules-v1"></script>
   <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
   <script src="js/chat/chat.js?v=fase1-chat-v2"></script>
+<script src="js/tts/tts.js?v=tts-v1"></script>
   <script src="app.js?v=fase1-mobile-v1"></script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
 </body>
