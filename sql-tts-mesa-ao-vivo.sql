@@ -13,8 +13,10 @@ create table if not exists public.tts_conexoes (
 create table if not exists public.tts_estado (
   campanha_id uuid primary key references public.campanhas(id) on delete cascade,
   objetos jsonb not null default '[]'::jsonb,
+  fundo jsonb,
   atualizado_em timestamptz not null default now()
 );
+alter table public.tts_estado add column if not exists fundo jsonb;
 alter table public.tts_conexoes enable row level security;
 alter table public.tts_estado enable row level security;
 drop policy if exists "Membros veem mesa ao vivo" on public.tts_estado;
@@ -22,7 +24,7 @@ create policy "Membros veem mesa ao vivo"
 on public.tts_estado for select to authenticated
 using (public.eh_membro_da_campanha(campanha_id));
 create or replace function public.tts_gerar_codigo(p_campanha uuid)
-returns text language plpgsql security definer set search_path = public as $$
+returns text language plpgsql security definer set search_path = public, extensions as $$
 declare v_codigo text;
 begin
   if not public.eh_mestre_da_campanha(p_campanha) then
@@ -35,8 +37,9 @@ begin
     set codigo_hash = excluded.codigo_hash, criado_por = excluded.criado_por, atualizado_em = now();
   return v_codigo;
 end; $$;
-create or replace function public.tts_publicar_estado(p_campanha uuid, p_codigo text, p_objetos jsonb)
-returns boolean language plpgsql security definer set search_path = public as $$
+drop function if exists public.tts_publicar_estado(uuid, text, jsonb);
+create or replace function public.tts_publicar_estado(p_campanha uuid, p_codigo text, p_objetos jsonb, p_fundo jsonb default null)
+returns boolean language plpgsql security definer set search_path = public, extensions as $$
 begin
   if p_objetos is null or jsonb_typeof(p_objetos) <> 'array' then
     raise exception 'Objetos inválidos.';
@@ -51,14 +54,19 @@ begin
   ) then
     raise exception 'Código de conexão inválido.';
   end if;
-  insert into public.tts_estado (campanha_id, objetos, atualizado_em)
-  values (p_campanha, p_objetos, now())
+  if p_fundo is not null and jsonb_typeof(p_fundo) <> 'object' then
+    raise exception 'Fundo inválido.';
+  end if;
+  insert into public.tts_estado (campanha_id, objetos, fundo, atualizado_em)
+  values (p_campanha, p_objetos, p_fundo, now())
   on conflict (campanha_id) do update
-    set objetos = excluded.objetos, atualizado_em = now();
+    set objetos = excluded.objetos,
+        fundo = case when p_fundo is null then public.tts_estado.fundo when p_fundo = '{}'::jsonb then null else excluded.fundo end,
+        atualizado_em = now();
   return true;
 end; $$;
 revoke execute on function public.tts_gerar_codigo(uuid) from public, anon;
 grant execute on function public.tts_gerar_codigo(uuid) to authenticated;
-revoke execute on function public.tts_publicar_estado(uuid, text, jsonb) from public;
-grant execute on function public.tts_publicar_estado(uuid, text, jsonb) to anon, authenticated;
+revoke execute on function public.tts_publicar_estado(uuid, text, jsonb, jsonb) from public;
+grant execute on function public.tts_publicar_estado(uuid, text, jsonb, jsonb) to anon, authenticated;
 commit;

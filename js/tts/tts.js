@@ -7,6 +7,14 @@
   'use strict';
   let timer = null;
   let ultimoEstado = null;
+  const imagensCache = new Map();
+  let imagensPorNome = {};
+  function normalizarNome(n){return String(n||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+  function imagem(url){
+    if(!url || !/^https?:\/\//i.test(url)) return null;
+    if(!imagensCache.has(url)){const img=new Image(); img.crossOrigin='anonymous'; img.src=url; img.onload=()=>{if(ultimoEstado) desenhar(ultimoEstado.objetos||[], ultimoEstado.fundo||null);}; imagensCache.set(url,img);}
+    const img=imagensCache.get(url); return (img.complete && img.naturalWidth) ? img : null;
+  }
   function cliente() { return global.MAMUS_SUPABASE || null; }
   function campanhaId() {
     return typeof global.obterCampanhaIdAtual === 'function' ? global.obterCampanhaIdAtual() : null;
@@ -17,15 +25,17 @@
   function esc(v) {
     return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
-  function desenhar(objetos) {
+  function desenhar(objetos, fundo) {
     const canvas = document.getElementById('tts-canvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     const W = canvas.width, H = canvas.height;
     ctx.clearRect(0, 0, W, H);
     const lista = (objetos || []).filter(o => Number.isFinite(Number(o.x)) && Number.isFinite(Number(o.z)));
-    if (!lista.length) {
-      ctx.fillStyle = 'rgba(255,255,255,.55)';
+    const fundoOk = fundo && fundo.url && Number(fundo.largura) > 0 && Number(fundo.altura) > 0;
+    if (!lista.length && !fundoOk) {
+      const estiloVazio = getComputedStyle(document.documentElement);
+      ctx.fillStyle = estiloVazio.getPropertyValue('--cam-muted').trim() || 'rgba(255,255,255,.55)';
       ctx.font = '16px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('Nenhum objeto recebido ainda.', W / 2, H / 2);
@@ -36,11 +46,29 @@
       minX = Math.min(minX, o.x); maxX = Math.max(maxX, o.x);
       minZ = Math.min(minZ, o.z); maxZ = Math.max(maxZ, o.z);
     });
+    if (fundoOk) {
+      minX = Math.min(minX, Number(fundo.x) - Number(fundo.largura) / 2);
+      maxX = Math.max(maxX, Number(fundo.x) + Number(fundo.largura) / 2);
+      minZ = Math.min(minZ, Number(fundo.z) - Number(fundo.altura) / 2);
+      maxZ = Math.max(maxZ, Number(fundo.z) + Number(fundo.altura) / 2);
+    }
+    if (!lista.length) { minX = Number(fundo.x) - Number(fundo.largura)/2; maxX = Number(fundo.x) + Number(fundo.largura)/2; minZ = Number(fundo.z) - Number(fundo.altura)/2; maxZ = Number(fundo.z) + Number(fundo.altura)/2; }
     const margem = 2;
     minX -= margem; maxX += margem; minZ -= margem; maxZ += margem;
     const escala = Math.min(W / (maxX - minX || 1), H / (maxZ - minZ || 1));
     const px = x => (x - minX) * escala + (W - (maxX - minX) * escala) / 2;
     const pz = z => (z - minZ) * escala + (H - (maxZ - minZ) * escala) / 2;
+    if (fundoOk) {
+      const imgFundo = imagem(fundo.url);
+      if (imgFundo) {
+        ctx.save();
+        ctx.translate(px(Number(fundo.x)), pz(Number(fundo.z)));
+        ctx.rotate(-(Number(fundo.rot) || 0) * Math.PI / 180);
+        const lw = Number(fundo.largura) * escala, lh = Number(fundo.altura) * escala;
+        ctx.drawImage(imgFundo, -lw / 2, -lh / 2, lw, lh);
+        ctx.restore();
+      }
+    }
     ctx.strokeStyle = 'rgba(255,255,255,.07)';
     ctx.lineWidth = 1;
     for (let gx = Math.ceil(minX); gx <= maxX; gx++) {
@@ -55,19 +83,28 @@
     const corTexto = estilo.getPropertyValue('--cam-text').trim() || '#f3e9d2';
     lista.forEach(o => {
       const x = px(Number(o.x)), y = pz(Number(o.z));
-      const raio = Math.max(12, Math.min(30, escala * 0.45));
-      ctx.beginPath();
-      ctx.arc(x, y, raio, 0, Math.PI * 2);
-      ctx.fillStyle = corToken;
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = corBorda;
-      ctx.stroke();
+      const urlImg = o.imagem || imagensPorNome[normalizarNome(o.nome)] || '';
+      const img = imagem(urlImg);
+      const raio = img ? Math.max(20, Math.min(42, escala * 0.7)) : Math.max(12, Math.min(30, escala * 0.45));
+      ctx.save();
+      ctx.beginPath(); ctx.arc(x, y, raio, 0, Math.PI * 2); ctx.clip();
+      if (img) {
+        const lado = raio * 2, corte = Math.min(img.naturalWidth, img.naturalHeight);
+        ctx.drawImage(img, (img.naturalWidth - corte) / 2, 0, corte, corte, x - raio, y - raio, lado, lado);
+      } else { ctx.fillStyle = corToken; ctx.fillRect(x - raio, y - raio, raio * 2, raio * 2); }
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(x, y, raio, 0, Math.PI * 2);
+      ctx.lineWidth = 2; ctx.strokeStyle = corBorda; ctx.stroke();
       const nome = String(o.nome || 'Objeto').slice(0, 24);
-      ctx.font = '600 12px sans-serif';
-      ctx.textAlign = 'center';
+      ctx.font = '600 12px sans-serif'; ctx.textAlign = 'center';
+      const larguraNome = ctx.measureText(nome).width + 12;
+      ctx.fillStyle = estilo.getPropertyValue('--cam-panel').trim() || corToken;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x - larguraNome / 2, y + raio + 4, larguraNome, 18, 9);
+      else ctx.rect(x - larguraNome / 2, y + raio + 4, larguraNome, 18);
+      ctx.fill(); ctx.strokeStyle = corBorda; ctx.lineWidth = 1; ctx.stroke();
       ctx.fillStyle = corTexto;
-      ctx.fillText(nome, x, y + raio + 14);
+      ctx.fillText(nome, x, y + raio + 17);
     });
   }
   async function atualizarMesaAoVivo() {
@@ -77,8 +114,18 @@
       if (status) status.textContent = 'Selecione uma campanha para ver a mesa ao vivo.';
       return;
     }
-    const { data, error } = await sb.from('tts_estado')
-      .select('objetos,atualizado_em').eq('campanha_id', id).maybeSingle();
+    let { data, error } = await sb.from('tts_estado')
+      .select('objetos,fundo,atualizado_em').eq('campanha_id', id).maybeSingle();
+    if (error) { // banco ainda sem coluna fundo
+      ({ data, error } = await sb.from('tts_estado')
+        .select('objetos,atualizado_em').eq('campanha_id', id).maybeSingle());
+    }
+    try {
+      const { data: tokens } = await sb.from('vtt_tokens')
+        .select('nome,imagem_url').eq('campanha_id', id);
+      imagensPorNome = {};
+      (tokens || []).forEach(t => { if (t.nome && t.imagem_url) imagensPorNome[normalizarNome(t.nome)] = t.imagem_url; });
+    } catch (e) { /* sem associação por nome, segue só com imagem do TTS */ }
     if (error) {
       if (status) status.textContent = 'Não foi possível carregar a mesa ao vivo.';
       return;
@@ -90,7 +137,7 @@
     }
     ultimoEstado = data;
     carregarRolagensTts();
-    desenhar(data.objetos || []);
+    desenhar(data.objetos || [], data.fundo || null);
     const quando = new Date(data.atualizado_em);
     const segundos = Math.max(0, Math.round((Date.now() - quando.getTime()) / 1000));
     if (status) {

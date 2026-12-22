@@ -7,7 +7,7 @@ CAMPANHA_ID = "COLE-O-ID-DA-CAMPANHA"
 CODIGO = "COLE-O-CODIGO-GERADO"
 
 local SUPABASE_URL = "https://rolrbrtpqbchyxmjmvzr.supabase.co"
-local CHAVE_PUBLICA = "sb_publishable_mJmFjELKk4O1HCTzoKxDdw_EWaiv4j1"
+local CHAVE_PUBLICA = "sb_publishable_mJmJfELKk4O1HCTzoKxDdw_EWaiv4j1"
 local INTERVALO = 3
 
 local function escapar(texto)
@@ -18,6 +18,42 @@ local function escapar(texto)
     :gsub("\r", " ")
 end
 
+local function imagemDoObjeto(objeto)
+  local ok, custom = pcall(function() return objeto.getCustomObject() end)
+  if ok and type(custom) == "table" then
+    local url = custom.image or custom.image_secondary or custom.diffuse
+    if type(url) == "string" and url ~= "" then return url end
+  end
+  return ""
+end
+
+local function coletarFundo()
+  local mesa = nil
+  if Tables ~= nil and Tables.getTableObject ~= nil then
+    local ok, obj = pcall(function() return Tables.getTableObject() end)
+    if ok then mesa = obj end
+  end
+  if mesa == nil then return "{}" end
+  local url = imagemDoObjeto(mesa)
+  if url == "" then return "{}" end
+  local pos = mesa.getPosition()
+  local rot = mesa.getRotation()
+  local largura, altura = 0, 0
+  local ok, bounds = pcall(function() return mesa.getBoundsNormalized() end)
+  if ok and type(bounds) == "table" and type(bounds.size) == "table" then
+    largura = tonumber(bounds.size.x) or 0
+    altura = tonumber(bounds.size.z) or 0
+  end
+  if largura <= 0 or altura <= 0 then
+    local escala = mesa.getScale()
+    largura = (tonumber(escala.x) or 1) * 10
+    altura = (tonumber(escala.z) or 1) * 10
+  end
+  return string.format(
+    '{"url":"%s","x":%.3f,"z":%.3f,"largura":%.3f,"altura":%.3f,"rot":%.1f}',
+    escapar(url), pos.x, pos.z, largura, altura, rot.y)
+end
+
 local function coletarObjetos()
   local partes = {}
   for _, objeto in ipairs(getAllObjects()) do
@@ -26,8 +62,9 @@ local function coletarObjetos()
       local pos = objeto.getPosition()
       local rot = objeto.getRotation()
       table.insert(partes, string.format(
-        '{"guid":"%s","nome":"%s","x":%.3f,"z":%.3f,"rot":%.1f}',
-        escapar(objeto.guid), escapar(nome), pos.x, pos.z, rot.y))
+        '{"guid":"%s","nome":"%s","x":%.3f,"z":%.3f,"rot":%.1f,"imagem":"%s"}',
+        escapar(objeto.guid), escapar(nome), pos.x, pos.z, rot.y,
+        escapar(imagemDoObjeto(objeto))))
       if #partes >= 300 then break end
     end
   end
@@ -39,23 +76,32 @@ local function enviar()
     print("[MaMuSBoaRD] Configure CAMPANHA_ID e CODIGO no script.")
     return
   end
+  local objetos = coletarObjetos()
   local corpo = string.format(
-    '{"p_campanha":"%s","p_codigo":"%s","p_objetos":%s}',
-    CAMPANHA_ID, CODIGO, coletarObjetos())
+    '{"p_campanha":"%s","p_codigo":"%s","p_objetos":%s,"p_fundo":%s}',
+    CAMPANHA_ID, CODIGO, objetos, coletarFundo())
   WebRequest.custom(
     SUPABASE_URL .. "/rest/v1/rpc/tts_publicar_estado",
-    "POST",
-    true,
-    corpo,
-    {
-      apikey = CHAVE_PUBLICA,
-      Authorization = "Bearer " .. CHAVE_PUBLICA,
-      ["Content-Type"] = "application/json"
-    },
+    "POST", true, corpo,
+    { apikey = CHAVE_PUBLICA, Authorization = "Bearer " .. CHAVE_PUBLICA,
+      ["Content-Type"] = "application/json" },
     function(resposta)
       if resposta.is_error or resposta.response_code >= 400 then
-        print("[MaMuSBoaRD] Falha ao enviar a mesa: " ..
-          tostring(resposta.response_code) .. " " .. tostring(resposta.text))
+        -- Fallback: banco ainda sem a coluna/RPC de fundo; envia so objetos.
+        local corpoAntigo = string.format(
+          '{"p_campanha":"%s","p_codigo":"%s","p_objetos":%s}',
+          CAMPANHA_ID, CODIGO, objetos)
+        WebRequest.custom(
+          SUPABASE_URL .. "/rest/v1/rpc/tts_publicar_estado",
+          "POST", true, corpoAntigo,
+          { apikey = CHAVE_PUBLICA, Authorization = "Bearer " .. CHAVE_PUBLICA,
+            ["Content-Type"] = "application/json" },
+          function(r2)
+            if r2.is_error or r2.response_code >= 400 then
+              print("[MaMuSBoaRD] Falha ao enviar a mesa: " ..
+                tostring(r2.response_code) .. " " .. tostring(r2.text))
+            end
+          end)
       end
     end)
 end
