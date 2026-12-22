@@ -2823,3 +2823,13 @@ body.tema-base .logo-marca-imagem .logo-layer-gold {
 .chat-envio{display:flex;gap:8px;margin-top:10px}
 .chat-envio input{flex:1;min-width:0}
 @media(max-width:600px){.chat-msg{max-width:94%}.chat-lista{max-height:280px}}
+
+
+/* Perfil social (fase 2, 21/12/2026) — variáveis do tema */
+.social-perfil-topo{display:flex;gap:14px;align-items:flex-start;margin:0 0 14px}
+.social-avatar{width:84px;height:84px;flex:0 0 84px;border-radius:50%;object-fit:cover;border:2px solid var(--cam-gold-dark);background:var(--cam-panel-alt)}
+.social-avatar-fallback{display:flex;align-items:center;justify-content:center;font-size:2rem}
+.social-perfil-resumo{min-width:0}
+.social-selos{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.social-form select{box-sizing:border-box;width:100%;font-family:'EB Garamond',serif;background:var(--cam-panel-alt);color:var(--cam-text);border:1px solid var(--cam-border);border-radius:6px;padding:8px}
+@media(max-width:600px){.social-avatar{width:64px;height:64px;flex-basis:64px}}
