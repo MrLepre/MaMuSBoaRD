@@ -231,7 +231,7 @@
       ${sistemas('Sistemas que mestra',p.sistemas_mestra)}
       ${sistemas('Sistemas que joga',p.sistemas_joga)}
       <div class="perfil-publico-acoes">
-        ${id===me?'<span class="social-badge">SEU PERFIL</span>':amigo?'<span class="social-badge">AMIGO</span>':`<button type="button" class="btn-ficha-principal" onclick="enviarSolicitacaoAmizade('${p.id}')">Adicionar amigo</button>`}
+        ${id===me?'<span class="social-badge">SEU PERFIL</span>':`${amigo?'<span class="social-badge">AMIGO</span>':`<button type="button" class="btn-ficha-principal" onclick="enviarSolicitacaoAmizade('${p.id}')">Adicionar amigo</button>`} <button type="button" class="btn-secundario" onclick="fecharPerfilPublico();abrirConversaDireta('${p.id}','${esc(p.display_name||p.username)}')">💬 Mensagem</button>`}
       </div>
       <h4 class="perfil-publico-subtitulo">Mesas públicas</h4>
       ${(mesas||[]).length?(mesas||[]).map(c=>`<article class="social-mesa"><div class="social-mesa-top"><div><span class="social-mesa-sistema">${esc(systems.find(x=>x.id===c.sistema_id)?.nome||'Sistema não informado')}</span><h4>${esc(c.nome)}</h4></div>${c.procurando_jogadores?`<span class="social-vagas">${Number(c.vagas_jogadores)||0} vaga(s)</span>`:''}</div><p>${esc(c.descricao||'Uma nova aventura está procurando jogadores.')}</p><div class="social-mesa-meta"><span>🕐 ${esc(c.horario_texto||'Horário a combinar')}</span></div>${c.procurando_jogadores&&id!==me?`<button type="button" class="btn-ficha-principal" onclick="solicitarEntradaMesaSocial('${c.id}')">Quero jogar</button>`:''}</article>`).join(''):'<p class="texto-vazio">Nenhuma mesa pública por aqui.</p>'}`;
@@ -250,6 +250,108 @@
     await loadFriends(); await loadRequests(); toast(accept?'✅ Amizade adicionada.':'Solicitação recusada.');
   }
 
+  let conversaAtual=null;
+  let dmCanal=null;
+  function horaMensagem(iso){
+    try{ return new Date(iso).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+    catch(e){ return ''; }
+  }
+  async function carregarConversas(){
+    ensureSocialState();
+    const sb=client(), me=uid(), el=document.getElementById('dm-lista');
+    if(!sb||!me||!el) return;
+    const {data,error}=await sb.from('mensagens_diretas')
+      .select('id,de_usuario,para_usuario,texto,lida_em,criado_em')
+      .or(`de_usuario.eq.${me},para_usuario.eq.${me}`)
+      .order('criado_em',{ascending:false}).limit(200);
+    if(error){ console.error('[Social] conversas:',error); return; }
+    const porPessoa=new Map();
+    let naoLidas=0;
+    (data||[]).forEach(m=>{
+      const outro=m.de_usuario===me?m.para_usuario:m.de_usuario;
+      if(m.para_usuario===me && !m.lida_em) naoLidas++;
+      if(!porPessoa.has(outro)) porPessoa.set(outro,{ultima:m,naoLidas:0});
+      if(m.para_usuario===me && !m.lida_em) porPessoa.get(outro).naoLidas++;
+    });
+    const badge=document.getElementById('dm-nao-lidas');
+    if(badge){ badge.textContent=String(naoLidas); badge.style.display=naoLidas?'inline-flex':'none'; }
+    const ids=[...porPessoa.keys()];
+    if(!ids.length){
+      el.innerHTML='<p class="texto-vazio">Nenhuma conversa ainda. Abra o perfil de um jogador e toque em Mensagem.</p>';
+      return;
+    }
+    const r=await sb.from('perfis').select('id,username,display_name,avatar_url').in('id',ids);
+    const perfis=r.error?[]:(r.data||[]);
+    el.innerHTML=ids.map(id=>{
+      const perfil=perfis.find(x=>x.id===id);
+      const nome=perfil?.display_name||perfil?.username||'Jogador';
+      const conv=porPessoa.get(id);
+      const previa=(conv.ultima.de_usuario===me?'Você: ':'')+conv.ultima.texto;
+      return `<div class="social-user-row"><div class="social-user-info" onclick="abrirConversaDireta('${id}','${esc(nome)}')" role="button" tabindex="0"><strong>${esc(nome)}</strong><small>${esc(previa.slice(0,80))}</small></div>${conv.naoLidas?`<span class="social-badge">${conv.naoLidas} nova(s)</span>`:''}</div>`;
+    }).join('');
+  }
+  async function abrirConversaDireta(id,nome){
+    const sb=client(), me=uid();
+    if(!sb||!me||id===me) return;
+    conversaAtual={id,nome:nome||'Conversa'};
+    const lista=document.getElementById('dm-lista'), box=document.getElementById('dm-conversa');
+    if(lista) lista.style.display='none';
+    if(box) box.style.display='block';
+    const titulo=document.getElementById('dm-titulo');
+    if(titulo) titulo.textContent=conversaAtual.nome;
+    box?.scrollIntoView({behavior:'smooth',block:'start'});
+    await carregarThreadDireta();
+    await sb.from('mensagens_diretas').update({lida_em:new Date().toISOString()})
+      .eq('de_usuario',id).eq('para_usuario',me).is('lida_em',null);
+    carregarConversas();
+  }
+  function fecharConversaDireta(){
+    conversaAtual=null;
+    const lista=document.getElementById('dm-lista'), box=document.getElementById('dm-conversa');
+    if(box) box.style.display='none';
+    if(lista) lista.style.display='grid';
+    carregarConversas();
+  }
+  async function carregarThreadDireta(){
+    const sb=client(), me=uid(), el=document.getElementById('dm-thread');
+    if(!sb||!me||!el||!conversaAtual) return;
+    const outro=conversaAtual.id;
+    const {data,error}=await sb.from('mensagens_diretas')
+      .select('id,de_usuario,para_usuario,texto,criado_em')
+      .or(`and(de_usuario.eq.${me},para_usuario.eq.${outro}),and(de_usuario.eq.${outro},para_usuario.eq.${me})`)
+      .order('criado_em',{ascending:true}).limit(200);
+    if(error){ el.innerHTML='<p class="texto-vazio">Não foi possível carregar a conversa.</p>'; return; }
+    el.innerHTML=(data||[]).length?(data||[]).map(m=>`<div class="chat-msg${m.de_usuario===me?' minha':''}"><div class="chat-msg-meta"><strong>${m.de_usuario===me?'Você':esc(conversaAtual.nome)}</strong><span>${horaMensagem(m.criado_em)}</span></div><div class="chat-msg-texto">${esc(m.texto)}</div></div>`).join('')
+      :'<p class="texto-vazio">Nenhuma mensagem ainda. Puxe a conversa!</p>';
+    el.scrollTop=el.scrollHeight;
+  }
+  async function enviarMensagemDireta(){
+    const sb=client(), me=uid(), input=document.getElementById('dm-texto');
+    const texto=String(input?.value||'').trim();
+    if(!sb||!me||!conversaAtual||!texto) return;
+    const {error}=await sb.from('mensagens_diretas')
+      .insert({de_usuario:me,para_usuario:conversaAtual.id,texto});
+    if(error) return toast('❌ Não foi possível enviar: '+error.message);
+    if(input) input.value='';
+    await carregarThreadDireta();
+    carregarConversas();
+  }
+  function assinarMensagensDiretas(){
+    const sb=client(), me=uid();
+    if(!sb||!me||dmCanal) return;
+    dmCanal=sb.channel('mensagens-diretas-'+me)
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'mensagens_diretas',filter:`para_usuario=eq.${me}`},async payload=>{
+        const m=payload.new;
+        if(conversaAtual && m.de_usuario===conversaAtual.id){
+          await carregarThreadDireta();
+          await sb.from('mensagens_diretas').update({lida_em:new Date().toISOString()}).eq('id',m.id);
+        } else {
+          toast('💬 Nova mensagem recebida na Comunidade.');
+        }
+        carregarConversas();
+      })
+      .subscribe();
+  }
   async function carregarDescobertaSocial(){
     ensureSocialState();
     const sb=client(), user=await currentUser(), me=user?.id||uid(); if(!sb||!me)return;
@@ -331,7 +433,8 @@
       return;
     }
     try{
-      const results=await Promise.allSettled([ensureProfile(),loadFriends(),loadRequests(),carregarDescobertaSocial(),carregarPublicacaoAtual()]);
+      assinarMensagensDiretas();
+      const results=await Promise.allSettled([ensureProfile(),loadFriends(),loadRequests(),carregarDescobertaSocial(),carregarPublicacaoAtual(),carregarConversas()]);
       const failed=results.filter(r=>r.status==='rejected');
       if(failed.length){
         console.error('[Social] falhas ao carregar comunidade:',failed);
@@ -344,5 +447,5 @@
   }
 
   global.MAMUS_SOCIAL={load,buscarUsuarios:buscarUsuariosSocial,salvarPerfil:salvarPerfilSocial,carregarDescoberta:carregarDescobertaSocial};
-  global.salvarPerfilSocial=salvarPerfilSocial; global.enviarAvatarSocial=enviarAvatarSocial; global.buscarUsuariosSocial=buscarUsuariosSocial; global.enviarSolicitacaoAmizade=enviarSolicitacaoAmizade; global.abrirPerfilPublico=abrirPerfilPublico; global.fecharPerfilPublico=fecharPerfilPublico; global.resolverSolicitacaoAmizade=resolverSolicitacaoAmizade; global.carregarDescobertaSocial=carregarDescobertaSocial; global.filtrarMesasSocial=filtrarMesasSocial; global.solicitarEntradaMesaSocial=solicitarEntradaMesaSocial; global.verCampanhasAmigoSocial=verCampanhasAmigoSocial; global.salvarPublicacaoMesaSocial=salvarPublicacaoMesaSocial;
+  global.salvarPerfilSocial=salvarPerfilSocial; global.enviarAvatarSocial=enviarAvatarSocial; global.buscarUsuariosSocial=buscarUsuariosSocial; global.enviarSolicitacaoAmizade=enviarSolicitacaoAmizade; global.abrirPerfilPublico=abrirPerfilPublico; global.fecharPerfilPublico=fecharPerfilPublico; global.abrirConversaDireta=abrirConversaDireta; global.fecharConversaDireta=fecharConversaDireta; global.enviarMensagemDireta=enviarMensagemDireta; global.resolverSolicitacaoAmizade=resolverSolicitacaoAmizade; global.carregarDescobertaSocial=carregarDescobertaSocial; global.filtrarMesasSocial=filtrarMesasSocial; global.solicitarEntradaMesaSocial=solicitarEntradaMesaSocial; global.verCampanhasAmigoSocial=verCampanhasAmigoSocial; global.salvarPublicacaoMesaSocial=salvarPublicacaoMesaSocial;
 })(window);
