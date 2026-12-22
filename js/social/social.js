@@ -37,7 +37,7 @@
   async function ensureProfile(){
     ensureSocialState();
     const sb=client(), user=await currentUser(), id=user?.id||uid(); if(!sb||!id) return null;
-    let {data,error}=await sb.from('perfis').select('id,username,display_name,bio,avatar_url').eq('id',id).maybeSingle();
+    let {data,error}=await sb.from('perfis').select('id,username,display_name,bio,avatar_url,papel,cidade,sistemas_joga,sistemas_mestra,disponibilidade,procurando_mesa,procurando_jogadores').eq('id',id).maybeSingle();
     if(error){ console.error('[Social] perfil:',error); return null; }
     if(!data){
       const display=nick();
@@ -50,16 +50,67 @@
     state.social.profile=data; renderProfile(data); return data;
   }
 
+    const PAPEL_LABEL={jogador:'JOGADOR',mestre:'MESTRE',ambos:'MESTRE E JOGADOR'};
+  function selosPerfil(p){
+    const selos=[];
+    if(p?.papel && PAPEL_LABEL[p.papel]) selos.push(PAPEL_LABEL[p.papel]);
+    if(p?.procurando_mesa) selos.push('PROCURANDO MESA');
+    if(p?.procurando_jogadores) selos.push('PROCURANDO JOGADORES');
+    if(p?.cidade) selos.push('📍 '+p.cidade);
+    if(p?.disponibilidade) selos.push('🕐 '+p.disponibilidade);
+    return selos;
+  }
   function renderProfile(p){
     const n=document.getElementById('social-perfil-nome'), b=document.getElementById('social-perfil-bio');
     if(n) n.textContent=p?.display_name||p?.username||'Jogador';
     if(b) b.textContent=p?.bio||'Seu perfil ainda não possui uma bio.';
-    const u=document.getElementById('social-username'), d=document.getElementById('social-display-name'), bi=document.getElementById('social-bio-input');
-    if(u && document.activeElement!==u) u.value=p?.username||'';
-    if(d && document.activeElement!==d) d.value=p?.display_name||'';
-    if(bi && document.activeElement!==bi) bi.value=p?.bio||'';
+    const img=document.getElementById('social-avatar'), fb=document.getElementById('social-avatar-fallback');
+    if(img && fb){
+      if(p?.avatar_url){ img.src=p.avatar_url; img.style.display='block'; fb.style.display='none'; }
+      else { img.removeAttribute('src'); img.style.display='none'; fb.style.display='flex'; }
+    }
+    const selosEl=document.getElementById('social-perfil-selos');
+    if(selosEl) selosEl.innerHTML=selosPerfil(p).map(x=>`<span class="social-badge">${esc(x)}</span>`).join('');
+    const campos={
+      'social-username':p?.username||'',
+      'social-display-name':p?.display_name||'',
+      'social-bio-input':p?.bio||'',
+      'social-papel':p?.papel||'jogador',
+      'social-cidade':p?.cidade||'',
+      'social-sistemas-joga':(p?.sistemas_joga||[]).join(', '),
+      'social-sistemas-mestra':(p?.sistemas_mestra||[]).join(', '),
+      'social-disponibilidade':p?.disponibilidade||''
+    };
+    Object.entries(campos).forEach(([id,valor])=>{
+      const el=document.getElementById(id);
+      if(el && document.activeElement!==el) el.value=valor;
+    });
+    const pm=document.getElementById('social-procurando-mesa'), pj=document.getElementById('social-procurando-jogadores');
+    if(pm) pm.checked=!!p?.procurando_mesa;
+    if(pj) pj.checked=!!p?.procurando_jogadores;
   }
-
+  function listaSistemas(id){
+    return String(document.getElementById(id)?.value||'')
+      .split(',').map(x=>x.trim()).filter(Boolean).slice(0,12);
+  }
+  async function enviarAvatarSocial(input){
+    const file=input?.files?.[0];
+    if(!file) return;
+    const sb=client(), user=await currentUser(), id=user?.id||uid();
+    if(!sb||!id){ toast('❌ Faça login para trocar a foto.'); input.value=''; return; }
+    if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)){ toast('❌ Use imagem PNG, JPG, WEBP ou GIF.'); input.value=''; return; }
+    if(file.size>2*1024*1024){ toast('❌ Foto de até 2 MB.'); input.value=''; return; }
+    const ext={ 'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif' }[file.type];
+    const path=`${id}/avatar.${ext}`;
+    const up=await sb.storage.from('avatares').upload(path,file,{cacheControl:'3600',upsert:true,contentType:file.type});
+    if(up.error){ toast('❌ Não foi possível enviar a foto: '+up.error.message); input.value=''; return; }
+    const pub=sb.storage.from('avatares').getPublicUrl(path);
+    const avatar_url=(pub.data?.publicUrl||'')+'?v='+Date.now();
+    const {data,error}=await sb.from('perfis').update({avatar_url,updated_at:new Date().toISOString()}).eq('id',id).select().single();
+    input.value='';
+    if(error) return toast('❌ Foto enviada, mas não foi possível salvar no perfil: '+error.message);
+    ensureSocialState(); state.social.profile=data; renderProfile(data); toast('✅ Foto do perfil atualizada.');
+  }
   async function salvarPerfilSocial(){
     ensureSocialState();
     const sb=client(), user=await currentUser(), id=user?.id||uid(); if(!sb||!id) return toast('❌ Faça login para editar seu perfil.');
@@ -68,7 +119,18 @@
     const bio=String(document.getElementById('social-bio-input')?.value||'').trim();
     if(!/^[a-z0-9_]{3,32}$/.test(username)) return toast('❌ Username: use 3–32 caracteres, letras, números ou _.');
     if(!display_name) return toast('❌ Informe um nome de exibição.');
-    const {data,error}=await sb.from('perfis').update({username,display_name,bio,updated_at:new Date().toISOString()}).eq('id',id).select().single();
+    const papel=document.getElementById('social-papel')?.value||'jogador';
+    const cidade=String(document.getElementById('social-cidade')?.value||'').trim();
+    const disponibilidade=String(document.getElementById('social-disponibilidade')?.value||'').trim();
+    const payload={
+      username,display_name,bio,papel,cidade,disponibilidade,
+      sistemas_joga:listaSistemas('social-sistemas-joga'),
+      sistemas_mestra:listaSistemas('social-sistemas-mestra'),
+      procurando_mesa:!!document.getElementById('social-procurando-mesa')?.checked,
+      procurando_jogadores:!!document.getElementById('social-procurando-jogadores')?.checked,
+      updated_at:new Date().toISOString()
+    };
+    const {data,error}=await sb.from('perfis').update(payload).eq('id',id).select().single();
     if(error) return toast('❌ Não foi possível salvar: '+(error.message||'erro'));
     state.social.profile=data; renderProfile(data); toast('✅ Perfil atualizado.');
   }
@@ -78,7 +140,7 @@
     const sb=client(), user=await currentUser(), id=user?.id||uid(); if(!sb||!id) return toast('❌ Faça login primeiro.');
     const q=String(document.getElementById('social-busca-usuario')?.value||'').trim().replace(/[^a-zA-Z0-9_ áéíóúãõçÁÉÍÓÚÃÕÇ-]/g,'');
     if(q.length<2) return toast('Digite pelo menos 2 caracteres.');
-    const {data,error}=await sb.from('perfis').select('id,username,display_name,bio,avatar_url').neq('id',id).or(`username.ilike.%${q}%,display_name.ilike.%${q}%`).limit(12);
+    const {data,error}=await sb.from('perfis').select('id,username,display_name,bio,avatar_url,papel,cidade,sistemas_joga,sistemas_mestra,disponibilidade,procurando_mesa,procurando_jogadores').neq('id',id).or(`username.ilike.%${q}%,display_name.ilike.%${q}%`).limit(12);
     if(error) return toast('❌ Busca indisponível: '+error.message);
     state.social.searchResults=data||[]; renderSearchResults();
   }
@@ -87,7 +149,7 @@
     const el=document.getElementById('social-resultados-busca'); if(!el) return;
     if(!state.social.searchResults.length){ el.innerHTML='<p class="texto-vazio">Nenhum jogador encontrado.</p>'; return; }
     const friendIds=new Set((state.social.friends||[]).map(x=>x.id));
-    el.innerHTML=state.social.searchResults.map(p=>`<div class="social-user-row"><div><strong>${esc(p.display_name||p.username)}</strong><small>@${esc(p.username)}</small></div>${friendIds.has(p.id)?'<span class="social-badge">AMIGO</span>':`<button type="button" class="btn-secundario btn-social" onclick="enviarSolicitacaoAmizade('${p.id}')">Adicionar</button>`}</div>`).join('');
+    el.innerHTML=state.social.searchResults.map(p=>`<div class="social-user-row"><div><strong>${esc(p.display_name||p.username)}</strong><small>@${esc(p.username)}${p.cidade?' · '+esc(p.cidade):''}</small><span class="social-selos">${selosPerfil(p).map(x=>`<span class="social-badge">${esc(x)}</span>`).join('')}</span></div>${friendIds.has(p.id)?'<span class="social-badge">AMIGO</span>':`<button type="button" class="btn-secundario btn-social" onclick="enviarSolicitacaoAmizade('${p.id}')">Adicionar</button>`}</div>`).join('');
   }
 
   async function loadFriends(){
@@ -97,7 +159,7 @@
     if(error){console.error('[Social] amizades:',error);return;}
     const ids=(rels||[]).map(r=>r.user_a===id?r.user_b:r.user_a);
     let profiles=[];
-    if(ids.length){ const r=await sb.from('perfis').select('id,username,display_name,bio,avatar_url').in('id',ids); if(!r.error) profiles=r.data||[]; }
+    if(ids.length){ const r=await sb.from('perfis').select('id,username,display_name,bio,avatar_url,papel,cidade,sistemas_joga,sistemas_mestra,disponibilidade,procurando_mesa,procurando_jogadores').in('id',ids); if(!r.error) profiles=r.data||[]; }
     state.social.friends=profiles; renderFriends(); renderSearchResults();
     document.getElementById('social-amigos-count').textContent=String(profiles.length);
   }
@@ -232,5 +294,5 @@
   }
 
   global.MAMUS_SOCIAL={load,buscarUsuarios:buscarUsuariosSocial,salvarPerfil:salvarPerfilSocial,carregarDescoberta:carregarDescobertaSocial};
-  global.salvarPerfilSocial=salvarPerfilSocial; global.buscarUsuariosSocial=buscarUsuariosSocial; global.enviarSolicitacaoAmizade=enviarSolicitacaoAmizade; global.resolverSolicitacaoAmizade=resolverSolicitacaoAmizade; global.carregarDescobertaSocial=carregarDescobertaSocial; global.filtrarMesasSocial=filtrarMesasSocial; global.solicitarEntradaMesaSocial=solicitarEntradaMesaSocial; global.verCampanhasAmigoSocial=verCampanhasAmigoSocial; global.salvarPublicacaoMesaSocial=salvarPublicacaoMesaSocial;
+  global.salvarPerfilSocial=salvarPerfilSocial; global.enviarAvatarSocial=enviarAvatarSocial; global.buscarUsuariosSocial=buscarUsuariosSocial; global.enviarSolicitacaoAmizade=enviarSolicitacaoAmizade; global.resolverSolicitacaoAmizade=resolverSolicitacaoAmizade; global.carregarDescobertaSocial=carregarDescobertaSocial; global.filtrarMesasSocial=filtrarMesasSocial; global.solicitarEntradaMesaSocial=solicitarEntradaMesaSocial; global.verCampanhasAmigoSocial=verCampanhasAmigoSocial; global.salvarPublicacaoMesaSocial=salvarPublicacaoMesaSocial;
 })(window);
