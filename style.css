@@ -2849,3 +2849,9 @@ body.tema-base .logo-marca-imagem .logo-layer-gold {
 .perfil-publico-acoes{margin:14px 0}
 .perfil-publico-subtitulo{color:var(--cam-gold-light);font-family:'Cinzel',serif;margin:16px 0 10px}
 @media(max-width:600px){.social-filtros-busca{grid-template-columns:1fr}.modal-perfil-card{margin:4vh 10px}}
+
+
+/* Mensagens diretas (fase 2) — variáveis do tema */
+.dm-conversa-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.dm-conversa-topo strong{color:var(--cam-gold-light);font-family:'Cinzel',serif}
+.dm-thread{border:1px solid var(--cam-border);border-radius:10px;background:var(--cam-panel);padding:10px}
