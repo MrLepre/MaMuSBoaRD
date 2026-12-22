@@ -59,7 +59,7 @@
     const conteudo=document.getElementById('nota-conteudo').value;
     const tipo=document.getElementById('nota-tipo').value;
     if(!titulo){ alert('Dê um título à nota.'); return; }
-    const comp=document.getElementById('nota-compartilhar')?.checked||false; const campanhaId=typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null; const payload={dono_id:uid,titulo,conteudo,tipo,compartilhada:comp,campanha_id:comp?campanhaId:null,atualizado_em:new Date().toISOString()};
+    const comp=document.getElementById('nota-compartilhar')?.checked||false; const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null)||localStorage.getItem('cronicas_camelot_campanha'); const payload={dono_id:uid,titulo,conteudo,tipo,compartilhada:comp,campanha_id:comp?campanhaId:null,atualizado_em:new Date().toISOString()};
     const r=id?await c.from('notas_pessoais').update(payload).eq('id',id).eq('dono_id',uid)
               :await c.from('notas_pessoais').insert(payload);
     if(r.error){ alert('Não foi possível salvar: '+r.error.message); return; }
@@ -92,7 +92,7 @@
   }
   async function publicarPost(){
     const c=sb(), uid=await me(); if(!c||!uid) return;
-    const campanhaId=typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null;
+    const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null)||localStorage.getItem('cronicas_camelot_campanha');
     const titulo=document.getElementById('post-titulo').value.trim();
     const texto=document.getElementById('post-texto').value.trim();
     if(!campanhaId){ alert('Selecione uma campanha para publicar.'); return; }
@@ -162,7 +162,7 @@
   /* ---------- Agenda + presença ---------- */
   async function carregarAgenda(){
     const c=sb(), el=document.getElementById('agenda-lista'); if(!c||!el) return;
-    const campanhaId=typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null;
+    const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null)||localStorage.getItem('cronicas_camelot_campanha');
     if(!campanhaId){ el.innerHTML='<p class="texto-vazio">Selecione uma campanha para ver a agenda.</p>'; return; }
     const uid=await me();
     const {data,error}=await c.from('sessoes_agendadas').select('id,titulo,quando').eq('campanha_id',campanhaId).gte('quando',new Date(Date.now()-864e5).toISOString()).order('quando').limit(5);
@@ -181,7 +181,7 @@
   }
   async function agendarSessao(){
     const c=sb(), uid=await me(); if(!c||!uid) return;
-    const campanhaId=typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null;
+    const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null)||localStorage.getItem('cronicas_camelot_campanha');
     const titulo=document.getElementById('agenda-titulo')?.value.trim()||'Sessão';
     const quando=document.getElementById('agenda-quando')?.value;
     if(!campanhaId) return alert('Selecione uma campanha primeiro.');
@@ -207,7 +207,7 @@
 
   async function carregarNotasCampanha(){
     const c=sb(), el=document.getElementById('notas-campanha-lista'); if(!c||!el) return;
-    const campanhaId=typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null;
+    const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null)||localStorage.getItem('cronicas_camelot_campanha');
     if(!campanhaId){ el.innerHTML='<p class="texto-vazio">Selecione uma campanha.</p>'; return; }
     const {data,error}=await c.from('notas_pessoais').select('titulo,conteudo,tipo').eq('campanha_id',campanhaId).eq('compartilhada',true).order('atualizado_em',{ascending:false}).limit(30);
     if(error||!data?.length){ el.innerHTML='<p class="texto-vazio">Nenhuma nota compartilhada ainda. Marque "Compartilhar com a campanha" ao salvar uma nota.</p>'; return; }
