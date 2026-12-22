@@ -2833,3 +2833,19 @@ body.tema-base .logo-marca-imagem .logo-layer-gold {
 .social-selos{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .social-form select{box-sizing:border-box;width:100%;font-family:'EB Garamond',serif;background:var(--cam-panel-alt);color:var(--cam-text);border:1px solid var(--cam-border);border-radius:6px;padding:8px}
 @media(max-width:600px){.social-avatar{width:64px;height:64px;flex-basis:64px}}
+
+
+/* Perfil público e filtros de busca (fase 2) — variáveis do tema */
+.social-filtros-busca{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.social-filtros-busca select{box-sizing:border-box;width:100%;background:var(--cam-panel-alt);color:var(--cam-text);border:1px solid var(--cam-border);border-radius:6px;padding:8px}
+.social-user-info{cursor:pointer}
+.modal-perfil-publico{position:fixed;inset:0;z-index:1300}
+.modal-perfil-fundo{position:absolute;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(2px)}
+.modal-perfil-card{position:relative;max-width:560px;max-height:88vh;overflow:auto;margin:6vh auto;padding:20px;background:var(--cam-panel);border:1px solid var(--cam-border);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.modal-perfil-fechar{position:absolute;top:10px;right:10px;width:34px;height:34px;border:1px solid var(--cam-border);background:transparent;color:var(--cam-text);border-radius:9px;cursor:pointer}
+.perfil-publico-nome{margin:0;color:var(--cam-gold-light);font-family:'Cinzel',serif}
+.perfil-publico-sistemas{display:grid;gap:4px;margin:10px 0}
+.perfil-publico-sistemas strong{color:var(--cam-gold-light);font-family:'Cinzel',serif;font-size:.8rem}
+.perfil-publico-acoes{margin:14px 0}
+.perfil-publico-subtitulo{color:var(--cam-gold-light);font-family:'Cinzel',serif;margin:16px 0 10px}
+@media(max-width:600px){.social-filtros-busca{grid-template-columns:1fr}.modal-perfil-card{margin:4vh 10px}}
