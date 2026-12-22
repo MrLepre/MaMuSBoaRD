@@ -2858,7 +2858,12 @@ body.tema-base .logo-marca-imagem .logo-layer-gold {
 
 /* Mesa ao vivo do Tabletop (variáveis do tema) */
 .tts-card{margin-top:16px}
+#tts-mapa-wrap{position:relative;background:var(--cam-panel);border-radius:10px}
 #tts-canvas{width:100%;height:auto;display:block;background:var(--cam-panel);border:1px solid var(--cam-border);border-radius:10px}
+#tts-btn-tela-cheia{position:absolute;right:10px;bottom:10px;min-height:44px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+#tts-mapa-wrap:fullscreen{width:100%;height:100%;background:var(--cam-bg,var(--cam-panel));display:flex;align-items:center;justify-content:center}
+#tts-mapa-wrap:fullscreen #tts-canvas{width:100%;height:100%;border:none;border-radius:0}
+#tts-mapa-wrap:fullscreen #tts-btn-tela-cheia{bottom:calc(10px + env(safe-area-inset-bottom));right:calc(10px + env(safe-area-inset-right))}
 #tts-codigo code{display:inline-block;margin:4px 0;padding:4px 8px;background:var(--cam-panel-alt);border:1px solid var(--cam-border);border-radius:6px;color:var(--cam-text);word-break:break-all}
 .tts-spawn{display:grid;gap:8px;margin-top:14px}
 .tts-spawn input{box-sizing:border-box;width:100%;background:var(--cam-panel-alt);color:var(--cam-text);border:1px solid var(--cam-border);border-radius:6px;padding:8px}

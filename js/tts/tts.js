@@ -224,6 +224,29 @@
   }
 
   global.atualizarMesaAoVivo = atualizarMesaAoVivo;
+  function ajustarCanvasTelaCheia() {
+    const wrap = document.getElementById('tts-mapa-wrap');
+    const canvas = document.getElementById('tts-canvas');
+    if (!wrap || !canvas) return;
+    if (document.fullscreenElement === wrap) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(window.innerWidth * dpr);
+      canvas.height = Math.round(window.innerHeight * dpr);
+    } else { canvas.width = 900; canvas.height = 560; }
+    if (ultimoEstado) desenhar(ultimoEstado.objetos || [], ultimoEstado.fundo || null);
+  }
+  async function telaCheiaMesaAoVivo() {
+    const wrap = document.getElementById('tts-mapa-wrap');
+    if (!wrap) return;
+    try {
+      if (document.fullscreenElement === wrap) await document.exitFullscreen();
+      else if (wrap.requestFullscreen) await wrap.requestFullscreen();
+      else if (wrap.webkitRequestFullscreen) wrap.webkitRequestFullscreen();
+      wrap.scrollIntoView({ block: 'center' });
+    } catch (e) { wrap.scrollIntoView({ block: 'center' }); }
+  }
+  document.addEventListener('fullscreenchange', ajustarCanvasTelaCheia);
+  global.telaCheiaMesaAoVivo = telaCheiaMesaAoVivo;
   global.ligarMesaAoVivo = ligarMesaAoVivo;
   global.gerarCodigoTts = gerarCodigoTts;
   global.spawnTokenTts = spawnTokenTts;
