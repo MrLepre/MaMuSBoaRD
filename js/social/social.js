@@ -352,6 +352,25 @@
       })
       .subscribe();
   }
+  async function carregarNovidadesSocial(){
+    const sb=client(), me=uid(), el=document.getElementById('social-novidades');
+    if(!sb||!me||!el) return;
+    const [mesas,procurando]=await Promise.all([
+      sb.from('campanhas').select('id,nome,mestre_id,horario_texto,vagas_jogadores,created_at')
+        .eq('publica',true).eq('procurando_jogadores',true).neq('status','encerrada')
+        .order('created_at',{ascending:false}).limit(5),
+      sb.from('perfis').select('id,username,display_name,papel,cidade,procurando_mesa,procurando_jogadores')
+        .neq('id',me).or('procurando_mesa.eq.true,procurando_jogadores.eq.true').limit(8)
+    ]);
+    const itens=[];
+    (mesas.data||[]).forEach(c=>itens.push(
+      `<div class="social-user-row"><div><strong>🎲 ${esc(c.nome)}</strong><small>Procurando jogadores · ${Number(c.vagas_jogadores)||0} vaga(s) · ${esc(c.horario_texto||'horário a combinar')}</small></div><button type="button" class="btn-secundario btn-social" onclick="abrirPerfilPublico('${c.mestre_id}')">Ver mestre</button></div>`));
+    (procurando.data||[]).forEach(p=>itens.push(
+      `<div class="social-user-row"><div class="social-user-info" onclick="abrirPerfilPublico('${p.id}')" role="button" tabindex="0"><strong>${esc(p.display_name||p.username)}</strong><small>${p.procurando_mesa?'Procurando mesa':''}${p.procurando_mesa&&p.procurando_jogadores?' · ':''}${p.procurando_jogadores?'Procurando jogadores':''}${p.cidade?' · '+esc(p.cidade):''}</small></div><span class="social-badge">${esc(PAPEL_LABEL[p.papel]||'Jogador').toUpperCase()}</span></div>`));
+    el.innerHTML=itens.length?itens.join('')
+      :'<p class="texto-vazio">Nada novo por aqui ainda. Quando alguém procurar mesa ou jogadores, aparece neste mural.</p>';
+  }
+
   async function carregarDescobertaSocial(){
     ensureSocialState();
     const sb=client(), user=await currentUser(), me=user?.id||uid(); if(!sb||!me)return;
@@ -359,7 +378,7 @@
     if(error){console.error('[Social] mesas:',error); const el=document.getElementById('social-mesas-lista');if(el)el.innerHTML='<p class="texto-vazio">Não foi possível carregar as mesas.</p>';return;}
     const ownerIds=[...new Set((data||[]).map(c=>c.mestre_id).filter(Boolean))]; const sysIds=[...new Set((data||[]).map(c=>c.sistema_id).filter(Boolean))];
     let owners=[],systems=[];
-    if(ownerIds.length){const r=await sb.from('perfis').select('id,username,display_name').in('id',ownerIds);if(!r.error)owners=r.data||[];}
+    if(ownerIds.length){const r=await sb.from('perfis').select('id,username,display_name,papel,cidade,disponibilidade,procurando_jogadores').in('id',ownerIds);if(!r.error)owners=r.data||[];}
     if(sysIds.length){const r=await sb.from('sistemas').select('id,nome').in('id',sysIds);if(!r.error)systems=r.data||[];}
     mesasCache=(data||[]).map(c=>({...c,owner:owners.find(o=>o.id===c.mestre_id),system:systems.find(x=>x.id===c.sistema_id)}));
     state.social.discovery=mesasCache; renderMesas(mesasCache);
@@ -373,7 +392,7 @@
   function renderMesas(list){
     const el=document.getElementById('social-mesas-lista'); if(!el)return;
     if(!list.length){el.innerHTML='<p class="texto-vazio">Nenhuma mesa encontrada com esses filtros.</p>';return;}
-    el.innerHTML=list.map(c=>`<article class="social-mesa"><div class="social-mesa-top"><div><span class="social-mesa-sistema">${esc(c.system?.nome||'Sistema não informado')}</span><h4>${esc(c.nome)}</h4></div><span class="social-vagas">${Number(c.vagas_jogadores)||0} vaga(s)</span></div><p>${esc(c.descricao||'Uma nova aventura está procurando jogadores.')}</p><div class="social-mesa-meta"><span>👑 ${esc(c.owner?.display_name||'Mestre')}</span><span>🕐 ${esc(c.horario_texto||'Horário a combinar')}</span></div><button type="button" class="btn-ficha-principal" onclick="solicitarEntradaMesaSocial('${c.id}')">Quero jogar</button></article>`).join('');
+    el.innerHTML=list.map(c=>`<article class="social-mesa"><div class="social-mesa-top"><div><span class="social-mesa-sistema">${esc(c.system?.nome||'Sistema não informado')}</span><h4>${esc(c.nome)}</h4></div><span class="social-vagas">${Number(c.vagas_jogadores)||0} vaga(s)</span></div><p>${esc(c.descricao||'Uma nova aventura está procurando jogadores.')}</p><div class="social-mesa-meta"><span class="social-user-info" onclick="abrirPerfilPublico('${c.mestre_id}')" role="button" tabindex="0">👑 ${esc(c.owner?.display_name||'Mestre')}${c.owner?.cidade?' · '+esc(c.owner.cidade):''}</span><span>🕐 ${esc(c.horario_texto||'Horário a combinar')}</span></div><button type="button" class="btn-ficha-principal" onclick="solicitarEntradaMesaSocial('${c.id}')">Quero jogar</button></article>`).join('');
   }
 
   async function solicitarEntradaMesaSocial(campanhaId){
@@ -434,7 +453,7 @@
     }
     try{
       assinarMensagensDiretas();
-      const results=await Promise.allSettled([ensureProfile(),loadFriends(),loadRequests(),carregarDescobertaSocial(),carregarPublicacaoAtual(),carregarConversas()]);
+      const results=await Promise.allSettled([ensureProfile(),loadFriends(),loadRequests(),carregarDescobertaSocial(),carregarNovidadesSocial(),carregarPublicacaoAtual(),carregarConversas()]);
       const failed=results.filter(r=>r.status==='rejected');
       if(failed.length){
         console.error('[Social] falhas ao carregar comunidade:',failed);
