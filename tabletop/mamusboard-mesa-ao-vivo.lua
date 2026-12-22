@@ -60,7 +60,67 @@ local function enviar()
     end)
 end
 
+-- Automacao: fila de comandos fechados vinda do MaMuSBoaRD.
+local function rpc(nome, corpo, callback)
+  WebRequest.custom(
+    SUPABASE_URL .. "/rest/v1/rpc/" .. nome, "POST", true, corpo,
+    { apikey = CHAVE_PUBLICA, Authorization = "Bearer " .. CHAVE_PUBLICA,
+      ["Content-Type"] = "application/json" },
+    callback)
+end
+
+local function concluir(id, ok, resultado)
+  rpc("tts_concluir_comando", string.format(
+    '{"p_campanha":"%s","p_codigo":"%s","p_comando":"%s","p_ok":%s,"p_resultado":"%s"}',
+    CAMPANHA_ID, CODIGO, id, ok and "true" or "false", escapar(resultado)),
+    function() end)
+end
+
+local function executar(comando)
+  local d = comando.dados or {}
+  if comando.tipo == "anunciar" then
+    broadcastToAll(tostring(d.texto or ""), {1, 0.85, 0.4})
+    concluir(comando.id, true, "anunciado")
+  elseif comando.tipo == "spawn_token" then
+    local objeto = spawnObject({
+      type = "Custom_Token",
+      position = {x = tonumber(d.x) or 0, y = 2, z = tonumber(d.z) or 0},
+      scale = {x = tonumber(d.escala) or 1, y = 1, z = tonumber(d.escala) or 1},
+      callback_function = function(spawned)
+        spawned.setName(tostring(d.nome or "Token"))
+        concluir(comando.id, true, spawned.guid)
+      end
+    })
+    if objeto and d.imagem and d.imagem ~= "" then
+      objeto.setCustomObject({image = d.imagem, thickness = 0.1, merge_distance = 15})
+    end
+  elseif comando.tipo == "mover_objeto" then
+    local objeto = getObjectFromGUID(tostring(d.guid or ""))
+    if objeto then
+      objeto.setPositionSmooth({x = tonumber(d.x) or 0, y = 2, z = tonumber(d.z) or 0})
+      concluir(comando.id, true, "movido")
+    else
+      concluir(comando.id, false, "objeto nao encontrado")
+    end
+  else
+    concluir(comando.id, false, "tipo desconhecido")
+  end
+end
+
+local function buscarComandos()
+  if CAMPANHA_ID == "COLE-O-ID-DA-CAMPANHA" then return end
+  rpc("tts_buscar_comandos", string.format(
+    '{"p_campanha":"%s","p_codigo":"%s"}', CAMPANHA_ID, CODIGO),
+    function(resposta)
+      if resposta.is_error or resposta.response_code >= 400 then return end
+      local ok, comandos = pcall(function() return JSON.decode(resposta.text) end)
+      if not ok or type(comandos) ~= "table" then return end
+      for _, comando in ipairs(comandos) do executar(comando) end
+    end)
+end
+
 function onLoad()
   print("[MaMuSBoaRD] Mesa ao vivo ligada. Enviando a cada " .. INTERVALO .. "s.")
   Wait.time(enviar, INTERVALO, -1)
+  Wait.time(buscarComandos, 5, -1)
 end
