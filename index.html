@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=tela-cheia-v2">
+  <link rel="stylesheet" href="style.css?v=vida-v1">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -52,7 +52,7 @@
         </div>
         <div id="status-usuario" style="display: none; align-items: center; gap: 10px;">
           <span class="status-usuario-texto">🟢 <strong id="user-nick-display"></strong></span><span id="badge-master-global" class="badge-master-global" style="display:none;">👑 MASTER</span>
-          <button onclick="fazerLogout()" class="btn-perigo btn-sair">Sair</button>
+          <button type="button" id="btn-notificacoes" class="btn-notificacoes" onclick="mudarAba('comunidade')" aria-label="Novidades">🔔<span id="notif-badge" class="notif-badge" style="display:none;">0</span></button>         <button onclick="fazerLogout()" class="btn-perigo btn-sair">Sair</button>
         </div>
       </div>
     </header>
@@ -101,7 +101,7 @@
           <button data-nav-group-item="campanha" onclick="mudarAba('campanhas', event)"><span>🏰</span><span>Campanhas</span></button>
           <button id="btn-aba-sessoes" data-nav-group-item="campanha" onclick="mudarAba('sessoes', event)" style="display:none;"><span>🎬</span><span>Sessões</span></button>
           <button id="btn-aba-diario" data-nav-group-item="campanha" onclick="mudarAba('diario', event)"><span>📔</span><span>Meu Diário</span></button>
-          <button data-nav-group-item="campanha" onclick="mudarAba('galeria', event)"><span>💬</span><span>Chat & Galeria</span></button>
+          <button data-nav-group-item="campanha" onclick="mudarAba('galeria', event)"><span>💬</span><span>Chat & Galeria</span></button>           <button data-nav-group-item="campanha" onclick="mudarAba('notas', event); carregarNotas()"><span>📝</span><span>Minhas Notas</span></button>
         </div>
 
         <div class="nav-grupo" data-nav-group="mestre">
@@ -127,7 +127,7 @@
       </div>
 
       <main>
-        <section id="aba-inicio" class="painel ativo painel-central">
+        <section id="aba-inicio" class="painel ativo painel-central">       <div id="vitrine" class="card-secao vitrine" style="display:none;"></div>
           <div class="central-hero">
             <div class="central-hero-texto">
               <span class="eyebrow-galeria">CENTRAL DA CAMPANHA</span>
@@ -334,7 +334,7 @@
           <div id="social-amigos" class="social-lista"><p class="texto-vazio">Você ainda não adicionou amigos.</p></div>
         </section>
 
-        <section class="card-secao comunidade-card comunidade-novidades-card">
+        <section class="card-secao comunidade-card comunidade-posts-card">           <div class="comunidade-card-titulo"><div><span class="eyebrow-galeria">HISTÓRIAS</span><h3>Posts das campanhas</h3></div></div>           <div id="posts-lista"><p class="texto-vazio">Carregando posts...</p></div>           <div class="post-form">             <input id="post-titulo" maxlength="140" placeholder="Título do post (mestre da campanha selecionada)">             <textarea id="post-texto" rows="3" maxlength="5000" placeholder="O que rolou na sessão?"></textarea>             <button type="button" class="btn-ficha-principal" onclick="publicarPost()">📣 Publicar no mural</button>           </div>         </section>          <section class="card-secao comunidade-card comunidade-novidades-card">
           <div class="comunidade-card-titulo"><div><span class="eyebrow-galeria">MURAL</span><h3>Novidades da comunidade</h3></div></div>
           <div id="social-novidades" class="social-lista"><p class="texto-vazio">Carregando novidades...</p></div>
         </section>
@@ -701,7 +701,7 @@
       </section>
     </section>
 
-    <section id="aba-rolagens" class="painel">
+    <section id="aba-notas" class="painel">       <h2>📝 Minhas Notas</h2>       <p class="texto-vazio">Seu cofre simples: NPCs, lugares, itens e ideias, sem sintaxe. Só você vê.</p>       <div class="card-secao">         <input type="hidden" id="nota-id">         <input id="nota-titulo" maxlength="120" placeholder="Título da nota" style="width:100%;margin-bottom:8px;">         <select id="nota-tipo" style="margin-bottom:8px;">           <option value="ideia">💡 Ideia</option><option value="npc">🧑 NPC</option>           <option value="lugar">📍 Lugar</option><option value="item">🎒 Item</option>           <option value="sessao">🎬 Sessão</option><option value="campanha">🏰 Campanha</option>         </select>         <textarea id="nota-conteudo" rows="6" maxlength="20000" placeholder="Escreva do seu jeito..." style="width:100%;"></textarea>         <div style="display:flex;gap:8px;margin-top:8px;">           <button type="button" class="btn-ficha-principal" onclick="salvarNota()">Salvar nota</button>           <button type="button" class="btn-secundario" onclick="limparNota()">Nova</button>         </div>       </div>       <input id="notas-busca" placeholder="Buscar nas notas..." oninput="carregarNotas()" style="width:100%;margin:10px 0;">       <div id="notas-lista"><p class="texto-vazio">Carregando...</p></div>     </section>      <section id="aba-rolagens" class="painel">
       <h2>Salão de Rolagens de Dados</h2>
       <div style="background: #202024; padding: 15px; border-radius: 6px; margin-bottom: 15px;">
         <h3>Rolagem Rápida</h3>
@@ -922,5 +922,5 @@
 <script src="js/tts/tts.js?v=tts-v3"></script>
   <script src="app.js?v=perf-v1"></script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
-</body>
+<script src="js/vida/vida.js?v=vida-v1"></script> </body>
 </html>
