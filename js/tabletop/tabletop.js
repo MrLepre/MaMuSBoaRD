@@ -896,6 +896,11 @@ function ativarArrastoToken(token) {
 
 // --- CONTROLE DE MODO IMERSIVO E ESPAÇO DO MAPA ---
 function alternarModoImersivoMapa() {
+  const abaMapa = document.getElementById('aba-mapa');
+  try {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (abaMapa?.requestFullscreen) abaMapa.requestFullscreen();
+  } catch (_) { /* segue no modo imersivo */ }
   MAMUS_STATE.tabletop.immersive = !MAMUS_STATE.tabletop.immersive;
   const topo = document.getElementById('topo-geral');
   const painelMestre = document.getElementById('painel-upload-mestre');
