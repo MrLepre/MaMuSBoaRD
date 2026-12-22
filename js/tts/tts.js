@@ -118,7 +118,30 @@
       `<code>CODIGO = "${esc(data)}"</code><br>` +
       '<small>Gerar de novo invalida o código anterior.</small>';
   }
+  async function enfileirarComandoTts(tipo, dados) {
+    const sb = cliente(), id = campanhaId();
+    if (!sb || !id) return null;
+    const { data, error } = await sb.from('tts_comandos')
+      .insert({ campanha_id: id, tipo, dados }).select('id').single();
+    if (error) throw error;
+    return data;
+  }
+
+  async function spawnTokenTts() {
+    const nome = document.getElementById('tts-token-nome')?.value.trim();
+    const imagem = document.getElementById('tts-token-imagem')?.value.trim();
+    const saida = document.getElementById('tts-comando-status');
+    if (!nome) { if (saida) saida.textContent = 'Dê um nome ao token.'; return; }
+    try {
+      await enfileirarComandoTts('spawn_token', { nome, imagem: imagem || '', x: 0, z: 0, escala: 1 });
+      if (saida) saida.textContent = `⏳ Token "${nome}" na fila — aparece no Tabletop em até 5s com a mesa ligada.`;
+    } catch (e) {
+      if (saida) saida.textContent = '❌ ' + e.message;
+    }
+  }
+
   global.atualizarMesaAoVivo = atualizarMesaAoVivo;
   global.ligarMesaAoVivo = ligarMesaAoVivo;
   global.gerarCodigoTts = gerarCodigoTts;
+  global.spawnTokenTts = spawnTokenTts;
 })(window);
