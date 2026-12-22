@@ -2864,3 +2864,40 @@ body.tema-base .logo-marca-imagem .logo-layer-gold {
 .tts-spawn input{box-sizing:border-box;width:100%;background:var(--cam-panel-alt);color:var(--cam-text);border:1px solid var(--cam-border);border-radius:6px;padding:8px}
 .tts-rolagem{display:flex;justify-content:space-between;gap:12px;padding:7px 10px;margin-bottom:6px;background:var(--cam-panel);border:1px solid var(--cam-border);border-radius:8px;color:var(--cam-text)}
 .tts-rolagem small{opacity:.75}
+
+
+/* Mapa confortável no celular: dados sem sair do mapa + tela cheia */
+.mapa-dados-barra {
+  position: sticky;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px;
+  margin-top: 10px;
+  border: 1px solid var(--cam-border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--cam-panel) 92%, transparent);
+  backdrop-filter: blur(8px);
+  scrollbar-width: none;
+}
+.mapa-dados-barra::-webkit-scrollbar { display: none; }
+.mapa-dados-titulo { font-size: 1.2rem; }
+.mapa-dados-barra .btn-dado {
+  flex: 1 0 auto;
+  min-width: 52px;
+  min-height: 48px;
+  font-size: 1rem;
+}
+#aba-mapa:fullscreen {
+  overflow-y: auto;
+  padding: 10px;
+  background: var(--cam-bg);
+}
+#aba-mapa:fullscreen #vtt-canvas { height: calc(100dvh - 190px) !important; }
+#aba-mapa:fullscreen .mapa-dados-barra { bottom: calc(10px + env(safe-area-inset-bottom)); }
+@media (max-width: 700px) {
+  #container-mapa { margin-inline: -4px; }
+}
