@@ -2855,3 +2855,8 @@ body.tema-base .logo-marca-imagem .logo-layer-gold {
 .dm-conversa-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .dm-conversa-topo strong{color:var(--cam-gold-light);font-family:'Cinzel',serif}
 .dm-thread{border:1px solid var(--cam-border);border-radius:10px;background:var(--cam-panel);padding:10px}
+
+/* Mesa ao vivo do Tabletop (variáveis do tema) */
+.tts-card{margin-top:16px}
+#tts-canvas{width:100%;height:auto;display:block;background:var(--cam-panel);border:1px solid var(--cam-border);border-radius:10px}
+#tts-codigo code{display:inline-block;margin:4px 0;padding:4px 8px;background:var(--cam-panel-alt);border:1px solid var(--cam-border);border-radius:6px;color:var(--cam-text);word-break:break-all}
