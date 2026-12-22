@@ -118,7 +118,7 @@ const MOBILE_NAV_ITEMS = [
   { aba:'comunidade', icone:'🌐', nome:'Comunidade' },
   { aba:'campanhas', icone:'🏰', nome:'Campanhas' },
   { aba:'diario', icone:'📔', nome:'Diário' },
-  { aba:'galeria', icone:'💬', nome:'Galeria' },
+  { aba:'galeria', icone:'💬', nome:'Galeria' },   { aba:'notas', icone:'📝', nome:'Notas' },
   { aba:'noctavell', icone:'🕯️', nome:'Véu' },
   { aba:'sistemas', icone:'⚙️', nome:'Sistemas' }
 ];
