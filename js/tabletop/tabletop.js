@@ -897,10 +897,15 @@ function ativarArrastoToken(token) {
 // --- CONTROLE DE MODO IMERSIVO E ESPAÇO DO MAPA ---
 function alternarModoImersivoMapa() {
   const abaMapa = document.getElementById('aba-mapa');
-  try {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else if (abaMapa?.requestFullscreen) abaMapa.requestFullscreen();
-  } catch (_) { /* segue no modo imersivo */ }
+  const alvoTelaCheia = abaMapa || document.documentElement;
+  if (document.fullscreenElement) {
+    document.exitFullscreen?.().catch?.(() => {});
+  } else if (alvoTelaCheia.requestFullscreen) {
+    Promise.resolve(alvoTelaCheia.requestFullscreen({ navigationUI: 'hide' }))
+      .catch(() => Promise.resolve(alvoTelaCheia.requestFullscreen()).catch(() => {
+        mostrarPopup('📐 Este navegador não liberou tela cheia; modo maximizado ativo.');
+      }));
+  }
   MAMUS_STATE.tabletop.immersive = !MAMUS_STATE.tabletop.immersive;
   const topo = document.getElementById('topo-geral');
   const painelMestre = document.getElementById('painel-upload-mestre');
@@ -921,7 +926,7 @@ function alternarModoImersivoMapa() {
     if (topo) topo.style.display = 'block';
     if (canvas) canvas.style.height = '55vh';
     if (btn) {
-      btn.innerText = '📐 Maximizar Mapa';
+      btn.innerText = '⛶ Tela cheia';
       btn.style.background = '#8257e5';
       btn.style.color = '#fff';
     }
