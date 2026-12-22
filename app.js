@@ -1576,7 +1576,7 @@ async function inicializarBestiarioElarion(){
   if(!bestiarioEhElarionAtivo() || !usuarioAutenticado()) return;
   if(bestiarioInicializado) return;
   try{
-    const r=await fetch(bestiarioArquivoAtivo(), {cache:'no-store'});
+    const r=await fetch(bestiarioArquivoAtivo());
     if(!r.ok) throw new Error('HTTP '+r.status);
     bestiarioElarion=await r.json();
     bestiarioInicializado=true;
