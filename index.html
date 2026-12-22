@@ -724,6 +724,19 @@
         <div id="status-galeria" class="status-galeria">Sincronizada</div>
       </div>
 
+      <div class="chat-campanha">
+        <div class="chat-cabecalho">
+          <span class="eyebrow-galeria">💬 Chat da campanha</span>
+          <button type="button" class="btn-atualizar-galeria" onclick="carregarChatCampanha(true)">↻ Atualizar</button>
+        </div>
+        <div id="chat-lista" class="chat-lista">
+          <div class="estado-galeria">Faça login e selecione uma campanha para conversar com a mesa.</div>
+        </div>
+        <div class="chat-envio">
+          <input type="text" id="chat-texto" maxlength="2000" placeholder="Mensagem para a mesa..." autocomplete="off" onkeydown="if (event.key === 'Enter') { event.preventDefault(); enviarMensagemChat(); }">
+          <button type="button" class="btn-publicar-galeria" onclick="enviarMensagemChat()">Enviar</button>
+        </div>
+      </div>
       <div id="painel-galeria-mestre" class="card-galeria-mestre" style="display:none;">
         <div class="titulo-painel-galeria">
           <div>
@@ -834,6 +847,7 @@
   <script src="js/tabletop/tabletop.js?v=marco7-tabletop-v1"></script>
   <script src="js/systems-modules/registry.js?v=marco8-modules-v1"></script>
   <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
+  <script src="js/chat/chat.js?v=fase1-chat-v1"></script>
   <script src="app.js?v=marco12-realtime-v3"></script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
 </body>
