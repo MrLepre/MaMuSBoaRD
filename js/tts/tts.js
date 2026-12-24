@@ -47,8 +47,10 @@
     // Sem fundo, vale o enquadramento antigo por todos os objetos.
     let visiveis = lista;
     let escala, px, pz, grade = null;
-    // Fog of war: zonas de nevoa e reveladores vem dentro do fundo
-    // (o Lua le as zonas "Fog" do TTS e getFogOfWarReveal()).
+    // Fog of war: zonas de nevoa e reveladores vem dentro do fundo.
+    // A nevoa pode ser a zona oficial "Fog" do TTS ou um asset de
+    // nuvem que o mestre coloca sobre o mapa (asset:true, com a
+    // imagem do objeto quando houver).
     const mestre = ehMestre();
     const nevoaBruta = (fundo && Array.isArray(fundo.nevoa)) ? fundo.nevoa : [];
     const revBrutos = (fundo && Array.isArray(fundo.reveladores)) ? fundo.reveladores : [];
@@ -69,7 +71,8 @@
       }).map(o => Object.assign({}, o, local(o)));
       nevoaT = nevoaBruta.map(n => Object.assign({}, local(n), {
         largura: Number(n.largura) || 0, altura: Number(n.altura) || 0,
-        rot: (Number(n.rot) || 0) - (Number(fundo.rot) || 0)
+        rot: (Number(n.rot) || 0) - (Number(fundo.rot) || 0),
+        asset: !!n.asset, imagem: n.imagem || ''
       }));
       revT = revBrutos.map(r => Object.assign({}, local(r), {
         alcance: Number(r.alcance) || 0
@@ -102,7 +105,7 @@
       nevoaT = nevoaBruta.map(n => ({
         lx: Number(n.x) || 0, lz: Number(n.z) || 0,
         largura: Number(n.largura) || 0, altura: Number(n.altura) || 0,
-        rot: Number(n.rot) || 0
+        rot: Number(n.rot) || 0, asset: !!n.asset, imagem: n.imagem || ''
       }));
       revT = revBrutos.map(r => ({
         lx: Number(r.x) || 0, lz: Number(r.z) || 0, alcance: Number(r.alcance) || 0
@@ -177,6 +180,14 @@
         g.rotate(-(n.rot || 0) * Math.PI / 180);
         const lw = n.largura * escala, lh = n.altura * escala;
         g.fillRect(-lw / 2, -lh / 2, lw, lh);
+        // Asset de nuvem: desenha a propria imagem do objeto por cima
+        // do escuro (que garante a cobertura mesmo com borda transparente).
+        const imgNuvem = n.asset ? imagem(n.imagem) : null;
+        if (imgNuvem) {
+          g.globalAlpha = mestre ? 0.55 : 0.95;
+          g.drawImage(imgNuvem, -lw / 2, -lh / 2, lw, lh);
+          g.globalAlpha = 1;
+        }
         g.restore();
       });
       g.globalCompositeOperation = 'destination-out';

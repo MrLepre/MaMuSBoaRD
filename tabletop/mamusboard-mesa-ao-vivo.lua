@@ -28,16 +28,86 @@ local function imagemDoObjeto(objeto)
 end
 
 local fundoGuid = nil
+local fundoInfo = nil
 local ultimoFundoUrl = nil
 
--- Fog of war: no TTS a nevoa e uma zona (type "Fog"); zona oculta e
--- type "FogOfWar". A API nao expoe o desenho da nevoa, mas expoe a zona
--- (posicao/escala/rotacao) e quem revela: getFogOfWarReveal() devolve
--- {reveal=true/false, color=..., range=...}. Com isso o site redesenha
--- a nevoa e esconde os tokens cobertos.
+local function tamanhoDoObjeto(objeto)
+  -- Visual (renderizadores) primeiro: asset de nuvem 3D pode ter
+  -- colisor bem diferente do desenho; o que cobre o mapa e o visual.
+  for _, metodo in ipairs({"getVisualBoundsNormalized", "getBoundsNormalized"}) do
+    local ok, bounds = pcall(function() return objeto[metodo](objeto) end)
+    if ok and type(bounds) == "table" and type(bounds.size) == "table" then
+      local l = tonumber(bounds.size.x) or 0
+      local e = tonumber(bounds.size.y) or 0
+      local a = tonumber(bounds.size.z) or 0
+      if l > 0 and a > 0 then return l, e, a end
+    end
+  end
+  return 0, 0, 0
+end
+
+-- Fog of war, duas fontes:
+-- 1) Oficial do TTS: zona type "Fog" (oculta: "FogOfWar"), com
+--    getFogOfWarReveal() dizendo quem revela e o alcance.
+-- 2) Asset de nevoa: objeto de nuvem que o mestre coloca sobre o mapa
+--    (NAO e o fog oficial). Regra de deteccao, nesta ordem:
+--    a) nome/descricao contendo fog/nevoa/cloud/nuvem/smoke/fumaca/
+--       mist/neblina e tamanho >= 2x2 (miniatura chamada "Mist" nao entra);
+--    b) sem nome de nevoa: objeto grande e fino com imagem
+--       (>= 6x4, espessura <= 35% do menor lado), com o centro sobre o
+--       tabuleiro detectado e que nao seja o proprio tabuleiro.
+--    Opt-out: nome/descricao com "sem nevoa", "nao nevoa", "no fog"
+--    ou "not fog" nunca vira nevoa (ex.: tile grande de cenario).
+--    O console lista cada objeto tratado como nevoa e o motivo.
 local nevoas = {}
+local nevoaGuids = {}
 local reveladores = {}
-local ultimaQtdNevoa = -1
+local ultimaAssinaturaNevoa = nil
+
+local PALAVRAS_NEVOA = {"fog", "nevoa", "névoa", "cloud", "nuvem",
+  "smoke", "fumaca", "fumaça", "mist", "neblina"}
+local PALAVRAS_SEM_NEVOA = {"sem nevoa", "sem névoa", "nao nevoa",
+  "não nevoa", "no fog", "not fog", "sem fog"}
+
+local function textoDoObjeto(objeto)
+  local nome = objeto.getName() or ""
+  local ok, desc = pcall(function() return objeto.getDescription() end)
+  if not ok or desc == nil then desc = "" end
+  return nome, desc, string.lower(nome .. " " .. desc)
+end
+
+local function contemAlguma(texto, palavras)
+  for _, p in ipairs(palavras) do
+    if string.find(texto, p, 1, true) then return true end
+  end
+  return false
+end
+
+-- Retorna o motivo ("nome"/"tamanho") se o objeto e asset de nevoa.
+local function motivoAssetNevoa(objeto)
+  if objeto.guid == fundoGuid then return nil end
+  local _, _, texto = textoDoObjeto(objeto)
+  if contemAlguma(texto, PALAVRAS_SEM_NEVOA) then return nil end
+  local l, espessura, a = tamanhoDoObjeto(objeto)
+  if contemAlguma(texto, PALAVRAS_NEVOA) then
+    if l >= 2 and a >= 2 then return "nome", l, a end
+    return nil
+  end
+  if fundoInfo == nil then return nil end
+  if imagemDoObjeto(objeto) == "" then return nil end
+  if l < 6 or a < 4 then return nil end
+  if espessura > math.max(1.5, math.min(l, a) * 0.35) then return nil end
+  local pos = objeto.getPosition()
+  local rad = (fundoInfo.rot or 0) * math.pi / 180
+  local dx, dz = pos.x - fundoInfo.x, pos.z - fundoInfo.z
+  local lx = dx * math.cos(rad) - dz * math.sin(rad)
+  local lz = dx * math.sin(rad) + dz * math.cos(rad)
+  if math.abs(lx) > fundoInfo.largura / 2
+    or math.abs(lz) > fundoInfo.altura / 2 then
+    return nil
+  end
+  return "tamanho", l, a
+end
 
 local function ehZona(objeto)
   local t = objeto.type
@@ -46,7 +116,9 @@ end
 
 local function coletarNevoa()
   nevoas = {}
+  nevoaGuids = {}
   reveladores = {}
+  local descricoes = {}
   for _, objeto in ipairs(getAllObjects()) do
     if objeto.type == "Fog" or objeto.type == "FogOfWar" then
       local pos = objeto.getPosition()
@@ -54,19 +126,45 @@ local function coletarNevoa()
       local escala = objeto.getScale()
       local l, a = math.abs(escala.x or 0), math.abs(escala.z or 0)
       if l > 0 and a > 0 then
-        table.insert(nevoas, {x = pos.x, z = pos.z, largura = l, altura = a, rot = rot.y})
+        table.insert(nevoas, {x = pos.x, z = pos.z, largura = l, altura = a,
+          rot = rot.y, asset = false, imagem = ""})
+        nevoaGuids[objeto.guid] = true
+        table.insert(descricoes, objeto.guid .. ":oficial")
+      end
+    elseif not ehZona(objeto) then
+      local motivo, l, a = motivoAssetNevoa(objeto)
+      if motivo then
+        local pos = objeto.getPosition()
+        local rot = objeto.getRotation()
+        table.insert(nevoas, {x = pos.x, z = pos.z, largura = l, altura = a,
+          rot = rot.y, asset = true, imagem = imagemDoObjeto(objeto)})
+        nevoaGuids[objeto.guid] = true
+        local nome = textoDoObjeto(objeto)
+        table.insert(descricoes, string.format(
+          '%s:asset/%s "%s" tipo=%s %.1fx%.1f',
+          objeto.guid, motivo, nome, tostring(objeto.type), l, a))
       end
     end
-    local ok, rev = pcall(function() return objeto.getFogOfWarReveal() end)
-    if ok and type(rev) == "table" and rev.reveal then
-      local pos = objeto.getPosition()
-      table.insert(reveladores, {x = pos.x, z = pos.z, alcance = tonumber(rev.range) or 5})
+    if not nevoaGuids[objeto.guid] then
+      local ok, rev = pcall(function() return objeto.getFogOfWarReveal() end)
+      if ok and type(rev) == "table" and rev.reveal then
+        local pos = objeto.getPosition()
+        table.insert(reveladores, {x = pos.x, z = pos.z, alcance = tonumber(rev.range) or 5})
+      end
     end
   end
-  if #nevoas ~= ultimaQtdNevoa then
-    print("[MaMuSBoaRD] Zonas de nevoa detectadas: " .. #nevoas ..
-      " | reveladores: " .. #reveladores)
-    ultimaQtdNevoa = #nevoas
+  local assinatura = table.concat(descricoes, ";") .. "|" .. #reveladores
+  if assinatura ~= ultimaAssinaturaNevoa then
+    print("[MaMuSBoaRD] Nevoa (fog of war): " .. #nevoas ..
+      " area(s) | reveladores: " .. #reveladores)
+    for _, d in ipairs(descricoes) do
+      print("[MaMuSBoaRD]   nevoa -> " .. d)
+    end
+    if #nevoas == 0 then
+      print("[MaMuSBoaRD]   nenhuma. Asset de nuvem nao detectado? " ..
+        "Renomeie o objeto incluindo 'nevoa' ou 'fog'.")
+    end
+    ultimaAssinaturaNevoa = assinatura
   end
 end
 
@@ -95,8 +193,9 @@ local function nevoaJson()
   local partes = {}
   for _, n in ipairs(nevoas) do
     table.insert(partes, string.format(
-      '{"x":%.3f,"z":%.3f,"largura":%.3f,"altura":%.3f,"rot":%.1f}',
-      n.x, n.z, n.largura, n.altura, n.rot or 0))
+      '{"x":%.3f,"z":%.3f,"largura":%.3f,"altura":%.3f,"rot":%.1f,"asset":%s,"imagem":"%s"}',
+      n.x, n.z, n.largura, n.altura, n.rot or 0,
+      n.asset and "true" or "false", escapar(n.imagem or "")))
   end
   local revs = {}
   for _, r in ipairs(reveladores) do
@@ -107,18 +206,11 @@ local function nevoaJson()
     '],"reveladores":[' .. table.concat(revs, ",") .. ']'
 end
 
-local function tamanhoDoObjeto(objeto)
-  local ok, bounds = pcall(function() return objeto.getBoundsNormalized() end)
-  if ok and type(bounds) == "table" and type(bounds.size) == "table" then
-    return tonumber(bounds.size.x) or 0, tonumber(bounds.size.y) or 0,
-      tonumber(bounds.size.z) or 0
-  end
-  return 0, 0, 0
-end
-
 -- O mapa costuma ser um tabuleiro/tile grande SOBRE a mesa (sem nome),
 -- nao a mesa em si. Entao o fundo e o maior objeto fino com imagem.
-local function coletarFundo()
+-- Roda ANTES da nevoa: a deteccao de asset usa a area do tabuleiro e
+-- nunca trata o proprio tabuleiro como nuvem.
+local function detectarFundo()
   local candidatos = {}
   if Tables ~= nil and Tables.getTableObject ~= nil then
     local ok, obj = pcall(function() return Tables.getTableObject() end)
@@ -130,7 +222,9 @@ local function coletarFundo()
   local melhor, melhorUrl, melhorArea, melhorL, melhorA = nil, "", 0, 0, 0
   for _, objeto in ipairs(candidatos) do
     local url = imagemDoObjeto(objeto)
-    if url ~= "" then
+    local _, _, texto = textoDoObjeto(objeto)
+    -- Nuvem nomeada nunca e o fundo, mesmo se for o maior objeto.
+    if url ~= "" and not contemAlguma(texto, PALAVRAS_NEVOA) then
       local l, espessura, a = tamanhoDoObjeto(objeto)
       local area = l * a
       -- fundo de verdade: grande e fino (tabuleiro, tile, mesa custom)
@@ -141,12 +235,12 @@ local function coletarFundo()
   end
   if melhor == nil then
     fundoGuid = nil
+    fundoInfo = nil
     if ultimoFundoUrl ~= "" then
       print("[MaMuSBoaRD] Nenhum fundo encontrado (nenhum tabuleiro grande com imagem).")
       ultimoFundoUrl = ""
     end
-    if #nevoas == 0 then return "{}" end
-    return "{" .. nevoaJson() .. "}"
+    return
   end
   fundoGuid = melhor.guid
   if ultimoFundoUrl ~= melhorUrl then
@@ -155,15 +249,26 @@ local function coletarFundo()
   end
   local pos = melhor.getPosition()
   local rot = melhor.getRotation()
+  fundoInfo = {url = melhorUrl, x = pos.x, z = pos.z,
+    largura = melhorL, altura = melhorA, rot = rot.y}
+end
+
+local function fundoJson()
+  if fundoInfo == nil then
+    if #nevoas == 0 then return "{}" end
+    return "{" .. nevoaJson() .. "}"
+  end
   return string.format(
     '{"url":"%s","x":%.3f,"z":%.3f,"largura":%.3f,"altura":%.3f,"rot":%.1f,%s}',
-    escapar(melhorUrl), pos.x, pos.z, melhorL, melhorA, rot.y, nevoaJson())
+    escapar(fundoInfo.url), fundoInfo.x, fundoInfo.z,
+    fundoInfo.largura, fundoInfo.altura, fundoInfo.rot, nevoaJson())
 end
 
 local function coletarObjetos()
   local partes = {}
   for _, objeto in ipairs(getAllObjects()) do
-    if objeto.guid ~= fundoGuid and not ehZona(objeto) then
+    if objeto.guid ~= fundoGuid and not ehZona(objeto)
+      and not nevoaGuids[objeto.guid] then
       local nome = objeto.getName()
       if nome == nil or nome == "" then
         local ok, desc = pcall(function() return objeto.getDescription() end)
@@ -197,8 +302,9 @@ local function enviar()
     print("[MaMuSBoaRD] Configure CAMPANHA_ID e CODIGO no script.")
     return
   end
+  detectarFundo()
   coletarNevoa()
-  local fundo = coletarFundo()
+  local fundo = fundoJson()
   local objetos = coletarObjetos()
   local corpo = string.format(
     '{"p_campanha":"%s","p_codigo":"%s","p_objetos":%s,"p_fundo":%s}',
