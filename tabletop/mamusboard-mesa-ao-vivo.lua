@@ -30,6 +30,83 @@ end
 local fundoGuid = nil
 local ultimoFundoUrl = nil
 
+-- Fog of war: no TTS a nevoa e uma zona (type "Fog"); zona oculta e
+-- type "FogOfWar". A API nao expoe o desenho da nevoa, mas expoe a zona
+-- (posicao/escala/rotacao) e quem revela: getFogOfWarReveal() devolve
+-- {reveal=true/false, color=..., range=...}. Com isso o site redesenha
+-- a nevoa e esconde os tokens cobertos.
+local nevoas = {}
+local reveladores = {}
+local ultimaQtdNevoa = -1
+
+local function ehZona(objeto)
+  local t = objeto.type
+  return t == "Fog" or t == "FogOfWar" or t == "Hand" or t == "Scripting"
+end
+
+local function coletarNevoa()
+  nevoas = {}
+  reveladores = {}
+  for _, objeto in ipairs(getAllObjects()) do
+    if objeto.type == "Fog" or objeto.type == "FogOfWar" then
+      local pos = objeto.getPosition()
+      local rot = objeto.getRotation()
+      local escala = objeto.getScale()
+      local l, a = math.abs(escala.x or 0), math.abs(escala.z or 0)
+      if l > 0 and a > 0 then
+        table.insert(nevoas, {x = pos.x, z = pos.z, largura = l, altura = a, rot = rot.y})
+      end
+    end
+    local ok, rev = pcall(function() return objeto.getFogOfWarReveal() end)
+    if ok and type(rev) == "table" and rev.reveal then
+      local pos = objeto.getPosition()
+      table.insert(reveladores, {x = pos.x, z = pos.z, alcance = tonumber(rev.range) or 5})
+    end
+  end
+  if #nevoas ~= ultimaQtdNevoa then
+    print("[MaMuSBoaRD] Zonas de nevoa detectadas: " .. #nevoas ..
+      " | reveladores: " .. #reveladores)
+    ultimaQtdNevoa = #nevoas
+  end
+end
+
+local function pontoNaNevoa(x, z)
+  for _, n in ipairs(nevoas) do
+    local rad = (n.rot or 0) * math.pi / 180
+    local dx, dz = x - n.x, z - n.z
+    local lx = dx * math.cos(rad) - dz * math.sin(rad)
+    local lz = dx * math.sin(rad) + dz * math.cos(rad)
+    if math.abs(lx) <= n.largura / 2 and math.abs(lz) <= n.altura / 2 then
+      return true
+    end
+  end
+  return false
+end
+
+local function pontoRevelado(x, z)
+  for _, r in ipairs(reveladores) do
+    local dx, dz = x - r.x, z - r.z
+    if dx * dx + dz * dz <= r.alcance * r.alcance then return true end
+  end
+  return false
+end
+
+local function nevoaJson()
+  local partes = {}
+  for _, n in ipairs(nevoas) do
+    table.insert(partes, string.format(
+      '{"x":%.3f,"z":%.3f,"largura":%.3f,"altura":%.3f,"rot":%.1f}',
+      n.x, n.z, n.largura, n.altura, n.rot or 0))
+  end
+  local revs = {}
+  for _, r in ipairs(reveladores) do
+    table.insert(revs, string.format('{"x":%.3f,"z":%.3f,"alcance":%.3f}',
+      r.x, r.z, r.alcance))
+  end
+  return '"nevoa":[' .. table.concat(partes, ",") ..
+    '],"reveladores":[' .. table.concat(revs, ",") .. ']'
+end
+
 local function tamanhoDoObjeto(objeto)
   local ok, bounds = pcall(function() return objeto.getBoundsNormalized() end)
   if ok and type(bounds) == "table" and type(bounds.size) == "table" then
@@ -68,7 +145,8 @@ local function coletarFundo()
       print("[MaMuSBoaRD] Nenhum fundo encontrado (nenhum tabuleiro grande com imagem).")
       ultimoFundoUrl = ""
     end
-    return "{}"
+    if #nevoas == 0 then return "{}" end
+    return "{" .. nevoaJson() .. "}"
   end
   fundoGuid = melhor.guid
   if ultimoFundoUrl ~= melhorUrl then
@@ -78,14 +156,14 @@ local function coletarFundo()
   local pos = melhor.getPosition()
   local rot = melhor.getRotation()
   return string.format(
-    '{"url":"%s","x":%.3f,"z":%.3f,"largura":%.3f,"altura":%.3f,"rot":%.1f}',
-    escapar(melhorUrl), pos.x, pos.z, melhorL, melhorA, rot.y)
+    '{"url":"%s","x":%.3f,"z":%.3f,"largura":%.3f,"altura":%.3f,"rot":%.1f,%s}',
+    escapar(melhorUrl), pos.x, pos.z, melhorL, melhorA, rot.y, nevoaJson())
 end
 
 local function coletarObjetos()
   local partes = {}
   for _, objeto in ipairs(getAllObjects()) do
-    if objeto.guid ~= fundoGuid then
+    if objeto.guid ~= fundoGuid and not ehZona(objeto) then
       local nome = objeto.getName()
       if nome == nil or nome == "" then
         local ok, desc = pcall(function() return objeto.getDescription() end)
@@ -99,10 +177,14 @@ local function coletarObjetos()
         local pos = objeto.getPosition()
         local rot = objeto.getRotation()
         local l = tamanhoDoObjeto(objeto)
+        local ignora = objeto.ignore_fog_of_war == true
+        local oculto = (not ignora) and pontoNaNevoa(pos.x, pos.z)
+          and not pontoRevelado(pos.x, pos.z)
         table.insert(partes, string.format(
-          '{"guid":"%s","nome":"%s","x":%.3f,"z":%.3f,"rot":%.1f,"imagem":"%s","largura":%.3f}',
+          '{"guid":"%s","nome":"%s","x":%.3f,"z":%.3f,"rot":%.1f,"imagem":"%s","largura":%.3f,"oculto":%s,"ignoraNevoa":%s}',
           escapar(objeto.guid), escapar(nome), pos.x, pos.z, rot.y,
-          escapar(imagem), l))
+          escapar(imagem), l, oculto and "true" or "false",
+          ignora and "true" or "false"))
         if #partes >= 300 then break end
       end
     end
@@ -115,6 +197,7 @@ local function enviar()
     print("[MaMuSBoaRD] Configure CAMPANHA_ID e CODIGO no script.")
     return
   end
+  coletarNevoa()
   local fundo = coletarFundo()
   local objetos = coletarObjetos()
   local corpo = string.format(

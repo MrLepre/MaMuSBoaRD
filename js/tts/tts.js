@@ -47,6 +47,12 @@
     // Sem fundo, vale o enquadramento antigo por todos os objetos.
     let visiveis = lista;
     let escala, px, pz, grade = null;
+    // Fog of war: zonas de nevoa e reveladores vem dentro do fundo
+    // (o Lua le as zonas "Fog" do TTS e getFogOfWarReveal()).
+    const mestre = ehMestre();
+    const nevoaBruta = (fundo && Array.isArray(fundo.nevoa)) ? fundo.nevoa : [];
+    const revBrutos = (fundo && Array.isArray(fundo.reveladores)) ? fundo.reveladores : [];
+    let nevoaT = [], revT = [];
     if (fundoOk) {
       const larg = Number(fundo.largura), alt = Number(fundo.altura);
       const cx = Number(fundo.x) || 0, cz = Number(fundo.z) || 0;
@@ -61,6 +67,13 @@
         const { lx, lz } = local(o);
         return Math.abs(lx) <= larg / 2 && Math.abs(lz) <= alt / 2;
       }).map(o => Object.assign({}, o, local(o)));
+      nevoaT = nevoaBruta.map(n => Object.assign({}, local(n), {
+        largura: Number(n.largura) || 0, altura: Number(n.altura) || 0,
+        rot: (Number(n.rot) || 0) - (Number(fundo.rot) || 0)
+      }));
+      revT = revBrutos.map(r => Object.assign({}, local(r), {
+        alcance: Number(r.alcance) || 0
+      }));
       escala = Math.min(W / larg, H / alt);
       px = lx => W / 2 + lx * escala;
       pz = lz => H / 2 + lz * escala;
@@ -86,7 +99,34 @@
       px = x => (x - minX) * escala + (W - (maxX - minX) * escala) / 2;
       pz = z => (z - minZ) * escala + (H - (maxZ - minZ) * escala) / 2;
       grade = { minX, maxX, minZ, maxZ };
+      nevoaT = nevoaBruta.map(n => ({
+        lx: Number(n.x) || 0, lz: Number(n.z) || 0,
+        largura: Number(n.largura) || 0, altura: Number(n.altura) || 0,
+        rot: Number(n.rot) || 0
+      }));
+      revT = revBrutos.map(r => ({
+        lx: Number(r.x) || 0, lz: Number(r.z) || 0, alcance: Number(r.alcance) || 0
+      }));
     }
+    // Token sob a nevoa (e fora do alcance de um revelador) some para
+    // os jogadores; o mestre continua vendo, com a nevoa translucida.
+    const sobNevoa = o => {
+      if (o.ignoraNevoa) return false;
+      if (o.oculto) return true;
+      if (!nevoaT.length) return false;
+      const x = o.lx !== undefined ? o.lx : Number(o.x);
+      const z = o.lz !== undefined ? o.lz : Number(o.z);
+      const dentro = nevoaT.some(n => {
+        const rad = (n.rot || 0) * Math.PI / 180;
+        const dx = x - n.lx, dz = z - n.lz;
+        const lx = dx * Math.cos(rad) - dz * Math.sin(rad);
+        const lz = dx * Math.sin(rad) + dz * Math.cos(rad);
+        return Math.abs(lx) <= n.largura / 2 && Math.abs(lz) <= n.altura / 2;
+      });
+      if (!dentro) return false;
+      return !revT.some(r => (x - r.lx) ** 2 + (z - r.lz) ** 2 <= r.alcance ** 2);
+    };
+    if (!mestre) visiveis = visiveis.filter(o => !sobNevoa(o));
     ctx.strokeStyle = 'rgba(255,255,255,.07)';
     ctx.lineWidth = 1;
     for (let gx = Math.ceil(grade.minX); gx <= grade.maxX; gx++) {
@@ -125,6 +165,32 @@
       ctx.fillStyle = corTexto;
       ctx.fillText(nome, x, y + raio + 17);
     });
+    if (nevoaT.length) {
+      // Camada de nevoa por cima de tudo, furada onde um revelador alcanca.
+      const camada = document.createElement('canvas');
+      camada.width = W; camada.height = H;
+      const g = camada.getContext('2d');
+      g.fillStyle = mestre ? 'rgba(12,12,22,.45)' : 'rgba(8,8,16,.94)';
+      nevoaT.forEach(n => {
+        g.save();
+        g.translate(px(n.lx), pz(n.lz));
+        g.rotate(-(n.rot || 0) * Math.PI / 180);
+        const lw = n.largura * escala, lh = n.altura * escala;
+        g.fillRect(-lw / 2, -lh / 2, lw, lh);
+        g.restore();
+      });
+      g.globalCompositeOperation = 'destination-out';
+      revT.forEach(r => {
+        const raio = r.alcance * escala;
+        if (raio <= 0) return;
+        const grad = g.createRadialGradient(px(r.lx), pz(r.lz), raio * 0.55, px(r.lx), pz(r.lz), raio);
+        grad.addColorStop(0, 'rgba(0,0,0,1)');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = grad;
+        g.beginPath(); g.arc(px(r.lx), pz(r.lz), raio, 0, Math.PI * 2); g.fill();
+      });
+      ctx.drawImage(camada, 0, 0);
+    }
     if (fundoOk) ctx.restore();
     return visiveis.length;
   }
@@ -163,7 +229,7 @@
     const segundos = Math.max(0, Math.round((Date.now() - quando.getTime()) / 1000));
     if (status) {
       status.textContent = segundos < 15
-        ? `🔴 Ao vivo · atualizado há ${segundos}s · ${noMapa} objeto(s) no mapa`
+        ? `🔴 Ao vivo · atualizado há ${segundos}s · ${noMapa} objeto(s) no mapa${data.fundo && data.fundo.nevoa && data.fundo.nevoa.length ? ' · 🌫️ fog of war' : ''}`
         : `Último envio há ${segundos}s — o Tabletop pode estar pausado ou fechado.`;
     }
   }
