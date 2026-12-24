@@ -41,48 +41,67 @@
       ctx.fillText('Nenhum objeto recebido ainda.', W / 2, H / 2);
       return;
     }
-    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-    lista.forEach(o => {
-      minX = Math.min(minX, o.x); maxX = Math.max(maxX, o.x);
-      minZ = Math.min(minZ, o.z); maxZ = Math.max(maxZ, o.z);
-    });
+    // Com tabuleiro detectado, a "camera" e exatamente o centro da mesa:
+    // o fundo preenche a tela e objeto fora dos limites do tabuleiro
+    // (bordas da mesa, Effects, Click Roller etc.) nao aparece.
+    // Sem fundo, vale o enquadramento antigo por todos os objetos.
+    let visiveis = lista;
+    let escala, px, pz, grade = null;
     if (fundoOk) {
-      minX = Math.min(minX, Number(fundo.x) - Number(fundo.largura) / 2);
-      maxX = Math.max(maxX, Number(fundo.x) + Number(fundo.largura) / 2);
-      minZ = Math.min(minZ, Number(fundo.z) - Number(fundo.altura) / 2);
-      maxZ = Math.max(maxZ, Number(fundo.z) + Number(fundo.altura) / 2);
-    }
-    if (!lista.length) { minX = Number(fundo.x) - Number(fundo.largura)/2; maxX = Number(fundo.x) + Number(fundo.largura)/2; minZ = Number(fundo.z) - Number(fundo.altura)/2; maxZ = Number(fundo.z) + Number(fundo.altura)/2; }
-    const margem = 2;
-    minX -= margem; maxX += margem; minZ -= margem; maxZ += margem;
-    const escala = Math.min(W / (maxX - minX || 1), H / (maxZ - minZ || 1));
-    const px = x => (x - minX) * escala + (W - (maxX - minX) * escala) / 2;
-    const pz = z => (z - minZ) * escala + (H - (maxZ - minZ) * escala) / 2;
-    if (fundoOk) {
+      const larg = Number(fundo.largura), alt = Number(fundo.altura);
+      const cx = Number(fundo.x) || 0, cz = Number(fundo.z) || 0;
+      const rad = (Number(fundo.rot) || 0) * Math.PI / 180;
+      const cos = Math.cos(rad), sen = Math.sin(rad);
+      // Posicao do objeto no sistema do tabuleiro (desfaz a rotacao dele).
+      const local = o => {
+        const dx = Number(o.x) - cx, dz = Number(o.z) - cz;
+        return { lx: dx * cos - dz * sen, lz: dx * sen + dz * cos };
+      };
+      visiveis = lista.filter(o => {
+        const { lx, lz } = local(o);
+        return Math.abs(lx) <= larg / 2 && Math.abs(lz) <= alt / 2;
+      }).map(o => Object.assign({}, o, local(o)));
+      escala = Math.min(W / larg, H / alt);
+      px = lx => W / 2 + lx * escala;
+      pz = lz => H / 2 + lz * escala;
+      grade = { minX: -larg / 2, maxX: larg / 2, minZ: -alt / 2, maxZ: alt / 2 };
       const imgFundo = imagem(fundo.url);
       if (imgFundo) {
-        ctx.save();
-        ctx.translate(px(Number(fundo.x)), pz(Number(fundo.z)));
-        ctx.rotate(-(Number(fundo.rot) || 0) * Math.PI / 180);
-        const lw = Number(fundo.largura) * escala, lh = Number(fundo.altura) * escala;
-        ctx.drawImage(imgFundo, -lw / 2, -lh / 2, lw, lh);
-        ctx.restore();
+        ctx.drawImage(imgFundo, px(-larg / 2), pz(-alt / 2), larg * escala, alt * escala);
       }
+      // Recorte duro na area do tabuleiro: nem placa de nome vaza pra fora.
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(px(-larg / 2), pz(-alt / 2), larg * escala, alt * escala);
+      ctx.clip();
+    } else {
+      let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+      lista.forEach(o => {
+        minX = Math.min(minX, o.x); maxX = Math.max(maxX, o.x);
+        minZ = Math.min(minZ, o.z); maxZ = Math.max(maxZ, o.z);
+      });
+      const margem = 2;
+      minX -= margem; maxX += margem; minZ -= margem; maxZ += margem;
+      escala = Math.min(W / (maxX - minX || 1), H / (maxZ - minZ || 1));
+      px = x => (x - minX) * escala + (W - (maxX - minX) * escala) / 2;
+      pz = z => (z - minZ) * escala + (H - (maxZ - minZ) * escala) / 2;
+      grade = { minX, maxX, minZ, maxZ };
     }
     ctx.strokeStyle = 'rgba(255,255,255,.07)';
     ctx.lineWidth = 1;
-    for (let gx = Math.ceil(minX); gx <= maxX; gx++) {
-      ctx.beginPath(); ctx.moveTo(px(gx), 0); ctx.lineTo(px(gx), H); ctx.stroke();
+    for (let gx = Math.ceil(grade.minX); gx <= grade.maxX; gx++) {
+      ctx.beginPath(); ctx.moveTo(px(gx), pz(grade.minZ)); ctx.lineTo(px(gx), pz(grade.maxZ)); ctx.stroke();
     }
-    for (let gz = Math.ceil(minZ); gz <= maxZ; gz++) {
-      ctx.beginPath(); ctx.moveTo(0, pz(gz)); ctx.lineTo(W, pz(gz)); ctx.stroke();
+    for (let gz = Math.ceil(grade.minZ); gz <= grade.maxZ; gz++) {
+      ctx.beginPath(); ctx.moveTo(px(grade.minX), pz(gz)); ctx.lineTo(px(grade.maxX), pz(gz)); ctx.stroke();
     }
     const estilo = getComputedStyle(document.documentElement);
     const corToken = estilo.getPropertyValue('--cam-primary').trim() || '#7a1f1f';
     const corBorda = estilo.getPropertyValue('--cam-gold').trim() || '#c5a059';
     const corTexto = estilo.getPropertyValue('--cam-text').trim() || '#f3e9d2';
-    lista.forEach(o => {
-      const x = px(Number(o.x)), y = pz(Number(o.z));
+    visiveis.forEach(o => {
+      const x = px(o.lx !== undefined ? o.lx : Number(o.x));
+      const y = pz(o.lz !== undefined ? o.lz : Number(o.z));
       const urlImg = o.imagem || imagensPorNome[normalizarNome(o.nome)] || '';
       const img = imagem(urlImg);
       const raioBase = Number(o.largura) > 0 ? (Number(o.largura) * escala) / 2 : escala * 0.7; const raio = img ? Math.max(18, Math.min(64, raioBase)) : Math.max(12, Math.min(30, escala * 0.45));
@@ -106,6 +125,8 @@
       ctx.fillStyle = corTexto;
       ctx.fillText(nome, x, y + raio + 17);
     });
+    if (fundoOk) ctx.restore();
+    return visiveis.length;
   }
   async function atualizarMesaAoVivo() {
     const sb = cliente(), id = campanhaId();
@@ -137,12 +158,12 @@
     }
     ultimoEstado = data;
     carregarRolagensTts();
-    desenhar(data.objetos || [], data.fundo || null);
+    const noMapa = desenhar(data.objetos || [], data.fundo || null);
     const quando = new Date(data.atualizado_em);
     const segundos = Math.max(0, Math.round((Date.now() - quando.getTime()) / 1000));
     if (status) {
       status.textContent = segundos < 15
-        ? `🔴 Ao vivo · atualizado há ${segundos}s · ${(data.objetos || []).length} objeto(s)`
+        ? `🔴 Ao vivo · atualizado há ${segundos}s · ${noMapa} objeto(s) no mapa`
         : `Último envio há ${segundos}s — o Tabletop pode estar pausado ou fechado.`;
     }
   }
