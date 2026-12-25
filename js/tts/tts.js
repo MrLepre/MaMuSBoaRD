@@ -9,6 +9,13 @@
   let ultimoEstado = null;
   const imagensCache = new Map();
   let imagensPorNome = {};
+  // Arrastar token pelo site (mestre): posicao otimista local ate o
+  // Tabletop confirmar pelo proximo estado; comando mover_objeto vai
+  // pela fila tts_comandos e o Lua aplica com setPositionSmooth.
+  let tokensDesenhados = [];
+  let transformacao = null; // canvas -> coordenadas do Tabletop
+  const posicoesPendentes = new Map(); // guid -> {x,z,expira}
+  let arrasto = null;
   function normalizarNome(n){return String(n||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
   function imagem(url){
     if(!url || !/^https?:\/\//i.test(url)) return null;
@@ -31,7 +38,14 @@
     const ctx = canvas.getContext('2d');
     const W = canvas.width, H = canvas.height;
     ctx.clearRect(0, 0, W, H);
-    const lista = (objetos || []).filter(o => Number.isFinite(Number(o.x)) && Number.isFinite(Number(o.z)));
+    const agora = Date.now();
+    const lista = (objetos || []).filter(o => Number.isFinite(Number(o.x)) && Number.isFinite(Number(o.z))).map(o => {
+      const pend = o.guid && posicoesPendentes.get(o.guid);
+      if (!pend) return o;
+      const chegou = Math.hypot(Number(o.x) - pend.x, Number(o.z) - pend.z) < 0.35;
+      if (chegou || agora > pend.expira) { posicoesPendentes.delete(o.guid); return o; }
+      return Object.assign({}, o, { x: pend.x, z: pend.z });
+    });
     const fundoOk = fundo && fundo.url && Number(fundo.largura) > 0 && Number(fundo.altura) > 0;
     if (!lista.length && !fundoOk) {
       const estiloVazio = getComputedStyle(document.documentElement);
@@ -81,6 +95,7 @@
       px = lx => W / 2 + lx * escala;
       pz = lz => H / 2 + lz * escala;
       grade = { minX: -larg / 2, maxX: larg / 2, minZ: -alt / 2, maxZ: alt / 2 };
+      transformacao = { tipo: 'fundo', escala, W, H, cx, cz, cos, sen };
       const imgFundo = imagem(fundo.url);
       if (imgFundo) {
         ctx.drawImage(imgFundo, px(-larg / 2), pz(-alt / 2), larg * escala, alt * escala);
@@ -102,6 +117,7 @@
       px = x => (x - minX) * escala + (W - (maxX - minX) * escala) / 2;
       pz = z => (z - minZ) * escala + (H - (maxZ - minZ) * escala) / 2;
       grade = { minX, maxX, minZ, maxZ };
+      transformacao = { tipo: 'livre', escala, W, H, minX, minZ, larguraMundo: maxX - minX, alturaMundo: maxZ - minZ };
       nevoaT = nevoaBruta.map(n => ({
         lx: Number(n.x) || 0, lz: Number(n.z) || 0,
         largura: Number(n.largura) || 0, altura: Number(n.altura) || 0,
@@ -164,12 +180,13 @@
       const limpa = imagemLimpa(o.nome);
       const img = imagem(limpa || o.imagem || '');
       const raioBase = Number(o.largura) > 0 ? (Number(o.largura) * escala) / 2 : escala * 0.7;
-      const raio = img ? Math.max(20, Math.min(64, raioBase)) : Math.max(14, Math.min(30, escala * 0.45));
+      const raio = img ? Math.max(27, Math.min(72, raioBase * 1.25)) : Math.max(18, Math.min(34, escala * 0.55));
       let nome = String(o.nome || 'Objeto').slice(0, 24);
       const chave = normalizarNome(nome);
       if (contagemNomes[chave] > 1) { vistos[chave] = (vistos[chave] || 0) + 1; nome += ' ' + vistos[chave]; }
-      return { o, x, y, img, textura: !!img && !limpa, raio, nome };
+      return { o, guid: o.guid || '', x, y, img, textura: !!img && !limpa, raio, nome };
     });
+    tokensDesenhados = tokens;
     tokens.forEach(t => {
       const { x, y, img, raio } = t;
       ctx.save();
@@ -183,10 +200,10 @@
         const lado = raio * 2;
         // Imagem limpa: retrato, recorte do topo (rosto). Textura UV:
         // recorte central bem ampliado, que e onde costuma estar o corpo.
-        const corte = Math.min(img.naturalWidth, img.naturalHeight) * (t.textura ? 0.55 : 1);
+        const corte = Math.min(img.naturalWidth, img.naturalHeight) * (t.textura ? 0.42 : 1);
         const sx = (img.naturalWidth - corte) / 2;
         const sy = t.textura ? (img.naturalHeight - corte) / 2 : 0;
-        try { ctx.filter = t.textura ? 'contrast(1.3) saturate(1.25) brightness(1.08)' : 'contrast(1.05) saturate(1.05)'; } catch (e) {}
+        try { ctx.filter = t.textura ? 'contrast(1.45) saturate(1.35) brightness(1.12)' : 'contrast(1.05) saturate(1.05)'; } catch (e) {}
         ctx.drawImage(img, sx, sy, corte, corte, x - raio, y - raio, lado, lado);
         try { ctx.filter = 'none'; } catch (e) {}
         if (t.textura) { // vinheta escura nas bordas destaca o centro
@@ -207,16 +224,31 @@
       ctx.beginPath(); ctx.arc(x, y, raio + 1.5, 0, Math.PI * 2);
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.stroke();
       ctx.beginPath(); ctx.arc(x, y, raio, 0, Math.PI * 2);
-      ctx.lineWidth = 2.5; ctx.strokeStyle = corBorda; ctx.stroke();
+      ctx.lineWidth = 3.5; ctx.strokeStyle = corBorda; ctx.stroke();
+      if (arrasto && arrasto.guid === t.guid) {
+        ctx.beginPath(); ctx.arc(x, y, raio + 6, 0, Math.PI * 2);
+        ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]);
+      }
+      // Selo com o numero no canto: "Miniatura 3" se reconhece de longe.
+      const numero = / (\d+)$/.exec(t.nome);
+      if (numero) {
+        const bx = x + raio * 0.72, by = y - raio * 0.72;
+        ctx.beginPath(); ctx.arc(bx, by, 11, 0, Math.PI * 2);
+        ctx.fillStyle = corBorda; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.stroke();
+        ctx.fillStyle = '#14100a'; ctx.font = '800 12px sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(numero[1], bx, by + 0.5); ctx.textBaseline = 'alphabetic';
+      }
     });
     // Placas de nome numa segunda passada (nenhum token cobre a placa
     // do outro) e sem sobreposicao: tenta embaixo, em cima e fileiras
     // afastadas ate achar lugar livre.
     const placas = [];
-    ctx.font = '600 12px sans-serif'; ctx.textAlign = 'center';
+    ctx.font = '700 13.5px sans-serif'; ctx.textAlign = 'center';
     tokens.forEach(t => {
       const larguraNome = ctx.measureText(t.nome).width + 14;
-      const alturaPlaca = 18;
+      const alturaPlaca = 21;
       const candidatos = [t.raio + 5, -(t.raio + alturaPlaca + 5), t.raio + 25, -(t.raio + alturaPlaca + 25), t.raio + 45, -(t.raio + alturaPlaca + 45)];
       let escolhida = null;
       for (const dy of candidatos) {
@@ -244,7 +276,7 @@
       else ctx.rect(escolhida.x, escolhida.y, larguraNome, alturaPlaca);
       ctx.fill(); ctx.strokeStyle = corBorda; ctx.lineWidth = 1; ctx.stroke();
       ctx.fillStyle = corTexto;
-      ctx.fillText(t.nome, escolhida.x + larguraNome / 2, escolhida.y + 13);
+      ctx.fillText(t.nome, escolhida.x + larguraNome / 2, escolhida.y + 15);
     });
     if (nevoaT.length) {
       // Camada de nevoa por cima de tudo, furada onde um revelador alcanca.
@@ -323,6 +355,7 @@
     }
   }
   function ligarMesaAoVivo() {
+    ligarArrasto();
     atualizarMesaAoVivo();
     if (timer) clearInterval(timer);
     timer = setInterval(atualizarMesaAoVivo, 3000);
@@ -399,6 +432,77 @@
     } catch (e) { console.warn('[TTS] rolagem não compartilhada:', e); }
   }
 
+
+  function canvasParaMundo(cx, cy) {
+    const tr = transformacao;
+    if (!tr) return null;
+    if (tr.tipo === 'fundo') {
+      const lx = (cx - tr.W / 2) / tr.escala;
+      const lz = (cy - tr.H / 2) / tr.escala;
+      return { x: tr.cx + lx * tr.cos + lz * tr.sen, z: tr.cz - lx * tr.sen + lz * tr.cos };
+    }
+    return {
+      x: tr.minX + (cx - (tr.W - tr.larguraMundo * tr.escala) / 2) / tr.escala,
+      z: tr.minZ + (cy - (tr.H - tr.alturaMundo * tr.escala) / 2) / tr.escala
+    };
+  }
+  function posicaoNoCanvas(evento) {
+    const canvas = document.getElementById('tts-canvas');
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (evento.clientX - rect.left) * canvas.width / rect.width,
+      y: (evento.clientY - rect.top) * canvas.height / rect.height
+    };
+  }
+  function redesenhar() {
+    if (ultimoEstado) desenhar(ultimoEstado.objetos || [], ultimoEstado.fundo || null);
+  }
+  function ligarArrasto() {
+    const canvas = document.getElementById('tts-canvas');
+    if (!canvas || canvas.dataset.arrastoLigado) return;
+    canvas.dataset.arrastoLigado = '1';
+    canvas.style.touchAction = 'none';
+    canvas.addEventListener('pointerdown', evento => {
+      if (!ehMestre()) return; // fila de comandos e do mestre (RLS)
+      const p = posicaoNoCanvas(evento);
+      const alvo = [...tokensDesenhados].reverse().find(t =>
+        t.guid && Math.hypot(p.x - t.x, p.y - t.y) <= Math.max(t.raio + 6, 30));
+      if (!alvo) return;
+      arrasto = { guid: alvo.guid, nome: alvo.nome, moveu: false };
+      canvas.setPointerCapture(evento.pointerId);
+      canvas.style.cursor = 'grabbing';
+      evento.preventDefault();
+    });
+    canvas.addEventListener('pointermove', evento => {
+      if (!arrasto) return;
+      const p = posicaoNoCanvas(evento);
+      const mundo = canvasParaMundo(p.x, p.y);
+      if (!mundo) return;
+      arrasto.moveu = true;
+      posicoesPendentes.set(arrasto.guid, { x: mundo.x, z: mundo.z, expira: Date.now() + 12000 });
+      redesenhar();
+    });
+    const soltar = async () => {
+      if (!arrasto) return;
+      const { guid, nome, moveu } = arrasto;
+      arrasto = null;
+      canvas.style.cursor = '';
+      redesenhar();
+      if (!moveu) return;
+      const pend = posicoesPendentes.get(guid);
+      const status = document.getElementById('tts-comando-status') || document.getElementById('tts-status');
+      try {
+        await enfileirarComandoTts('mover_objeto', { guid, x: pend.x, z: pend.z });
+        if (status) status.textContent = `⏳ Movendo "${nome}" no Tabletop…`;
+      } catch (e) {
+        posicoesPendentes.delete(guid);
+        redesenhar();
+        if (status) status.textContent = '❌ Não consegui mover: ' + e.message;
+      }
+    };
+    canvas.addEventListener('pointerup', soltar);
+    canvas.addEventListener('pointercancel', soltar);
+  }
   global.atualizarMesaAoVivo = atualizarMesaAoVivo;
   function ajustarCanvasTelaCheia() {
     const wrap = document.getElementById('tts-mapa-wrap');
