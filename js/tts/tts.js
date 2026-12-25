@@ -9,6 +9,14 @@
   let ultimoEstado = null;
   const imagensCache = new Map();
   let imagensPorNome = {};
+  // Imagem manual definida pelo mestre no site, chaveada pelo guid do
+  // objeto no Tabletop (vtt_tokens tipo 'tts_imagem'): vale nas
+  // proximas sessoes e tem prioridade sobre nome e textura.
+  let imagensPorGuid = {};
+  let tokenSelecionado = null; // {guid, nome} escolhido pelo mestre
+  let atualizando = false;
+  let ultimaBuscaImagens = 0;
+  let ultimaBuscaRolagens = 0;
   // Arrastar token pelo site (mestre): posicao otimista local ate o
   // Tabletop confirmar pelo proximo estado; comando mover_objeto vai
   // pela fila tts_comandos e o Lua aplica com setPositionSmooth.
@@ -177,7 +185,7 @@
     const tokens = visiveis.map(o => {
       const x = px(o.lx !== undefined ? o.lx : Number(o.x));
       const y = pz(o.lz !== undefined ? o.lz : Number(o.z));
-      const limpa = imagemLimpa(o.nome);
+      const limpa = (o.guid && imagensPorGuid[o.guid]) || imagemLimpa(o.nome);
       const img = imagem(limpa || o.imagem || '');
       const raioBase = Number(o.largura) > 0 ? (Number(o.largura) * escala) / 2 : escala * 0.7;
       const raio = img ? Math.max(27, Math.min(72, raioBase * 1.25)) : Math.max(18, Math.min(34, escala * 0.55));
@@ -225,6 +233,10 @@
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.stroke();
       ctx.beginPath(); ctx.arc(x, y, raio, 0, Math.PI * 2);
       ctx.lineWidth = 3.5; ctx.strokeStyle = corBorda; ctx.stroke();
+      if (tokenSelecionado && tokenSelecionado.guid === t.guid && !(arrasto && arrasto.guid === t.guid)) {
+        ctx.beginPath(); ctx.arc(x, y, raio + 6, 0, Math.PI * 2);
+        ctx.lineWidth = 2.5; ctx.strokeStyle = corTexto; ctx.stroke();
+      }
       if (arrasto && arrasto.guid === t.guid) {
         ctx.beginPath(); ctx.arc(x, y, raio + 6, 0, Math.PI * 2);
         ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]);
@@ -316,6 +328,12 @@
     return visiveis.length;
   }
   async function atualizarMesaAoVivo() {
+    if (atualizando) return; // refresh de 1s nao empilha requisicao lenta
+    atualizando = true;
+    try { await atualizarMesaAoVivoInterno(); }
+    finally { atualizando = false; }
+  }
+  async function atualizarMesaAoVivoInterno() {
     const sb = cliente(), id = campanhaId();
     const status = document.getElementById('tts-status');
     if (!sb || !id) {
@@ -328,12 +346,25 @@
       ({ data, error } = await sb.from('tts_estado')
         .select('objetos,atualizado_em').eq('campanha_id', id).maybeSingle());
     }
-    try {
-      const { data: tokens } = await sb.from('vtt_tokens')
-        .select('nome,imagem_url').eq('campanha_id', id);
-      imagensPorNome = {};
-      (tokens || []).forEach(t => { if (t.nome && t.imagem_url) imagensPorNome[normalizarNome(t.nome)] = t.imagem_url; });
-    } catch (e) { /* sem associação por nome, segue só com imagem do TTS */ }
+    // Imagens dos tokens mudam pouco: busca no maximo a cada 10s para o
+    // refresh de 1s custar so a consulta do estado da mesa.
+    if (Date.now() - ultimaBuscaImagens > 10000) {
+      ultimaBuscaImagens = Date.now();
+      try {
+        const { data: tokens } = await sb.from('vtt_tokens')
+          .select('id,nome,imagem_url,tipo').eq('campanha_id', id);
+        imagensPorNome = {};
+        imagensPorGuid = {};
+        (tokens || []).forEach(t => {
+          if (!t.imagem_url) return;
+          if (t.tipo === 'tts_imagem' && String(t.id || '').startsWith('tts-guid:')) {
+            imagensPorGuid[String(t.id).slice('tts-guid:'.length)] = t.imagem_url;
+          } else if (t.nome) {
+            imagensPorNome[normalizarNome(t.nome)] = t.imagem_url;
+          }
+        });
+      } catch (e) { /* sem associação, segue só com imagem do TTS */ }
+    }
     if (error) {
       if (status) status.textContent = 'Não foi possível carregar a mesa ao vivo.';
       return;
@@ -344,7 +375,10 @@
       return;
     }
     ultimoEstado = data;
-    carregarRolagensTts();
+    if (Date.now() - ultimaBuscaRolagens > 5000) {
+      ultimaBuscaRolagens = Date.now();
+      carregarRolagensTts();
+    }
     const noMapa = desenhar(data.objetos || [], data.fundo || null);
     const quando = new Date(data.atualizado_em);
     const segundos = Math.max(0, Math.round((Date.now() - quando.getTime()) / 1000));
@@ -358,9 +392,10 @@
     ligarArrasto();
     atualizarMesaAoVivo();
     if (timer) clearInterval(timer);
-    timer = setInterval(atualizarMesaAoVivo, 3000);
+    timer = setInterval(atualizarMesaAoVivo, 1000);
     const painelMestre = document.getElementById('tts-painel-mestre');
     if (painelMestre) painelMestre.style.display = ehMestre() ? 'block' : 'none';
+    montarPainelImagemToken();
   }
   async function gerarCodigoTts() {
     const sb = cliente(), id = campanhaId();
@@ -391,7 +426,7 @@
     if (!nome) { if (saida) saida.textContent = 'Dê um nome ao token.'; return; }
     try {
       await enfileirarComandoTts('spawn_token', { nome, imagem: imagem || '', x: 0, z: 0, escala: 1 });
-      if (saida) saida.textContent = `⏳ Token "${nome}" na fila — aparece no Tabletop em até 5s com a mesa ligada.`;
+      if (saida) saida.textContent = `⏳ Token "${nome}" na fila — aparece no Tabletop em ~1s com a mesa ligada.`;
     } catch (e) {
       if (saida) saida.textContent = '❌ ' + e.message;
     }
@@ -487,8 +522,8 @@
       const { guid, nome, moveu } = arrasto;
       arrasto = null;
       canvas.style.cursor = '';
+      if (!moveu) { selecionarTokenTts(guid, nome); redesenhar(); return; }
       redesenhar();
-      if (!moveu) return;
       const pend = posicoesPendentes.get(guid);
       const status = document.getElementById('tts-comando-status') || document.getElementById('tts-status');
       try {
@@ -503,6 +538,101 @@
     canvas.addEventListener('pointerup', soltar);
     canvas.addEventListener('pointercancel', soltar);
   }
+
+  // ---- Imagem manual do token (mestre) ----
+  // Clique num token da mesa ao vivo seleciona; o painel do mestre
+  // define a imagem por URL ou upload. Persiste em vtt_tokens com
+  // id 'tts-guid:<guid>' e tipo 'tts_imagem' (RLS: so o mestre grava,
+  // membros leem), entao vale nas proximas sessoes sem poluir o
+  // Mapa Tatico, que ignora esse tipo.
+  function selecionarTokenTts(guid, nome) {
+    tokenSelecionado = { guid, nome: String(nome || 'Token').replace(/ \d+$/, '') };
+    const rotulo = document.getElementById('tts-imagem-token-nome');
+    if (rotulo) rotulo.textContent = `Token selecionado: ${nome}`;
+    const campoUrl = document.getElementById('tts-imagem-token-url');
+    if (campoUrl) campoUrl.value = imagensPorGuid[guid] || '';
+    const status = document.getElementById('tts-imagem-token-status');
+    if (status) status.textContent = imagensPorGuid[guid]
+      ? 'Este token já tem imagem manual. Salvar troca; Remover volta à textura.'
+      : 'Defina uma imagem por URL ou upload e salve.';
+  }
+  function montarPainelImagemToken() {
+    const painel = document.getElementById('tts-painel-mestre');
+    if (!painel || document.getElementById('tts-imagem-token')) return;
+    const div = document.createElement('div');
+    div.id = 'tts-imagem-token';
+    div.className = 'tts-spawn';
+    div.innerHTML =
+      '<strong>Imagem do token:</strong>' +
+      '<p class="texto-vazio">Clique num token do mapa para selecionar, depois defina a imagem dele. Fica salva para as próximas sessões.</p>' +
+      '<p id="tts-imagem-token-nome">Nenhum token selecionado.</p>' +
+      '<input id="tts-imagem-token-url" maxlength="1000" placeholder="URL da imagem">' +
+      '<input id="tts-imagem-token-arquivo" type="file" accept="image/*">' +
+      '<button type="button" class="btn-secundario" onclick="salvarImagemTokenTts()">🖼️ Salvar imagem do token</button>' +
+      '<button type="button" class="btn-secundario" onclick="removerImagemTokenTts()">Remover imagem manual</button>' +
+      '<p id="tts-imagem-token-status"></p>';
+    painel.appendChild(div);
+  }
+  async function salvarImagemTokenTts() {
+    const sb = cliente(), id = campanhaId();
+    const status = document.getElementById('tts-imagem-token-status');
+    if (!ehMestre()) { if (status) status.textContent = '❌ Só o mestre muda a imagem dos tokens.'; return; }
+    if (!tokenSelecionado) { if (status) status.textContent = 'Clique num token do mapa primeiro.'; return; }
+    if (!sb || !id) return;
+    let url = document.getElementById('tts-imagem-token-url')?.value.trim() || '';
+    const arquivo = document.getElementById('tts-imagem-token-arquivo')?.files?.[0];
+    try {
+      if (arquivo) {
+        if (!arquivo.type.startsWith('image/')) throw new Error('O arquivo precisa ser uma imagem.');
+        if (arquivo.size > 8 * 1024 * 1024) throw new Error('Imagem de no máximo 8 MB.');
+        if (status) status.textContent = '⏳ Enviando imagem…';
+        const ext = (arquivo.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
+        const caminho = `${id}/tts-token-${tokenSelecionado.guid}-${Date.now()}.${ext}`;
+        const { error: erroUp } = await sb.storage.from('galeria')
+          .upload(caminho, arquivo, { cacheControl: '3600', contentType: arquivo.type });
+        if (erroUp) throw erroUp;
+        url = sb.storage.from('galeria').getPublicUrl(caminho).data.publicUrl;
+      }
+      if (!/^https?:\/\//i.test(url)) throw new Error('Informe uma URL de imagem válida ou escolha um arquivo.');
+      const { error } = await sb.from('vtt_tokens').upsert({
+        campanha_id: id,
+        id: 'tts-guid:' + tokenSelecionado.guid,
+        nome: tokenSelecionado.nome,
+        imagem_url: url,
+        tipo: 'tts_imagem',
+        x: -100, y: -100, tamanho: 45,
+        atualizado_em: new Date().toISOString()
+      }, { onConflict: 'campanha_id,id' });
+      if (error) throw error;
+      imagensPorGuid[tokenSelecionado.guid] = url;
+      ultimaBuscaImagens = Date.now();
+      const campoUrl = document.getElementById('tts-imagem-token-url');
+      if (campoUrl) campoUrl.value = url;
+      redesenhar();
+      if (status) status.textContent = `✅ Imagem de "${tokenSelecionado.nome}" salva — vale já e nas próximas sessões.`;
+    } catch (e) {
+      if (status) status.textContent = '❌ ' + e.message;
+    }
+  }
+  async function removerImagemTokenTts() {
+    const sb = cliente(), id = campanhaId();
+    const status = document.getElementById('tts-imagem-token-status');
+    if (!ehMestre() || !tokenSelecionado || !sb || !id) {
+      if (status) status.textContent = 'Selecione um token primeiro (só o mestre remove).';
+      return;
+    }
+    const { error } = await sb.from('vtt_tokens').delete()
+      .eq('campanha_id', id).eq('id', 'tts-guid:' + tokenSelecionado.guid);
+    if (error) { if (status) status.textContent = '❌ ' + error.message; return; }
+    delete imagensPorGuid[tokenSelecionado.guid];
+    ultimaBuscaImagens = Date.now();
+    const campoUrl = document.getElementById('tts-imagem-token-url');
+    if (campoUrl) campoUrl.value = '';
+    redesenhar();
+    if (status) status.textContent = 'Imagem manual removida — token voltou à imagem do nome/textura.';
+  }
+  global.salvarImagemTokenTts = salvarImagemTokenTts;
+  global.removerImagemTokenTts = removerImagemTokenTts;
   global.atualizarMesaAoVivo = atualizarMesaAoVivo;
   function ajustarCanvasTelaCheia() {
     const wrap = document.getElementById('tts-mapa-wrap');

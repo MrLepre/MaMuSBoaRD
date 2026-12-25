@@ -582,12 +582,18 @@ async function carregarTokensCampanha(forcar = false) {
       .order('atualizado_em', { ascending: true });
     if (error) throw error;
 
-    const idsDoBanco = new Set((data || []).map(t => String(t.id)));
+    // Registros tipo 'tts_imagem' guardam a imagem manual que o mestre
+    // definiu para um token da mesa ao vivo do Tabletop; nao sao tokens
+    // do Mapa Tatico e nao devem ser desenhados aqui.
+    const tokensDoMapa = (data || []).filter(t =>
+      t.tipo !== 'tts_imagem' && !String(t.id || '').startsWith('tts-guid:'));
+
+    const idsDoBanco = new Set(tokensDoMapa.map(t => String(t.id)));
     Array.from(camada.querySelectorAll('.vtt-token')).forEach(el => {
       if (!idsDoBanco.has(String(el.dataset.tokenId || ''))) el.remove();
     });
 
-    for (const t of (data || [])) {
+    for (const t of tokensDoMapa) {
       const souDono = String(t.owner_nick || '').trim().toLowerCase() === obterMeuNickWT().trim().toLowerCase();
       const podeMover = souDono || ehMestreDaCampanhaAtual();
       const imagemInicial = t.imagem_storage_path ? '' : (t.imagem_url || '');

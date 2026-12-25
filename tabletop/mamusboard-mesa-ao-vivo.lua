@@ -1,14 +1,16 @@
 -- MaMuSBoaRD x Tabletop Simulator — script da mesa ao vivo
 -- 1) No MaMuSBoaRD, campanha como mestre, Mapa Tatico, gere o codigo.
 -- 2) No TTS: Modding > Scripting, cole no Global, troque os valores.
--- 3) Salve e rode. A cada 3 segundos a mesa vai para o site.
+-- 3) Salve e rode. A mesa vai para o site a cada 2 segundos e os
+--    comandos do site (mover token etc.) sao buscados a cada 1 segundo.
 
 CAMPANHA_ID = "COLE-O-ID-DA-CAMPANHA"
 CODIGO = "COLE-O-CODIGO-GERADO"
 
 local SUPABASE_URL = "https://rolrbrtpqbchyxmjmvzr.supabase.co"
 local CHAVE_PUBLICA = "sb_publishable_mJmJfELKk4O1HCTzoKxDdw_EWaiv4j1"
-local INTERVALO = 3
+local INTERVALO = 2 -- publicacao do estado da mesa
+local INTERVALO_COMANDOS = 1 -- busca de comandos do site
 
 local function escapar(texto)
   return tostring(texto or "")
@@ -297,11 +299,16 @@ local function coletarObjetos()
   return "[" .. table.concat(partes, ",") .. "]"
 end
 
+local enviando = 0 -- contador: so a requisicao mais nova destrava
 local function enviar()
   if CAMPANHA_ID == "COLE-O-ID-DA-CAMPANHA" then
     print("[MaMuSBoaRD] Configure CAMPANHA_ID e CODIGO no script.")
     return
   end
+  if enviando > 0 then return end -- nao empilha nem deixa estado velho passar na frente
+  enviando = enviando + 1
+  local meuEnvio = enviando
+  Wait.time(function() if enviando == meuEnvio then enviando = 0 end end, 4) -- trava de seguranca
   detectarFundo()
   coletarNevoa()
   local fundo = fundoJson()
@@ -315,6 +322,7 @@ local function enviar()
     { apikey = CHAVE_PUBLICA, Authorization = "Bearer " .. CHAVE_PUBLICA,
       ["Content-Type"] = "application/json" },
     function(resposta)
+      if enviando == meuEnvio then enviando = 0 end
       if resposta.is_error or resposta.response_code >= 400 then
         -- Fallback: banco ainda sem a coluna/RPC de fundo; envia so objetos.
         local corpoAntigo = string.format(
@@ -364,6 +372,7 @@ local function executar(comando)
       callback_function = function(spawned)
         spawned.setName(tostring(d.nome or "Token"))
         concluir(comando.id, true, spawned.guid)
+        Wait.time(enviar, 0.7)
       end
     })
     if objeto and d.imagem and d.imagem ~= "" then
@@ -372,8 +381,11 @@ local function executar(comando)
   elseif comando.tipo == "mover_objeto" then
     local objeto = getObjectFromGUID(tostring(d.guid or ""))
     if objeto then
-      objeto.setPositionSmooth({x = tonumber(d.x) or 0, y = 2, z = tonumber(d.z) or 0})
+      local atual = objeto.getPosition()
+      objeto.setPositionSmooth({x = tonumber(d.x) or atual.x, y = atual.y + 0.5, z = tonumber(d.z) or atual.z}, false, false)
+      print("[MaMuSBoaRD] Token movido pelo site: " .. tostring(objeto.getName()))
       concluir(comando.id, true, "movido")
+      Wait.time(enviar, 0.7) -- confirma a posicao nova no site sem esperar o ciclo
     else
       concluir(comando.id, false, "objeto nao encontrado")
     end
@@ -382,11 +394,17 @@ local function executar(comando)
   end
 end
 
+local buscandoComandos = 0
 local function buscarComandos()
   if CAMPANHA_ID == "COLE-O-ID-DA-CAMPANHA" then return end
+  if buscandoComandos > 0 then return end
+  buscandoComandos = buscandoComandos + 1
+  local minhaBusca = buscandoComandos
+  Wait.time(function() if buscandoComandos == minhaBusca then buscandoComandos = 0 end end, 4)
   rpc("tts_buscar_comandos", string.format(
     '{"p_campanha":"%s","p_codigo":"%s"}', CAMPANHA_ID, CODIGO),
     function(resposta)
+      if buscandoComandos == minhaBusca then buscandoComandos = 0 end
       if resposta.is_error or resposta.response_code >= 400 then return end
       local ok, comandos = pcall(function() return JSON.decode(resposta.text) end)
       if not ok or type(comandos) ~= "table" then return end
@@ -395,9 +413,10 @@ local function buscarComandos()
 end
 
 function onLoad()
-  print("[MaMuSBoaRD] Mesa ao vivo ligada. Enviando a cada " .. INTERVALO .. "s.")
+  print("[MaMuSBoaRD] Mesa ao vivo ligada. Estado a cada " .. INTERVALO ..
+    "s, comandos do site a cada " .. INTERVALO_COMANDOS .. "s.")
   Wait.time(enviar, INTERVALO, -1)
-  Wait.time(buscarComandos, 5, -1)
+  Wait.time(buscarComandos, INTERVALO_COMANDOS, -1)
 end
 
 -- Rolagens: dado girado no Tabletop aparece no MaMuSBoaRD com o nome.
