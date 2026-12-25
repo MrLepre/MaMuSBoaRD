@@ -142,31 +142,109 @@
     const corToken = estilo.getPropertyValue('--cam-primary').trim() || '#7a1f1f';
     const corBorda = estilo.getPropertyValue('--cam-gold').trim() || '#c5a059';
     const corTexto = estilo.getPropertyValue('--cam-text').trim() || '#f3e9d2';
-    visiveis.forEach(o => {
+    // Tokens: imagem limpa do personagem (vtt_tokens.imagem_url, casada
+    // pelo nome) tem prioridade. A textura do modelo 3D do Tabletop e
+    // so fallback: ela e um mapa UV, entao entra com recorte central
+    // ampliado, contraste e vinheta pra ficar legivel.
+    const imagemLimpa = nome => {
+      const chave = normalizarNome(nome);
+      if (imagensPorNome[chave]) return imagensPorNome[chave];
+      // Nome do Tabletop pode vir com sufixo ("Ryker (1)"): casa parcial.
+      const achada = Object.keys(imagensPorNome).find(k => k && (chave.startsWith(k) || k.startsWith(chave)));
+      return achada ? imagensPorNome[achada] : '';
+    };
+    // Nome generico repetido ("Miniatura" x8) nao distingue ninguem:
+    // numera pela ordem estavel do guid.
+    const contagemNomes = {};
+    visiveis.forEach(o => { const n = normalizarNome(o.nome); contagemNomes[n] = (contagemNomes[n] || 0) + 1; });
+    const vistos = {};
+    const tokens = visiveis.map(o => {
       const x = px(o.lx !== undefined ? o.lx : Number(o.x));
       const y = pz(o.lz !== undefined ? o.lz : Number(o.z));
-      const urlImg = o.imagem || imagensPorNome[normalizarNome(o.nome)] || '';
-      const img = imagem(urlImg);
-      const raioBase = Number(o.largura) > 0 ? (Number(o.largura) * escala) / 2 : escala * 0.7; const raio = img ? Math.max(18, Math.min(64, raioBase)) : Math.max(12, Math.min(30, escala * 0.45));
+      const limpa = imagemLimpa(o.nome);
+      const img = imagem(limpa || o.imagem || '');
+      const raioBase = Number(o.largura) > 0 ? (Number(o.largura) * escala) / 2 : escala * 0.7;
+      const raio = img ? Math.max(20, Math.min(64, raioBase)) : Math.max(14, Math.min(30, escala * 0.45));
+      let nome = String(o.nome || 'Objeto').slice(0, 24);
+      const chave = normalizarNome(nome);
+      if (contagemNomes[chave] > 1) { vistos[chave] = (vistos[chave] || 0) + 1; nome += ' ' + vistos[chave]; }
+      return { o, x, y, img, textura: !!img && !limpa, raio, nome };
+    });
+    tokens.forEach(t => {
+      const { x, y, img, raio } = t;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,.65)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+      ctx.beginPath(); ctx.arc(x, y, raio, 0, Math.PI * 2);
+      ctx.fillStyle = corToken; ctx.fill();
+      ctx.restore();
       ctx.save();
       ctx.beginPath(); ctx.arc(x, y, raio, 0, Math.PI * 2); ctx.clip();
       if (img) {
-        const lado = raio * 2, corte = Math.min(img.naturalWidth, img.naturalHeight);
-        ctx.drawImage(img, (img.naturalWidth - corte) / 2, 0, corte, corte, x - raio, y - raio, lado, lado);
-      } else { ctx.fillStyle = corToken; ctx.fillRect(x - raio, y - raio, raio * 2, raio * 2); }
+        const lado = raio * 2;
+        // Imagem limpa: retrato, recorte do topo (rosto). Textura UV:
+        // recorte central bem ampliado, que e onde costuma estar o corpo.
+        const corte = Math.min(img.naturalWidth, img.naturalHeight) * (t.textura ? 0.55 : 1);
+        const sx = (img.naturalWidth - corte) / 2;
+        const sy = t.textura ? (img.naturalHeight - corte) / 2 : 0;
+        try { ctx.filter = t.textura ? 'contrast(1.3) saturate(1.25) brightness(1.08)' : 'contrast(1.05) saturate(1.05)'; } catch (e) {}
+        ctx.drawImage(img, sx, sy, corte, corte, x - raio, y - raio, lado, lado);
+        try { ctx.filter = 'none'; } catch (e) {}
+        if (t.textura) { // vinheta escura nas bordas destaca o centro
+          const grad = ctx.createRadialGradient(x, y, raio * 0.45, x, y, raio);
+          grad.addColorStop(0, 'rgba(0,0,0,0)');
+          grad.addColorStop(1, 'rgba(0,0,0,.55)');
+          ctx.fillStyle = grad; ctx.fillRect(x - raio, y - raio, lado, lado);
+        }
+      } else {
+        ctx.fillStyle = corTexto;
+        ctx.font = `700 ${Math.round(raio)}px sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(t.nome.charAt(0).toUpperCase(), x, y + 1);
+        ctx.textBaseline = 'alphabetic';
+      }
       ctx.restore();
+      // Anel duplo do tema: contorno escuro + aro dourado, separa do mapa.
+      ctx.beginPath(); ctx.arc(x, y, raio + 1.5, 0, Math.PI * 2);
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.stroke();
       ctx.beginPath(); ctx.arc(x, y, raio, 0, Math.PI * 2);
-      ctx.lineWidth = 2; ctx.strokeStyle = corBorda; ctx.stroke();
-      const nome = String(o.nome || 'Objeto').slice(0, 24);
-      ctx.font = '600 12px sans-serif'; ctx.textAlign = 'center';
-      const larguraNome = ctx.measureText(nome).width + 12;
-      ctx.fillStyle = estilo.getPropertyValue('--cam-panel').trim() || corToken;
+      ctx.lineWidth = 2.5; ctx.strokeStyle = corBorda; ctx.stroke();
+    });
+    // Placas de nome numa segunda passada (nenhum token cobre a placa
+    // do outro) e sem sobreposicao: tenta embaixo, em cima e fileiras
+    // afastadas ate achar lugar livre.
+    const placas = [];
+    ctx.font = '600 12px sans-serif'; ctx.textAlign = 'center';
+    tokens.forEach(t => {
+      const larguraNome = ctx.measureText(t.nome).width + 14;
+      const alturaPlaca = 18;
+      const candidatos = [t.raio + 5, -(t.raio + alturaPlaca + 5), t.raio + 25, -(t.raio + alturaPlaca + 25), t.raio + 45, -(t.raio + alturaPlaca + 45)];
+      let escolhida = null;
+      for (const dy of candidatos) {
+        const rx = Math.max(2, Math.min(W - larguraNome - 2, t.x - larguraNome / 2));
+        const ry = t.y + dy;
+        if (ry < 2 || ry + alturaPlaca > H - 2) continue;
+        const colide = placas.some(p => rx < p.x + p.w && rx + larguraNome > p.x && ry < p.y + p.h && ry + alturaPlaca > p.y);
+        if (!colide) { escolhida = { x: rx, y: ry, w: larguraNome, h: alturaPlaca }; break; }
+      }
+      if (!escolhida) {
+        const rx = Math.max(2, Math.min(W - larguraNome - 2, t.x - larguraNome / 2));
+        escolhida = { x: rx, y: t.y + t.raio + 5, w: larguraNome, h: alturaPlaca };
+      }
+      placas.push(escolhida);
+      // Linha-guia quando a placa precisou se afastar do token.
+      if (Math.abs(escolhida.y - (t.y + t.raio + 5)) > 1) {
+        ctx.beginPath();
+        ctx.moveTo(t.x, t.y + (escolhida.y > t.y ? t.raio : -t.raio));
+        ctx.lineTo(escolhida.x + larguraNome / 2, escolhida.y > t.y ? escolhida.y : escolhida.y + alturaPlaca);
+        ctx.lineWidth = 1; ctx.strokeStyle = corBorda; ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(10,8,18,.88)';
       ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(x - larguraNome / 2, y + raio + 4, larguraNome, 18, 9);
-      else ctx.rect(x - larguraNome / 2, y + raio + 4, larguraNome, 18);
+      if (ctx.roundRect) ctx.roundRect(escolhida.x, escolhida.y, larguraNome, alturaPlaca, 9);
+      else ctx.rect(escolhida.x, escolhida.y, larguraNome, alturaPlaca);
       ctx.fill(); ctx.strokeStyle = corBorda; ctx.lineWidth = 1; ctx.stroke();
       ctx.fillStyle = corTexto;
-      ctx.fillText(nome, x, y + raio + 17);
+      ctx.fillText(t.nome, escolhida.x + larguraNome / 2, escolhida.y + 13);
     });
     if (nevoaT.length) {
       // Camada de nevoa por cima de tudo, furada onde um revelador alcanca.
