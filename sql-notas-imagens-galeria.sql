@@ -29,7 +29,7 @@ create unique index if not exists galeria_imagens_dono_chave_uidx
 
 -- Ligação imagem <-> nota(s) que usam a imagem.
 create table if not exists public.galeria_nota_links (
-  imagem_id uuid not null references public.galeria_imagens(id) on delete cascade,
+  imagem_id integer not null references public.galeria_imagens(id) on delete cascade,
   nota_id uuid not null references public.notas_pessoais(id) on delete cascade,
   referencia text,
   criado_em timestamptz not null default now(),
@@ -56,7 +56,7 @@ grant execute on function public.nota_legivel(uuid) to anon, authenticated;
 
 -- Imagem de nota é legível se o dono é você ou alguma nota ligada
 -- é legível para você. Sem nota ligada, só o dono.
-create or replace function public.imagem_nota_legivel(p_imagem uuid)
+create or replace function public.imagem_nota_legivel(p_imagem integer)
 returns boolean
 language sql stable security definer set search_path = public
 as $$
@@ -69,8 +69,8 @@ as $$
                         and public.nota_legivel(l.nota_id)))
   );
 $$;
-revoke execute on function public.imagem_nota_legivel(uuid) from public;
-grant execute on function public.imagem_nota_legivel(uuid) to anon, authenticated;
+revoke execute on function public.imagem_nota_legivel(integer) from public;
+grant execute on function public.imagem_nota_legivel(integer) to anon, authenticated;
 
 -- Links: lê quem lê a nota ou é dono da imagem; escreve o dono da
 -- imagem ligando só às próprias notas.
