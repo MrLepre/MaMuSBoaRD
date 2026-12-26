@@ -29,6 +29,18 @@
   let transformacao = null; // canvas -> coordenadas do Tabletop
   const posicoesPendentes = new Map(); // guid -> {x,z,expira}
   let arrasto = null;
+  // Visao local da mesa: zoom/pan nao vao para o Tabletop nem para os
+  // outros jogadores. Coordenadas de ping/regua ficam no sistema local
+  // do tabuleiro, entao nao dependem de resolucao nem do zoom de cada um.
+  const visao = { zoom: 1, panX: 0, panY: 0 };
+  let ferramenta = 'token'; // token | mover | ping | regua
+  let espacoPressionado = false;
+  const ponteiros = new Map();
+  let gestoMapa = null; // pan, regua ou pinca em andamento
+  let regua = null; // {inicio:{lx,lz}, fim:{lx,lz}, fixada:boolean}
+  const pings = [];
+  let animacaoPing = null;
+  let ultimoPingEnviado = 0;
   function normalizarNome(n){return String(n||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
   function imagem(url){
     if(!url || !/^https?:\/\//i.test(url)) return null;
@@ -231,11 +243,12 @@
       revT = revBrutos.map(r => Object.assign({}, local(r), {
         alcance: Number(r.alcance) || 0
       }));
-      escala = Math.min(W / larg, H / alt);
-      px = lx => W / 2 + lx * escala;
-      pz = lz => H / 2 + lz * escala;
+      const escalaBase = Math.min(W / larg, H / alt);
+      escala = escalaBase * visao.zoom;
+      px = lx => W / 2 + visao.panX + lx * escala;
+      pz = lz => H / 2 + visao.panY + lz * escala;
       grade = { minX: -larg / 2, maxX: larg / 2, minZ: -alt / 2, maxZ: alt / 2 };
-      transformacao = { tipo: 'fundo', escala, W, H, cx, cz, cos, sen };
+      transformacao = { tipo: 'fundo', escala, escalaBase, zoom: visao.zoom, panX: visao.panX, panY: visao.panY, W, H, cx, cz, cos, sen, px, pz, grade };
       const imgFundo = imagem(fundo.url);
       if (imgFundo) {
         ctx.drawImage(imgFundo, px(-larg / 2), pz(-alt / 2), larg * escala, alt * escala);
@@ -253,11 +266,13 @@
       });
       const margem = 2;
       minX -= margem; maxX += margem; minZ -= margem; maxZ += margem;
-      escala = Math.min(W / (maxX - minX || 1), H / (maxZ - minZ || 1));
-      px = x => (x - minX) * escala + (W - (maxX - minX) * escala) / 2;
-      pz = z => (z - minZ) * escala + (H - (maxZ - minZ) * escala) / 2;
+      const escalaBase = Math.min(W / (maxX - minX || 1), H / (maxZ - minZ || 1));
+      escala = escalaBase * visao.zoom;
+      const centroX = (minX + maxX) / 2, centroZ = (minZ + maxZ) / 2;
+      px = x => W / 2 + visao.panX + (x - centroX) * escala;
+      pz = z => H / 2 + visao.panY + (z - centroZ) * escala;
       grade = { minX, maxX, minZ, maxZ };
-      transformacao = { tipo: 'livre', escala, W, H, minX, minZ, larguraMundo: maxX - minX, alturaMundo: maxZ - minZ };
+      transformacao = { tipo: 'livre', escala, escalaBase, zoom: visao.zoom, panX: visao.panX, panY: visao.panY, W, H, minX, minZ, centroX, centroZ, larguraMundo: maxX - minX, alturaMundo: maxZ - minZ, px, pz, grade };
       nevoaT = nevoaBruta.map(n => ({
         lx: Number(n.x) || 0, lz: Number(n.z) || 0,
         largura: Number(n.largura) || 0, altura: Number(n.altura) || 0,
@@ -323,9 +338,11 @@
       // A largura do modelo no Tabletop costuma incluir bracos/armas e
       // inflava o token. O desenho fica perto de uma casa da grade,
       // com teto baixo; a area de toque do arrasto continua maior.
+      const raioMinimo = Math.max(9, Math.min(15, 13 * Math.sqrt(visao.zoom)));
+      const raioMaximo = Math.max(30, Math.min(54, 30 * Math.sqrt(visao.zoom)));
       const raio = img
-        ? Math.max(13, Math.min(30, escala * 0.48, raioBase * 0.78))
-        : Math.max(12, Math.min(24, escala * 0.42, raioBase * 0.72));
+        ? Math.max(raioMinimo, Math.min(raioMaximo, escala * 0.48, raioBase * 0.78))
+        : Math.max(raioMinimo - 1, Math.min(raioMaximo * 0.8, escala * 0.42, raioBase * 0.72));
       let nome = String(o.nome || 'Objeto').slice(0, 24);
       const chave = normalizarNome(nome);
       if (contagemNomes[chave] > 1) { vistos[chave] = (vistos[chave] || 0) + 1; nome += ' ' + vistos[chave]; }
@@ -469,8 +486,105 @@
       });
       ctx.drawImage(camada, 0, 0);
     }
+    desenharRegua(ctx, px, pz);
+    desenharPings(ctx, px, pz);
     if (fundoOk) ctx.restore();
     return visiveis.length;
+  }
+
+  function corDoNick(nick) {
+    const cores = ['#f2c14e', '#57c7ff', '#ff7a90', '#7ee787', '#c792ea', '#ffb86b', '#4dd0c4', '#f78c6c'];
+    let h = 0;
+    for (const ch of String(nick || 'Jogador')) h = (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0;
+    return cores[h % cores.length];
+  }
+  function desenharPings(ctx, px, pz) {
+    const agora = Date.now();
+    for (let i = pings.length - 1; i >= 0; i--) {
+      const ping = pings[i];
+      const idade = agora - ping.criadoEm;
+      if (idade > 3200) { pings.splice(i, 1); continue; }
+      const x = px(ping.lx), y = pz(ping.lz);
+      const pulso = (idade % 900) / 900;
+      const alfa = Math.max(0, 1 - idade / 3200);
+      ctx.save();
+      ctx.globalAlpha = alfa;
+      ctx.strokeStyle = ping.cor; ctx.fillStyle = ping.cor; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(x, y, 10 + pulso * 34, 0, Math.PI * 2);
+      ctx.globalAlpha = alfa * (1 - pulso) * 0.9; ctx.stroke();
+      ctx.globalAlpha = alfa;
+      ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x, y - 18); ctx.lineTo(x, y - 8);
+      ctx.moveTo(x, y + 8); ctx.lineTo(x, y + 18);
+      ctx.moveTo(x - 18, y); ctx.lineTo(x - 8, y);
+      ctx.moveTo(x + 8, y); ctx.lineTo(x + 18, y);
+      ctx.strokeStyle = ping.cor; ctx.stroke();
+      if (ping.nick) {
+        ctx.font = '700 12px sans-serif'; ctx.textAlign = 'center';
+        const largura = ctx.measureText(ping.nick).width + 12;
+        ctx.fillStyle = 'rgba(8,8,16,.88)';
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x - largura / 2, y - 42, largura, 19, 8);
+        else ctx.rect(x - largura / 2, y - 42, largura, 19);
+        ctx.fill(); ctx.strokeStyle = ping.cor; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.fillText(ping.nick, x, y - 28.5);
+      }
+      ctx.restore();
+    }
+  }
+  function desenharRegua(ctx, px, pz) {
+    if (!regua?.inicio || !regua?.fim) return;
+    const x1 = px(regua.inicio.lx), y1 = pz(regua.inicio.lz);
+    const x2 = px(regua.fim.lx), y2 = pz(regua.fim.lz);
+    const casas = Math.hypot(regua.fim.lx - regua.inicio.lx, regua.fim.lz - regua.inicio.lz);
+    const metros = casas * 1.5;
+    const texto = `${casas.toFixed(1).replace('.', ',')} casas · ${metros.toFixed(1).replace('.', ',')} m`;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(0,0,0,.78)'; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 3; ctx.setLineDash([9, 6]);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+    [[x1, y1], [x2, y2]].forEach(([x, y]) => {
+      ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#f2c14e'; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.stroke();
+    });
+    ctx.font = '800 13px sans-serif'; ctx.textAlign = 'center';
+    const largura = ctx.measureText(texto).width + 16;
+    const mx = Math.max(largura / 2 + 4, Math.min(ctx.canvas.width - largura / 2 - 4, (x1 + x2) / 2));
+    const my = Math.max(24, Math.min(ctx.canvas.height - 8, (y1 + y2) / 2 - 14));
+    ctx.fillStyle = 'rgba(8,8,16,.92)';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(mx - largura / 2, my - 19, largura, 24, 8);
+    else ctx.rect(mx - largura / 2, my - 19, largura, 24);
+    ctx.fill(); ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 1.25; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.fillText(texto, mx, my - 2.5);
+    ctx.restore();
+  }
+  function agendarAnimacaoPing() {
+    if (animacaoPing) return;
+    const passo = () => {
+      animacaoPing = null;
+      redesenhar();
+      if (pings.length) animacaoPing = requestAnimationFrame(passo);
+    };
+    animacaoPing = requestAnimationFrame(passo);
+  }
+  function adicionarPing(dados) {
+    const lx = Number(dados?.lx), lz = Number(dados?.lz);
+    if (!Number.isFinite(lx) || !Number.isFinite(lz)) return;
+    const nick = String(dados?.nick || 'Jogador').slice(0, 24);
+    pings.push({ lx, lz, nick, cor: dados?.cor || corDoNick(nick), criadoEm: Date.now() });
+    if (pings.length > 12) pings.splice(0, pings.length - 12);
+    redesenhar();
+    agendarAnimacaoPing();
+  }
+  function receberPingMesaAoVivo(dados) {
+    if (!dados || dados.campanha_id !== campanhaId()) return;
+    adicionarPing(dados);
   }
   function abaMapaAberta() {
     const aba = document.getElementById('aba-mapa');
@@ -654,6 +768,9 @@
       imagensPorNome = {};
       imagensPorGuid = {};
       tokenSelecionado = null;
+      visao.zoom = 1; visao.panX = 0; visao.panY = 0;
+      ferramenta = 'token'; regua = null; pings.length = 0;
+      atualizarBarraFerramentas();
       posicoesPendentes.clear();
       ultimaBuscaImagens = 0;
       ultimaBuscaRolagens = 0;
@@ -750,18 +867,33 @@
   }
 
 
-  function canvasParaMundo(cx, cy) {
+  function canvasParaLocal(cx, cy) {
     const tr = transformacao;
     if (!tr) return null;
     if (tr.tipo === 'fundo') {
-      const lx = (cx - tr.W / 2) / tr.escala;
-      const lz = (cy - tr.H / 2) / tr.escala;
-      return { x: tr.cx + lx * tr.cos + lz * tr.sen, z: tr.cz - lx * tr.sen + lz * tr.cos };
+      return {
+        lx: (cx - tr.W / 2 - visao.panX) / tr.escala,
+        lz: (cy - tr.H / 2 - visao.panY) / tr.escala
+      };
     }
     return {
-      x: tr.minX + (cx - (tr.W - tr.larguraMundo * tr.escala) / 2) / tr.escala,
-      z: tr.minZ + (cy - (tr.H - tr.alturaMundo * tr.escala) / 2) / tr.escala
+      lx: tr.centroX + (cx - tr.W / 2 - visao.panX) / tr.escala,
+      lz: tr.centroZ + (cy - tr.H / 2 - visao.panY) / tr.escala
     };
+  }
+  function localParaMundo(local) {
+    const tr = transformacao;
+    if (!tr || !local) return null;
+    if (tr.tipo === 'fundo') {
+      return {
+        x: tr.cx + local.lx * tr.cos + local.lz * tr.sen,
+        z: tr.cz - local.lx * tr.sen + local.lz * tr.cos
+      };
+    }
+    return { x: local.lx, z: local.lz };
+  }
+  function canvasParaMundo(cx, cy) {
+    return localParaMundo(canvasParaLocal(cx, cy));
   }
   function posicaoNoCanvas(evento) {
     const canvas = document.getElementById('tts-canvas');
@@ -774,41 +906,255 @@
   function redesenhar() {
     if (ultimoEstado) desenhar(ultimoEstado.objetos || [], ultimoEstado.fundo || null);
   }
+  function limitarPan() {
+    const canvas = document.getElementById('tts-canvas');
+    if (!canvas) return;
+    const maxX = canvas.width * 0.72, maxY = canvas.height * 0.72;
+    visao.panX = Math.max(-maxX, Math.min(maxX, visao.panX));
+    visao.panY = Math.max(-maxY, Math.min(maxY, visao.panY));
+  }
+  function aplicarZoom(fator, centroCanvas) {
+    const canvas = document.getElementById('tts-canvas');
+    if (!canvas || !transformacao) return;
+    const centro = centroCanvas || { x: canvas.width / 2, y: canvas.height / 2 };
+    const antes = canvasParaLocal(centro.x, centro.y);
+    const novoZoom = Math.max(0.65, Math.min(4, visao.zoom * fator));
+    if (!antes || novoZoom === visao.zoom) return;
+    visao.zoom = novoZoom;
+    const escala = transformacao.escalaBase * visao.zoom;
+    if (transformacao.tipo === 'fundo') {
+      visao.panX = centro.x - canvas.width / 2 - antes.lx * escala;
+      visao.panY = centro.y - canvas.height / 2 - antes.lz * escala;
+    } else {
+      visao.panX = centro.x - canvas.width / 2 - (antes.lx - transformacao.centroX) * escala;
+      visao.panY = centro.y - canvas.height / 2 - (antes.lz - transformacao.centroZ) * escala;
+    }
+    limitarPan();
+    redesenhar();
+    atualizarBarraFerramentas();
+  }
+  function centralizarVisao() {
+    visao.zoom = 1; visao.panX = 0; visao.panY = 0;
+    redesenhar();
+    atualizarBarraFerramentas();
+  }
+  function definirFerramenta(nova) {
+    ferramenta = ferramenta === nova ? 'token' : nova;
+    if (ferramenta !== 'regua') regua = null;
+    atualizarBarraFerramentas();
+    redesenhar();
+  }
+  function atualizarBarraFerramentas() {
+    document.querySelectorAll('[data-tts-ferramenta]').forEach(botao => {
+      const ativa = botao.dataset.ttsFerramenta === ferramenta;
+      botao.classList.toggle('ativo', ativa);
+      botao.setAttribute('aria-pressed', ativa ? 'true' : 'false');
+    });
+    const rotuloZoom = document.getElementById('tts-zoom-rotulo');
+    if (rotuloZoom) rotuloZoom.textContent = `${Math.round(visao.zoom * 100)}%`;
+    const canvas = document.getElementById('tts-canvas');
+    if (canvas) {
+      canvas.style.cursor = ferramenta === 'mover' || espacoPressionado ? 'grab'
+        : ferramenta === 'ping' || ferramenta === 'regua' ? 'crosshair' : '';
+    }
+    const dica = document.getElementById('tts-ferramentas-dica');
+    if (dica) {
+      dica.textContent = ferramenta === 'ping'
+        ? 'Ping: clique/toque no mapa para marcar para toda a campanha.'
+        : ferramenta === 'regua'
+          ? 'Régua: arraste no mapa. 1 casa = 1,5 m. Segure Shift para encaixar no centro da casa; Esc limpa.'
+          : ferramenta === 'mover'
+            ? 'Mover mapa: arraste para deslocar a visão. Pinça ou roda do mouse dá zoom.'
+            : 'Zoom: roda do mouse ou pinça. Alt+clique pinga. Arraste o fundo para mover a visão.';
+    }
+  }
+  function montarBarraFerramentas() {
+    const wrap = document.getElementById('tts-mapa-wrap');
+    if (!wrap || document.getElementById('tts-ferramentas')) return;
+    const barra = document.createElement('div');
+    barra.id = 'tts-ferramentas';
+    barra.className = 'tts-ferramentas';
+    barra.setAttribute('role', 'toolbar');
+    barra.setAttribute('aria-label', 'Ferramentas do mapa ao vivo');
+    barra.innerHTML =
+      '<button type="button" data-tts-ferramenta="mover" aria-pressed="false" title="Mover mapa (H)">✋<span>Mover</span></button>' +
+      '<button type="button" data-tts-ferramenta="ping" aria-pressed="false" title="Ping para a campanha (P)">📍<span>Ping</span></button>' +
+      '<button type="button" data-tts-ferramenta="regua" aria-pressed="false" title="Régua (R)">📏<span>Régua</span></button>' +
+      '<span class="tts-ferramentas-separador" aria-hidden="true"></span>' +
+      '<button type="button" data-tts-acao="zoom-menos" aria-label="Diminuir zoom" title="Diminuir zoom">−</button>' +
+      '<span id="tts-zoom-rotulo" aria-live="polite">100%</span>' +
+      '<button type="button" data-tts-acao="zoom-mais" aria-label="Aumentar zoom" title="Aumentar zoom">+</button>' +
+      '<button type="button" data-tts-acao="centralizar" aria-label="Centralizar mapa" title="Centralizar (0)">⌂</button>';
+    wrap.appendChild(barra);
+    const dica = document.createElement('p');
+    dica.id = 'tts-ferramentas-dica';
+    dica.className = 'tts-ferramentas-dica';
+    wrap.insertAdjacentElement('afterend', dica);
+    barra.addEventListener('click', evento => {
+      const botaoFerramenta = evento.target.closest('[data-tts-ferramenta]');
+      if (botaoFerramenta) { definirFerramenta(botaoFerramenta.dataset.ttsFerramenta); return; }
+      const acao = evento.target.closest('[data-tts-acao]')?.dataset.ttsAcao;
+      if (acao === 'zoom-mais') aplicarZoom(1.25);
+      else if (acao === 'zoom-menos') aplicarZoom(0.8);
+      else if (acao === 'centralizar') centralizarVisao();
+    });
+    atualizarBarraFerramentas();
+  }
+  function enviarPing(local) {
+    const id = campanhaId();
+    if (!id || !local) return;
+    const agora = Date.now();
+    if (agora - ultimoPingEnviado < 650) return;
+    ultimoPingEnviado = agora;
+    const nick = document.getElementById('user-nick-display')?.innerText?.trim() || 'Jogador';
+    const dados = {
+      campanha_id: id, lx: local.lx, lz: local.lz,
+      nick: nick.slice(0, 24), cor: corDoNick(nick), quando: agora
+    };
+    adicionarPing(dados);
+    try { global.MAMUS_REALTIME?.send?.('tts_ping', dados); } catch (e) {}
+  }
+  function pontoRegua(local, evento) {
+    if (!local) return null;
+    if (!evento?.shiftKey) return local;
+    return { lx: Math.floor(local.lx) + 0.5, lz: Math.floor(local.lz) + 0.5 };
+  }
   function ligarArrasto() {
+    montarBarraFerramentas();
     const canvas = document.getElementById('tts-canvas');
     if (!canvas || canvas.dataset.arrastoLigado) return;
     canvas.dataset.arrastoLigado = '1';
     canvas.style.touchAction = 'none';
+    canvas.tabIndex = 0;
+    canvas.setAttribute('aria-label', 'Mesa do Tabletop ao vivo. Use as ferramentas para mover, pingar e medir; roda do mouse ou pinça dá zoom.');
+
+    canvas.addEventListener('wheel', evento => {
+      evento.preventDefault();
+      const fator = Math.exp(-evento.deltaY * 0.0015);
+      aplicarZoom(fator, posicaoNoCanvas(evento));
+    }, { passive: false });
+
+    canvas.addEventListener('keydown', evento => {
+      if (evento.key === 'Escape') {
+        regua = null; ferramenta = 'token'; atualizarBarraFerramentas(); redesenhar();
+      } else if (evento.key === ' ' && !evento.repeat) {
+        espacoPressionado = true; atualizarBarraFerramentas(); evento.preventDefault();
+      } else if (/^[hH]$/.test(evento.key)) definirFerramenta('mover');
+      else if (/^[pP]$/.test(evento.key)) definirFerramenta('ping');
+      else if (/^[rR]$/.test(evento.key)) definirFerramenta('regua');
+      else if (evento.key === '+' || evento.key === '=') aplicarZoom(1.25);
+      else if (evento.key === '-') aplicarZoom(0.8);
+      else if (evento.key === '0') centralizarVisao();
+    });
+    canvas.addEventListener('keyup', evento => {
+      if (evento.key === ' ') { espacoPressionado = false; atualizarBarraFerramentas(); }
+    });
+
     canvas.addEventListener('pointerdown', evento => {
-      if (!ehMestre()) return; // fila de comandos e do mestre (RLS)
+      canvas.focus({ preventScroll: true });
       const p = posicaoNoCanvas(evento);
-      // Toque maior que o desenho, mas em cluster vence o centro
-      // mais perto do dedo/mouse, nao simplesmente o ultimo da lista.
-      const alvo = tokensDesenhados
-        .filter(t => t.guid)
-        .map(t => ({ t, distancia: Math.hypot(p.x - t.x, p.y - t.y) }))
-        .filter(({ t, distancia }) => distancia <= Math.max(t.raio + 8, 30))
-        .sort((a, b) => a.distancia - b.distancia)[0]?.t;
-      if (!alvo) return;
-      arrasto = { guid: alvo.guid, nome: alvo.nome, moveu: false };
+      ponteiros.set(evento.pointerId, p);
       canvas.setPointerCapture(evento.pointerId);
+      if (ponteiros.size === 2) {
+        const [a, b] = [...ponteiros.values()];
+        gestoMapa = {
+          tipo: 'pinca',
+          distancia: Math.hypot(a.x - b.x, a.y - b.y),
+          centro: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+          zoom: visao.zoom, panX: visao.panX, panY: visao.panY
+        };
+        arrasto = null;
+        evento.preventDefault();
+        return;
+      }
+      const local = canvasParaLocal(p.x, p.y);
+      if (ferramenta === 'ping' || evento.altKey) {
+        enviarPing(local);
+        evento.preventDefault();
+        return;
+      }
+      if (ferramenta === 'regua') {
+        const inicio = pontoRegua(local, evento);
+        regua = { inicio, fim: inicio, fixada: false };
+        gestoMapa = { tipo: 'regua', pointerId: evento.pointerId };
+        redesenhar();
+        evento.preventDefault();
+        return;
+      }
+      const querMoverMapa = ferramenta === 'mover' || espacoPressionado || evento.button === 1;
+      if (!querMoverMapa && ehMestre()) {
+        const alvo = tokensDesenhados
+          .filter(t => t.guid)
+          .map(t => ({ t, distancia: Math.hypot(p.x - t.x, p.y - t.y) }))
+          .filter(({ t, distancia }) => distancia <= Math.max(t.raio + 8, 30))
+          .sort((a, b) => a.distancia - b.distancia)[0]?.t;
+        if (alvo) {
+          arrasto = { guid: alvo.guid, nome: alvo.nome, moveu: false };
+          canvas.style.cursor = 'grabbing';
+          evento.preventDefault();
+          return;
+        }
+      }
+      gestoMapa = { tipo: 'pan', pointerId: evento.pointerId, inicio: p, panX: visao.panX, panY: visao.panY };
       canvas.style.cursor = 'grabbing';
       evento.preventDefault();
     });
+
     canvas.addEventListener('pointermove', evento => {
-      if (!arrasto) return;
       const p = posicaoNoCanvas(evento);
+      if (ponteiros.has(evento.pointerId)) ponteiros.set(evento.pointerId, p);
+      if (gestoMapa?.tipo === 'pinca' && ponteiros.size >= 2) {
+        const [a, b] = [...ponteiros.values()];
+        const distancia = Math.hypot(a.x - b.x, a.y - b.y);
+        const centro = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        visao.zoom = gestoMapa.zoom;
+        visao.panX = gestoMapa.panX + centro.x - gestoMapa.centro.x;
+        visao.panY = gestoMapa.panY + centro.y - gestoMapa.centro.y;
+        redesenhar();
+        if (gestoMapa.distancia > 0) aplicarZoom(distancia / gestoMapa.distancia, centro);
+        evento.preventDefault();
+        return;
+      }
+      if (gestoMapa?.tipo === 'regua' && gestoMapa.pointerId === evento.pointerId) {
+        regua.fim = pontoRegua(canvasParaLocal(p.x, p.y), evento);
+        redesenhar();
+        evento.preventDefault();
+        return;
+      }
+      if (gestoMapa?.tipo === 'pan' && gestoMapa.pointerId === evento.pointerId) {
+        visao.panX = gestoMapa.panX + p.x - gestoMapa.inicio.x;
+        visao.panY = gestoMapa.panY + p.y - gestoMapa.inicio.y;
+        limitarPan();
+        redesenhar();
+        evento.preventDefault();
+        return;
+      }
+      if (!arrasto) return;
       const mundo = canvasParaMundo(p.x, p.y);
       if (!mundo) return;
       arrasto.moveu = true;
       posicoesPendentes.set(arrasto.guid, { x: mundo.x, z: mundo.z, expira: Date.now() + 12000 });
       redesenhar();
     });
-    const soltar = async () => {
+
+    const soltar = async evento => {
+      ponteiros.delete(evento.pointerId);
+      if (gestoMapa?.tipo === 'pinca') {
+        if (ponteiros.size < 2) gestoMapa = null;
+        atualizarBarraFerramentas();
+        return;
+      }
+      if (gestoMapa && gestoMapa.pointerId === evento.pointerId) {
+        if (gestoMapa.tipo === 'regua' && regua) regua.fixada = true;
+        gestoMapa = null;
+        atualizarBarraFerramentas();
+        redesenhar();
+        return;
+      }
       if (!arrasto) return;
       const { guid, nome, moveu } = arrasto;
       arrasto = null;
-      canvas.style.cursor = '';
+      atualizarBarraFerramentas();
       if (!moveu) { selecionarTokenTts(guid, nome); redesenhar(); return; }
       redesenhar();
       const pend = posicoesPendentes.get(guid);
@@ -930,7 +1276,9 @@
       canvas.width = Math.round(window.innerWidth * dpr);
       canvas.height = Math.round(window.innerHeight * dpr);
     } else { canvas.width = 900; canvas.height = 560; }
+    limitarPan();
     if (ultimoEstado) desenhar(ultimoEstado.objetos || [], ultimoEstado.fundo || null);
+    atualizarBarraFerramentas();
   }
   async function telaCheiaMesaAoVivo() {
     const wrap = document.getElementById('tts-mapa-wrap');
@@ -950,4 +1298,6 @@
   global.gerarCodigoTts = gerarCodigoTts;
   global.spawnTokenTts = spawnTokenTts;
   global.publicarRolagemTts = publicarRolagemTts;
+  global.receberPingMesaAoVivo = receberPingMesaAoVivo;
+  global.centralizarVisaoMesaAoVivo = centralizarVisao;
 })(window);

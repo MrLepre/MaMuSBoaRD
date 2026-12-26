@@ -99,6 +99,10 @@
         const data = message.payload || {};
         call('criarEfeitoPing', data.x, data.y);
       })
+      .on('broadcast', { event: 'tts_ping' }, (message) => {
+        if (!isCurrentCampaign(message)) return;
+        call('receberPingMesaAoVivo', message.payload || {});
+      })
       .on('broadcast', { event: 'economia_atualizada' }, (message) => {
         if (!isCurrentCampaign(message)) return;
         const tab = call('obterAbaAtualRealtime') || global.MAMUS_STATE?.ui?.currentTab;
