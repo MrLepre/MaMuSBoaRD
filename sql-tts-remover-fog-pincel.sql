@@ -6,6 +6,9 @@
 -- para front antigo em cache nao quebrar.
 begin;
 
+-- O retorno muda em relacao a versao viva: dropar antes de recriar.
+drop function if exists public.tts_obter_estado(uuid);
+
 create or replace function public.tts_obter_estado(p_campanha uuid)
 returns table (
   objetos jsonb,
