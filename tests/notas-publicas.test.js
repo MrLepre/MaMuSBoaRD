@@ -57,13 +57,14 @@ const sw = ler('service-worker.js'), css = ler('style.css');
 assert.ok(!index.includes('guia-luvas.js'), 'sem script do guia');
 assert.ok(!index.includes('id="aba-luvas"'), 'sem aba do guia');
 assert.ok(!fs.existsSync(path.join(raiz, 'js/guia-luvas/guia-luvas.js')), 'arquivo do guia apagado');
-assert.ok(index.includes('onclick="abrirNotasPublicasLuvas()"'), 'botão Luvas vira atalho pras notas públicas');
-assert.ok(index.includes('cofre.js?v=cofre-v3'), 'cofre-v3');
+assert.ok(!index.includes('btn-aba-luvas') && !index.includes('abrirNotasPublicasLuvas()'), 'sem botão Luvas & Dragões no menu (Marcelo mandou tirar)');
+assert.ok(!app.includes("aba:'luvas'"), 'sem Luvas no menu mobile');
+assert.ok(index.includes('cofre.js?v=cofre-v4'), 'cofre-v4');
 assert.ok(app.includes("nomeAba === 'luvas'") && app.includes('abrirNotasPublicasLuvas'),
   "mudarAba('luvas') antigo cai nas notas públicas");
 assert.ok(!app.includes('MAMUS_GUIA_LUVAS'), 'app sem guia');
 assert.ok(!sw.includes('guia-luvas'), 'service worker sem guia');
-assert.ok(sw.includes('mamus-cache-v45'), 'cache renovado');
+assert.ok(sw.includes('mamus-cache-v46'), 'cache renovado');
 
 // Cofre: filtros, 3 níveis, pública sem login, player não edita pública
 for (const trecho of ['data-cofre-nivel="todas"', 'data-cofre-nivel="publicas"', 'data-cofre-nivel="minhas"',
@@ -82,4 +83,10 @@ assert.ok(index.includes('btn-aba-bestiario'), 'bestiário preservado');
 assert.ok(index.includes('btn-aba-guias'), 'guia da campanha preservado');
 assert.ok(!/fog-pincel/.test(cofre), 'sem fog pincel de volta');
 
+// Todas = todas mesmo: minhas primeiro, sem teto, contagem nos botões
+assert.ok(cofre.includes('buscarTudo') && cofre.includes('.range(de,de+passo-1)'), 'carrega todas paginando, sem limite escondendo nota');
+assert.ok(!cofre.includes('.limit(300)'), 'sem teto de 300 nas notas');
+assert.ok(cofre.includes('grupoDe') && cofre.includes('Minhas notas'), 'em Todas as minhas vêm primeiro com cabeçalho');
+assert.ok(cofre.includes('atualizarContagens'), 'contagem nos botões Todas/Públicas/Minhas');
+assert.ok(cofre.includes("if(nivel==='todas')"), 'Todas limpa busca/assunto');
 console.log('OK notas-publicas: 26 notas no seed, RLS 3 níveis, guia removido, #luvas redireciona, regressões');

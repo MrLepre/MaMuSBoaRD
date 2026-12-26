@@ -2987,6 +2987,7 @@ body.tema-base .logo-marca-imagem .logo-layer-gold {
 .cofre-busca-grande{width:100%;min-height:52px;font-size:1.05rem;border-radius:12px;padding:10px 14px;box-sizing:border-box}
 .cofre-assuntos-rotulo{color:var(--cam-gold-light);align-self:center}
 .cofre-lista{display:grid;gap:8px;margin:12px 0}
+.cofre-grupo-titulo{margin:14px 0 2px;font-size:1rem;color:var(--cam-gold-light)}
 .cofre-item{border:1px solid var(--cam-border);background:var(--cam-panel);border-radius:12px;padding:14px;min-height:56px}
 .cofre-item strong{font-size:1.05rem}
 .cofre-item small{display:block;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

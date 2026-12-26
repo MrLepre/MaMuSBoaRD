@@ -204,13 +204,24 @@
     if(!c){ lista.innerHTML='<p class="texto-vazio">Sem conexão com o banco.</p>'; return; }
     const {data:u}=await c.auth.getUser(); uid=u?.user?.id||null;
     const campanhaId=uid?((typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null)||localStorage.getItem('cronicas_camelot_campanha')):null;
+    // Busca TODAS as notas (paginando), sem teto que esconda nota antiga:
+    // públicas + todas as minhas (qualquer campanha/privada) + compartilhadas da campanha ativa.
+    const buscarTudo=async(montar)=>{
+      const todas=[]; const passo=500;
+      for(let de=0;;de+=passo){
+        const r=await montar().range(de,de+passo-1);
+        if(r.error) return {data:todas,error:r.error};
+        todas.push(...(r.data||[]));
+        if(!r.data||r.data.length<passo) return {data:todas,error:null};
+      }
+    };
     const [publicas, minhas, comp] = await Promise.all([
-      c.from('notas_pessoais').select('*').eq('publica',true).order('titulo',{ascending:true}).limit(300),
+      buscarTudo(()=>c.from('notas_pessoais').select('*').eq('publica',true).order('titulo',{ascending:true}).order('id',{ascending:true})),
       uid
-        ? c.from('notas_pessoais').select('*').eq('dono_id',uid).order('atualizado_em',{ascending:false}).limit(300)
+        ? buscarTudo(()=>c.from('notas_pessoais').select('*').eq('dono_id',uid).order('atualizado_em',{ascending:false}).order('id',{ascending:true}))
         : Promise.resolve({data:[]}),
       uid&&campanhaId
-        ? c.from('notas_pessoais').select('*').eq('campanha_id',campanhaId).eq('compartilhada',true).neq('dono_id',uid).order('atualizado_em',{ascending:false}).limit(200)
+        ? buscarTudo(()=>c.from('notas_pessoais').select('*').eq('campanha_id',campanhaId).eq('compartilhada',true).neq('dono_id',uid).order('atualizado_em',{ascending:false}).order('id',{ascending:true}))
         : Promise.resolve({data:[]})
     ]);
     if(publicas.error&&(minhas.error||!uid)){ lista.innerHTML='<p class="texto-vazio">Não foi possível carregar as notas.</p>'; return; }
@@ -225,8 +236,22 @@
 
   function filtrarNivel(nivel){
     filtroNivel=nivel;
+    filtroAssunto='';
+    if(nivel==='todas'){ const b=document.getElementById('cofre-busca'); if(b) b.value=''; }
     document.querySelectorAll('[data-cofre-nivel]').forEach(b=>b.classList.toggle('ativo',b.dataset.cofreNivel===nivel));
-    renderLista();
+    renderAssuntos(); renderLista();
+  }
+  function atualizarContagens(){
+    const q={
+      todas:notas.length,
+      publicas:notas.filter(n=>n.publica).length,
+      minhas:uid?notas.filter(n=>n.dono_id===uid).length:0
+    };
+    const rotulo={todas:'Todas',publicas:'🌍 Públicas',minhas:'🔒 Minhas'};
+    document.querySelectorAll('[data-cofre-nivel]').forEach(b=>{
+      const n=b.dataset.cofreNivel;
+      if(rotulo[n]) b.textContent=`${rotulo[n]} (${q[n]})`;
+    });
   }
   function filtrarAssunto(a){
     filtroAssunto=(filtroAssunto===a)?'':a;
@@ -264,9 +289,13 @@
       const b=busca.replace(/^#/,'');
       return norm(n.titulo).includes(b)||norm(n.conteudo).includes(b)||extrairTags(n.conteudo).some(t=>t.includes(b));
     });
+    atualizarContagens();
     const ordemCat=n=>{ const i=CAT_ORDEM.indexOf(n.categoria||''); return i<0?99:i; };
+    // Em Todas, as MINHAS vêm primeiro (as públicas não enterram as suas):
+    // minhas não-públicas, depois compartilhadas da campanha, depois públicas.
+    const grupoDe=n=>n.publica?2:(n.dono_id===uid?0:1);
     lista.sort((a,b)=>(fixadas.has(b.id)-fixadas.has(a.id))
-      ||((b.publica?1:0)-(a.publica?1:0))
+      ||(grupoDe(a)-grupoDe(b))
       ||(ordemCat(a)-ordemCat(b))
       ||(a.publica&&b.publica?String(a.titulo).localeCompare(String(b.titulo),'pt-BR')
         :String(b.atualizado_em).localeCompare(String(a.atualizado_em))));
@@ -274,11 +303,19 @@
       el.innerHTML='<p class="texto-vazio">Nada com esse nome. Apague a busca ou crie uma nota nova.</p>';
       return;
     }
-    el.innerHTML=lista.map(n=>`
+    const cabecalho={0:'🔒 Minhas notas',1:'👥 Compartilhadas da campanha',2:'🌍 Públicas — todo mundo lê'};
+    let grupoAtual=-1;
+    el.innerHTML=lista.map(n=>{
+      const g=grupoDe(n);
+      const cab=(filtroNivel==='todas'&&!busca&&g!==grupoAtual)
+        ?`<h3 class="cofre-grupo-titulo">${cabecalho[g]} (${lista.filter(x=>grupoDe(x)===g).length})</h3>`:'';
+      grupoAtual=g;
+      return cab+`
       <button type="button" class="cofre-item" data-cofre-abrir="${esc(n.id)}">
         <strong>${fixadas.has(n.id)?'📌 ':''}${esc(n.titulo)}</strong>
         <small>${n.publica?'🌍 Pública'+(n.categoria?' · '+esc(n.categoria):'')+' · ':n.dono_id!==uid?'👥 Campanha · ':n.compartilhada?'👥 Campanha · ':'🔒 Só eu · '}${esc(previa(n)||'Sem texto ainda')}</small>
-      </button>`).join('');
+      </button>`;
+    }).join('');
   }
 
   function renderEditor(){

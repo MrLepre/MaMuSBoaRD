@@ -110,7 +110,6 @@ const CENTRAL_DASHBOARDS = {
 const MOBILE_NAV_ITEMS = [
   { aba:'grupo', icone:'👥', nome:'Grupo' },
   { aba:'sessoes', icone:'🎬', nome:'Sessões' },
-  { aba:'luvas', icone:'🧤', nome:'Luvas & Dragões' },
   { aba:'bestiario', icone:'📖', nome:'Bestiário' },
   { aba:'guias', icone:'📚', nome:'Guias' },
   { aba:'economia', icone:'💰', nome:'Economia' },
