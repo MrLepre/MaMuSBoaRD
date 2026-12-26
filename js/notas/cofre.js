@@ -1,6 +1,9 @@
 /* MaMuSBoaRD — Cofre de notas simples: ligar notas, assuntos e mapa.
-   Usa a tabela notas_pessoais existente (dono vê as suas; compartilhada
-   aparece para a campanha ativa). Sem HTML cru: tudo é escapado antes. */
+   Tabela notas_pessoais com 3 níveis claros:
+   🔒 Só eu (dono) · 👥 Campanha (membros leem) · 🌍 Pública (todo
+   mundo lê, inclusive visitante; só o master global publica/edita).
+   O conteúdo público de Luvas & Dragões vive aqui como notas públicas,
+   sem guia separado. Sem HTML cru: tudo é escapado antes. */
 (function(){
   'use strict';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -82,6 +85,11 @@
 
   /* ---------- estado ---------- */
   let notas=[]; let abertaId=null; let filtroAssunto='';
+  let filtroNivel='todas'; // todas | publicas | minhas
+  const ehMaster=()=>typeof ehMestreGlobal==='function'&&ehMestreGlobal();
+  const nivelDe=n=>n.publica?'publica':(n.compartilhada?'campanha':'privada');
+  const NIVEL_LABEL={publica:'🌍 Pública — todo mundo pode ler',campanha:'👥 Campanha — quem está na campanha pode ler',privada:'🔒 Só eu'};
+  const CAT_ORDEM=['🚀 Comece aqui','🎲 Sistema','🏰 Reinos e lugares','🧬 Raças e povos','🧤 Luvas e joias','📖 Bestiário','🗺️ Mapa'];
   let tela='lista'; // lista | nota | mapa
   let lendo=false;
   let uid=null;
@@ -107,9 +115,14 @@
     if(!sec||sec.dataset.cofre) return !!sec;
     sec.dataset.cofre='1';
     sec.innerHTML=`
-      <h2>📝 Minhas Notas</h2>
-      <p class="texto-vazio">Guarde NPCs, lugares e ideias. Ligue uma nota na outra e ache tudo depois.</p>
+      <h2>📝 Notas</h2>
+      <p class="texto-vazio">Notas públicas de Luvas &amp; Dragões para todo mundo, mais as suas notas. Ligue uma nota na outra e ache tudo depois.</p>
       <div id="cofre-tela-lista">
+        <div class="cofre-niveis" role="group" aria-label="Quais notas mostrar">
+          <button type="button" class="cofre-nivel-btn ativo" data-cofre-nivel="todas">Todas</button>
+          <button type="button" class="cofre-nivel-btn" data-cofre-nivel="publicas">🌍 Públicas</button>
+          <button type="button" class="cofre-nivel-btn" data-cofre-nivel="minhas">🔒 Minhas</button>
+        </div>
         <button type="button" class="cofre-nova-grande" id="cofre-nova">＋ Nova nota</button>
         <div class="cofre-modelos" aria-label="Começar com um modelo">
           <span>Ou comece com modelo:</span>
@@ -150,6 +163,7 @@
         </div>
       </div>`;
     sec.querySelector('#cofre-nova').addEventListener('click',()=>criarNota(MODELOS.branco));
+    sec.querySelectorAll('[data-cofre-nivel]').forEach(b=>b.addEventListener('click',()=>filtrarNivel(b.dataset.cofreNivel)));
     sec.querySelectorAll('[data-cofre-modelo]').forEach(b=>b.addEventListener('click',()=>criarNota(MODELOS[b.dataset.cofreModelo])));
     sec.querySelector('#cofre-busca').addEventListener('input',renderLista);
     sec.querySelector('#cofre-ver-mapa').addEventListener('click',()=>mostrarTela('mapa'));
@@ -189,22 +203,31 @@
     const c=sb(); const lista=document.getElementById('cofre-lista');
     if(!c){ lista.innerHTML='<p class="texto-vazio">Sem conexão com o banco.</p>'; return; }
     const {data:u}=await c.auth.getUser(); uid=u?.user?.id||null;
-    if(!uid){ lista.innerHTML='<p class="texto-vazio">Faça login para ver suas notas.</p>'; return; }
-    const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null)||localStorage.getItem('cronicas_camelot_campanha');
-    const [minhas, comp] = await Promise.all([
-      c.from('notas_pessoais').select('*').eq('dono_id',uid).order('atualizado_em',{ascending:false}).limit(300),
-      campanhaId
+    const campanhaId=uid?((typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null)||localStorage.getItem('cronicas_camelot_campanha')):null;
+    const [publicas, minhas, comp] = await Promise.all([
+      c.from('notas_pessoais').select('*').eq('publica',true).order('titulo',{ascending:true}).limit(300),
+      uid
+        ? c.from('notas_pessoais').select('*').eq('dono_id',uid).order('atualizado_em',{ascending:false}).limit(300)
+        : Promise.resolve({data:[]}),
+      uid&&campanhaId
         ? c.from('notas_pessoais').select('*').eq('campanha_id',campanhaId).eq('compartilhada',true).neq('dono_id',uid).order('atualizado_em',{ascending:false}).limit(200)
         : Promise.resolve({data:[]})
     ]);
-    if(minhas.error){ lista.innerHTML='<p class="texto-vazio">Não foi possível carregar as notas.</p>'; return; }
-    notas=[...(minhas.data||[]), ...((comp&&comp.data)||[])];
+    if(publicas.error&&(minhas.error||!uid)){ lista.innerHTML='<p class="texto-vazio">Não foi possível carregar as notas.</p>'; return; }
+    const porId=new Map();
+    [...(publicas.data||[]), ...(minhas.data||[]), ...((comp&&comp.data)||[])].forEach(n=>porId.set(n.id,n));
+    notas=[...porId.values()];
     if(abertaId && !notaAberta()) abertaId=null;
     renderAssuntos(); renderLista();
     if(tela==='nota') renderEditor();
     if(tela==='mapa') desenharGrafo();
   }
 
+  function filtrarNivel(nivel){
+    filtroNivel=nivel;
+    document.querySelectorAll('[data-cofre-nivel]').forEach(b=>b.classList.toggle('ativo',b.dataset.cofreNivel===nivel));
+    renderLista();
+  }
   function filtrarAssunto(a){
     filtroAssunto=(filtroAssunto===a)?'':a;
     renderAssuntos(); renderLista();
@@ -221,7 +244,7 @@
     const el=document.getElementById('cofre-lista'); if(!el) return;
     const busca=norm(document.getElementById('cofre-busca')?.value||'');
     const fixadas=pins();
-    if(!notas.length && !busca){
+    if(!notas.length && !busca && filtroNivel!=='publicas'){
       el.innerHTML=`<div class="cofre-vazio">
         <p><strong>Suas notas ficam aqui.</strong> É fácil:</p>
         <ol>
@@ -234,12 +257,19 @@
       return;
     }
     let lista=notas.filter(n=>{
+      if(filtroNivel==='publicas' && !n.publica) return false;
+      if(filtroNivel==='minhas' && n.dono_id!==uid) return false;
       if(filtroAssunto && !extrairTags(n.conteudo).includes(filtroAssunto)) return false;
       if(!busca) return true;
       const b=busca.replace(/^#/,'');
       return norm(n.titulo).includes(b)||norm(n.conteudo).includes(b)||extrairTags(n.conteudo).some(t=>t.includes(b));
     });
-    lista.sort((a,b)=>(fixadas.has(b.id)-fixadas.has(a.id))||String(b.atualizado_em).localeCompare(String(a.atualizado_em)));
+    const ordemCat=n=>{ const i=CAT_ORDEM.indexOf(n.categoria||''); return i<0?99:i; };
+    lista.sort((a,b)=>(fixadas.has(b.id)-fixadas.has(a.id))
+      ||((b.publica?1:0)-(a.publica?1:0))
+      ||(ordemCat(a)-ordemCat(b))
+      ||(a.publica&&b.publica?String(a.titulo).localeCompare(String(b.titulo),'pt-BR')
+        :String(b.atualizado_em).localeCompare(String(a.atualizado_em))));
     if(!lista.length){
       el.innerHTML='<p class="texto-vazio">Nada com esse nome. Apague a busca ou crie uma nota nova.</p>';
       return;
@@ -247,7 +277,7 @@
     el.innerHTML=lista.map(n=>`
       <button type="button" class="cofre-item" data-cofre-abrir="${esc(n.id)}">
         <strong>${fixadas.has(n.id)?'📌 ':''}${esc(n.titulo)}</strong>
-        <small>${n.dono_id!==uid?'👥 da campanha · ':''}${esc(previa(n)||'Sem texto ainda')}</small>
+        <small>${n.publica?'🌍 Pública'+(n.categoria?' · '+esc(n.categoria):'')+' · ':n.dono_id!==uid?'👥 Campanha · ':n.compartilhada?'👥 Campanha · ':'🔒 Só eu · '}${esc(previa(n)||'Sem texto ainda')}</small>
       </button>`).join('');
   }
 
@@ -271,9 +301,16 @@
           placeholder="Escreva aqui do seu jeito. Não precisa formatar nada.">${esc(n.conteudo)}</textarea>
         <div id="cofre-autocomplete" class="cofre-autocomplete" style="display:none"></div>
       </div>
-      ${minha?`<label class="cofre-compartilhar"><input type="checkbox" id="cofre-compartilhar" ${n.compartilhada?'checked':''}>
-        <span><strong>Mostrar para a campanha</strong><br><small>Quem está na campanha ativa pode ler esta nota. Só você edita.</small></span></label>`
-      :'<p class="texto-vazio">👥 Nota da campanha. Você pode ler, só quem criou edita.</p>'}
+      ${minha?`<fieldset class="cofre-visibilidade">
+        <legend>Quem pode ler esta nota?</legend>
+        <label><input type="radio" name="cofre-nivel" value="privada" ${nivelDe(n)==='privada'?'checked':''}>
+          <span><strong>🔒 Só eu</strong><br><small>Ninguém mais vê.</small></span></label>
+        <label><input type="radio" name="cofre-nivel" value="campanha" ${nivelDe(n)==='campanha'?'checked':''}>
+          <span><strong>👥 Campanha</strong><br><small>Quem está na campanha ativa pode ler. Só você edita.</small></span></label>
+        ${ehMaster()?`<label><input type="radio" name="cofre-nivel" value="publica" ${nivelDe(n)==='publica'?'checked':''}>
+          <span><strong>🌍 Pública — todo mundo pode ler</strong><br><small>Player atual, futuro e visitante. Só você edita.</small></span></label>`:''}
+      </fieldset>`
+      :`<p class="texto-vazio">${n.publica?'🌍 Nota pública — todo mundo pode ler. Só o master edita.':'👥 Nota da campanha. Você pode ler, só quem criou edita.'}</p>`}
       <details class="cofre-mais">
         <summary>Mais opções</summary>
         <div class="cofre-meta">
@@ -297,7 +334,7 @@
       ta.addEventListener('input',()=>{ agendar(); autocomplete(ta); });
       ta.addEventListener('blur',()=>setTimeout(esconderAutocomplete,180));
       el.querySelector('#cofre-tipo').addEventListener('change',salvarAberta);
-      el.querySelector('#cofre-compartilhar').addEventListener('change',salvarAberta);
+      el.querySelectorAll('input[name="cofre-nivel"]').forEach(r=>r.addEventListener('change',salvarAberta));
       el.querySelector('#cofre-apagar').addEventListener('click',apagarAberta);
       el.querySelector('#cofre-ligar-btn').addEventListener('click',abrirLigar);
       el.querySelector('#cofre-ler-btn').addEventListener('click',async()=>{
@@ -323,9 +360,17 @@
   function renderLeitura(){
     const el=document.getElementById('cofre-leitura'); const n=notaAberta();
     if(!el||!n) return;
-    el.innerHTML=`<article class="cofre-leitura-card"><h3>${esc(n.titulo)}</h3>${renderMarkdown(n.conteudo,resolver)}
-      <button type="button" class="btn-ficha-principal cofre-acao-grande" id="cofre-voltar-editar">✏️ Voltar a escrever</button></article>`;
-    el.querySelector('#cofre-voltar-editar').addEventListener('click',renderEditor);
+    const minha=n.dono_id===uid;
+    el.innerHTML=`<article class="cofre-leitura-card">
+      <p class="cofre-nivel-rotulo">${esc(NIVEL_LABEL[nivelDe(n)])}${n.categoria?' · '+esc(n.categoria):''}</p>
+      <h3>${esc(n.titulo)}</h3>${renderMarkdown(n.conteudo,resolver)}
+      ${minha?'<button type="button" class="btn-ficha-principal cofre-acao-grande" id="cofre-voltar-editar">✏️ Voltar a escrever</button>':''}</article>
+      <div id="cofre-citam-leitura"></div>`;
+    el.querySelector('#cofre-voltar-editar')?.addEventListener('click',renderEditor);
+    const backs=backlinksDe(notas,n);
+    const citam=el.querySelector('#cofre-citam-leitura');
+    if(citam&&backs.length) citam.innerHTML=`<div class="cofre-backlinks"><h4>🔗 Notas que citam esta</h4>${
+      backs.map(b=>`<button type="button" class="cofre-chip cofre-chip-grande" data-cofre-abrir="${esc(b.id)}">${esc(b.titulo)}</button>`).join(' ')}</div>`;
   }
 
   /* ligar notas sem decorar sintaxe */
@@ -392,26 +437,28 @@
     const titulo=tituloEl.value.trim();
     const conteudo=document.getElementById('cofre-conteudo')?.value ?? n.conteudo;
     const tipo=document.getElementById('cofre-tipo')?.value || n.tipo;
-    const comp=document.getElementById('cofre-compartilhar')?.checked||false;
+    const nivel=document.querySelector('input[name="cofre-nivel"]:checked')?.value||nivelDe(n);
+    const comp=nivel==='campanha';
+    const publica=nivel==='publica'&&ehMaster();
     const status=document.getElementById('cofre-status');
     if(!titulo){ status.textContent='⚠️ Dê um nome para a nota.'; return; }
-    if(titulo===n.titulo&&conteudo===n.conteudo&&tipo===n.tipo&&comp===!!n.compartilhada){
+    if(titulo===n.titulo&&conteudo===n.conteudo&&tipo===n.tipo&&comp===!!n.compartilhada&&publica===!!n.publica){
       status.textContent='✅ Salvo'; return;
     }
     const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null)||localStorage.getItem('cronicas_camelot_campanha');
     salvando=true; status.textContent='Salvando…';
     const {error}=await c.from('notas_pessoais')
-      .update({titulo,conteudo,tipo,compartilhada:comp,campanha_id:comp?campanhaId:null,atualizado_em:new Date().toISOString()})
+      .update({titulo,conteudo,tipo,compartilhada:comp,publica,campanha_id:comp?campanhaId:null,atualizado_em:new Date().toISOString()})
       .eq('id',n.id).eq('dono_id',uid);
     salvando=false;
     if(error){ status.textContent='⚠️ Não salvou. Confira a internet e escreva de novo.'; return; }
-    Object.assign(n,{titulo,conteudo,tipo,compartilhada:comp,campanha_id:comp?campanhaId:null,atualizado_em:new Date().toISOString()});
+    Object.assign(n,{titulo,conteudo,tipo,compartilhada:comp,publica,campanha_id:comp?campanhaId:null,atualizado_em:new Date().toISOString()});
     status.textContent='✅ Salvo '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
     renderCitam();
     if(pendente){ pendente=false; salvarAberta(); }
   }
   async function criarNota(modelo){
-    const c=sb(); if(!c||!uid){ await carregar(); if(!uid) return; }
+    const c=sb(); if(!c||!uid){ await carregar(); if(!uid){ alert('Faça login para criar sua nota. As notas públicas você já pode ler sem login.'); return; } }
     const nome=(modelo?.titulo||'Nova nota').trim();
     if(modelo?.criarSeNaoExistir!==false && modelo?.texto==='' && resolver(nome) && nome!=='Nova nota'){
       abrirNota(resolver(nome).id); return;
@@ -437,10 +484,18 @@
     mostrarTela('nota'); renderEditor();
   }
   async function abrirNota(id){
-    if(!notas.some(n=>n.id===id)) return;
+    const alvo=notas.find(n=>n.id===id);
+    if(!alvo) return;
     if(tela==='nota'&&abertaId&&abertaId!==id) await salvarAberta();
     abertaId=id;
-    mostrarTela('nota'); renderEditor();
+    mostrarTela('nota');
+    if(alvo.dono_id===uid){ renderEditor(); return; }
+    // Player/visitante lê nota pública ou da campanha; não edita.
+    lendo=true;
+    document.getElementById('cofre-editor').style.display='none';
+    document.getElementById('cofre-leitura').style.display='';
+    document.getElementById('cofre-status').textContent='';
+    renderLeitura();
   }
   async function apagarAberta(){
     const c=sb(), n=notaAberta(); if(!c||!n||n.dono_id!==uid) return;
@@ -549,6 +604,30 @@
     desenharGrafo();
   }
 
+  /* Atalho Luvas & Dragões e link antigo #luvas: caem nas notas
+     públicas do Cofre. Não existe mais guia separado. */
+  async function abrirNotasPublicas(slug){
+    montarUI();
+    if(typeof window.mudarAba==='function') window.mudarAba('notas');
+    filtrarNivel('publicas');
+    mostrarTela('lista');
+    await carregar();
+    filtrarNivel('publicas');
+    if(slug){
+      const alvo=notas.find(n=>n.chave_publica==='luvas:'+slug);
+      if(alvo) abrirNota(alvo.id);
+    }
+  }
+  function abrirPorHashLuvas(){
+    const m=String(location.hash||'').match(/^#luvas(?:\/([a-z0-9-]+))?$/);
+    if(!m) return false;
+    abrirNotasPublicas(m[1]||null);
+    return true;
+  }
+  window.abrirNotasPublicasLuvas=abrirNotasPublicas;
+  document.addEventListener('DOMContentLoaded',()=>{ montarUI(); abrirPorHashLuvas(); });
+  window.addEventListener('hashchange',abrirPorHashLuvas);
+
   // compatibilidade com chamadas antigas do site
   window.carregarNotas=carregar;
   window.carregarNotasCampanha=carregar;
@@ -556,5 +635,5 @@
   window.limparNota=()=>criarNota(MODELOS.branco);
   window.editarNota=abrirNota;
   window.apagarNota=async id=>{ abertaId=id; await apagarAberta(); };
-  window.__cofreTest={extrairWikilinks,extrairTags,renderMarkdown,montarGrafo,backlinksDe,norm,MODELOS,previa};
+  window.__cofreTest={extrairWikilinks,extrairTags,renderMarkdown,montarGrafo,backlinksDe,norm,MODELOS,previa,nivelDe,NIVEL_LABEL,CAT_ORDEM};
 })();

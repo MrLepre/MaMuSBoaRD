@@ -2723,6 +2723,7 @@ function mudarAba(nomeAba, evento) {
     }
     window.__cronicasPermitirAbaRolagens = null;
   }
+  if (nomeAba === 'luvas') { mudarAba('notas', evento); window.abrirNotasPublicasLuvas?.(); return; }
   if (!abasValidas.includes(nomeAba)) return;
 
   const paineis = document.querySelectorAll('.painel');
@@ -2756,7 +2757,7 @@ function mudarAba(nomeAba, evento) {
   // consultado somente quando realmente é necessário.
   if (nomeAba === 'bestiario') { inicializarBestiarioElarion(); }
   if (nomeAba === 'guias') { carregarGuiasRPG(); }
-  if (nomeAba === 'luvas') { window.MAMUS_GUIA_LUVAS?.montar?.(); }
+  if (nomeAba === 'notas') { window.carregarNotas?.(); }
   if (nomeAba === 'economia') { carregarEconomiaAtual(); }
   if (nomeAba === 'jornais') { carregarJornaisAtual(); }
   if (nomeAba === 'calendario') { carregarCalendarioAtual(); }

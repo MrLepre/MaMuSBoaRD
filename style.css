@@ -3015,21 +3015,15 @@ body.tema-base .logo-marca-imagem .logo-layer-gold {
 @media (min-width:761px){.cofre-ligar{align-items:center}.cofre-ligar-caixa{border-radius:16px}}
 @media (max-width:760px){.cofre-acao-grande{flex:1 1 100%}#cofre-titulo{font-size:1.3rem}}
 
-/* Luvas & Dragões — Guia do Player público */
-.guia-cats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.guia-artigo{border:1px solid var(--cam-border);border-radius:14px;background:var(--cam-panel);padding:18px;line-height:1.65;font-size:1.05rem;overflow-wrap:anywhere}
-.guia-artigo h3{margin:4px 0 12px;font-size:1.6rem;color:var(--cam-gold-light)}
-.guia-cat-rotulo{margin:0;color:var(--cam-gold-light);font-weight:700}
-.guia-link{color:var(--cam-gold-light);text-decoration:none;border-bottom:1px dotted var(--cam-gold)}
-.guia-mapa{position:relative;min-height:480px;border:1px solid var(--cam-border);border-radius:14px;background:var(--cam-bg);overflow:hidden;margin:14px 0}
-.guia-mapa-ponto{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:transparent;border:0;color:var(--cam-text);font-size:.95rem;font-weight:700;cursor:pointer;min-height:48px;padding:6px;text-shadow:0 1px 4px rgba(0,0,0,.8)}
-.guia-mapa-bolinha{width:14px;height:14px;border-radius:50%;background:var(--cam-gold);border:2px solid var(--cam-panel)}
-.guia-mapa-ponto:focus-visible{outline:3px solid var(--cam-gold);outline-offset:2px;border-radius:10px}
-.guia-mapa-mar{position:absolute;color:var(--cam-gold-light);opacity:.75;font-size:.85rem;font-style:italic;text-align:center}
-.guia-mapa-mar-oeste{left:8px;top:44%}
-.guia-mapa-mar-leste{right:8px;top:30%}
-.guia-mapa-mar-sul{left:50%;bottom:8px;transform:translateX(-50%);white-space:nowrap}
-.guia-mapa-norte{position:absolute;right:12px;top:10px;color:var(--cam-gold-light);font-weight:700}
-.guia-mapa-rio{position:absolute;left:50%;top:12%;width:3px;height:46%;background:var(--cam-gold);opacity:.35;border-radius:3px;transform:rotate(6deg)}
-#guia-luvas-canvas{width:100%;border:1px solid var(--cam-border);border-radius:12px;background:var(--cam-bg);cursor:pointer}
-@media (max-width:760px){.guia-mapa{min-height:520px}.guia-mapa-ponto{font-size:.82rem;max-width:31vw}.guia-artigo{padding:14px}.guia-artigo h3{font-size:1.35rem}}
+
+/* Notas públicas no Cofre: filtros grandes e visibilidade clara */
+.cofre-niveis{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.cofre-nivel-btn{flex:1;min-height:52px;font-size:1.05rem;font-weight:700;border:1px solid var(--cam-border);border-radius:12px;background:var(--cam-panel);color:var(--cam-text);cursor:pointer;padding:10px}
+.cofre-nivel-btn.ativo{background:var(--cam-primary);color:#fff;border-color:var(--cam-primary)}
+.cofre-nivel-btn:focus-visible{outline:3px solid var(--cam-gold);outline-offset:2px}
+.cofre-visibilidade{border:1px solid var(--cam-border);border-radius:12px;padding:12px;margin:12px 0;background:var(--cam-panel);display:grid;gap:8px}
+.cofre-visibilidade legend{color:var(--cam-gold-light);font-weight:700;padding:0 6px}
+.cofre-visibilidade label{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--cam-border);border-radius:12px;padding:14px;cursor:pointer;min-height:52px}
+.cofre-visibilidade input{width:26px;height:26px;flex:none}
+.cofre-nivel-rotulo{color:var(--cam-gold-light);font-weight:700;margin:0 0 4px}
+@media (max-width:760px){.cofre-nivel-btn{flex:1 1 100%}}
