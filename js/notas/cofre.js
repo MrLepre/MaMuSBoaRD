@@ -303,7 +303,7 @@
           <button type="button" class="btn-secundario" data-cofre-zoom="+" aria-label="Aumentar mapa">＋</button>
           <button type="button" class="btn-secundario" data-cofre-zoom="0">Centralizar</button>
         </div>
-        <canvas id="cofre-grafo" height="420" aria-label="Mapa das notas"></canvas>
+        <canvas id="cofre-grafo" height="580" aria-label="Mapa das notas"></canvas>
       </div>
       <div id="cofre-ligar" class="cofre-ligar" style="display:none" role="dialog" aria-label="Ligar com outra nota">
         <div class="cofre-ligar-caixa">
@@ -811,12 +811,10 @@
   }
 
   /* ---------- mapa das notas (canvas, sem biblioteca) ---------- */
-  let grafo={nos:[],arestas:[],pos:new Map(),escala:1,ox:0,oy:0};
+  let grafo={nos:[],arestas:[],pos:new Map(),escala:1,ox:0,oy:0,assinatura:'',hoverId:null,ajustado:false};
   const MAPA_MAX_NOS=300;
   function notasDoMapa(){
     if(notas.length<=MAPA_MAX_NOS) return notas;
-    // Cofre inteiro (1.307+) travaria o desenho: mapa mostra as mais
-    // ligadas e avisa. Busca e lista continuam com todas.
     const grau=new Map();
     const porTitulo=new Map();
     notas.forEach(n=>{ const k=norm(n.titulo); if(k&&!porTitulo.has(k)) porTitulo.set(k,n); });
@@ -831,100 +829,176 @@
   }
   function layoutGrafo(){
     const {nos,arestas}=montarGrafo(notasDoMapa());
+    const assinatura=nos.map(n=>n.id).join(',')+'|'+arestas.length;
+    if(assinatura===grafo.assinatura&&grafo.pos.size===nos.length) return;
     const grau=new Map(nos.map(n=>[n.id,0]));
     arestas.forEach(a=>{ grau.set(a.de,grau.get(a.de)+1); grau.set(a.para,grau.get(a.para)+1); });
+    // hubs no centro, resto em espiral dourada já espaçado:
+    // 300 notas nascem ocupando um disco largo, não um bolo no meio.
+    const ordenados=[...nos].sort((a,b)=>(grau.get(b.id)||0)-(grau.get(a.id)||0));
     const pos=new Map();
-    nos.forEach((n,i)=>{
-      const ang=(i/Math.max(1,nos.length))*Math.PI*2;
-      const raio=nos.length===1?0:150+((i*37)%60);
+    ordenados.forEach((n,i)=>{
+      const ang=i*2.399963; // ângulo dourado
+      const raio=i===0?0:34*Math.sqrt(i);
       pos.set(n.id,{x:Math.cos(ang)*raio,y:Math.sin(ang)*raio,grau:grau.get(n.id)||0});
     });
-    // relaxamento simples: mola nas arestas + repulsão leve, poucas iterações
-    for(let it=0;it<90;it++){
+    const arr=ordenados.map(n=>pos.get(n.id));
+    // relaxamento com grade espacial: repulsão forte até ~72px,
+    // mola fraca nas ligações, sem gravidade esmagando pro centro.
+    for(let it=0;it<160;it++){
+      const forca=1-it/200;
       for(const a of arestas){
         const p=pos.get(a.de), q=pos.get(a.para); if(!p||!q) continue;
-        const dx=q.x-p.x, dy=q.y-p.y, d=Math.max(24,Math.hypot(dx,dy));
-        const f=(d-130)/d*0.02;
+        const dx=q.x-p.x, dy=q.y-p.y, d=Math.max(20,Math.hypot(dx,dy));
+        const f=(d-120)/d*0.012*forca;
         p.x+=dx*f; p.y+=dy*f; q.x-=dx*f; q.y-=dy*f;
       }
-      const arr=[...pos.values()];
-      for(let i=0;i<arr.length;i++) for(let j=i+1;j<arr.length;j++){
-        const p=arr[i],q=arr[j]; let dx=q.x-p.x, dy=q.y-p.y; let d=Math.hypot(dx,dy);
-        if(d<54){ if(d<0.01){dx=1;dy=0;d=1;} const f=(54-d)/d*0.08; p.x-=dx*f; p.y-=dy*f; q.x+=dx*f; q.y+=dy*f; }
+      const celula=80, grade=new Map();
+      arr.forEach((p,i)=>{
+        const k=Math.floor(p.x/celula)+':'+Math.floor(p.y/celula);
+        if(!grade.has(k)) grade.set(k,[]);
+        grade.get(k).push(i);
+      });
+      for(let i=0;i<arr.length;i++){
+        const p=arr[i], gx=Math.floor(p.x/celula), gy=Math.floor(p.y/celula);
+        for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++){
+          const vizinhos=grade.get((gx+a)+':'+(gy+b)); if(!vizinhos) continue;
+          for(const j of vizinhos){
+            if(j<=i) continue;
+            const q=arr[j]; let dx=q.x-p.x, dy=q.y-p.y; let d=Math.hypot(dx,dy);
+            if(d<76){
+              if(d<0.01){dx=Math.cos(i);dy=Math.sin(i);d=1;}
+              const f=(76-d)/d*0.22*forca;
+              p.x-=dx*f; p.y-=dy*f; q.x+=dx*f; q.y+=dy*f;
+            }
+          }
+        }
       }
-      arr.forEach(p=>{ p.x*=0.995; p.y*=0.995; });
     }
-    grafo={...grafo,nos,arestas,pos};
+    grafo={...grafo,nos,arestas,pos,assinatura,ajustado:false};
+  }
+  function alturaMapa(largura){ return largura<640?440:580; }
+  function ajustarGrafo(largura,altura){
+    if(!grafo.pos.size) return;
+    let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+    grafo.pos.forEach(p=>{ minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y); });
+    const margem=46;
+    grafo.escala=Math.max(0.08,Math.min(1.6,Math.min((largura-margem*2)/Math.max(1,maxX-minX),(altura-margem*2)/Math.max(1,maxY-minY))));
+    grafo.ox=-(minX+maxX)/2*grafo.escala;
+    grafo.oy=-(minY+maxY)/2*grafo.escala;
+    grafo.ajustado=true;
   }
   function desenharGrafo(){
     const cv=document.getElementById('cofre-grafo'); if(!cv) return;
     layoutGrafo();
     const aviso=document.getElementById('cofre-mapa-aviso');
     if(aviso) aviso.textContent=notas.length>MAPA_MAX_NOS
-      ? `Você tem ${notas.length} notas: o mapa mostra as ${MAPA_MAX_NOS} mais ligadas para não travar. Todas continuam na lista e na busca.`
-      : '';
+      ? `Você tem ${notas.length} notas: o mapa mostra as ${MAPA_MAX_NOS} mais ligadas para não travar. Arraste para passear, role o mouse ou aperte ＋ para aproximar e ver os nomes. Todas continuam na lista e na busca.`
+      : 'Arraste para passear, role o mouse ou aperte ＋ para aproximar e ver os nomes.';
     const largura=cv.parentElement.clientWidth||360;
+    const altura=alturaMapa(largura);
+    if(!grafo.ajustado) ajustarGrafo(largura,altura);
     const dpr=Math.min(2,window.devicePixelRatio||1);
-    cv.width=largura*dpr; cv.height=420*dpr; cv.style.width=largura+'px'; cv.style.height='420px';
+    cv.width=largura*dpr; cv.height=altura*dpr; cv.style.width=largura+'px'; cv.style.height=altura+'px';
     const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
     const estilo=getComputedStyle(document.documentElement);
     const corTexto=estilo.getPropertyValue('--cam-text').trim()||'#eadfd0';
     const corOuro=estilo.getPropertyValue('--cam-gold').trim()||'#d4af37';
     const corBorda=estilo.getPropertyValue('--cam-border').trim()||'#5b252b';
     const corPrimaria=estilo.getPropertyValue('--cam-primary').trim()||'#c21f32';
-    ctx.clearRect(0,0,largura,420);
-    const cx=largura/2+grafo.ox, cy=210+grafo.oy, e=grafo.escala;
+    ctx.clearRect(0,0,largura,altura);
+    const cx=largura/2+grafo.ox, cy=altura/2+grafo.oy, e=grafo.escala;
     if(!grafo.nos.length){
       ctx.fillStyle=corTexto; ctx.font='14px sans-serif'; ctx.textAlign='center';
       ctx.fillText('Nenhuma nota ainda. Volte e toque em ＋ Nova nota.',cx,cy);
       return;
     }
-    ctx.strokeStyle=corBorda; ctx.lineWidth=1.4;
+    const vizinhosHover=new Set();
+    if(grafo.hoverId) grafo.arestas.forEach(a=>{
+      if(a.de===grafo.hoverId) vizinhosHover.add(a.para);
+      if(a.para===grafo.hoverId) vizinhosHover.add(a.de);
+    });
+    ctx.lineWidth=1;
     for(const a of grafo.arestas){
       const p=grafo.pos.get(a.de), q=grafo.pos.get(a.para); if(!p||!q) continue;
+      const destaque=grafo.hoverId&&(a.de===grafo.hoverId||a.para===grafo.hoverId);
+      ctx.strokeStyle=destaque?corOuro:corBorda;
+      ctx.globalAlpha=grafo.hoverId?(destaque?0.95:0.14):0.5;
       ctx.beginPath(); ctx.moveTo(cx+p.x*e,cy+p.y*e); ctx.lineTo(cx+q.x*e,cy+q.y*e); ctx.stroke();
     }
+    ctx.globalAlpha=1;
+    // nome só onde cabe: hubs principais, nota aberta, sob o mouse
+    // e vizinhas dela; aproximando, os nomes vão aparecendo.
+    const hubs=new Set([...grafo.nos].sort((a,b)=>(grafo.pos.get(b.id).grau||0)-(grafo.pos.get(a.id).grau||0)).slice(0,26).map(n=>n.id));
     ctx.textAlign='center';
     for(const n of grafo.nos){
       const p=grafo.pos.get(n.id); const x=cx+p.x*e, y=cy+p.y*e;
-      const r=(7+Math.min(9,p.grau*2.2))*Math.max(0.7,Math.min(1.4,e));
+      if(x<-40||x>largura+40||y<-40||y>altura+40){ p._sx=x;p._sy=y;p._r=0; continue; }
+      const r=Math.max(2.6,(3.4+Math.min(6,p.grau*0.9))*Math.max(0.75,Math.min(1.5,e*1.6)));
       ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
-      ctx.fillStyle=n.id===abertaId?corPrimaria:corOuro; ctx.fill();
-      ctx.strokeStyle=corBorda; ctx.stroke();
-      ctx.fillStyle=corTexto; ctx.font='12px sans-serif';
-      const rotulo=n.titulo.length>22?n.titulo.slice(0,21)+'…':n.titulo;
-      ctx.fillText(rotulo,x,y+r+14);
-      p._sx=x; p._sy=y; p._r=Math.max(16,r+4);
+      ctx.fillStyle=n.id===abertaId||n.id===grafo.hoverId?corPrimaria:corOuro;
+      ctx.globalAlpha=grafo.hoverId&&n.id!==grafo.hoverId&&!vizinhosHover.has(n.id)?0.35:1;
+      ctx.fill(); ctx.globalAlpha=1;
+      ctx.strokeStyle=corBorda; ctx.lineWidth=0.8; ctx.stroke();
+      const mostrarNome=hubs.has(n.id)||n.id===abertaId||n.id===grafo.hoverId||vizinhosHover.has(n.id)||e>=0.85;
+      if(mostrarNome){
+        ctx.font=(n.id===grafo.hoverId?'bold ':'')+'11px sans-serif';
+        const rotulo=n.titulo.length>24?n.titulo.slice(0,23)+'…':n.titulo;
+        ctx.fillStyle='rgba(0,0,0,0.55)';
+        const w=ctx.measureText(rotulo).width;
+        ctx.fillRect(x-w/2-3,y+r+2,w+6,14);
+        ctx.fillStyle=corTexto;
+        ctx.fillText(rotulo,x,y+r+13);
+      }
+      p._sx=x; p._sy=y; p._r=Math.max(15,r+5);
     }
     if(!cv.dataset.ligado){
       cv.dataset.ligado='1';
       let arrastando=null, moveu=false;
       const ponto=ev=>{ const r=cv.getBoundingClientRect(); const t=ev.touches?ev.touches[0]:ev; return {x:t.clientX-r.left,y:t.clientY-r.top}; };
+      const notaEm=p=>{
+        let melhor=null,menor=1e9;
+        for(const n of grafo.nos){
+          const q=grafo.pos.get(n.id); if(!q||!q._r) continue;
+          const d=Math.hypot(p.x-q._sx,p.y-q._sy);
+          if(d<=q._r&&d<menor){menor=d;melhor=n;}
+        }
+        return melhor;
+      };
       cv.addEventListener('pointerdown',ev=>{ arrastando={...ponto(ev),ox:grafo.ox,oy:grafo.oy}; moveu=false; cv.setPointerCapture(ev.pointerId); });
       cv.addEventListener('pointermove',ev=>{
-        if(!arrastando) return; const p=ponto(ev);
-        if(Math.hypot(p.x-arrastando.x,p.y-arrastando.y)>5) moveu=true;
-        grafo.ox=arrastando.ox+(p.x-arrastando.x); grafo.oy=arrastando.oy+(p.y-arrastando.y);
-        desenharGrafo();
+        const p=ponto(ev);
+        if(arrastando){
+          if(Math.hypot(p.x-arrastando.x,p.y-arrastando.y)>5) moveu=true;
+          grafo.ox=arrastando.ox+(p.x-arrastando.x); grafo.oy=arrastando.oy+(p.y-arrastando.y);
+          desenharGrafo(); return;
+        }
+        const n=notaEm(p), id=n?n.id:null;
+        if(id!==grafo.hoverId){ grafo.hoverId=id; cv.style.cursor=id?'pointer':'grab'; desenharGrafo(); }
       });
+      cv.addEventListener('pointerleave',()=>{ if(grafo.hoverId){grafo.hoverId=null;desenharGrafo();} });
       cv.addEventListener('pointerup',ev=>{
         const p=ponto(ev); arrastando=null;
         if(moveu) return;
-        for(const n of grafo.nos){
-          const q=grafo.pos.get(n.id);
-          if(q&&Math.hypot(p.x-q._sx,p.y-q._sy)<=q._r){ abrirNota(n.id); return; }
-        }
+        const n=notaEm(p); if(n) abrirNota(n.id);
       });
       cv.addEventListener('wheel',ev=>{
         ev.preventDefault();
-        grafo.escala=Math.max(0.35,Math.min(2.6,grafo.escala*(ev.deltaY<0?1.12:0.89)));
+        const p=ponto(ev), larguraAtual=cv.parentElement.clientWidth||360, alturaAtual=alturaMapa(larguraAtual);
+        const antes=grafo.escala;
+        grafo.escala=Math.max(0.06,Math.min(3.2,grafo.escala*(ev.deltaY<0?1.16:0.86)));
+        const fator=grafo.escala/antes;
+        grafo.ox=(p.x-larguraAtual/2)-(p.x-larguraAtual/2-grafo.ox)*fator;
+        grafo.oy=(p.y-alturaAtual/2)-(p.y-alturaAtual/2-grafo.oy)*fator;
         desenharGrafo();
       },{passive:false});
     }
   }
   function zoomGrafo(sinal){
-    if(sinal==='0'){ grafo.escala=1; grafo.ox=0; grafo.oy=0; }
-    else grafo.escala=Math.max(0.35,Math.min(2.6,grafo.escala*(sinal==='+'?1.2:0.83)));
+    const cv=document.getElementById('cofre-grafo');
+    const largura=cv&&cv.parentElement?cv.parentElement.clientWidth||360:360;
+    if(sinal==='0'){ grafo.ajustado=false; }
+    else grafo.escala=Math.max(0.06,Math.min(3.2,grafo.escala*(sinal==='+'?1.35:0.74)));
     desenharGrafo();
   }
 
