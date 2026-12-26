@@ -98,7 +98,7 @@
     if (imgAsset) {
       const cover = Math.max(w / imgAsset.naturalWidth, h / imgAsset.naturalHeight);
       const dw = imgAsset.naturalWidth * cover, dh = imgAsset.naturalHeight * cover;
-      g.globalAlpha = mestre ? 0.5 : 0.92;
+      g.globalAlpha = mestre ? 0.62 : 0.98;
       g.drawImage(imgAsset, (w - dw) / 2, (h - dh) / 2, dw, dh);
       g.globalAlpha = 1;
     }
@@ -113,17 +113,17 @@
         const u = x / w, v = y / h;
         const borda = Math.min(u, 1 - u, v, 1 - v);
         const ruidoBorda = fbmNevoa(u * 3 + 9, v * 3 + 3, seed + 99);
-        const feather = suaveNevoa(0, 0.20, borda + (ruidoBorda - 0.5) * 0.26);
+        const feather = suaveNevoa(0, 0.155, borda + (ruidoBorda - 0.5) * 0.32);
         const dens = fbmNevoa(u * 2.6, v * 2.6, seed);
         const dens2 = fbmNevoa(u * 6 + 4, v * 6 + 8, seed + 31);
-        let alfa = feather * Math.max(0, Math.min(1, 0.78 + dens * 0.45));
-        if (mestre) alfa *= 0.42;
-        if (imgAsset) alfa *= 0.62; // asset ja cobre; procedural so da volume
-        const t = Math.max(0, Math.min(1, dens * 0.8 + dens2 * 0.5 - 0.25));
+        let alfa = feather * Math.max(0, Math.min(1, 0.94 + dens * 0.36));
+        if (mestre) alfa *= 0.56;
+        if (imgAsset) alfa *= 0.80; // asset cobre e o procedural reforca densidade/volume
+        const t = Math.max(0, Math.min(1, dens * 0.98 + dens2 * 0.68 - 0.40));
         const i = (y * w + x) * 4;
-        dados.data[i] = 54 + (176 - 54) * t;
-        dados.data[i + 1] = 63 + (186 - 63) * t;
-        dados.data[i + 2] = 80 + (202 - 80) * t;
+        dados.data[i] = 36 + (202 - 36) * t;
+        dados.data[i + 1] = 45 + (212 - 45) * t;
+        dados.data[i + 2] = 63 + (228 - 63) * t;
         dados.data[i + 3] = 255 * alfa;
         mascara.data[i] = mascara.data[i + 1] = mascara.data[i + 2] = 255;
         mascara.data[i + 3] = 255 * feather;
@@ -138,22 +138,22 @@
       return (rngEstado >>> 0) / 4294967296;
     };
     const menor = Math.min(w, h);
-    for (let i = 0; i < 150; i++) {
+    for (let i = 0; i < 220; i++) {
       let cx, cy;
-      if (i < 70) {
+      if (i < 100) {
         const lado = Math.floor(rng() * 4), t = rng(), inset = 0.02 + rng() * 0.11;
         if (lado === 0) { cx = t * w; cy = inset * h; }
         else if (lado === 1) { cx = t * w; cy = (1 - inset) * h; }
         else if (lado === 2) { cx = inset * w; cy = t * h; }
         else { cx = (1 - inset) * w; cy = t * h; }
       } else { cx = rng() * w; cy = rng() * h; }
-      const r = (0.06 + rng() * 0.18) * menor;
-      const claro = rng() > 0.4;
-      const alfaPuff = (0.06 + rng() * 0.14) * (mestre ? 0.5 : 1);
+      const r = (0.05 + rng() * 0.20) * menor;
+      const claro = rng() > 0.32;
+      const alfaPuff = (0.11 + rng() * 0.20) * (mestre ? 0.62 : 1);
       const grad = g.createRadialGradient(cx, cy, 0, cx, cy, r);
-      const cor = claro ? '226,233,243' : '96,108,130';
+      const cor = claro ? '240,245,252' : '64,78,105';
       grad.addColorStop(0, `rgba(${cor},${alfaPuff})`);
-      grad.addColorStop(0.65, `rgba(${cor},${alfaPuff * 0.45})`);
+      grad.addColorStop(0.52, `rgba(${cor},${alfaPuff * 0.58})`);
       grad.addColorStop(1, `rgba(${cor},0)`);
       g.save();
       g.translate(cx, cy); g.scale(1, 0.62); g.translate(-cx, -cy);
