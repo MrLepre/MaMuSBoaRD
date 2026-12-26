@@ -2,7 +2,11 @@
 -- 1) No MaMuSBoaRD, campanha como mestre, Mapa Tatico, gere o codigo.
 -- 2) No TTS: Modding > Scripting, cole no Global, troque os valores.
 -- 3) Salve e rode. A mesa vai para o site a cada 2 segundos e os
---    comandos do site (mover token etc.) sao buscados a cada 1 segundo.
+--    comandos do site (mover token, area de efeito etc.) sao buscados
+--    a cada 1 segundo. Area de efeito desenhada no site (circulo,
+--    cone, linha de area) aparece aqui como contorno sobre o mapa;
+--    script antigo nao conhece esse comando, entao atualize o Global
+--    inteiro ao trocar de versao, mantendo CAMPANHA_ID e CODIGO.
 
 CAMPANHA_ID = "COLE-O-ID-DA-CAMPANHA"
 CODIGO = "COLE-O-CODIGO-GERADO"
@@ -30,6 +34,7 @@ local function imagemDoObjeto(objeto)
 end
 
 local fundoGuid = nil
+local ancoraAreaGuid = nil -- ancora da area de efeito (definida abaixo)
 local fundoInfo = nil
 local ultimoFundoUrl = nil
 
@@ -221,17 +226,18 @@ local function detectarFundo()
   for _, objeto in ipairs(getAllObjects()) do
     table.insert(candidatos, objeto)
   end
-  local melhor, melhorUrl, melhorArea, melhorL, melhorA = nil, "", 0, 0, 0
+  local melhor, melhorUrl, melhorArea, melhorL, melhorA, melhorEsp = nil, "", 0, 0, 0, 0
   for _, objeto in ipairs(candidatos) do
     local url = imagemDoObjeto(objeto)
     local _, _, texto = textoDoObjeto(objeto)
     -- Nuvem nomeada nunca e o fundo, mesmo se for o maior objeto.
-    if url ~= "" and not contemAlguma(texto, PALAVRAS_NEVOA) then
+    if url ~= "" and not contemAlguma(texto, PALAVRAS_NEVOA)
+      and not string.find(texto, "mamusboard-area", 1, true) then
       local l, espessura, a = tamanhoDoObjeto(objeto)
       local area = l * a
       -- fundo de verdade: grande e fino (tabuleiro, tile, mesa custom)
       if area > melhorArea and l >= 8 and a >= 8 and espessura <= 3 then
-        melhor, melhorUrl, melhorArea, melhorL, melhorA = objeto, url, area, l, a
+        melhor, melhorUrl, melhorArea, melhorL, melhorA, melhorEsp = objeto, url, area, l, a, espessura
       end
     end
   end
@@ -251,25 +257,145 @@ local function detectarFundo()
   end
   local pos = melhor.getPosition()
   local rot = melhor.getRotation()
-  fundoInfo = {url = melhorUrl, x = pos.x, z = pos.z,
-    largura = melhorL, altura = melhorA, rot = rot.y}
+  fundoInfo = {url = melhorUrl, x = pos.x, z = pos.z, y = pos.y,
+    espessura = melhorEsp, largura = melhorL, altura = melhorA, rot = rot.y}
+end
+
+-- Area de efeito vinda do site: contorno desenhado com vector lines
+-- numa ancora invisivel travada sobre o tabuleiro. Nao e token, nao
+-- entra na lista de objetos, nao revela nevoa. Uma area ativa por vez:
+-- desenhar outra substitui; limpar_area remove.
+local areaAtual = nil -- {id,modo,ilx,ilz,flx,flz,nick}
+local MEIO_ANGULO_CONE = math.atan(0.5) -- largura no fim = comprimento
+
+local function alturaArea()
+  if fundoInfo ~= nil then
+    return (fundoInfo.y or 1) + (fundoInfo.espessura or 0) / 2 + 0.12
+  end
+  return 1.2
+end
+
+local function apagarAncoraArea()
+  if ancoraAreaGuid ~= nil then
+    local antiga = getObjectFromGUID(ancoraAreaGuid)
+    if antiga ~= nil then destroyObject(antiga) end
+    ancoraAreaGuid = nil
+  end
+  for _, objeto in ipairs(getAllObjects()) do
+    if objeto.getName() == "MaMuSBoaRD-area" then destroyObject(objeto) end
+  end
+end
+
+local function pontosArco(raio, angulo, meiaAbertura, segmentos)
+  local pontos = {}
+  for i = 0, segmentos do
+    local a = angulo - meiaAbertura + (2 * meiaAbertura) * i / segmentos
+    table.insert(pontos, {math.cos(a) * raio, 0.05, math.sin(a) * raio})
+  end
+  return pontos
+end
+
+local function desenharAreaTabletop(d, comandoId)
+  local ox, oz = tonumber(d.ox) or 0, tonumber(d.oz) or 0
+  local fx, fz = tonumber(d.fx) or 0, tonumber(d.fz) or 0
+  local dx, dz = fx - ox, fz - oz
+  local alcance = math.sqrt(dx * dx + dz * dz)
+  if alcance < 0.1 then return false, "alcance invalido" end
+  local angulo = math.atan2(dz, dx)
+  local corBorda = {0.83, 0.69, 0.22}
+  local corMiolo = {0.76, 0.12, 0.20}
+  local linhas = {}
+  local function linha(pontos, cor, espessura)
+    table.insert(linhas, {points = pontos, color = cor, thickness = espessura})
+  end
+  if d.modo == "circulo" then
+    linha(pontosArco(alcance, 0, math.pi, 48), corBorda, 0.14)
+    linha(pontosArco(alcance * 0.66, 0, math.pi, 40), corMiolo, 0.07)
+    linha(pontosArco(alcance * 0.33, 0, math.pi, 32), corMiolo, 0.07)
+  elseif d.modo == "cone" then
+    local contorno = {{0, 0.05, 0}}
+    for _, p in ipairs(pontosArco(alcance, angulo, MEIO_ANGULO_CONE, 24)) do
+      table.insert(contorno, p)
+    end
+    table.insert(contorno, {0, 0.05, 0})
+    linha(contorno, corBorda, 0.14)
+    linha(pontosArco(alcance * 0.66, angulo, MEIO_ANGULO_CONE, 18), corMiolo, 0.07)
+    linha(pontosArco(alcance * 0.33, angulo, MEIO_ANGULO_CONE, 12), corMiolo, 0.07)
+  elseif d.modo == "faixa" then
+    local ux, uz = dx / alcance, dz / alcance
+    local px, pz = -uz * 0.5, ux * 0.5
+    linha({
+      {px, 0.05, pz}, {dx + px, 0.05, dz + pz},
+      {dx - px, 0.05, dz - pz}, {-px, 0.05, -pz}, {px, 0.05, pz}
+    }, corBorda, 0.14)
+  else
+    return false, "modo de area desconhecido"
+  end
+  linha({{0, 0.05, 0}, {dx, 0.05, dz}}, corBorda, 0.08)
+  apagarAncoraArea()
+  local ancora = spawnObject({
+    type = "ScriptingTrigger",
+    position = {x = ox, y = alturaArea(), z = oz},
+    scale = {x = 1, y = 0.1, z = 1},
+    callback_function = function(spawned)
+      ancoraAreaGuid = spawned.guid
+      spawned.setName("MaMuSBoaRD-area")
+      spawned.setDescription("sem nevoa")
+      spawned.interactable = false
+      spawned.tooltip = false
+      pcall(function() spawned.setLock(true) end)
+      spawned.setVectorLines(linhas)
+    end
+  })
+  if ancora == nil then return false, "nao consegui criar a area" end
+  areaAtual = {
+    id = comandoId, modo = d.modo,
+    ilx = tonumber(d.ilx) or 0, ilz = tonumber(d.ilz) or 0,
+    flx = tonumber(d.flx) or 0, flz = tonumber(d.flz) or 0,
+    nick = tostring(d.nick or "")
+  }
+  print("[MaMuSBoaRD] Area de efeito (" .. tostring(d.modo) ..
+    ") desenhada no Tabletop.")
+  return true, "area desenhada"
+end
+
+local function limparAreaTabletop()
+  apagarAncoraArea()
+  areaAtual = nil
+  print("[MaMuSBoaRD] Area de efeito limpa.")
+end
+
+local function areaJson()
+  if areaAtual == nil then return nil end
+  return string.format(
+    '"area":{"id":"%s","modo":"%s","inicio":{"lx":%.3f,"lz":%.3f},"fim":{"lx":%.3f,"lz":%.3f},"nick":"%s"}',
+    escapar(areaAtual.id or ""), escapar(areaAtual.modo or ""),
+    areaAtual.ilx, areaAtual.ilz, areaAtual.flx, areaAtual.flz,
+    escapar(areaAtual.nick or ""))
 end
 
 local function fundoJson()
+  local area = areaJson()
   if fundoInfo == nil then
-    if #nevoas == 0 then return "{}" end
-    return "{" .. nevoaJson() .. "}"
+    local partes = {}
+    if #nevoas > 0 then table.insert(partes, nevoaJson()) end
+    if area ~= nil then table.insert(partes, area) end
+    if #partes == 0 then return "{}" end
+    return "{" .. table.concat(partes, ",") .. "}"
   end
-  return string.format(
-    '{"url":"%s","x":%.3f,"z":%.3f,"largura":%.3f,"altura":%.3f,"rot":%.1f,%s}',
+  local base = string.format(
+    '"url":"%s","x":%.3f,"z":%.3f,"largura":%.3f,"altura":%.3f,"rot":%.1f,%s',
     escapar(fundoInfo.url), fundoInfo.x, fundoInfo.z,
     fundoInfo.largura, fundoInfo.altura, fundoInfo.rot, nevoaJson())
+  if area ~= nil then base = base .. "," .. area end
+  return "{" .. base .. "}"
 end
 
 local function coletarObjetos()
   local partes = {}
   for _, objeto in ipairs(getAllObjects()) do
     if objeto.guid ~= fundoGuid and not ehZona(objeto)
+      and objeto.guid ~= ancoraAreaGuid
       and not nevoaGuids[objeto.guid] then
       local nome = objeto.getName()
       if nome == nil or nome == "" then
@@ -389,6 +515,14 @@ local function executar(comando)
     else
       concluir(comando.id, false, "objeto nao encontrado")
     end
+  elseif comando.tipo == "area_efeito" then
+    local ok, resultado = desenharAreaTabletop(d, comando.id)
+    concluir(comando.id, ok, resultado)
+    if ok then Wait.time(enviar, 0.7) end -- eco da area volta rapido ao site
+  elseif comando.tipo == "limpar_area" then
+    limparAreaTabletop()
+    concluir(comando.id, true, "area limpa")
+    Wait.time(enviar, 0.7)
   else
     concluir(comando.id, false, "tipo desconhecido")
   end
@@ -413,6 +547,7 @@ local function buscarComandos()
 end
 
 function onLoad()
+  apagarAncoraArea()
   print("[MaMuSBoaRD] Mesa ao vivo ligada. Estado a cada " .. INTERVALO ..
     "s, comandos do site a cada " .. INTERVALO_COMANDOS .. "s.")
   Wait.time(enviar, INTERVALO, -1)

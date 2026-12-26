@@ -36,10 +36,11 @@
   // do tabuleiro, entao nao dependem de resolucao nem do zoom de cada um.
   const visao = { zoom: 1, panX: 0, panY: 0 };
   let ferramenta = 'token'; // token | mover | ping | regua
+  let modoRegua = 'linha'; // linha | circulo | cone | faixa (area de efeito local)
   let espacoPressionado = false;
   const ponteiros = new Map();
   let gestoMapa = null; // pan, regua ou pinca em andamento
-  let regua = null; // {inicio:{lx,lz}, fim:{lx,lz}, fixada:boolean}
+  let regua = null; // {modo,inicio:{lx,lz}, fim:{lx,lz}, fixada:boolean}
   const pings = [];
   let animacaoPing = null;
   let ultimoPingEnviado = 0;
@@ -357,7 +358,8 @@
       let nome = String(o.nome || 'Objeto').slice(0, 24);
       const chave = normalizarNome(nome);
       if (contagemNomes[chave] > 1) { vistos[chave] = (vistos[chave] || 0) + 1; nome += ' ' + vistos[chave]; }
-      return { o, guid: o.guid || '', x, y, img, textura: !!img && !limpa, raio, nome };
+      return { o, guid: o.guid || '', x, y, img, textura: !!img && !limpa, raio, nome,
+        lx: o.lx !== undefined ? o.lx : Number(o.x), lz: o.lz !== undefined ? o.lz : Number(o.z) };
     });
     tokensDesenhados = tokens;
     tokens.forEach(t => {
@@ -497,7 +499,7 @@
       });
       ctx.drawImage(camada, 0, 0);
     }
-    desenharRegua(ctx, px, pz);
+    desenharRegua(ctx, px, pz, escala);
     desenharPings(ctx, px, pz);
     if (fundoOk) ctx.restore();
     return visiveis.length;
@@ -545,23 +547,112 @@
       ctx.restore();
     }
   }
-  function desenharRegua(ctx, px, pz) {
-    if (!regua?.inicio || !regua?.fim) return;
-    const x1 = px(regua.inicio.lx), y1 = pz(regua.inicio.lz);
-    const x2 = px(regua.fim.lx), y2 = pz(regua.fim.lz);
-    const casas = Math.hypot(regua.fim.lx - regua.inicio.lx, regua.fim.lz - regua.inicio.lz);
+  // Area de efeito local + compartilhada: circulo/cone/faixa desenhados
+  // no site vao para o Tabletop pela fila de comandos (RPC estreita) e
+  // o Lua devolve a area ativa dentro de fundo.area, entao todo membro
+  // espelha a mesma area. Linha de distancia continua so local.
+  const MEIO_ANGULO_CONE = Math.atan(0.5); // largura no fim = comprimento
+  let areaRemota = null; // {id,modo,inicio,fim,nick} vinda do Tabletop
+  let areaPendente = null; // {id,expira} aguardando eco do Tabletop
+  function geometriaArea(a) {
+    const dx = a.fim.lx - a.inicio.lx, dz = a.fim.lz - a.inicio.lz;
+    const alcance = Math.hypot(dx, dz);
+    return { dx, dz, alcance, angulo: Math.atan2(dz, dx) };
+  }
+  function pontoDentroArea(a, lx, lz) {
+    if (!a?.inicio || !a?.fim) return false;
+    const { dx, dz, alcance } = geometriaArea(a);
+    if (!(alcance > 0)) return false;
+    const vx = lx - a.inicio.lx, vz = lz - a.inicio.lz;
+    const dist = Math.hypot(vx, vz);
+    if (a.modo === 'circulo') return dist <= alcance;
+    if (a.modo === 'cone') {
+      if (dist > alcance) return false;
+      if (dist === 0) return true;
+      const coseno = (vx * dx + vz * dz) / (dist * alcance);
+      return coseno >= Math.cos(MEIO_ANGULO_CONE);
+    }
+    if (a.modo === 'faixa') {
+      const proj = (vx * dx + vz * dz) / alcance;
+      const perp = Math.abs(vx * dz - vz * dx) / alcance;
+      return proj >= 0 && proj <= alcance && perp <= 0.5;
+    }
+    // linha de distancia: token encostado no segmento conta como dentro
+    const t = Math.max(0, Math.min(1, (vx * dx + vz * dz) / (alcance * alcance)));
+    return Math.hypot(vx - dx * t, vz - dz * t) <= 0.5;
+  }
+  function areaVisivel() {
+    if (regua?.inicio && regua?.fim) return regua;
+    return areaRemota;
+  }
+  function desenharRegua(ctx, px, pz, escala) {
+    const a = areaVisivel();
+    if (!a?.inicio || !a?.fim) return;
+    const modo = a.modo || 'linha';
+    const x1 = px(a.inicio.lx), y1 = pz(a.inicio.lz);
+    const x2 = px(a.fim.lx), y2 = pz(a.fim.lz);
+    const { alcance: casas, angulo } = geometriaArea(a);
     const metros = casas * 1.5;
-    const texto = `${casas.toFixed(1).replace('.', ',')} casas · ${metros.toFixed(1).replace('.', ',')} m`;
+    const fmt = v => v.toFixed(1).replace('.', ',');
+    const rotuloModo = modo === 'circulo' ? `Raio ${fmt(casas)} casas`
+      : modo === 'cone' ? `Cone ${fmt(casas)} casas`
+      : modo === 'faixa' ? `Linha ${fmt(casas)} casas × 1 casa`
+      : `${fmt(casas)} casas`;
+    // tokensDesenhados ja vem filtrado pela nevoa para player: token
+    // oculto nao e destacado nem revelado aqui.
+    const dentro = tokensDesenhados.filter(t => pontoDentroArea(a, t.lx, t.lz));
+    const texto = `${rotuloModo} · ${fmt(metros)} m`
+      + (modo !== 'linha' ? ` · ${dentro.length} dentro` : '');
+    const estilo = getComputedStyle(document.documentElement);
+    const corBorda = estilo.getPropertyValue('--cam-gold').trim() || '#d4af37';
+    const rgbPrimaria = estilo.getPropertyValue('--cam-primary-rgb').trim() || '194,31,50';
+    const rgbDourado = estilo.getPropertyValue('--cam-gold-rgb').trim() || '212,175,55';
+    const raioPx = Math.hypot(x2 - x1, y2 - y1);
     ctx.save();
     ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(0,0,0,.78)'; ctx.lineWidth = 7;
-    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-    ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 3; ctx.setLineDash([9, 6]);
-    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+    if (modo !== 'linha') {
+      ctx.beginPath();
+      if (modo === 'circulo') {
+        ctx.arc(x1, y1, raioPx, 0, Math.PI * 2);
+      } else if (modo === 'cone') {
+        ctx.moveTo(x1, y1);
+        ctx.arc(x1, y1, raioPx, angulo - MEIO_ANGULO_CONE, angulo + MEIO_ANGULO_CONE);
+        ctx.closePath();
+      } else { // faixa: retangulo de 1 casa de largura
+        const ux = Math.cos(angulo), uy = Math.sin(angulo);
+        const largPx = (escala || raioPx) * 0.5;
+        ctx.moveTo(x1 - uy * largPx, y1 + ux * largPx);
+        ctx.lineTo(x2 - uy * largPx, y2 + ux * largPx);
+        ctx.lineTo(x2 + uy * largPx, y2 - ux * largPx);
+        ctx.lineTo(x1 + uy * largPx, y1 - ux * largPx);
+        ctx.closePath();
+      }
+      ctx.fillStyle = `rgba(${rgbPrimaria},.22)`;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.lineWidth = 4.5; ctx.stroke();
+      ctx.strokeStyle = corBorda; ctx.lineWidth = 2.25; ctx.stroke();
+      // linha de alcance origem -> fim, para ler direcao e medida
+      ctx.strokeStyle = `rgba(${rgbDourado},.85)`; ctx.lineWidth = 1.75;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.setLineDash([]);
+    } else {
+      ctx.strokeStyle = 'rgba(0,0,0,.78)'; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.strokeStyle = corBorda; ctx.lineWidth = 3; ctx.setLineDash([9, 6]);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+    }
     [[x1, y1], [x2, y2]].forEach(([x, y]) => {
       ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2);
-      ctx.fillStyle = '#f2c14e'; ctx.fill();
+      ctx.fillStyle = corBorda; ctx.fill();
       ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.stroke();
+    });
+    // destaque discreto em quem esta dentro da area
+    dentro.forEach(t => {
+      ctx.beginPath(); ctx.arc(t.x, t.y, t.raio + 5, 0, Math.PI * 2);
+      ctx.lineWidth = 2.5; ctx.strokeStyle = corBorda; ctx.stroke();
+      ctx.beginPath(); ctx.arc(t.x, t.y, t.raio + 8, 0, Math.PI * 2);
+      ctx.lineWidth = 1.25; ctx.strokeStyle = `rgba(${rgbPrimaria},.9)`; ctx.stroke();
     });
     ctx.font = '800 13px sans-serif'; ctx.textAlign = 'center';
     const largura = ctx.measureText(texto).width + 16;
@@ -571,9 +662,84 @@
     ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(mx - largura / 2, my - 19, largura, 24, 8);
     else ctx.rect(mx - largura / 2, my - 19, largura, 24);
-    ctx.fill(); ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 1.25; ctx.stroke();
+    ctx.fill(); ctx.strokeStyle = corBorda; ctx.lineWidth = 1.25; ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.fillText(texto, mx, my - 2.5);
     ctx.restore();
+  }
+  function statusArea(texto) {
+    const el = document.getElementById('tts-area-status');
+    if (el) el.textContent = texto;
+  }
+  // Envia a area soltada para o Tabletop. Sem sucesso falso: so chama
+  // de confirmada quando o estado publicado voltar com o mesmo id.
+  async function enviarAreaParaTabletop(a) {
+    const sb = cliente(), id = campanhaId();
+    if (!sb || !id || !a || a.modo === 'linha') return;
+    const origem = localParaMundo(a.inicio);
+    const fim = localParaMundo(a.fim);
+    if (!origem || !fim) return;
+    const nick = document.getElementById('user-nick-display')?.innerText?.trim() || 'Jogador';
+    try {
+      const { data, error } = await sb.rpc('tts_definir_area', {
+        p_campanha: id, p_modo: a.modo,
+        p_ox: origem.x, p_oz: origem.z, p_fx: fim.x, p_fz: fim.z,
+        p_ilx: a.inicio.lx, p_ilz: a.inicio.lz, p_flx: a.fim.lx, p_flz: a.fim.lz,
+        p_nick: nick.slice(0, 24)
+      });
+      if (error) throw error;
+      areaPendente = { id: data, expira: Date.now() + 7000 };
+      statusArea('⏳ Área enviada — aguardando aparecer no Tabletop…');
+    } catch (e) {
+      areaPendente = null;
+      const rpcAusente = e.code === 'PGRST202' || e.code === '42883'
+        || /tts_definir_area/.test(String(e.message || ''));
+      statusArea(rpcAusente
+        ? '⚠️ Área só no site por enquanto: a parte do banco ainda não foi ativada. Avise o mestre.'
+        : '❌ Não consegui enviar a área ao Tabletop: ' + e.message);
+    }
+  }
+  async function limparAreaCompartilhada() {
+    const tinhaArea = !!(regua && regua.modo !== 'linha') || !!areaRemota;
+    regua = null;
+    areaRemota = null;
+    areaPendente = null;
+    redesenhar();
+    if (!tinhaArea) { statusArea(''); return; }
+    const sb = cliente(), id = campanhaId();
+    if (!sb || !id) return;
+    try {
+      const { error } = await sb.rpc('tts_limpar_area', { p_campanha: id });
+      if (error) throw error;
+      statusArea('Área limpa no site e no Tabletop.');
+    } catch (e) {
+      const rpcAusente = e.code === 'PGRST202' || e.code === '42883'
+        || /tts_limpar_area/.test(String(e.message || ''));
+      statusArea(rpcAusente
+        ? '⚠️ Área limpa no site; a parte do banco ainda não foi ativada para limpar no Tabletop.'
+        : '❌ Limpei no site, mas não consegui limpar no Tabletop: ' + e.message);
+    }
+  }
+  // Eco do Tabletop: fundo.area e a area ativa confirmada pelo Lua.
+  function sincronizarAreaRemota(fundo) {
+    const bruta = fundo && fundo.area;
+    if (bruta && bruta.modo && bruta.inicio && bruta.fim) {
+      areaRemota = {
+        id: bruta.id || null, modo: bruta.modo,
+        inicio: { lx: Number(bruta.inicio.lx), lz: Number(bruta.inicio.lz) },
+        fim: { lx: Number(bruta.fim.lx), lz: Number(bruta.fim.lz) },
+        nick: bruta.nick || ''
+      };
+      if (areaPendente && areaRemota.id === areaPendente.id) {
+        areaPendente = null;
+        statusArea('✅ Área ativa no site e no Tabletop.');
+      }
+    } else {
+      areaRemota = null;
+    }
+    if (areaPendente && Date.now() > areaPendente.expira) {
+      areaPendente = null;
+      statusArea('⚠️ A área não voltou do Tabletop. Confira se ele está aberto com o script Lua atualizado da ponte; desenhe de novo depois de atualizar.');
+    }
   }
   function agendarAnimacaoPing() {
     if (animacaoPing) return;
@@ -740,6 +906,7 @@
         return;
       }
       ultimoEstado = data;
+      sincronizarAreaRemota(data.fundo || null);
       if (Date.now() - ultimaBuscaRolagens > 5000) {
         ultimaBuscaRolagens = Date.now();
         carregarRolagensTts(id, sequencia);
@@ -784,7 +951,7 @@
       tokenSelecionado = null;
       cancelarZoomRoda();
       visao.zoom = 1; visao.panX = 0; visao.panY = 0;
-      ferramenta = 'token'; regua = null; pings.length = 0;
+      ferramenta = 'token'; regua = null; areaRemota = null; areaPendente = null; pings.length = 0;
       atualizarBarraFerramentas();
       posicoesPendentes.clear();
       ultimaBuscaImagens = 0;
@@ -1043,7 +1210,13 @@
   }
   function definirFerramenta(nova) {
     ferramenta = ferramenta === nova ? 'token' : nova;
-    if (ferramenta !== 'regua') regua = null;
+    atualizarBarraFerramentas();
+    redesenhar();
+  }
+  function definirModoRegua(modo) {
+    modoRegua = modo;
+    if (ferramenta !== 'regua') ferramenta = 'regua';
+    if (regua) regua.modo = modo;
     atualizarBarraFerramentas();
     redesenhar();
   }
@@ -1060,12 +1233,19 @@
       canvas.style.cursor = ferramenta === 'mover' || espacoPressionado ? 'grab'
         : ferramenta === 'ping' || ferramenta === 'regua' ? 'crosshair' : '';
     }
+    document.querySelectorAll('[data-tts-modo-regua]').forEach(botao => {
+      const ativa = ferramenta === 'regua' && botao.dataset.ttsModoRegua === modoRegua;
+      botao.classList.toggle('ativo', ativa);
+      botao.setAttribute('aria-pressed', ativa ? 'true' : 'false');
+    });
+    const barraModos = document.getElementById('tts-regua-modos');
+    if (barraModos) barraModos.style.display = ferramenta === 'regua' ? 'flex' : 'none';
     const dica = document.getElementById('tts-ferramentas-dica');
     if (dica) {
       dica.textContent = ferramenta === 'ping'
         ? 'Ping: clique/toque no mapa para marcar para toda a campanha.'
         : ferramenta === 'regua'
-          ? 'Régua: arraste no mapa. 1 casa = 1,5 m. Segure Shift para encaixar no centro da casa; Esc limpa.'
+          ? 'Régua/área: arraste no mapa. 1 casa = 1,5 m. Modos: 1 linha, 2 círculo, 3 cone, 4 linha de área. Círculo/cone/linha de área aparecem também no Tabletop. Shift encaixa no centro da casa; Esc limpa.'
           : ferramenta === 'mover'
             ? 'Mover mapa: arraste para deslocar a visão. Pinça ou roda do mouse dá zoom.'
             : 'Zoom: roda do mouse ou pinça. Alt+clique pinga. Arraste o fundo para mover a visão.';
@@ -1089,10 +1269,33 @@
       '<button type="button" data-tts-acao="zoom-mais" aria-label="Aumentar zoom" title="Aumentar zoom">+</button>' +
       '<button type="button" data-tts-acao="centralizar" aria-label="Centralizar mapa" title="Centralizar (0)">⌂</button>';
     wrap.appendChild(barra);
+    const modos = document.createElement('div');
+    modos.id = 'tts-regua-modos';
+    modos.className = 'tts-regua-modos';
+    modos.setAttribute('role', 'toolbar');
+    modos.setAttribute('aria-label', 'Modos da régua e área de efeito');
+    modos.style.display = 'none';
+    modos.innerHTML =
+      '<button type="button" data-tts-modo-regua="linha" aria-pressed="true" title="Linha de distância (1)">↔<span>Linha</span></button>' +
+      '<button type="button" data-tts-modo-regua="circulo" aria-pressed="false" title="Círculo (2)">◎<span>Círculo</span></button>' +
+      '<button type="button" data-tts-modo-regua="cone" aria-pressed="false" title="Cone (3)">◢<span>Cone</span></button>' +
+      '<button type="button" data-tts-modo-regua="faixa" aria-pressed="false" title="Linha de área, 1 casa de largura (4)">▬<span>Área</span></button>' +
+      '<button type="button" data-tts-acao="limpar-area" title="Limpar área do site e do Tabletop (Esc)">✕<span>Limpar</span></button>';
+    wrap.appendChild(modos);
+    modos.addEventListener('click', evento => {
+      const botaoModo = evento.target.closest('[data-tts-modo-regua]');
+      if (botaoModo) { definirModoRegua(botaoModo.dataset.ttsModoRegua); return; }
+      if (evento.target.closest('[data-tts-acao="limpar-area"]')) limparAreaCompartilhada();
+    });
     const dica = document.createElement('p');
     dica.id = 'tts-ferramentas-dica';
     dica.className = 'tts-ferramentas-dica';
     wrap.insertAdjacentElement('afterend', dica);
+    const statusDaArea = document.createElement('p');
+    statusDaArea.id = 'tts-area-status';
+    statusDaArea.className = 'tts-area-status';
+    statusDaArea.setAttribute('aria-live', 'polite');
+    wrap.appendChild(statusDaArea);
     barra.addEventListener('click', evento => {
       const botaoFerramenta = evento.target.closest('[data-tts-ferramenta]');
       if (botaoFerramenta) { definirFerramenta(botaoFerramenta.dataset.ttsFerramenta); return; }
@@ -1138,8 +1341,11 @@
 
     canvas.addEventListener('keydown', evento => {
       if (evento.key === 'Escape') {
-        regua = null; ferramenta = 'token'; atualizarBarraFerramentas(); redesenhar();
-      } else if (evento.key === ' ' && !evento.repeat) {
+        ferramenta = 'token'; atualizarBarraFerramentas(); limparAreaCompartilhada();
+      } else if (evento.key === '1') definirModoRegua('linha');
+      else if (evento.key === '2') definirModoRegua('circulo');
+      else if (evento.key === '3') definirModoRegua('cone');
+      else if (evento.key === '4') definirModoRegua('faixa'); else if (evento.key === ' ' && !evento.repeat) {
         espacoPressionado = true; atualizarBarraFerramentas(); evento.preventDefault();
       } else if (/^[hH]$/.test(evento.key)) definirFerramenta('mover');
       else if (/^[pP]$/.test(evento.key)) definirFerramenta('ping');
@@ -1178,7 +1384,7 @@
       }
       if (ferramenta === 'regua') {
         const inicio = pontoRegua(local, evento);
-        regua = { inicio, fim: inicio, fixada: false };
+        regua = { modo: modoRegua, inicio, fim: inicio, fixada: false };
         gestoMapa = { tipo: 'regua', pointerId: evento.pointerId };
         redesenhar();
         evento.preventDefault();
@@ -1248,7 +1454,13 @@
         return;
       }
       if (gestoMapa && gestoMapa.pointerId === evento.pointerId) {
-        if (gestoMapa.tipo === 'regua' && regua) regua.fixada = true;
+        if (gestoMapa.tipo === 'regua' && regua) {
+          regua.fixada = true;
+          if (regua.modo !== 'linha'
+            && Math.hypot(regua.fim.lx - regua.inicio.lx, regua.fim.lz - regua.inicio.lz) >= 0.1) {
+            enviarAreaParaTabletop(regua);
+          }
+        }
         gestoMapa = null;
         atualizarBarraFerramentas();
         redesenhar();
