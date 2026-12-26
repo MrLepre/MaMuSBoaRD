@@ -41,6 +41,9 @@
   const pings = [];
   let animacaoPing = null;
   let ultimoPingEnviado = 0;
+  let zoomAlvoRoda = null; // zoom destino da roda do mouse (suavizado via rAF)
+  let ancoraRoda = null; // {centro:{x,y}, local:{lx,lz}} ponto sob o cursor
+  let animacaoZoom = null;
   function normalizarNome(n){return String(n||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
   function imagem(url){
     if(!url || !/^https?:\/\//i.test(url)) return null;
@@ -97,12 +100,17 @@
   }
   function spriteNevoa(n, lw, lh, mestre) {
     const imgAsset = n.asset ? imagem(n.imagem) : null;
-    const escalaSprite = Math.min(1, 560 / Math.max(1, lw), 440 / Math.max(1, lh));
-    const w = Math.max(48, Math.round(lw * escalaSprite));
-    const h = Math.max(48, Math.round(lh * escalaSprite));
+    // Resolucao do sprite depende so da proporcao da zona, nao do zoom:
+    // antes cada passo da roda gerava um sprite novo (ruido fBm pixel a
+    // pixel) e o zoom travava. Nevoa e suave, 512px no lado maior basta
+    // e o canvas escala o sprite cacheado.
+    const proporcao = Math.max(0.08, Math.min(12, lw / Math.max(1, lh)));
+    const w = proporcao >= 1 ? 512 : Math.max(48, Math.round(512 * proporcao));
+    const h = proporcao >= 1 ? Math.max(48, Math.round(512 / proporcao)) : 512;
     const seed = sementeNevoa(n);
     const chave = [seed, w, h, mestre ? 'm' : 'p', imgAsset ? (n.imagem || '') : ''].join('|');
     if (nevoaCache.has(chave)) return nevoaCache.get(chave);
+    if (nevoaCache.size > 24) nevoaCache.delete(nevoaCache.keys().next().value);
     const sprite = document.createElement('canvas');
     sprite.width = w; sprite.height = h;
     const g = sprite.getContext('2d');
@@ -768,6 +776,7 @@
       imagensPorNome = {};
       imagensPorGuid = {};
       tokenSelecionado = null;
+      cancelarZoomRoda();
       visao.zoom = 1; visao.panX = 0; visao.panY = 0;
       ferramenta = 'token'; regua = null; pings.length = 0;
       atualizarBarraFerramentas();
@@ -909,11 +918,75 @@
   function limitarPan() {
     const canvas = document.getElementById('tts-canvas');
     if (!canvas) return;
-    const maxX = canvas.width * 0.72, maxY = canvas.height * 0.72;
+    // Limite acompanha o tamanho do tabuleiro na tela: com zoom alto,
+    // um teto fixo quebrava a ancora do cursor e o mapa saltava.
+    let maxX = canvas.width * 0.72, maxY = canvas.height * 0.72;
+    const tr = transformacao;
+    if (tr && tr.grade && tr.escalaBase) {
+      const escala = tr.escalaBase * visao.zoom;
+      const largPx = (tr.grade.maxX - tr.grade.minX) * escala;
+      const altPx = (tr.grade.maxZ - tr.grade.minZ) * escala;
+      maxX = Math.max(canvas.width * 0.25, (largPx - canvas.width) / 2 + canvas.width * 0.18);
+      maxY = Math.max(canvas.height * 0.25, (altPx - canvas.height) / 2 + canvas.height * 0.18);
+    }
     visao.panX = Math.max(-maxX, Math.min(maxX, visao.panX));
     visao.panY = Math.max(-maxY, Math.min(maxY, visao.panY));
   }
+  function cancelarZoomRoda() {
+    if (animacaoZoom) cancelAnimationFrame(animacaoZoom);
+    animacaoZoom = null; zoomAlvoRoda = null; ancoraRoda = null;
+  }
+  function definirZoom(novoZoom, centro, localAncora) {
+    const canvas = document.getElementById('tts-canvas');
+    if (!canvas || !transformacao || !localAncora) return;
+    visao.zoom = Math.max(0.65, Math.min(4, novoZoom));
+    const escala = transformacao.escalaBase * visao.zoom;
+    if (transformacao.tipo === 'fundo') {
+      visao.panX = centro.x - canvas.width / 2 - localAncora.lx * escala;
+      visao.panY = centro.y - canvas.height / 2 - localAncora.lz * escala;
+    } else {
+      visao.panX = centro.x - canvas.width / 2 - (localAncora.lx - transformacao.centroX) * escala;
+      visao.panY = centro.y - canvas.height / 2 - (localAncora.lz - transformacao.centroZ) * escala;
+    }
+    limitarPan();
+  }
+  // Roda do mouse: normaliza deltaMode (Firefox manda linhas, Chrome
+  // pixels, trackpad valores pequenos) e suaviza em poucos frames,
+  // sem acumular fila: cada evento so move o alvo e a ancora.
+  function zoomPelaRoda(evento) {
+    const canvas = document.getElementById('tts-canvas');
+    if (!canvas || !transformacao) return;
+    if (transformacao.W !== canvas.width || transformacao.H !== canvas.height) redesenhar();
+    let delta = Number(evento.deltaY) || 0;
+    if (evento.deltaMode === 1) delta *= 33; // linhas -> pixels
+    else if (evento.deltaMode === 2) delta *= (canvas.clientHeight || 600); // paginas
+    delta = Math.max(-140, Math.min(140, delta));
+    if (!delta) return;
+    const centro = posicaoNoCanvas(evento);
+    const local = canvasParaLocal(centro.x, centro.y);
+    if (!local) return;
+    ancoraRoda = { centro, local };
+    const base = zoomAlvoRoda ?? visao.zoom;
+    zoomAlvoRoda = Math.max(0.65, Math.min(4, base * Math.exp(-delta * 0.0012)));
+    if (animacaoZoom) return;
+    const passo = () => {
+      animacaoZoom = null;
+      if (zoomAlvoRoda == null || !ancoraRoda) return;
+      const diferenca = Math.log(zoomAlvoRoda / visao.zoom);
+      if (Math.abs(diferenca) < 0.002) {
+        definirZoom(zoomAlvoRoda, ancoraRoda.centro, ancoraRoda.local);
+        zoomAlvoRoda = null; ancoraRoda = null;
+      } else {
+        definirZoom(visao.zoom * Math.exp(diferenca * 0.38), ancoraRoda.centro, ancoraRoda.local);
+        animacaoZoom = requestAnimationFrame(passo);
+      }
+      redesenhar();
+      atualizarBarraFerramentas();
+    };
+    animacaoZoom = requestAnimationFrame(passo);
+  }
   function aplicarZoom(fator, centroCanvas) {
+    cancelarZoomRoda();
     const canvas = document.getElementById('tts-canvas');
     if (!canvas || !transformacao) return;
     const centro = centroCanvas || { x: canvas.width / 2, y: canvas.height / 2 };
@@ -934,6 +1007,7 @@
     atualizarBarraFerramentas();
   }
   function centralizarVisao() {
+    cancelarZoomRoda();
     visao.zoom = 1; visao.panX = 0; visao.panY = 0;
     redesenhar();
     atualizarBarraFerramentas();
@@ -1030,8 +1104,7 @@
 
     canvas.addEventListener('wheel', evento => {
       evento.preventDefault();
-      const fator = Math.exp(-evento.deltaY * 0.0015);
-      aplicarZoom(fator, posicaoNoCanvas(evento));
+      zoomPelaRoda(evento);
     }, { passive: false });
 
     canvas.addEventListener('keydown', evento => {
@@ -1056,6 +1129,7 @@
       ponteiros.set(evento.pointerId, p);
       canvas.setPointerCapture(evento.pointerId);
       if (ponteiros.size === 2) {
+        cancelarZoomRoda();
         const [a, b] = [...ponteiros.values()];
         gestoMapa = {
           tipo: 'pinca',
@@ -1276,6 +1350,7 @@
       canvas.width = Math.round(window.innerWidth * dpr);
       canvas.height = Math.round(window.innerHeight * dpr);
     } else { canvas.width = 900; canvas.height = 560; }
+    cancelarZoomRoda();
     limitarPan();
     if (ultimoEstado) desenhar(ultimoEstado.objetos || [], ultimoEstado.fundo || null);
     atualizarBarraFerramentas();
