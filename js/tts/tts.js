@@ -22,9 +22,11 @@
   let verificacaoMembro = { campanhaId: null, resultado: null, em: 0 };
   let ultimaBuscaImagens = 0;
   let ultimaBuscaRolagens = 0;
-  // Arrastar token pelo site (mestre): posicao otimista local ate o
+  // Arrastar token pelo site (qualquer membro da campanha, sem vinculo
+  // token->player e sem trava do mestre): posicao otimista local ate o
   // Tabletop confirmar pelo proximo estado; comando mover_objeto vai
-  // pela fila tts_comandos e o Lua aplica com setPositionSmooth.
+  // pela fila tts_comandos via RPC tts_mover_token, que valida membro,
+  // campanha e token visivel no banco. O Lua aplica com setPositionSmooth.
   let tokensDesenhados = [];
   let transformacao = null; // canvas -> coordenadas do Tabletop
   const posicoesPendentes = new Map(); // guid -> {x,z,expira}
@@ -202,7 +204,8 @@
     const lista = (objetos || []).filter(o => Number.isFinite(Number(o.x)) && Number.isFinite(Number(o.z))).map(o => {
       const pend = o.guid && posicoesPendentes.get(o.guid);
       if (!pend) return o;
-      const chegou = Math.hypot(Number(o.x) - pend.x, Number(o.z) - pend.z) < 0.35;
+      const chegou = arrasto?.guid !== o.guid
+        && Math.hypot(Number(o.x) - pend.x, Number(o.z) - pend.z) < 0.35;
       if (chegou || agora > pend.expira) { posicoesPendentes.delete(o.guid); return o; }
       return Object.assign({}, o, { x: pend.x, z: pend.z });
     });
@@ -622,7 +625,10 @@
     const painelMestre = document.getElementById('tts-painel-mestre');
     if (painelMestre) painelMestre.style.display = mestre ? 'block' : 'none';
     const dicaArrasto = document.getElementById('tts-dica-arrasto');
-    if (dicaArrasto) dicaArrasto.style.display = mestre ? '' : 'none';
+    if (dicaArrasto) {
+      dicaArrasto.style.display = '';
+      dicaArrasto.textContent = 'Arraste qualquer token visível para mover a miniatura no Tabletop. Arraste o fundo para mover a visão.';
+    }
     if (mestre) montarPainelImagemToken();
   }
   function formatarTempoDecorrido(segundos) {
@@ -823,6 +829,29 @@
       .insert({ campanha_id: id, tipo, dados }).select('id').single();
     if (error) throw error;
     return data;
+  }
+
+  // Movimento de token passa pela RPC estreita: membro da campanha so
+  // enfileira mover_objeto daquela campanha, sem insert direto na fila
+  // (a policy de tts_comandos continua so do mestre). Se a RPC ainda nao
+  // foi aplicada no banco, o mestre cai no caminho antigo e o player
+  // recebe o motivo, sem fingir que moveu.
+  async function moverTokenTts(guid, x, z) {
+    const sb = cliente(), id = campanhaId();
+    if (!sb || !id) throw new Error('Selecione uma campanha para mover tokens.');
+    const { data, error } = await sb.rpc('tts_mover_token', {
+      p_campanha: id, p_guid: guid, p_x: x, p_z: z
+    });
+    if (!error) return data;
+    const rpcAusente = error.code === 'PGRST202' || error.code === '42883'
+      || /tts_mover_token/.test(String(error.message || ''));
+    if (rpcAusente && ehMestre()) {
+      return enfileirarComandoTts('mover_objeto', { guid, x, z });
+    }
+    if (rpcAusente) {
+      throw new Error('o movimento por player ainda não foi ativado no banco. Avise o mestre.');
+    }
+    throw error;
   }
 
   async function spawnTokenTts() {
@@ -1156,7 +1185,7 @@
         return;
       }
       const querMoverMapa = ferramenta === 'mover' || espacoPressionado || evento.button === 1;
-      if (!querMoverMapa && ehMestre()) {
+      if (!querMoverMapa) {
         const alvo = tokensDesenhados
           .filter(t => t.guid)
           .map(t => ({ t, distancia: Math.hypot(p.x - t.x, p.y - t.y) }))
@@ -1229,12 +1258,22 @@
       const { guid, nome, moveu } = arrasto;
       arrasto = null;
       atualizarBarraFerramentas();
-      if (!moveu) { selecionarTokenTts(guid, nome); redesenhar(); return; }
-      redesenhar();
+      if (!moveu) {
+        if (ehMestre()) selecionarTokenTts(guid, nome);
+        redesenhar();
+        return;
+      }
+      // Captura antes de redesenhar: se o destino ficou perto da posicao
+      // que o Tabletop ja tem, o desenho considera que chegou e apaga a
+      // pendencia; sem isto o soltar quebrava lendo pend.x.
       const pend = posicoesPendentes.get(guid);
-      const status = document.getElementById('tts-comando-status') || document.getElementById('tts-status');
+      redesenhar();
+      if (!pend) return;
+      const status = document.getElementById('tts-movimento-status')
+        || document.getElementById('tts-comando-status')
+        || document.getElementById('tts-status');
       try {
-        await enfileirarComandoTts('mover_objeto', { guid, x: pend.x, z: pend.z });
+        await moverTokenTts(guid, pend.x, pend.z);
         if (status) status.textContent = `⏳ Movendo "${nome}" no Tabletop…`;
       } catch (e) {
         posicoesPendentes.delete(guid);
