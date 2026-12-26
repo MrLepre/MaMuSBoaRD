@@ -2978,3 +2978,39 @@ body.tema-base .logo-marca-imagem .logo-layer-gold {
   .cofre-lateral{max-height:38vh}
   .cofre-status{margin-left:0;width:100%}
 }
+
+/* --- Cofre simples: lista -> nota -> voltar, botões grandes --- */
+.cofre-nova-grande{display:block;width:100%;min-height:56px;font-size:1.15rem;font-weight:700;border:0;border-radius:14px;background:var(--cam-primary);color:#fff;cursor:pointer;margin:10px 0}
+.cofre-nova-grande:focus-visible,.cofre-chip:focus-visible,.cofre-item:focus-visible,.cofre-acao-grande:focus-visible{outline:3px solid var(--cam-gold);outline-offset:2px}
+.cofre-modelos{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px;color:var(--cam-gold-light)}
+.cofre-chip-grande{min-height:44px;padding:8px 16px;font-size:1rem}
+.cofre-busca-grande{width:100%;min-height:52px;font-size:1.05rem;border-radius:12px;padding:10px 14px;box-sizing:border-box}
+.cofre-assuntos-rotulo{color:var(--cam-gold-light);align-self:center}
+.cofre-lista{display:grid;gap:8px;margin:12px 0}
+.cofre-item{border:1px solid var(--cam-border);background:var(--cam-panel);border-radius:12px;padding:14px;min-height:56px}
+.cofre-item strong{font-size:1.05rem}
+.cofre-item small{display:block;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cofre-vazio{border:1px dashed var(--cam-border);border-radius:14px;padding:16px;background:var(--cam-panel);line-height:1.6}
+.cofre-vazio ol{margin:8px 0;padding-left:22px}
+.cofre-exemplo-btn{min-height:52px;font-size:1rem;width:100%}
+.cofre-mapa-btn{min-height:52px;font-size:1rem;width:100%}
+.cofre-nota-topo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.cofre-voltar{min-height:48px;font-size:1rem;padding:8px 16px}
+#cofre-titulo{font-size:1.5rem;padding:12px;box-sizing:border-box;border-radius:12px}
+.cofre-acoes{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.cofre-acao-grande{min-height:52px;font-size:1rem;padding:10px 18px;flex:1}
+.cofre-texto-box{position:relative}
+#cofre-conteudo{font-size:1.05rem;padding:12px;box-sizing:border-box;border-radius:12px;min-height:280px}
+.cofre-autocomplete{position:absolute;left:8px;right:8px;bottom:8px;display:grid;gap:4px;background:var(--cam-panel);border:1px solid var(--cam-gold-dark);border-radius:12px;padding:8px;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.cofre-autocomplete button{text-align:left;min-height:48px;font-size:1rem;border:1px solid var(--cam-border);border-radius:10px;background:var(--cam-panel-alt);color:var(--cam-text);cursor:pointer;padding:8px 12px}
+.cofre-compartilhar{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--cam-border);border-radius:12px;padding:14px;margin:12px 0;background:var(--cam-panel);cursor:pointer}
+.cofre-compartilhar input{width:26px;height:26px;flex:none}
+.cofre-mais{margin:12px 0;color:var(--cam-gold-light)}
+.cofre-mais summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:1rem}
+.cofre-apagar{color:#ff9d9d}
+.cofre-ligar{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.cofre-ligar-caixa{background:var(--cam-panel);border:1px solid var(--cam-border);border-radius:16px 16px 0 0;padding:18px;width:min(560px,100%);max-height:85dvh;overflow:auto;box-sizing:border-box}
+.cofre-ligar-caixa h3{margin:0 0 4px}
+#cofre-ligar-lista{display:grid;gap:8px;margin:12px 0}
+@media (min-width:761px){.cofre-ligar{align-items:center}.cofre-ligar-caixa{border-radius:16px}}
+@media (max-width:760px){.cofre-acao-grande{flex:1 1 100%}#cofre-titulo{font-size:1.3rem}}

@@ -1,4 +1,4 @@
-/* MaMuSBoaRD — Cofre de notas conectado: wikilinks, backlinks, tags e grafo.
+/* MaMuSBoaRD — Cofre de notas simples: ligar notas, assuntos e mapa.
    Usa a tabela notas_pessoais existente (dono vê as suas; compartilhada
    aparece para a campanha ativa). Sem HTML cru: tudo é escapado antes. */
 (function(){
@@ -6,7 +6,7 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const norm = s => String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const sb = () => window.MAMUS_SUPABASE || null;
-  const TIPO_LABEL={ideia:'💡 Ideias',npc:'🧑 NPCs',lugar:'📍 Lugares',item:'🎒 Itens',sessao:'🎬 Sessões',campanha:'🏰 Campanha'};
+  const TIPO_LABEL={ideia:'💡 Ideia',npc:'🧑 NPC',lugar:'📍 Lugar',item:'🎒 Item',sessao:'🎬 Sessão',campanha:'🏰 Campanha'};
   const TIPO_ORDEM=['npc','lugar','item','sessao','campanha','ideia'];
 
   /* ---------- parsing puro (testável) ---------- */
@@ -56,7 +56,7 @@
       else { fecharLista(); html.push(`<p>${inline(linha)}</p>`); }
     }
     fecharLista();
-    return html.join('\n') || '<p class="texto-vazio">Nota vazia. Escreva algo e ligue com [[outra nota]].</p>';
+    return html.join('\n') || '<p class="texto-vazio">Nota vazia ainda. Toque em ✏️ Voltar a escrever.</p>';
   }
   function montarGrafo(notas){
     const porTitulo=new Map();
@@ -79,11 +79,11 @@
     return notas.filter(n=>n.id!==nota.id && extrairWikilinks(n.conteudo).some(w=>norm(w.alvo)===alvo));
   }
 
+
   /* ---------- estado ---------- */
-  let notas=[];           // visíveis: minhas + compartilhadas da campanha ativa
-  let abertaId=null;
-  let filtroTag='';
-  let modo='editar';      // editar | ler | grafo
+  let notas=[]; let abertaId=null; let filtroAssunto='';
+  let tela='lista'; // lista | nota | mapa
+  let lendo=false;
   let uid=null;
   let salvarTimer=null, salvando=false, pendente=false;
   const pinsKey=()=> 'mamus_cofre_pins_'+(uid||'anon');
@@ -91,56 +91,97 @@
   const salvarPins=s=>{ try{ localStorage.setItem(pinsKey(),JSON.stringify([...s])); }catch(_){} };
   const notaAberta=()=>notas.find(n=>n.id===abertaId)||null;
   const resolver=titulo=>{ const k=norm(titulo); return notas.find(n=>norm(n.titulo)===k)||null; };
+  const previa=n=>String(n.conteudo||'').replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g,'$1').replace(/[#>*`_-]/g,' ').replace(/\s+/g,' ').trim().slice(0,110);
+
+  const MODELOS={
+    branco:{rotulo:'📄 Em branco',tipo:'ideia',titulo:'Nova nota',texto:''},
+    npc:{rotulo:'🧑 NPC',tipo:'npc',titulo:'Novo NPC',texto:'Quem é:\n\nO que quer:\n\nSegredo:\n\nOnde encontrar: '},
+    lugar:{rotulo:'📍 Lugar',tipo:'lugar',titulo:'Novo lugar',texto:'O que é:\n\nQuem fica lá:\n\nPerigo ou mistério:\n'},
+    item:{rotulo:'🎒 Item',tipo:'item',titulo:'Novo item',texto:'O que faz:\n\nQuem está com ele:\n\nDe onde veio:\n'},
+    sessao:{rotulo:'🎬 Sessão',tipo:'sessao',titulo:'Nova sessão',texto:'O que aconteceu:\n\nDecisões do grupo:\n\nFicou pendente:\n'},
+    ideia:{rotulo:'💡 Ideia',tipo:'ideia',titulo:'Nova ideia',texto:'A ideia:\n\nQuando usar:\n'}
+  };
 
   function montarUI(){
     const sec=document.getElementById('aba-notas');
     if(!sec||sec.dataset.cofre) return !!sec;
     sec.dataset.cofre='1';
     sec.innerHTML=`
-      <h2>🕸️ Cofre de Notas</h2>
-      <p class="texto-vazio">Suas notas ligadas entre si: use <strong>[[nome da nota]]</strong> para conectar, <strong>#tag</strong> para agrupar. Só você vê as suas; compartilhada aparece para a campanha ativa.</p>
-      <div class="cofre">
-        <aside class="cofre-lateral">
-          <div class="cofre-busca-linha">
-            <input id="cofre-busca" placeholder="Buscar título, texto ou #tag..." aria-label="Buscar nas notas">
-            <button type="button" class="btn-ficha-principal" id="cofre-nova">＋ Nova</button>
-          </div>
-          <div id="cofre-tags" class="cofre-tags"></div>
-          <div id="cofre-lista" class="cofre-lista"><p class="texto-vazio">Carregando...</p></div>
-        </aside>
-        <div class="cofre-principal">
-          <div class="cofre-abas" role="tablist">
-            <button type="button" data-cofre-modo="editar">✏️ Editar</button>
-            <button type="button" data-cofre-modo="ler">📖 Ler</button>
-            <button type="button" data-cofre-modo="grafo">🕸️ Grafo</button>
-            <span id="cofre-status" class="cofre-status" aria-live="polite"></span>
-          </div>
-          <div id="cofre-editor"></div>
-          <div id="cofre-leitura" style="display:none"></div>
-          <div id="cofre-grafo-box" style="display:none">
-            <div class="cofre-grafo-controles">
-              <button type="button" class="btn-secundario" data-cofre-zoom="-">−</button>
-              <button type="button" class="btn-secundario" data-cofre-zoom="+">＋</button>
-              <button type="button" class="btn-secundario" data-cofre-zoom="0">Centralizar</button>
-              <small>Arraste para mover, toque num nó para abrir a nota.</small>
-            </div>
-            <canvas id="cofre-grafo" height="420" aria-label="Grafo das notas"></canvas>
-          </div>
+      <h2>📝 Minhas Notas</h2>
+      <p class="texto-vazio">Guarde NPCs, lugares e ideias. Ligue uma nota na outra e ache tudo depois.</p>
+      <div id="cofre-tela-lista">
+        <button type="button" class="cofre-nova-grande" id="cofre-nova">＋ Nova nota</button>
+        <div class="cofre-modelos" aria-label="Começar com um modelo">
+          <span>Ou comece com modelo:</span>
+          ${Object.entries(MODELOS).filter(([k])=>k!=='branco').map(([k,m])=>`<button type="button" class="cofre-chip cofre-chip-grande" data-cofre-modelo="${k}">${m.rotulo}</button>`).join('')}
+        </div>
+        <input id="cofre-busca" class="cofre-busca-grande" placeholder="🔎 Procurar nota…" aria-label="Procurar nota">
+        <div id="cofre-assuntos" class="cofre-tags"></div>
+        <div id="cofre-lista" class="cofre-lista"><p class="texto-vazio">Carregando…</p></div>
+        <button type="button" class="btn-secundario cofre-mapa-btn" id="cofre-ver-mapa">🗺️ Ver mapa das notas</button>
+      </div>
+      <div id="cofre-tela-nota" style="display:none">
+        <div class="cofre-nota-topo">
+          <button type="button" class="btn-secundario cofre-voltar" id="cofre-voltar">← Todas as notas</button>
+          <span id="cofre-status" class="cofre-status" aria-live="polite"></span>
+        </div>
+        <div id="cofre-editor"></div>
+        <div id="cofre-leitura" style="display:none"></div>
+      </div>
+      <div id="cofre-tela-mapa" style="display:none">
+        <div class="cofre-nota-topo">
+          <button type="button" class="btn-secundario cofre-voltar" id="cofre-voltar-mapa">← Todas as notas</button>
+        </div>
+        <p class="texto-vazio">Cada bolinha é uma nota. Linha entre bolinhas = notas ligadas. Toque numa bolinha para abrir.</p>
+        <div class="cofre-grafo-controles">
+          <button type="button" class="btn-secundario" data-cofre-zoom="-" aria-label="Diminuir mapa">−</button>
+          <button type="button" class="btn-secundario" data-cofre-zoom="+" aria-label="Aumentar mapa">＋</button>
+          <button type="button" class="btn-secundario" data-cofre-zoom="0">Centralizar</button>
+        </div>
+        <canvas id="cofre-grafo" height="420" aria-label="Mapa das notas"></canvas>
+      </div>
+      <div id="cofre-ligar" class="cofre-ligar" style="display:none" role="dialog" aria-label="Ligar com outra nota">
+        <div class="cofre-ligar-caixa">
+          <h3>🔗 Ligar com outra nota</h3>
+          <p class="texto-vazio">Escolha a nota. O link entra no seu texto onde o cursor estava.</p>
+          <input id="cofre-ligar-busca" class="cofre-busca-grande" placeholder="🔎 Procurar pelo nome…" aria-label="Procurar nota para ligar">
+          <div id="cofre-ligar-lista"></div>
+          <button type="button" class="btn-secundario cofre-voltar" id="cofre-ligar-fechar">Cancelar</button>
         </div>
       </div>`;
-    sec.querySelector('#cofre-nova').addEventListener('click',()=>criarNota(''));
+    sec.querySelector('#cofre-nova').addEventListener('click',()=>criarNota(MODELOS.branco));
+    sec.querySelectorAll('[data-cofre-modelo]').forEach(b=>b.addEventListener('click',()=>criarNota(MODELOS[b.dataset.cofreModelo])));
     sec.querySelector('#cofre-busca').addEventListener('input',renderLista);
-    sec.querySelectorAll('[data-cofre-modo]').forEach(b=>b.addEventListener('click',()=>trocarModo(b.dataset.cofreModo)));
+    sec.querySelector('#cofre-ver-mapa').addEventListener('click',()=>mostrarTela('mapa'));
+    sec.querySelector('#cofre-voltar').addEventListener('click',async()=>{ await salvarAberta(); mostrarTela('lista'); });
+    sec.querySelector('#cofre-voltar-mapa').addEventListener('click',()=>mostrarTela('lista'));
     sec.querySelectorAll('[data-cofre-zoom]').forEach(b=>b.addEventListener('click',()=>zoomGrafo(b.dataset.cofreZoom)));
+    sec.querySelector('#cofre-ligar-fechar').addEventListener('click',fecharLigar);
+    sec.querySelector('#cofre-ligar-busca').addEventListener('input',renderLigarLista);
+    sec.querySelector('#cofre-ligar').addEventListener('click',ev=>{ if(ev.target.id==='cofre-ligar') fecharLigar(); });
     sec.addEventListener('click',ev=>{
       const abrir=ev.target.closest('[data-cofre-abrir]');
       const criar=ev.target.closest('[data-cofre-criar]');
-      const tag=ev.target.closest('[data-cofre-tag]');
-      if(abrir){ ev.preventDefault(); abrirNota(abrir.dataset.cofreAbrir); }
-      else if(criar){ ev.preventDefault(); criarNota(criar.dataset.cofreCriar); }
-      else if(tag){ ev.preventDefault(); filtrarTag(tag.dataset.cofreTag); }
+      const assunto=ev.target.closest('[data-cofre-assunto]');
+      const ligar=ev.target.closest('[data-cofre-ligar-com]');
+      const exemplo=ev.target.closest('[data-cofre-exemplo]');
+      if(ligar){ ev.preventDefault(); inserirLink(ligar.dataset.cofreLigarCom); }
+      else if(exemplo){ ev.preventDefault(); criarExemplo(); }
+      else if(abrir){ ev.preventDefault(); abrirNota(abrir.dataset.cofreAbrir); }
+      else if(criar){ ev.preventDefault(); criarNota({titulo:criar.dataset.cofreCriar,tipo:'ideia',texto:''}); }
+      else if(assunto){ ev.preventDefault(); filtrarAssunto(assunto.dataset.cofreAssunto); }
     });
     return true;
+  }
+
+  function mostrarTela(t){
+    tela=t;
+    document.getElementById('cofre-tela-lista').style.display=t==='lista'?'':'none';
+    document.getElementById('cofre-tela-nota').style.display=t==='nota'?'':'none';
+    document.getElementById('cofre-tela-mapa').style.display=t==='mapa'?'':'none';
+    if(t==='lista'){ renderAssuntos(); renderLista(); }
+    if(t==='mapa') desenharGrafo();
+    document.getElementById('aba-notas')?.scrollIntoView({block:'start'});
   }
 
   async function carregar(){
@@ -159,163 +200,259 @@
     if(minhas.error){ lista.innerHTML='<p class="texto-vazio">Não foi possível carregar as notas.</p>'; return; }
     notas=[...(minhas.data||[]), ...((comp&&comp.data)||[])];
     if(abertaId && !notaAberta()) abertaId=null;
-    if(!abertaId && notas.length) abertaId=notas[0].id;
-    renderTudo();
+    renderAssuntos(); renderLista();
+    if(tela==='nota') renderEditor();
+    if(tela==='mapa') desenharGrafo();
   }
 
-  function renderTudo(){ renderTags(); renderLista(); renderEditor(); renderLeitura(); if(modo==='grafo') desenharGrafo(); }
-  function trocarModo(m){
-    modo=m;
-    document.querySelectorAll('[data-cofre-modo]').forEach(b=>b.classList.toggle('ativo',b.dataset.cofreModo===m));
-    document.getElementById('cofre-editor').style.display=m==='editar'?'':'none';
-    document.getElementById('cofre-leitura').style.display=m==='ler'?'':'none';
-    document.getElementById('cofre-grafo-box').style.display=m==='grafo'?'':'none';
-    if(m==='ler') renderLeitura();
-    if(m==='grafo') desenharGrafo();
+  function filtrarAssunto(a){
+    filtroAssunto=(filtroAssunto===a)?'':a;
+    renderAssuntos(); renderLista();
   }
-  function filtrarTag(tag){
-    filtroTag=(filtroTag===tag)?'':tag;
-    renderTags(); renderLista();
-  }
-  function renderTags(){
-    const el=document.getElementById('cofre-tags'); if(!el) return;
+  function renderAssuntos(){
+    const el=document.getElementById('cofre-assuntos'); if(!el) return;
     const todas=new Map();
     notas.forEach(n=>extrairTags(n.conteudo).forEach(t=>todas.set(t,(todas.get(t)||0)+1)));
-    el.innerHTML=[...todas.entries()].sort((a,b)=>b[1]-a[1]).slice(0,24)
-      .map(([t,q])=>`<button type="button" class="cofre-chip${filtroTag===t?' ativo':''}" data-cofre-tag="${esc(t)}">#${esc(t)} <small>${q}</small></button>`).join('');
+    if(!todas.size){ el.innerHTML=''; return; }
+    el.innerHTML='<span class="cofre-assuntos-rotulo">Assuntos:</span>'+[...todas.entries()].sort((a,b)=>b[1]-a[1]).slice(0,24)
+      .map(([t,q])=>`<button type="button" class="cofre-chip cofre-chip-grande${filtroAssunto===t?' ativo':''}" data-cofre-assunto="${esc(t)}">${esc(t)} <small>${q}</small></button>`).join('');
   }
   function renderLista(){
     const el=document.getElementById('cofre-lista'); if(!el) return;
     const busca=norm(document.getElementById('cofre-busca')?.value||'');
     const fixadas=pins();
+    if(!notas.length && !busca){
+      el.innerHTML=`<div class="cofre-vazio">
+        <p><strong>Suas notas ficam aqui.</strong> É fácil:</p>
+        <ol>
+          <li>Toque em <strong>＋ Nova nota</strong> e escreva.</li>
+          <li>Dentro da nota, toque em <strong>🔗 Ligar com outra nota</strong> para conectar.</li>
+          <li>Depois ache tudo na <strong>busca</strong> ou no <strong>mapa das notas</strong>.</li>
+        </ol>
+        <button type="button" class="btn-ficha-principal cofre-exemplo-btn" data-cofre-exemplo="1">✨ Criar um exemplo pra ver como fica</button>
+      </div>`;
+      return;
+    }
     let lista=notas.filter(n=>{
-      if(filtroTag && !extrairTags(n.conteudo).includes(filtroTag)) return false;
+      if(filtroAssunto && !extrairTags(n.conteudo).includes(filtroAssunto)) return false;
       if(!busca) return true;
       const b=busca.replace(/^#/,'');
       return norm(n.titulo).includes(b)||norm(n.conteudo).includes(b)||extrairTags(n.conteudo).some(t=>t.includes(b));
     });
     lista.sort((a,b)=>(fixadas.has(b.id)-fixadas.has(a.id))||String(b.atualizado_em).localeCompare(String(a.atualizado_em)));
     if(!lista.length){
-      el.innerHTML='<p class="texto-vazio">Nenhuma nota aqui ainda. Toque em ＋ Nova e crie a primeira: um NPC, um lugar, uma ideia.</p>';
+      el.innerHTML='<p class="texto-vazio">Nada com esse nome. Apague a busca ou crie uma nota nova.</p>';
       return;
     }
-    const grupos=new Map();
-    for(const n of lista){
-      const g=fixadas.has(n.id)?'📌 Fixadas':(TIPO_LABEL[n.tipo]||'💡 Ideias');
-      if(!grupos.has(g)) grupos.set(g,[]);
-      grupos.get(g).push(n);
-    }
-    const ordem=['📌 Fixadas',...TIPO_ORDEM.map(t=>TIPO_LABEL[t])];
-    el.innerHTML=ordem.filter(g=>grupos.has(g)).map(g=>`
-      <div class="cofre-grupo"><h4>${esc(g)}</h4>
-      ${grupos.get(g).map(n=>`
-        <button type="button" class="cofre-item${n.id===abertaId?' ativo':''}" data-cofre-abrir="${esc(n.id)}">
-          <strong>${esc(n.titulo)}</strong>
-          <small>${n.dono_id!==uid?'👥 compartilhada · ':''}${extrairTags(n.conteudo).slice(0,3).map(t=>'#'+esc(t)).join(' ')}</small>
-        </button>`).join('')}
-      </div>`).join('');
+    el.innerHTML=lista.map(n=>`
+      <button type="button" class="cofre-item" data-cofre-abrir="${esc(n.id)}">
+        <strong>${fixadas.has(n.id)?'📌 ':''}${esc(n.titulo)}</strong>
+        <small>${n.dono_id!==uid?'👥 da campanha · ':''}${esc(previa(n)||'Sem texto ainda')}</small>
+      </button>`).join('');
   }
 
   function renderEditor(){
     const el=document.getElementById('cofre-editor'); if(!el) return;
     const n=notaAberta();
-    if(!n){ el.innerHTML='<p class="texto-vazio">Nenhuma nota aberta. Crie uma em ＋ Nova ou toque numa nota da lista.</p>'; return; }
+    if(!n){ mostrarTela('lista'); return; }
     const minha=n.dono_id===uid;
     const fixada=pins().has(n.id);
+    lendo=false;
+    document.getElementById('cofre-leitura').style.display='none';
+    el.style.display='';
     el.innerHTML=`
-      <input id="cofre-titulo" maxlength="120" value="${esc(n.titulo)}" placeholder="Título da nota" ${minha?'':'disabled'} aria-label="Título da nota">
-      <div class="cofre-meta">
-        <select id="cofre-tipo" ${minha?'':'disabled'} aria-label="Tipo da nota">
-          ${TIPO_ORDEM.map(t=>`<option value="${t}"${n.tipo===t?' selected':''}>${TIPO_LABEL[t]}</option>`).join('')}
-        </select>
-        ${minha?`<label><input type="checkbox" id="cofre-compartilhar" ${n.compartilhada?'checked':''}> Compartilhar com a campanha ativa</label>`
-               :'<span class="social-badge">👥 Nota compartilhada (só leitura)</span>'}
-        <button type="button" class="btn-secundario" id="cofre-pin">${fixada?'📌 Desfixar':'📌 Fixar'}</button>
-        ${minha?'<button type="button" class="btn-secundario" id="cofre-apagar">Apagar</button>':''}
+      <input id="cofre-titulo" maxlength="120" value="${esc(n.titulo)}" placeholder="Nome da nota" ${minha?'':'disabled'} aria-label="Nome da nota">
+      ${minha?`<div class="cofre-acoes">
+        <button type="button" class="btn-ficha-principal cofre-acao-grande" id="cofre-ligar-btn">🔗 Ligar com outra nota</button>
+        <button type="button" class="btn-secundario cofre-acao-grande" id="cofre-ler-btn">👀 Ver como fica</button>
+      </div>`:''}
+      <div class="cofre-texto-box">
+        <textarea id="cofre-conteudo" rows="12" maxlength="20000" ${minha?'':'disabled'}
+          placeholder="Escreva aqui do seu jeito. Não precisa formatar nada.">${esc(n.conteudo)}</textarea>
+        <div id="cofre-autocomplete" class="cofre-autocomplete" style="display:none"></div>
       </div>
-      <textarea id="cofre-conteudo" rows="14" maxlength="20000" ${minha?'':'disabled'}
-        placeholder="Escreva em markdown simples. Ligue notas com [[Nome da nota]] e agrupe com #tag.">${esc(n.conteudo)}</textarea>
-      <div id="cofre-backlinks"></div>`;
+      ${minha?`<label class="cofre-compartilhar"><input type="checkbox" id="cofre-compartilhar" ${n.compartilhada?'checked':''}>
+        <span><strong>Mostrar para a campanha</strong><br><small>Quem está na campanha ativa pode ler esta nota. Só você edita.</small></span></label>`
+      :'<p class="texto-vazio">👥 Nota da campanha. Você pode ler, só quem criou edita.</p>'}
+      <details class="cofre-mais">
+        <summary>Mais opções</summary>
+        <div class="cofre-meta">
+          <label>O que é:
+            <select id="cofre-tipo" ${minha?'':'disabled'} aria-label="O que é esta nota">
+              ${TIPO_ORDEM.map(t=>`<option value="${t}"${n.tipo===t?' selected':''}>${TIPO_LABEL[t]}</option>`).join('')}
+            </select>
+          </label>
+          <button type="button" class="btn-secundario" id="cofre-pin">${fixada?'📌 Tirar do topo':'📌 Deixar no topo'}</button>
+          ${minha?'<button type="button" class="btn-secundario cofre-apagar" id="cofre-apagar">🗑️ Apagar nota</button>':''}
+        </div>
+        <p class="texto-vazio">Dica: escreva <strong>#assunto</strong> no texto para agrupar notas do mesmo assunto.</p>
+      </details>
+      <div id="cofre-citam"></div>`;
     const status=document.getElementById('cofre-status');
+    status.textContent=minha?'✅ Salvo sozinho, pode escrever':'';
     if(minha){
-      const agendar=()=>{ status.textContent='Editando…'; clearTimeout(salvarTimer); salvarTimer=setTimeout(salvarAberta,1200); };
+      const agendar=()=>{ status.textContent='✏️ Escrevendo…'; clearTimeout(salvarTimer); salvarTimer=setTimeout(salvarAberta,1000); };
       el.querySelector('#cofre-titulo').addEventListener('input',agendar);
-      el.querySelector('#cofre-conteudo').addEventListener('input',agendar);
+      const ta=el.querySelector('#cofre-conteudo');
+      ta.addEventListener('input',()=>{ agendar(); autocomplete(ta); });
+      ta.addEventListener('blur',()=>setTimeout(esconderAutocomplete,180));
       el.querySelector('#cofre-tipo').addEventListener('change',salvarAberta);
       el.querySelector('#cofre-compartilhar').addEventListener('change',salvarAberta);
       el.querySelector('#cofre-apagar').addEventListener('click',apagarAberta);
+      el.querySelector('#cofre-ligar-btn').addEventListener('click',abrirLigar);
+      el.querySelector('#cofre-ler-btn').addEventListener('click',async()=>{
+        await salvarAberta(); lendo=true;
+        el.style.display='none';
+        const leitura=document.getElementById('cofre-leitura');
+        leitura.style.display=''; renderLeitura();
+      });
     }
     el.querySelector('#cofre-pin').addEventListener('click',()=>{
-      const s=pins(); s.has(n.id)?s.delete(n.id):s.add(n.id); salvarPins(s); renderLista(); renderEditor();
+      const s=pins(); s.has(n.id)?s.delete(n.id):s.add(n.id); salvarPins(s); renderEditor();
     });
-    renderBacklinks();
+    renderCitam();
   }
-  function renderBacklinks(){
-    const el=document.getElementById('cofre-backlinks'); const n=notaAberta();
+  function renderCitam(){
+    const el=document.getElementById('cofre-citam'); const n=notaAberta();
     if(!el||!n) return;
     const backs=backlinksDe(notas,n);
-    el.innerHTML=`<div class="cofre-backlinks"><h4>🔗 Quem aponta para esta nota (${backs.length})</h4>${
-      backs.length?backs.map(b=>`<button type="button" class="cofre-chip" data-cofre-abrir="${esc(b.id)}">${esc(b.titulo)}</button>`).join(' ')
-                  :'<p class="texto-vazio">Ninguém ainda. Cite [[<span></span>'+esc(n.titulo)+']] em outra nota.</p>'}</div>`;
+    if(!backs.length){ el.innerHTML=''; return; }
+    el.innerHTML=`<div class="cofre-backlinks"><h4>🔗 Notas que citam esta</h4>${
+      backs.map(b=>`<button type="button" class="cofre-chip cofre-chip-grande" data-cofre-abrir="${esc(b.id)}">${esc(b.titulo)}</button>`).join(' ')}</div>`;
   }
   function renderLeitura(){
     const el=document.getElementById('cofre-leitura'); const n=notaAberta();
-    if(!el) return;
-    if(!n){ el.innerHTML='<p class="texto-vazio">Nenhuma nota aberta.</p>'; return; }
-    el.innerHTML=`<article class="cofre-leitura-card"><h3>${esc(n.titulo)}</h3>${renderMarkdown(n.conteudo,resolver)}</article>`;
+    if(!el||!n) return;
+    el.innerHTML=`<article class="cofre-leitura-card"><h3>${esc(n.titulo)}</h3>${renderMarkdown(n.conteudo,resolver)}
+      <button type="button" class="btn-ficha-principal cofre-acao-grande" id="cofre-voltar-editar">✏️ Voltar a escrever</button></article>`;
+    el.querySelector('#cofre-voltar-editar').addEventListener('click',renderEditor);
+  }
+
+  /* ligar notas sem decorar sintaxe */
+  let cursorSalvo=null;
+  function abrirLigar(){
+    const ta=document.getElementById('cofre-conteudo');
+    cursorSalvo=ta?ta.selectionStart:null;
+    document.getElementById('cofre-ligar').style.display='';
+    document.getElementById('cofre-ligar-busca').value='';
+    renderLigarLista();
+    document.getElementById('cofre-ligar-busca').focus();
+  }
+  function fecharLigar(){ document.getElementById('cofre-ligar').style.display='none'; }
+  function renderLigarLista(){
+    const el=document.getElementById('cofre-ligar-lista'); if(!el) return;
+    const busca=norm(document.getElementById('cofre-ligar-busca')?.value||'');
+    const outras=notas.filter(n=>n.id!==abertaId && (!busca||norm(n.titulo).includes(busca)));
+    el.innerHTML=(outras.length
+      ? outras.map(n=>`<button type="button" class="cofre-item" data-cofre-ligar-com="${esc(n.titulo)}"><strong>${esc(n.titulo)}</strong><small>${esc(previa(n)||'Sem texto ainda')}</small></button>`).join('')
+      : '<p class="texto-vazio">Nenhuma nota com esse nome ainda.</p>')
+      + (busca?`<button type="button" class="cofre-item" data-cofre-ligar-com="${esc(document.getElementById('cofre-ligar-busca').value.trim())}"><strong>＋ Criar e ligar: ${esc(document.getElementById('cofre-ligar-busca').value.trim())}</strong><small>A nota nova nasce quando você tocar no link</small></button>`:'');
+  }
+  function inserirLink(titulo){
+    const ta=document.getElementById('cofre-conteudo'); if(!ta||!titulo) return;
+    const pos=cursorSalvo==null?ta.value.length:cursorSalvo;
+    const link=`[[${titulo}]]`;
+    ta.value=ta.value.slice(0,pos)+link+ta.value.slice(pos);
+    fecharLigar();
+    ta.focus();
+    ta.setSelectionRange(pos+link.length,pos+link.length);
+    ta.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  function autocomplete(ta){
+    const box=document.getElementById('cofre-autocomplete'); if(!box) return;
+    const antes=ta.value.slice(0,ta.selectionStart);
+    const m=antes.match(/\[\[([^\[\]\n]{0,60})$/);
+    if(!m){ esconderAutocomplete(); return; }
+    const busca=norm(m[1]);
+    const opcoes=notas.filter(n=>n.id!==abertaId && (!busca||norm(n.titulo).includes(busca))).slice(0,6);
+    if(!opcoes.length){ esconderAutocomplete(); return; }
+    box.innerHTML=opcoes.map(n=>`<button type="button" data-cofre-auto="${esc(n.titulo)}">🔗 ${esc(n.titulo)}</button>`).join('');
+    box.style.display='';
+    box.querySelectorAll('[data-cofre-auto]').forEach(b=>b.addEventListener('click',()=>{
+      const pos=ta.selectionStart;
+      const inicio=pos-m[0].length;
+      const link=`[[${b.dataset.cofreAuto}]]`;
+      ta.value=ta.value.slice(0,inicio)+link+ta.value.slice(pos);
+      esconderAutocomplete(); ta.focus();
+      ta.setSelectionRange(inicio+link.length,inicio+link.length);
+      ta.dispatchEvent(new Event('input',{bubbles:true}));
+    }));
+  }
+  function esconderAutocomplete(){
+    const box=document.getElementById('cofre-autocomplete');
+    if(box) box.style.display='none';
   }
 
   async function salvarAberta(){
     const c=sb(), n=notaAberta();
     if(!c||!n||n.dono_id!==uid) return;
     if(salvando){ pendente=true; return; }
-    const titulo=document.getElementById('cofre-titulo')?.value.trim();
+    const tituloEl=document.getElementById('cofre-titulo');
+    if(!tituloEl) return;
+    const titulo=tituloEl.value.trim();
     const conteudo=document.getElementById('cofre-conteudo')?.value ?? n.conteudo;
     const tipo=document.getElementById('cofre-tipo')?.value || n.tipo;
     const comp=document.getElementById('cofre-compartilhar')?.checked||false;
     const status=document.getElementById('cofre-status');
-    if(!titulo){ status.textContent='⚠️ Dê um título para salvar.'; return; }
+    if(!titulo){ status.textContent='⚠️ Dê um nome para a nota.'; return; }
+    if(titulo===n.titulo&&conteudo===n.conteudo&&tipo===n.tipo&&comp===!!n.compartilhada){
+      status.textContent='✅ Salvo'; return;
+    }
     const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null)||localStorage.getItem('cronicas_camelot_campanha');
     salvando=true; status.textContent='Salvando…';
     const {error}=await c.from('notas_pessoais')
       .update({titulo,conteudo,tipo,compartilhada:comp,campanha_id:comp?campanhaId:null,atualizado_em:new Date().toISOString()})
       .eq('id',n.id).eq('dono_id',uid);
     salvando=false;
-    if(error){ status.textContent='⚠️ Não salvou: '+error.message; return; }
+    if(error){ status.textContent='⚠️ Não salvou. Confira a internet e escreva de novo.'; return; }
     Object.assign(n,{titulo,conteudo,tipo,compartilhada:comp,campanha_id:comp?campanhaId:null,atualizado_em:new Date().toISOString()});
     status.textContent='✅ Salvo '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-    renderTags(); renderLista(); renderBacklinks(); if(modo==='ler') renderLeitura();
+    renderCitam();
     if(pendente){ pendente=false; salvarAberta(); }
   }
-  async function criarNota(titulo){
+  async function criarNota(modelo){
     const c=sb(); if(!c||!uid){ await carregar(); if(!uid) return; }
-    const nome=(titulo||'').trim()||'Nova nota';
-    const existente=resolver(nome);
-    if(existente&&titulo){ abrirNota(existente.id); return; }
+    const nome=(modelo?.titulo||'Nova nota').trim();
+    if(modelo?.criarSeNaoExistir!==false && modelo?.texto==='' && resolver(nome) && nome!=='Nova nota'){
+      abrirNota(resolver(nome).id); return;
+    }
     const {data,error}=await c.from('notas_pessoais')
-      .insert({dono_id:uid,titulo:nome.slice(0,120),conteudo:'',tipo:'ideia'})
+      .insert({dono_id:uid,titulo:nome.slice(0,120),conteudo:modelo?.texto||'',tipo:modelo?.tipo||'ideia'})
       .select('*').single();
-    if(error){ alert('Não foi possível criar a nota: '+error.message); return; }
-    notas.unshift(data); abertaId=data.id; trocarModo('editar'); renderTudo();
-    document.getElementById('cofre-conteudo')?.focus();
+    if(error){ alert('Não foi possível criar a nota. Confira a internet e tente de novo.'); return; }
+    notas.unshift(data); abertaId=data.id;
+    mostrarTela('nota'); renderEditor();
+    const titulo=document.getElementById('cofre-titulo');
+    titulo?.focus(); titulo?.select();
   }
-  function abrirNota(id){
+  async function criarExemplo(){
+    const c=sb(); if(!c||!uid){ await carregar(); if(!uid) return; }
+    const {data,error}=await c.from('notas_pessoais').insert([
+      {dono_id:uid,titulo:'Exemplo: Taverna do Javali',conteudo:'O que é: taverna barulhenta perto do porto.\n\nQuem fica lá: [[Exemplo: Mira, a taverneira]]\n\n#exemplo',tipo:'lugar'},
+      {dono_id:uid,titulo:'Exemplo: Mira, a taverneira',conteudo:'Quem é: dona da [[Exemplo: Taverna do Javali]].\n\nSegredo: sabe quem roubou o sino da igreja.\n\n#exemplo',tipo:'npc'}
+    ]).select('*');
+    if(error){ alert('Não foi possível criar o exemplo. Confira a internet e tente de novo.'); return; }
+    notas=[...(data||[]),...notas];
+    abertaId=data?.[0]?.id||null;
+    mostrarTela('nota'); renderEditor();
+  }
+  async function abrirNota(id){
     if(!notas.some(n=>n.id===id)) return;
+    if(tela==='nota'&&abertaId&&abertaId!==id) await salvarAberta();
     abertaId=id;
-    if(modo==='grafo') trocarModo('ler');
-    renderLista(); renderEditor(); renderLeitura();
+    mostrarTela('nota'); renderEditor();
   }
   async function apagarAberta(){
     const c=sb(), n=notaAberta(); if(!c||!n||n.dono_id!==uid) return;
-    if(!confirm(`Apagar a nota “${n.titulo}”?`)) return;
+    if(!confirm(`Apagar a nota “${n.titulo}” para sempre?`)) return;
     const {error}=await c.from('notas_pessoais').delete().eq('id',n.id).eq('dono_id',uid);
-    if(error){ alert('Não foi possível apagar: '+error.message); return; }
+    if(error){ alert('Não foi possível apagar. Confira a internet e tente de novo.'); return; }
     notas=notas.filter(x=>x.id!==n.id);
-    abertaId=notas[0]?.id||null;
-    renderTudo();
+    abertaId=null;
+    mostrarTela('lista');
   }
 
-  /* ---------- grafo (canvas, sem biblioteca) ---------- */
+  /* ---------- mapa das notas (canvas, sem biblioteca) ---------- */
   let grafo={nos:[],arestas:[],pos:new Map(),escala:1,ox:0,oy:0};
   function layoutGrafo(){
     const {nos,arestas}=montarGrafo(notas);
@@ -360,7 +497,7 @@
     const cx=largura/2+grafo.ox, cy=210+grafo.oy, e=grafo.escala;
     if(!grafo.nos.length){
       ctx.fillStyle=corTexto; ctx.font='14px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('Nenhuma nota ainda. Crie a primeira e ligue com [[outra nota]].',cx,cy);
+      ctx.fillText('Nenhuma nota ainda. Volte e toque em ＋ Nova nota.',cx,cy);
       return;
     }
     ctx.strokeStyle=corBorda; ctx.lineWidth=1.4;
@@ -416,8 +553,8 @@
   window.carregarNotas=carregar;
   window.carregarNotasCampanha=carregar;
   window.salvarNota=salvarAberta;
-  window.limparNota=()=>criarNota('');
+  window.limparNota=()=>criarNota(MODELOS.branco);
   window.editarNota=abrirNota;
   window.apagarNota=async id=>{ abertaId=id; await apagarAberta(); };
-  window.__cofreTest={extrairWikilinks,extrairTags,renderMarkdown,montarGrafo,backlinksDe,norm};
+  window.__cofreTest={extrairWikilinks,extrairTags,renderMarkdown,montarGrafo,backlinksDe,norm,MODELOS,previa};
 })();
