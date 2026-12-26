@@ -417,7 +417,22 @@
   const api = { PAGINAS, CATEGORIAS, buscar, porId, citadosEm, renderCorpo, renderMapa, montar, abrirPagina, abrirPorHash };
   if (typeof window !== 'undefined') {
     window.MAMUS_GUIA_LUVAS = api;
-    document.addEventListener('DOMContentLoaded', () => { montar(); abrirPorHash(); });
+    document.addEventListener('DOMContentLoaded', () => {
+      montar(); abrirPorHash();
+      const btn = document.getElementById('btn-aba-luvas');
+      if (btn) btn.addEventListener('click', () => {
+        // Rede de segurança: se um app.js antigo em cache não conhecer a
+        // aba 'luvas', troca o painel na mão em vez de o clique morrer.
+        const sec = document.getElementById('aba-luvas');
+        if (sec && !sec.classList.contains('ativo')) {
+          document.querySelectorAll('.painel').forEach(x => x.classList.remove('ativo'));
+          sec.classList.add('ativo');
+          document.querySelectorAll('.abas-navegacao button').forEach(x => x.classList.remove('ativo'));
+          btn.classList.add('ativo');
+          montar();
+        }
+      });
+    });
     window.addEventListener('hashchange', abrirPorHash);
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

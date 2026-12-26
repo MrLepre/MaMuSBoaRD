@@ -52,7 +52,7 @@ assert.ok(!/capital é|capital: [A-Z]/.test(guia.porId('thordun').corpo.join(' '
 const index = ler('index.html'), app = ler('app.js'), css = ler('style.css');
 assert.ok(index.includes("mudarAba('luvas', event)"), 'botão no menu Mundo');
 assert.ok(index.includes('id="aba-luvas"'), 'seção do guia');
-assert.ok(index.includes('guia-luvas.js?v=guia-luvas-v1'), 'asset versionado');
+assert.ok(index.includes('guia-luvas.js?v=guia-luvas-v2'), 'asset versionado');
 assert.ok(app.includes("'luvas'"), 'aba válida');
 assert.ok(app.includes("aba:'luvas'"), 'menu mobile Mais');
 assert.ok(css.includes('.guia-mapa-ponto') && css.includes('var(--cam-'), 'css no tema');
