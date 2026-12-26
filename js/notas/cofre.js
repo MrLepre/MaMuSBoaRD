@@ -212,8 +212,79 @@
       imagens
     };
   }
+
+  /* ---------- imagens das notas (puro, testável) ---------- */
+  const IMG_EXT=/\.(png|jpe?g|gif|webp|svg)$/i;
+  const IMG_MAX_BYTES=12*1024*1024;
+  const IMG_MIME={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml'};
+  function extrairReferenciasImagem(texto){
+    const refs=[]; const t=String(texto||'');
+    let m; const re1=/🖼️ \[imagem: ([^\]]+)\]/g;
+    while((m=re1.exec(t))) refs.push(m[1].trim());
+    const re2=/!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g;
+    while((m=re2.exec(t))) refs.push(m[1].trim());
+    const re3=/!\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
+    while((m=re3.exec(t))){ if(!/^https?:\/\//i.test(m[1])) refs.push(decodeURIComponent(m[1]).trim()); }
+    return [...new Set(refs.filter(Boolean))];
+  }
+  // Resolve referência da nota para um arquivo do cofre sem misturar
+  // mesmo nome em pastas diferentes: caminho exato > mesma pasta da
+  // nota > nome único. Ambíguo devolve null e entra no relatório.
+  function resolverImagem(ref, caminhos, pastaNota){
+    const alvo=caminhoLimpo(ref).toLowerCase();
+    const nome=alvo.split('/').pop();
+    const lista=(caminhos||[]).map(caminhoLimpo);
+    const exato=lista.filter(c=>c.toLowerCase()===alvo||c.toLowerCase().endsWith('/'+alvo));
+    if(exato.length===1) return exato[0];
+    if(exato.length>1){
+      const mesma=exato.filter(c=>c.split('/').slice(0,-1).join('/').toLowerCase()===String(pastaNota||'').toLowerCase());
+      return mesma.length===1?mesma[0]:null;
+    }
+    const porNome=lista.filter(c=>c.split('/').pop().toLowerCase()===nome);
+    if(porNome.length===1) return porNome[0];
+    const mesma=porNome.filter(c=>c.split('/').slice(0,-1).join('/').toLowerCase()===String(pastaNota||'').toLowerCase());
+    return mesma.length===1?mesma[0]:null;
+  }
+  // arquivos: [{caminho,tamanho}] imagens; notas: [{id,titulo,conteudo,chave_importacao}]
+  function planejarImagens(arquivos, notasLista, chavesExistentes){
+    const existentes=chavesExistentes||new Set();
+    const caminhos=tirarRaizComum((arquivos||[]).map(a=>a.caminho));
+    const imagens=[]; const vistas=new Set(); let ignoradas=0, grandes=0;
+    (arquivos||[]).forEach((a,i)=>{
+      const rel=caminhos[i];
+      if(!IMG_EXT.test(rel)||caminhoIgnorado(rel)){ ignoradas++; return; }
+      if((a.tamanho||0)>IMG_MAX_BYTES){ grandes++; return; }
+      const chave='obsidian-img:'+rel;
+      if(vistas.has(chave)){ ignoradas++; return; }
+      vistas.add(chave);
+      imagens.push({caminho:rel,chave_importacao:chave,nome:rel.split('/').pop(),
+        tamanho:a.tamanho||0,existente:existentes.has(chave),notas:[]});
+    });
+    const porCaminho=new Map(imagens.map(x=>[x.caminho,x]));
+    let referencias=0, faltando=0, ambiguas=0; const faltam=[];
+    (notasLista||[]).forEach(n=>{
+      const pastaNota=String(n.chave_importacao||'').replace(/^obsidian:/,'').split('/').slice(0,-1).join('/');
+      extrairReferenciasImagem(n.conteudo).forEach(ref=>{
+        referencias++;
+        const achou=resolverImagem(ref,[...porCaminho.keys()],pastaNota);
+        if(!achou){
+          const nome=ref.split('/').pop().toLowerCase();
+          const candidatas=imagens.filter(x=>x.nome.toLowerCase()===nome).length;
+          if(candidatas>1) ambiguas++; else { faltando++; if(faltam.length<8) faltam.push(ref); }
+          return;
+        }
+        porCaminho.get(achou).notas.push({id:n.id,titulo:n.titulo,referencia:ref});
+      });
+    });
+    return {imagens,referencias,faltando,ambiguas,faltam,ignoradas,grandes,
+      novas:imagens.filter(x=>!x.existente).length,
+      existentes:imagens.filter(x=>x.existente).length,
+      usadas:imagens.filter(x=>x.notas.length).length,
+      tamanhoTotal:imagens.reduce((s,x)=>s+x.tamanho,0)};
+  }
+
   // Leitor de .zip sem biblioteca: diretório central + DecompressionStream.
-  async function lerZip(arrayBuffer){
+  async function lerZip(arrayBuffer, incluirImagens){
     const bytes=new Uint8Array(arrayBuffer);
     const dv=new DataView(arrayBuffer);
     let eocd=-1;
@@ -239,19 +310,21 @@
     }
     const arquivos=[]; let ignoradas=0;
     for(const e of entradas){
-      if(e.nome.endsWith('/')||!/\.md$/i.test(e.nome)||caminhoIgnorado(e.nome)){ ignoradas++; continue; }
+      const ehNota=/\.md$/i.test(e.nome), ehImg=incluirImagens&&IMG_EXT.test(e.nome);
+      if(e.nome.endsWith('/')||(!ehNota&&!ehImg)||caminhoIgnorado(e.nome)){ ignoradas++; continue; }
       const p=e.offsetLocal;
       if(dv.getUint32(p,true)!==0x04034b50){ ignoradas++; continue; }
       const ini=p+30+dv.getUint16(p+26,true)+dv.getUint16(p+28,true);
       const dados=bytes.subarray(ini,ini+e.tamComp);
-      let texto;
-      if(e.metodo===0) texto=dec.decode(dados);
+      let bytesArq;
+      if(e.metodo===0) bytesArq=dados;
       else if(e.metodo===8){
         if(typeof DecompressionStream==='undefined') throw new Error('zip-sem-suporte');
         const stream=new Blob([dados]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-        texto=await new Response(stream).text();
+        bytesArq=new Uint8Array(await new Response(stream).arrayBuffer());
       } else { ignoradas++; continue; }
-      arquivos.push({caminho:e.nome,texto});
+      if(ehImg) arquivos.push({caminho:e.nome,blob:new Blob([bytesArq]),tamanho:bytesArq.length});
+      else arquivos.push({caminho:e.nome,texto:dec.decode(bytesArq)});
     }
     return {arquivos,ignoradas};
   }
@@ -301,6 +374,7 @@
         </div>
         <button type="button" class="cofre-nova-grande" id="cofre-nova">＋ Nova nota</button>
         <button type="button" class="btn-secundario cofre-importar-btn" id="cofre-importar-abrir">📥 Importar meu Obsidian</button>
+        <button type="button" class="btn-secundario cofre-importar-btn" id="cofre-imagens-abrir">🖼️ Importar imagens das notas</button>
         <div id="cofre-importar" class="cofre-importar" style="display:none">
           <p><strong>Trazer todas as notas do seu Obsidian pra cá.</strong>
           Escolha a pasta do seu cofre (a pasta que guarda suas notas) ou um arquivo .zip dele.
@@ -365,10 +439,18 @@
       const painel=document.getElementById('cofre-importar');
       painel.style.display=painel.style.display==='none'?'':'none';
     });
+    let modoImportacao='notas';
+    sec.querySelector('#cofre-imagens-abrir').addEventListener('click',()=>{
+      modoImportacao='imagens';
+      const painel=document.getElementById('cofre-importar'); painel.style.display='';
+      previaImportacao('<p><strong>Trazer as imagens das suas notas.</strong> Escolha a mesma pasta do cofre ou o .zip. Elas vão para a galeria da campanha, no álbum <strong>Imagens das notas</strong>, e aparecem dentro das notas. Imagem de nota privada continua só sua.</p>');
+      painel.scrollIntoView({block:'nearest'});
+    });
+    sec.querySelector('#cofre-importar-abrir').addEventListener('click',()=>{ modoImportacao='notas'; });
     sec.querySelector('#cofre-importar-pasta').addEventListener('click',()=>document.getElementById('cofre-importar-input-pasta').click());
     sec.querySelector('#cofre-importar-zip').addEventListener('click',()=>document.getElementById('cofre-importar-input-zip').click());
-    sec.querySelector('#cofre-importar-input-pasta').addEventListener('change',ev=>prepararImportacao(ev.target.files,'pasta'));
-    sec.querySelector('#cofre-importar-input-zip').addEventListener('change',ev=>prepararImportacao(ev.target.files,'zip'));
+    sec.querySelector('#cofre-importar-input-pasta').addEventListener('change',ev=>modoImportacao==='imagens'?prepararImagens(ev.target.files,'pasta'):prepararImportacao(ev.target.files,'pasta'));
+    sec.querySelector('#cofre-importar-input-zip').addEventListener('change',ev=>modoImportacao==='imagens'?prepararImagens(ev.target.files,'zip'):prepararImportacao(ev.target.files,'zip'));
     sec.querySelectorAll('[data-cofre-nivel]').forEach(b=>b.addEventListener('click',()=>filtrarNivel(b.dataset.cofreNivel)));
     sec.querySelectorAll('[data-cofre-modelo]').forEach(b=>b.addEventListener('click',()=>criarNota(MODELOS[b.dataset.cofreModelo])));
     sec.querySelector('#cofre-busca').addEventListener('input',()=>{ limiteLista=300; renderLista(); });
@@ -393,6 +475,8 @@
       const mapaNota=ev.target.closest('[data-cofre-mapa-nota]');
       const mapaAbrir=ev.target.closest('[data-cofre-mapa-abrir]');
       const mapaLigadas=ev.target.closest('[data-cofre-mapa-ligadas]');
+      const imgGal=ev.target.closest('[data-cofre-imagem-galeria]');
+      if(imgGal){ ev.preventDefault(); abrirImagemNaGaleria(imgGal.dataset.cofreImagemGaleria); return; }
       if(mapaAbrir){ ev.preventDefault(); abrirNota(mapaAbrir.dataset.cofreMapaAbrir); return; }
       if(mapaLigadas){ ev.preventDefault(); irMapa('nota',null,mapaLigadas.dataset.cofreMapaLigadas); return; }
       if(mapaNota){ ev.preventDefault(); irMapa('nota',null,mapaNota.dataset.cofreMapaNota); return; }
@@ -633,10 +717,24 @@
     const minha=n.dono_id===uid;
     el.innerHTML=`<article class="cofre-leitura-card">
       <p class="cofre-nivel-rotulo">${esc(NIVEL_LABEL[nivelDe(n)])}${n.categoria?' · '+esc(n.categoria):''}</p>
-      <h3>${esc(n.titulo)}</h3>${renderMarkdown(n.conteudo,resolver)}
+      <h3>${esc(n.titulo)}</h3><div id="cofre-leitura-corpo">${renderMarkdown(n.conteudo,resolver)}</div>
       ${minha?'<button type="button" class="btn-ficha-principal cofre-acao-grande" id="cofre-voltar-editar">✏️ Voltar a escrever</button>':''}</article>
       <div id="cofre-citam-leitura"></div>`;
     el.querySelector('#cofre-voltar-editar')?.addEventListener('click',renderEditor);
+    carregarImagensNota(n.id).then(imgs=>{
+      const corpo=el.querySelector('#cofre-leitura-corpo'); if(!corpo||notaAberta()?.id!==n.id) return;
+      imgs.forEach(img=>{
+        if(!img.url) return;
+        const fig=`<figure class="cofre-nota-imagem"><button type="button" data-cofre-imagem-galeria="${esc(img.id)}" title="Abrir na galeria"><img src="${esc(img.url)}" alt="${esc(img.nome)}" loading="lazy"></button><figcaption>${esc(img.nome)}</figcaption></figure>`;
+        let trocou=false;
+        corpo.querySelectorAll('p,li').forEach(bloco=>{
+          if(trocou) return;
+          const alvo='🖼️ [imagem: '+img.referencia+']';
+          if(bloco.textContent.includes(alvo)){ bloco.innerHTML=bloco.innerHTML.replace(esc(alvo),fig); trocou=true; }
+        });
+        if(!trocou) corpo.insertAdjacentHTML('beforeend',fig);
+      });
+    });
     const backs=backlinksDe(notas,n);
     const citam=el.querySelector('#cofre-citam-leitura');
     if(citam&&backs.length) citam.innerHTML=`<div class="cofre-backlinks"><h4>🔗 Notas que citam esta</h4>${
@@ -865,6 +963,135 @@
     filtrarNivel('minhas');
     previaImportacao(`<p>✅ Pronto! <strong>${total} notas</strong> do seu Obsidian estão aqui, 🔒 só suas.
       Ache qualquer uma na busca acima. Reimportar depois só atualiza, não duplica.</p>`);
+  }
+
+  /* ---------- importar imagens das notas -> galeria da campanha ---------- */
+  let imagensPendentes=null;
+  const fmtMB=b=>b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB';
+  async function hashBlob(blob){
+    try{
+      const buf=await blob.arrayBuffer();
+      const dig=await crypto.subtle.digest('SHA-256',buf);
+      return [...new Uint8Array(dig)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,32);
+    }catch(_){ return 'semhash'+blob.size+'-'+Date.now().toString(36); }
+  }
+  async function svgSeguro(blob){
+    const texto=await blob.text();
+    if(/<script|on\w+\s*=|javascript:/i.test(texto)) return null;
+    return new Blob([texto],{type:'image/svg+xml'});
+  }
+  async function prepararImagens(fileList, origem){
+    const escolhidos=[...(fileList||[])]; if(!escolhidos.length) return;
+    if(!uid) await carregar();
+    if(!uid){ previaImportacao('<p class="texto-vazio">⚠️ Faça login primeiro: imagem de nota privada fica só sua.</p>'); return; }
+    const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null)||localStorage.getItem('cronicas_camelot_campanha');
+    if(!campanhaId){ previaImportacao('<p class="texto-vazio">⚠️ Selecione a campanha primeiro: as imagens entram na galeria dela.</p>'); return; }
+    previaImportacao('<p class="texto-vazio">Lendo as imagens do cofre…</p>');
+    try{
+      let arquivos=[];
+      if(origem==='zip'){
+        const lido=await lerZip(await escolhidos[0].arrayBuffer(),true);
+        arquivos=lido.arquivos.filter(a=>a.blob);
+      } else {
+        arquivos=escolhidos.filter(f=>IMG_EXT.test(f.name))
+          .map(f=>({caminho:f.webkitRelativePath||f.name,blob:f,tamanho:f.size}));
+      }
+      const c=sb();
+      const {data:existentes,error}=await c.from('galeria_imagens')
+        .select('id,chave_importacao,storage_path,bucket,nome')
+        .eq('dono_id',uid).not('chave_importacao','is',null);
+      if(error) throw error;
+      const chaves=new Set((existentes||[]).map(x=>x.chave_importacao));
+      const plano=planejarImagens(arquivos,notas.filter(n=>n.dono_id===uid),chaves);
+      const blobPorCaminho=new Map();
+      const caminhos=tirarRaizComum(arquivos.map(a=>a.caminho));
+      arquivos.forEach((a,i)=>blobPorCaminho.set(caminhos[i],a.blob));
+      plano.imagens.forEach(img=>{ img.blob=blobPorCaminho.get(img.caminho); });
+      imagensPendentes={plano,restantes:plano.imagens,campanhaId,existentes:new Map((existentes||[]).map(x=>[x.chave_importacao,x])),feitas:0,falhas:[]};
+      if(!plano.imagens.length){ previaImportacao('<p class="texto-vazio">⚠️ Não achei imagem aí. Confira se escolheu a pasta do cofre certa.</p>'); return; }
+      previaImportacao(`
+        <p>Encontrei <strong>${plano.imagens.length} imagens</strong> (${fmtMB(plano.tamanhoTotal)}):
+        <strong>${plano.novas} novas</strong>${plano.existentes?`, <strong>${plano.existentes} já estavam aqui</strong> (não duplica)`:''}.
+        <strong>${plano.usadas}</strong> são usadas em notas suas.</p>
+        ${plano.faltando?`<p class="texto-vazio">⚠️ ${plano.faltando} imagem(ns) citadas nas notas não estão no cofre: ${esc(plano.faltam.join(', '))}</p>`:''}
+        ${plano.ambiguas?`<p class="texto-vazio">⚠️ ${plano.ambiguas} referência(s) com mesmo nome em pastas diferentes ficaram de fora para não misturar.</p>`:''}
+        ${plano.grandes?`<p class="texto-vazio">⚠️ ${plano.grandes} imagem(ns) acima de 12 MB ficam de fora.</p>`:''}
+        <p class="texto-vazio">Vão para a galeria da campanha, álbum <strong>Imagens das notas</strong>. Quem vê segue a nota: privada só você, campanha os membros, pública todo mundo.</p>
+        <button type="button" class="btn-ficha-principal cofre-nova-grande" id="cofre-imagens-confirmar">🖼️ Importar ${plano.imagens.length} imagens</button>`);
+      document.getElementById('cofre-imagens-confirmar')?.addEventListener('click',executarImagens);
+    }catch(e){
+      previaImportacao('<p class="texto-vazio">⚠️ Não consegui ler as imagens. Confira a pasta/.zip e se o banco das imagens já foi ativado, e tente de novo.</p>');
+    }
+  }
+  async function executarImagens(){
+    const c=sb(); if(!c||!uid||!imagensPendentes) return;
+    const {plano,campanhaId}=imagensPendentes;
+    const total=plano.imagens.length;
+    const botao=document.getElementById('cofre-imagens-confirmar'); if(botao) botao.disabled=true;
+    const LOTE=8;
+    while(imagensPendentes.restantes.length){
+      const lote=imagensPendentes.restantes.slice(0,LOTE);
+      for(const img of lote){
+        try{
+          let row=imagensPendentes.existentes.get(img.chave_importacao);
+          if(!row){
+            let blob=img.blob; if(!blob) throw new Error('sem arquivo');
+            const ext=(img.nome.split('.').pop()||'png').toLowerCase();
+            if(ext==='svg'){ blob=await svgSeguro(blob); if(!blob) throw new Error('svg inseguro'); }
+            const hash=await hashBlob(blob);
+            const storagePath=`${uid}/${hash}.${ext==='jpeg'?'jpg':ext}`;
+            const up=await c.storage.from('notas-imagens').upload(storagePath,blob,
+              {cacheControl:'3600',upsert:true,contentType:IMG_MIME[ext]||blob.type||'image/png'});
+            if(up.error) throw up.error;
+            const ins=await c.from('galeria_imagens').insert({
+              campanha_id:campanhaId,nome:img.nome,pasta:'Imagens das notas',publico:false,
+              url:'',storage_path:storagePath,bucket:'notas-imagens',criado_por:uid,dono_id:uid,
+              chave_importacao:img.chave_importacao,hash,tamanho_bytes:img.tamanho,mime:IMG_MIME[ext]||blob.type
+            }).select('id,chave_importacao,storage_path,bucket,nome').single();
+            if(ins.error) throw ins.error;
+            row=ins.data; imagensPendentes.existentes.set(img.chave_importacao,row);
+          }
+          if(img.notas.length){
+            const links=img.notas.map(n=>({imagem_id:row.id,nota_id:n.id,referencia:n.referencia}));
+            const lk=await c.from('galeria_nota_links').upsert(links,{onConflict:'imagem_id,nota_id'});
+            if(lk.error) throw lk.error;
+          }
+        }catch(e){ imagensPendentes.falhas.push(img.nome+': '+(e.message||'erro')); }
+        imagensPendentes.feitas++;
+      }
+      imagensPendentes.restantes=imagensPendentes.restantes.slice(LOTE);
+      previaImportacao(`<p>Importando imagens… <strong>${imagensPendentes.feitas} de ${total}</strong>.</p>
+        <div class="cofre-progresso" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${imagensPendentes.feitas}">
+        <div style="width:${Math.round(imagensPendentes.feitas/total*100)}%"></div></div>`);
+      await new Promise(r=>setTimeout(r,0));
+    }
+    const falhas=imagensPendentes.falhas; imagensPendentes=null;
+    imagensNotaCache.clear();
+    previaImportacao(`<p>✅ Pronto! <strong>${total-falhas.length} de ${total} imagens</strong> na galeria da campanha, álbum <strong>Imagens das notas</strong>, aparecendo dentro das notas.</p>
+      ${falhas.length?`<p class="texto-vazio">⚠️ ${falhas.length} não entraram: ${esc(falhas.slice(0,6).join(' · '))}. Importar de novo continua sem duplicar.</p>`:''}
+      ${plano.faltando?`<p class="texto-vazio">${plano.faltando} imagem(ns) citadas não estavam no cofre.</p>`:''}`);
+    if(tela==='nota') renderLeitura();
+  }
+  let imagensNotaCache=new Map();
+  async function carregarImagensNota(notaId){
+    if(imagensNotaCache.has(notaId)) return imagensNotaCache.get(notaId);
+    const c=sb(); if(!c) return [];
+    const {data,error}=await c.from('galeria_nota_links')
+      .select('referencia,galeria_imagens(id,nome,storage_path,bucket,pasta)')
+      .eq('nota_id',notaId);
+    if(error||!data){ imagensNotaCache.set(notaId,[]); return []; }
+    const out=[];
+    for(const l of data){
+      const g=l.galeria_imagens; if(!g) continue;
+      let url='';
+      if(g.bucket==='notas-imagens'&&g.storage_path){
+        const s=await c.storage.from('notas-imagens').createSignedUrl(g.storage_path,3600);
+        url=s.data?.signedUrl||'';
+      }
+      out.push({id:g.id,nome:g.nome,referencia:l.referencia,url});
+    }
+    imagensNotaCache.set(notaId,out);
+    return out;
   }
 
   /* ---------- mapa das notas: simples primeiro ----------
@@ -1170,6 +1397,77 @@
     desenharGrafo();
   }
 
+  /* ---------- galeria da campanha: álbum Imagens das notas ---------- */
+  let galeriaCache=[], galeriaBusca='', galeriaPasta='Todas', galeriaDestaque=null;
+  async function abrirImagemNaGaleria(id){
+    galeriaDestaque=id; galeriaPasta='Imagens das notas';
+    if(typeof window.mudarAba==='function') window.mudarAba('galeria');
+    await carregarGaleria(true);
+    document.querySelector('[data-galeria-imagem="'+id+'"]')?.scrollIntoView({block:'center'});
+  }
+  async function carregarGaleria(){
+    const grid=document.getElementById('galeria-grid'); if(!grid) return;
+    const c=sb(); if(!c){ grid.innerHTML='<div class="estado-galeria">Sem conexão com o banco.</div>'; return; }
+    const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null)||localStorage.getItem('cronicas_camelot_campanha');
+    if(!uid){ const {data:u}=await c.auth.getUser(); uid=u?.user?.id||null; }
+    let q=c.from('galeria_imagens').select('*').order('criado_em',{ascending:false}).limit(600);
+    if(campanhaId) q=q.eq('campanha_id',campanhaId);
+    const {data,error}=await q;
+    if(error){ grid.innerHTML='<div class="estado-galeria">Não foi possível carregar a galeria.</div>'; return; }
+    galeriaCache=data||[];
+    await Promise.all(galeriaCache.filter(g=>g.bucket==='notas-imagens'&&g.storage_path).slice(0,120).map(async g=>{
+      const s=await c.storage.from('notas-imagens').createSignedUrl(g.storage_path,3600);
+      g._url=s.data?.signedUrl||'';
+    }));
+    const ids=galeriaCache.map(g=>g.id);
+    let links=[];
+    if(ids.length){
+      const r=await c.from('galeria_nota_links').select('imagem_id,nota_id').in('imagem_id',ids);
+      links=r.data||[];
+    }
+    if(!notas.length) await carregar();
+    const notaPorId=new Map(notas.map(n=>[n.id,n]));
+    galeriaCache.forEach(g=>{ g._notas=links.filter(l=>l.imagem_id===g.id)
+      .map(l=>notaPorId.get(l.nota_id)).filter(Boolean); });
+    renderGaleria();
+  }
+  function renderGaleria(){
+    const grid=document.getElementById('galeria-grid'); if(!grid) return;
+    const pastasEl=document.getElementById('galeria-pastas');
+    const pastas=['Todas',...new Set(galeriaCache.map(g=>g.pasta||'Geral'))];
+    if(pastasEl){
+      pastasEl.innerHTML=pastas.map(p=>
+        `<button class="pasta-galeria${galeriaPasta===p?' ativa':''}" data-galeria-pasta="${esc(p)}">${p==='Imagens das notas'?'🖼️':'📁'} ${esc(p)}</button>`).join('')
+        +`<input id="galeria-busca" class="cofre-busca-grande" placeholder="🔎 Procurar imagem pelo nome…" value="${esc(galeriaBusca)}" aria-label="Procurar imagem">`;
+      pastasEl.querySelectorAll('[data-galeria-pasta]').forEach(b=>b.addEventListener('click',()=>{ galeriaPasta=b.dataset.galeriaPasta; renderGaleria(); }));
+      pastasEl.querySelector('#galeria-busca')?.addEventListener('input',ev=>{ galeriaBusca=ev.target.value; renderGaleriaGrid(); });
+    }
+    renderGaleriaGrid();
+  }
+  function renderGaleriaGrid(){
+    const grid=document.getElementById('galeria-grid'); if(!grid) return;
+    const busca=norm(galeriaBusca);
+    const lista=galeriaCache.filter(g=>
+      (galeriaPasta==='Todas'||(g.pasta||'Geral')===galeriaPasta)
+      &&(!busca||norm(g.nome||'').includes(busca)||(g._notas||[]).some(n=>norm(n.titulo).includes(busca))));
+    if(!lista.length){ grid.innerHTML='<div class="estado-galeria">Nenhuma imagem aqui ainda. Nas Notas, toque em 🖼️ Importar imagens das notas.</div>'; return; }
+    grid.innerHTML=lista.map(g=>{
+      const url=g._url||g.url||'';
+      const nivel=g.chave_importacao?((g._notas||[]).some(n=>n.publica)?'🌍 Pública':(g._notas||[]).some(n=>n.compartilhada)?'👥 Campanha':'🔒 Só você'):(g.publico?'🌐 Jogadores':'🔒 Oculta');
+      return `<figure class="galeria-item${galeriaDestaque===g.id?' galeria-destaque':''}" data-galeria-imagem="${esc(g.id)}">
+        ${url?`<img src="${esc(url)}" alt="${esc(g.nome||'Imagem da campanha')}" loading="lazy">`:'<div class="estado-galeria">Sem prévia</div>'}
+        <figcaption><strong>${esc(g.nome||'Imagem da campanha')}</strong><br><small>${esc(g.pasta||'Geral')} · ${nivel}</small>
+        ${(g._notas||[]).length?`<br><small>Aparece em:</small> ${g._notas.map(n=>`<button type="button" class="cofre-chip" data-galeria-nota="${esc(n.id)}">📝 ${esc(n.titulo)}</button>`).join(' ')}`:''}
+        </figcaption></figure>`;
+    }).join('');
+    grid.querySelectorAll('[data-galeria-nota]').forEach(b=>b.addEventListener('click',()=>{
+      if(typeof window.mudarAba==='function') window.mudarAba('notas');
+      abrirNota(b.dataset.galeriaNota);
+    }));
+  }
+  window.carregarGaleria=carregarGaleria;
+  window.filtrarGaleriaPasta=p=>{ galeriaPasta=p; renderGaleria(); };
+
   /* Atalho Luvas & Dragões e link antigo #luvas: caem nas notas
      públicas do Cofre. Não existe mais guia separado. */
   async function abrirNotasPublicas(slug){
@@ -1201,5 +1499,5 @@
   window.limparNota=()=>criarNota(MODELOS.branco);
   window.editarNota=abrirNota;
   window.apagarNota=async id=>{ abertaId=id; await apagarAberta(); };
-  window.__cofreTest={extrairWikilinks,extrairTags,renderMarkdown,montarGrafo,backlinksDe,norm,MODELOS,previa,nivelDe,NIVEL_LABEL,CAT_ORDEM,prepararNotaImportada,planejarImportacao,caminhoIgnorado,tirarRaizComum,lerZip,MAPA_MAX_NOS,assuntoDaNota,agruparAssuntos,vizinhasDe,MAPA_MAX_ASSUNTO};
+  window.__cofreTest={extrairReferenciasImagem,resolverImagem,planejarImagens,extrairWikilinks,extrairTags,renderMarkdown,montarGrafo,backlinksDe,norm,MODELOS,previa,nivelDe,NIVEL_LABEL,CAT_ORDEM,prepararNotaImportada,planejarImportacao,caminhoIgnorado,tirarRaizComum,lerZip,MAPA_MAX_NOS,assuntoDaNota,agruparAssuntos,vizinhasDe,MAPA_MAX_ASSUNTO};
 })();
