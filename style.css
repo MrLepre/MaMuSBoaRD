@@ -3028,3 +3028,12 @@ body.tema-base .logo-marca-imagem .logo-layer-gold {
 .cofre-visibilidade input{width:26px;height:26px;flex:none}
 .cofre-nivel-rotulo{color:var(--cam-gold-light);font-weight:700;margin:0 0 4px}
 @media (max-width:760px){.cofre-nivel-btn{flex:1 1 100%}}
+
+/* Importar Obsidian: botão claro, prévia e progresso */
+.cofre-importar-btn{width:100%;min-height:52px;font-size:1.05rem;font-weight:700;margin:8px 0}
+.cofre-importar{border:1px solid var(--cam-border);border-radius:12px;background:var(--cam-panel);padding:14px;margin:8px 0}
+.cofre-importar-escolhas{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.cofre-progresso{height:16px;border:1px solid var(--cam-border);border-radius:999px;overflow:hidden;background:var(--cam-panel-alt)}
+.cofre-progresso>div{height:100%;background:var(--cam-primary);transition:width .2s}
+.cofre-mais-lista{width:100%;min-height:52px;margin-top:8px}
+@media (max-width:760px){.cofre-importar-escolhas .cofre-acao-grande{flex:1 1 100%}}

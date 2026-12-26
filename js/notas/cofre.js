@@ -82,10 +82,148 @@
     return notas.filter(n=>n.id!==nota.id && extrairWikilinks(n.conteudo).some(w=>norm(w.alvo)===alvo));
   }
 
+  /* ---------- importar Obsidian (puro, testável) ---------- */
+  const PASTAS_IGNORADAS=new Set(['.obsidian','_backup_ia','.trash','.git','node_modules']);
+  function caminhoLimpo(caminho){
+    return String(caminho||'').replace(/\\/g,'/').replace(/^\.\//,'').replace(/^\/+/,'');
+  }
+  // Tira a pasta-raiz comum: selecionar a pasta do cofre dá
+  // "MeuCofre/03_Bestiario/X.md"; zip feito de dentro dá
+  // "03_Bestiario/X.md". Sem tirar, reimportar do outro jeito duplicaria.
+  function tirarRaizComum(caminhos){
+    const limpos=caminhos.map(caminhoLimpo);
+    if(limpos.length<2) return limpos;
+    const primeira=limpos[0].split('/')[0];
+    const todasComRaiz=limpos.every(c=>c.split('/').length>1&&c.split('/')[0]===primeira);
+    return todasComRaiz?limpos.map(c=>c.split('/').slice(1).join('/')):limpos;
+  }
+  function caminhoIgnorado(caminho){
+    const partes=caminhoLimpo(caminho).toLowerCase().split('/');
+    return partes.some(p=>PASTAS_IGNORADAS.has(p));
+  }
+  function tipoDoCaminho(caminho){
+    const c=norm(caminho);
+    if(/personage|npc/.test(c)) return 'npc';
+    if(/sessao|sessoes/.test(c)) return 'sessao';
+    if(/item|itens|equipamento/.test(c)) return 'item';
+    if(/lugar|locais|mundo|cidade|reino/.test(c)) return 'lugar';
+    if(/campanha/.test(c)) return 'campanha';
+    return 'ideia';
+  }
+  // Uma nota do cofre -> linha pronta para gravar. Privada sempre:
+  // publica/compartilhada nem vão no objeto (default do banco é false,
+  // e reimportar não mexe na visibilidade que o dono já escolheu).
+  function prepararNotaImportada(caminho, texto){
+    const rel=caminhoLimpo(caminho);
+    const partes=rel.split('/');
+    const arquivo=partes[partes.length-1]||'Sem nome';
+    const titulo=arquivo.replace(/\.md$/i,'').trim().slice(0,120)||'Sem nome';
+    const pasta=partes.slice(0,-1).join('/');
+    let conteudo=String(texto??'').replace(/\r\n?/g,'\n');
+    // Frontmatter do Obsidian: tags viram #assunto no fim, resto sai.
+    const fm=conteudo.match(/^---\n([\s\S]*?)\n---\n?/);
+    if(fm){
+      const tags=[];
+      const bloco=fm[1].match(/^tags?:\s*(.*)$/m);
+      if(bloco){
+        const resto=fm[1].slice(bloco.index+bloco[0].length);
+        if(bloco[1].trim()) bloco[1].split(/[,\[\]]/).forEach(t=>{const v=t.trim().replace(/^#|['"]/g,''); if(v) tags.push(v);});
+        resto.split('\n').forEach(l=>{ const m=l.match(/^\s*-\s*(.+)$/); if(m&&!/^\S/.test(l)) tags.push(m[1].trim().replace(/^#|['"]/g,'')); });
+      }
+      conteudo=conteudo.slice(fm[0].length);
+      const limpas=[...new Set(tags.map(t=>t.replace(/^-\s*/,'').replace(/^#/,'').trim()).filter(Boolean))];
+      const novas=limpas.filter(t=>!conteudo.includes('#'+t));
+      if(novas.length) conteudo=conteudo.replace(/\s*$/,'')+'\n\n'+novas.map(t=>'#'+t.replace(/\s+/g,'-')).join(' ')+'\n';
+    }
+    // Imagem embutida não sobe nesta etapa: vira referência legível.
+    let imagens=0;
+    conteudo=conteudo.replace(/!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g,(_,nome)=>{ imagens++; return `🖼️ [imagem: ${nome.trim()}]`; });
+    conteudo=conteudo.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g,(todo,alt,src)=>{
+      if(/^https?:\/\//i.test(src)) return todo;
+      imagens++; return `🖼️ [imagem: ${alt||src}]`;
+    });
+    return {
+      chave_importacao:'obsidian:'+rel,
+      titulo,
+      conteudo:conteudo.slice(0,199000),
+      tipo:tipoDoCaminho(rel),
+      categoria:pasta||'Obsidian',
+      imagens
+    };
+  }
+  // arquivos: [{caminho, texto}] já lidos. Separa o que entra, o que
+  // atualiza e o que é ignorado, sem gravar nada.
+  function planejarImportacao(arquivos, chavesExistentes){
+    const existentes=chavesExistentes||new Set();
+    const caminhos=tirarRaizComum(arquivos.map(a=>a.caminho));
+    const prontas=[]; const vistas=new Set();
+    let ignoradas=0, imagens=0;
+    arquivos.forEach((a,i)=>{
+      const rel=caminhos[i];
+      if(!/\.md$/i.test(rel)||caminhoIgnorado(rel)){ ignoradas++; return; }
+      const nota=prepararNotaImportada(rel,a.texto);
+      if(vistas.has(nota.chave_importacao)){ ignoradas++; return; }
+      vistas.add(nota.chave_importacao);
+      imagens+=nota.imagens;
+      prontas.push(nota);
+    });
+    return {
+      prontas,
+      novas:prontas.filter(n=>!existentes.has(n.chave_importacao)).length,
+      atualizar:prontas.filter(n=>existentes.has(n.chave_importacao)).length,
+      ignoradas,
+      imagens
+    };
+  }
+  // Leitor de .zip sem biblioteca: diretório central + DecompressionStream.
+  async function lerZip(arrayBuffer){
+    const bytes=new Uint8Array(arrayBuffer);
+    const dv=new DataView(arrayBuffer);
+    let eocd=-1;
+    for(let i=bytes.length-22;i>=Math.max(0,bytes.length-66000);i--){
+      if(dv.getUint32(i,true)===0x06054b50){ eocd=i; break; }
+    }
+    if(eocd<0) throw new Error('zip-invalido');
+    const total=dv.getUint16(eocd+10,true);
+    let pos=dv.getUint32(eocd+16,true);
+    const dec=new TextDecoder('utf-8');
+    const entradas=[];
+    for(let n=0;n<total&&pos+46<=bytes.length;n++){
+      if(dv.getUint32(pos,true)!==0x02014b50) break;
+      const metodo=dv.getUint16(pos+10,true);
+      const tamComp=dv.getUint32(pos+20,true);
+      const tamNome=dv.getUint16(pos+28,true);
+      const tamExtra=dv.getUint16(pos+30,true);
+      const tamComent=dv.getUint16(pos+32,true);
+      const offsetLocal=dv.getUint32(pos+42,true);
+      const nome=dec.decode(bytes.subarray(pos+46,pos+46+tamNome));
+      entradas.push({nome,metodo,tamComp,offsetLocal});
+      pos+=46+tamNome+tamExtra+tamComent;
+    }
+    const arquivos=[]; let ignoradas=0;
+    for(const e of entradas){
+      if(e.nome.endsWith('/')||!/\.md$/i.test(e.nome)||caminhoIgnorado(e.nome)){ ignoradas++; continue; }
+      const p=e.offsetLocal;
+      if(dv.getUint32(p,true)!==0x04034b50){ ignoradas++; continue; }
+      const ini=p+30+dv.getUint16(p+26,true)+dv.getUint16(p+28,true);
+      const dados=bytes.subarray(ini,ini+e.tamComp);
+      let texto;
+      if(e.metodo===0) texto=dec.decode(dados);
+      else if(e.metodo===8){
+        if(typeof DecompressionStream==='undefined') throw new Error('zip-sem-suporte');
+        const stream=new Blob([dados]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        texto=await new Response(stream).text();
+      } else { ignoradas++; continue; }
+      arquivos.push({caminho:e.nome,texto});
+    }
+    return {arquivos,ignoradas};
+  }
+
 
   /* ---------- estado ---------- */
   let notas=[]; let abertaId=null; let filtroAssunto='';
   let filtroNivel='todas'; // todas | publicas | minhas
+  let limiteLista=300;
   const ehMaster=()=>typeof ehMestreGlobal==='function'&&ehMestreGlobal();
   const nivelDe=n=>n.publica?'publica':(n.compartilhada?'campanha':'privada');
   const NIVEL_LABEL={publica:'🌍 Pública — todo mundo pode ler',campanha:'👥 Campanha — quem está na campanha pode ler',privada:'🔒 Só eu'};
@@ -124,6 +262,19 @@
           <button type="button" class="cofre-nivel-btn" data-cofre-nivel="minhas">🔒 Minhas</button>
         </div>
         <button type="button" class="cofre-nova-grande" id="cofre-nova">＋ Nova nota</button>
+        <button type="button" class="btn-secundario cofre-importar-btn" id="cofre-importar-abrir">📥 Importar meu Obsidian</button>
+        <div id="cofre-importar" class="cofre-importar" style="display:none">
+          <p><strong>Trazer todas as notas do seu Obsidian pra cá.</strong>
+          Escolha a pasta do seu cofre (a pasta que guarda suas notas) ou um arquivo .zip dele.
+          Elas entram 🔒 só suas — ninguém mais vê.</p>
+          <div class="cofre-importar-escolhas">
+            <button type="button" class="btn-ficha-principal cofre-acao-grande" id="cofre-importar-pasta">📁 Escolher a pasta do cofre</button>
+            <button type="button" class="btn-secundario cofre-acao-grande" id="cofre-importar-zip">🗜️ Escolher arquivo .zip</button>
+          </div>
+          <input type="file" id="cofre-importar-input-pasta" webkitdirectory multiple hidden>
+          <input type="file" id="cofre-importar-input-zip" accept=".zip,application/zip" hidden>
+          <div id="cofre-importar-previa" aria-live="polite"></div>
+        </div>
         <div class="cofre-modelos" aria-label="Começar com um modelo">
           <span>Ou comece com modelo:</span>
           ${Object.entries(MODELOS).filter(([k])=>k!=='branco').map(([k,m])=>`<button type="button" class="cofre-chip cofre-chip-grande" data-cofre-modelo="${k}">${m.rotulo}</button>`).join('')}
@@ -146,6 +297,7 @@
           <button type="button" class="btn-secundario cofre-voltar" id="cofre-voltar-mapa">← Todas as notas</button>
         </div>
         <p class="texto-vazio">Cada bolinha é uma nota. Linha entre bolinhas = notas ligadas. Toque numa bolinha para abrir.</p>
+        <p class="texto-vazio" id="cofre-mapa-aviso"></p>
         <div class="cofre-grafo-controles">
           <button type="button" class="btn-secundario" data-cofre-zoom="-" aria-label="Diminuir mapa">−</button>
           <button type="button" class="btn-secundario" data-cofre-zoom="+" aria-label="Aumentar mapa">＋</button>
@@ -163,9 +315,17 @@
         </div>
       </div>`;
     sec.querySelector('#cofre-nova').addEventListener('click',()=>criarNota(MODELOS.branco));
+    sec.querySelector('#cofre-importar-abrir').addEventListener('click',()=>{
+      const painel=document.getElementById('cofre-importar');
+      painel.style.display=painel.style.display==='none'?'':'none';
+    });
+    sec.querySelector('#cofre-importar-pasta').addEventListener('click',()=>document.getElementById('cofre-importar-input-pasta').click());
+    sec.querySelector('#cofre-importar-zip').addEventListener('click',()=>document.getElementById('cofre-importar-input-zip').click());
+    sec.querySelector('#cofre-importar-input-pasta').addEventListener('change',ev=>prepararImportacao(ev.target.files,'pasta'));
+    sec.querySelector('#cofre-importar-input-zip').addEventListener('change',ev=>prepararImportacao(ev.target.files,'zip'));
     sec.querySelectorAll('[data-cofre-nivel]').forEach(b=>b.addEventListener('click',()=>filtrarNivel(b.dataset.cofreNivel)));
     sec.querySelectorAll('[data-cofre-modelo]').forEach(b=>b.addEventListener('click',()=>criarNota(MODELOS[b.dataset.cofreModelo])));
-    sec.querySelector('#cofre-busca').addEventListener('input',renderLista);
+    sec.querySelector('#cofre-busca').addEventListener('input',()=>{ limiteLista=300; renderLista(); });
     sec.querySelector('#cofre-ver-mapa').addEventListener('click',()=>mostrarTela('mapa'));
     sec.querySelector('#cofre-voltar').addEventListener('click',async()=>{ await salvarAberta(); mostrarTela('lista'); });
     sec.querySelector('#cofre-voltar-mapa').addEventListener('click',()=>mostrarTela('lista'));
@@ -179,7 +339,9 @@
       const assunto=ev.target.closest('[data-cofre-assunto]');
       const ligar=ev.target.closest('[data-cofre-ligar-com]');
       const exemplo=ev.target.closest('[data-cofre-exemplo]');
-      if(ligar){ ev.preventDefault(); inserirLink(ligar.dataset.cofreLigarCom); }
+      const maisLista=ev.target.closest('[data-cofre-mais-lista]');
+      if(maisLista){ ev.preventDefault(); limiteLista+=300; renderLista(); }
+      else if(ligar){ ev.preventDefault(); inserirLink(ligar.dataset.cofreLigarCom); }
       else if(exemplo){ ev.preventDefault(); criarExemplo(); }
       else if(abrir){ ev.preventDefault(); abrirNota(abrir.dataset.cofreAbrir); }
       else if(criar){ ev.preventDefault(); criarNota({titulo:criar.dataset.cofreCriar,tipo:'ideia',texto:''}); }
@@ -237,6 +399,7 @@
   function filtrarNivel(nivel){
     filtroNivel=nivel;
     filtroAssunto='';
+    limiteLista=300;
     if(nivel==='todas'){ const b=document.getElementById('cofre-busca'); if(b) b.value=''; }
     document.querySelectorAll('[data-cofre-nivel]').forEach(b=>b.classList.toggle('ativo',b.dataset.cofreNivel===nivel));
     renderAssuntos(); renderLista();
@@ -257,10 +420,16 @@
     filtroAssunto=(filtroAssunto===a)?'':a;
     renderAssuntos(); renderLista();
   }
+  const tagsCache=new Map();
+  function tagsDe(n){
+    const chave=n.id+'|'+(n.atualizado_em||'')+'|'+String(n.conteudo||'').length;
+    if(!tagsCache.has(chave)) tagsCache.set(chave,extrairTags(n.conteudo));
+    return tagsCache.get(chave);
+  }
   function renderAssuntos(){
     const el=document.getElementById('cofre-assuntos'); if(!el) return;
     const todas=new Map();
-    notas.forEach(n=>extrairTags(n.conteudo).forEach(t=>todas.set(t,(todas.get(t)||0)+1)));
+    notas.forEach(n=>tagsDe(n).forEach(t=>todas.set(t,(todas.get(t)||0)+1)));
     if(!todas.size){ el.innerHTML=''; return; }
     el.innerHTML='<span class="cofre-assuntos-rotulo">Assuntos:</span>'+[...todas.entries()].sort((a,b)=>b[1]-a[1]).slice(0,24)
       .map(([t,q])=>`<button type="button" class="cofre-chip cofre-chip-grande${filtroAssunto===t?' ativo':''}" data-cofre-assunto="${esc(t)}">${esc(t)} <small>${q}</small></button>`).join('');
@@ -284,10 +453,10 @@
     let lista=notas.filter(n=>{
       if(filtroNivel==='publicas' && !n.publica) return false;
       if(filtroNivel==='minhas' && n.dono_id!==uid) return false;
-      if(filtroAssunto && !extrairTags(n.conteudo).includes(filtroAssunto)) return false;
+      if(filtroAssunto && !tagsDe(n).includes(filtroAssunto)) return false;
       if(!busca) return true;
       const b=busca.replace(/^#/,'');
-      return norm(n.titulo).includes(b)||norm(n.conteudo).includes(b)||extrairTags(n.conteudo).some(t=>t.includes(b));
+      return norm(n.titulo).includes(b)||norm(n.conteudo).includes(b)||tagsDe(n).some(t=>t.includes(b));
     });
     atualizarContagens();
     const ordemCat=n=>{ const i=CAT_ORDEM.indexOf(n.categoria||''); return i<0?99:i; };
@@ -305,7 +474,11 @@
     }
     const cabecalho={0:'🔒 Minhas notas',1:'👥 Compartilhadas da campanha',2:'🌍 Públicas — todo mundo lê'};
     let grupoAtual=-1;
-    el.innerHTML=lista.map(n=>{
+    // Cofre inteiro na tela de uma vez pesa no celular: mostra em
+    // blocos, contagem e busca continuam valendo para todas.
+    const totalLista=lista.length;
+    const visiveis=lista.slice(0,limiteLista);
+    el.innerHTML=visiveis.map(n=>{
       const g=grupoDe(n);
       const cab=(filtroNivel==='todas'&&!busca&&g!==grupoAtual)
         ?`<h3 class="cofre-grupo-titulo">${cabecalho[g]} (${lista.filter(x=>grupoDe(x)===g).length})</h3>`:'';
@@ -315,7 +488,10 @@
         <strong>${fixadas.has(n.id)?'📌 ':''}${esc(n.titulo)}</strong>
         <small>${n.publica?'🌍 Pública'+(n.categoria?' · '+esc(n.categoria):'')+' · ':n.dono_id!==uid?'👥 Campanha · ':n.compartilhada?'👥 Campanha · ':'🔒 Só eu · '}${esc(previa(n)||'Sem texto ainda')}</small>
       </button>`;
-    }).join('');
+    }).join('')
+    +(totalLista>visiveis.length
+      ?`<button type="button" class="btn-secundario cofre-mais-lista" data-cofre-mais-lista="1">Mostrar mais notas (${visiveis.length} de ${totalLista} na tela — ou ache na busca)</button>`
+      :'');
   }
 
   function renderEditor(){
@@ -544,10 +720,117 @@
     mostrarTela('lista');
   }
 
+  /* ---------- importar Obsidian: prévia, lotes, progresso ---------- */
+  let importacaoPendente=null; // {prontas, restantes}
+  function previaImportacao(html){
+    const el=document.getElementById('cofre-importar-previa');
+    if(el) el.innerHTML=html;
+  }
+  async function prepararImportacao(fileList, origem){
+    const arquivosEscolhidos=[...(fileList||[])];
+    if(!arquivosEscolhidos.length) return;
+    if(!uid){ await carregar(); }
+    if(!uid){ previaImportacao('<p class="texto-vazio">⚠️ Faça login primeiro: as notas importadas ficam 🔒 só suas, na sua conta.</p>'); return; }
+    previaImportacao('<p class="texto-vazio">Lendo suas notas…</p>');
+    try{
+      let arquivos=[], ignoradasLeitura=0;
+      if(origem==='zip'){
+        const lido=await lerZip(await arquivosEscolhidos[0].arrayBuffer());
+        arquivos=lido.arquivos; ignoradasLeitura=lido.ignoradas;
+      } else {
+        const mds=arquivosEscolhidos.filter(f=>/\.md$/i.test(f.name));
+        ignoradasLeitura=arquivosEscolhidos.length-mds.length;
+        for(const f of mds){
+          arquivos.push({caminho:f.webkitRelativePath||f.name, texto:await f.text()});
+        }
+      }
+      const chaves=new Set(notas.filter(n=>n.dono_id===uid&&n.chave_importacao).map(n=>n.chave_importacao));
+      const plano=planejarImportacao(arquivos,chaves);
+      plano.ignoradas+=ignoradasLeitura;
+      if(!plano.prontas.length){
+        previaImportacao('<p class="texto-vazio">⚠️ Não achei nenhuma nota (.md) aí. Confira se escolheu a pasta do cofre certa.</p>');
+        return;
+      }
+      importacaoPendente={prontas:plano.prontas, restantes:plano.prontas};
+      previaImportacao(`
+        <p>Encontrei <strong>${plano.prontas.length} notas</strong>:
+        <strong>${plano.novas} novas</strong>${plano.atualizar?`, <strong>${plano.atualizar} já estavam aqui</strong> (vão ser atualizadas, sem duplicar)`:''}${plano.ignoradas?`, ${plano.ignoradas} arquivos ignorados (não são nota)`:''}.</p>
+        ${plano.imagens?`<p class="texto-vazio">🖼️ ${plano.imagens} imagens embutidas viram referência no texto por enquanto — a imagem em si não sobe nesta etapa.</p>`:''}
+        <p class="texto-vazio">Entram 🔒 só suas. Nota sua que já está no site e não está no cofre não é apagada.</p>
+        <button type="button" class="btn-ficha-principal cofre-nova-grande" id="cofre-importar-confirmar">📥 Importar ${plano.prontas.length} notas</button>`);
+      document.getElementById('cofre-importar-confirmar')?.addEventListener('click',executarImportacao);
+    }catch(e){
+      previaImportacao(e&&e.message==='zip-sem-suporte'
+        ? '<p class="texto-vazio">⚠️ Este navegador não abre .zip aqui. Use o botão da pasta, ou tente no Chrome/Firefox atual.</p>'
+        : '<p class="texto-vazio">⚠️ Não consegui ler isso. Confira se é a pasta do cofre ou um .zip dele e tente de novo.</p>');
+    }
+  }
+  async function executarImportacao(){
+    const c=sb(); if(!c||!uid||!importacaoPendente) return;
+    const total=importacaoPendente.prontas.length;
+    let feitas=total-importacaoPendente.restantes.length;
+    const botao=document.getElementById('cofre-importar-confirmar');
+    if(botao) botao.disabled=true;
+    const LOTE=50;
+    while(importacaoPendente.restantes.length){
+      const lote=importacaoPendente.restantes.slice(0,LOTE).map(n=>({
+        dono_id:uid,
+        chave_importacao:n.chave_importacao,
+        titulo:n.titulo,
+        conteudo:n.conteudo,
+        tipo:n.tipo,
+        categoria:n.categoria,
+        atualizado_em:new Date().toISOString()
+      }));
+      const {error}=await c.from('notas_pessoais')
+        .upsert(lote,{onConflict:'dono_id,chave_importacao'});
+      if(error){
+        previaImportacao(`
+          <p>⚠️ Parou no meio: <strong>${feitas} de ${total}</strong> notas já entraram e estão salvas.
+          Confira a internet e continue — não duplica.</p>
+          <button type="button" class="btn-ficha-principal cofre-nova-grande" id="cofre-importar-confirmar">▶️ Continuar importando (${importacaoPendente.restantes.length} faltam)</button>`);
+        document.getElementById('cofre-importar-confirmar')?.addEventListener('click',executarImportacao);
+        await carregar();
+        return;
+      }
+      importacaoPendente.restantes=importacaoPendente.restantes.slice(LOTE);
+      feitas+=lote.length;
+      previaImportacao(`
+        <p>Importando… <strong>${feitas} de ${total}</strong> notas.</p>
+        <div class="cofre-progresso" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${feitas}">
+          <div style="width:${Math.round(feitas/total*100)}%"></div>
+        </div>`);
+      // respira entre lotes para a tela não travar
+      await new Promise(r=>setTimeout(r,0));
+    }
+    importacaoPendente=null;
+    await carregar();
+    filtrarNivel('minhas');
+    previaImportacao(`<p>✅ Pronto! <strong>${total} notas</strong> do seu Obsidian estão aqui, 🔒 só suas.
+      Ache qualquer uma na busca acima. Reimportar depois só atualiza, não duplica.</p>`);
+  }
+
   /* ---------- mapa das notas (canvas, sem biblioteca) ---------- */
   let grafo={nos:[],arestas:[],pos:new Map(),escala:1,ox:0,oy:0};
+  const MAPA_MAX_NOS=300;
+  function notasDoMapa(){
+    if(notas.length<=MAPA_MAX_NOS) return notas;
+    // Cofre inteiro (1.307+) travaria o desenho: mapa mostra as mais
+    // ligadas e avisa. Busca e lista continuam com todas.
+    const grau=new Map();
+    const porTitulo=new Map();
+    notas.forEach(n=>{ const k=norm(n.titulo); if(k&&!porTitulo.has(k)) porTitulo.set(k,n); });
+    notas.forEach(n=>extrairWikilinks(n.conteudo).forEach(w=>{
+      const alvo=porTitulo.get(norm(w.alvo));
+      if(alvo&&alvo.id!==n.id){
+        grau.set(n.id,(grau.get(n.id)||0)+1);
+        grau.set(alvo.id,(grau.get(alvo.id)||0)+1);
+      }
+    }));
+    return [...notas].sort((a,b)=>(grau.get(b.id)||0)-(grau.get(a.id)||0)).slice(0,MAPA_MAX_NOS);
+  }
   function layoutGrafo(){
-    const {nos,arestas}=montarGrafo(notas);
+    const {nos,arestas}=montarGrafo(notasDoMapa());
     const grau=new Map(nos.map(n=>[n.id,0]));
     arestas.forEach(a=>{ grau.set(a.de,grau.get(a.de)+1); grau.set(a.para,grau.get(a.para)+1); });
     const pos=new Map();
@@ -576,6 +859,10 @@
   function desenharGrafo(){
     const cv=document.getElementById('cofre-grafo'); if(!cv) return;
     layoutGrafo();
+    const aviso=document.getElementById('cofre-mapa-aviso');
+    if(aviso) aviso.textContent=notas.length>MAPA_MAX_NOS
+      ? `Você tem ${notas.length} notas: o mapa mostra as ${MAPA_MAX_NOS} mais ligadas para não travar. Todas continuam na lista e na busca.`
+      : '';
     const largura=cv.parentElement.clientWidth||360;
     const dpr=Math.min(2,window.devicePixelRatio||1);
     cv.width=largura*dpr; cv.height=420*dpr; cv.style.width=largura+'px'; cv.style.height='420px';
@@ -672,5 +959,5 @@
   window.limparNota=()=>criarNota(MODELOS.branco);
   window.editarNota=abrirNota;
   window.apagarNota=async id=>{ abertaId=id; await apagarAberta(); };
-  window.__cofreTest={extrairWikilinks,extrairTags,renderMarkdown,montarGrafo,backlinksDe,norm,MODELOS,previa,nivelDe,NIVEL_LABEL,CAT_ORDEM};
+  window.__cofreTest={extrairWikilinks,extrairTags,renderMarkdown,montarGrafo,backlinksDe,norm,MODELOS,previa,nivelDe,NIVEL_LABEL,CAT_ORDEM,prepararNotaImportada,planejarImportacao,caminhoIgnorado,tirarRaizComum,lerZip,MAPA_MAX_NOS};
 })();
