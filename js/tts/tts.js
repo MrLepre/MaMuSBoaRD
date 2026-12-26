@@ -14,6 +14,7 @@
   // proximas sessoes e tem prioridade sobre nome e textura.
   let imagensPorGuid = {};
   let tokenSelecionado = null; // {guid, nome} escolhido pelo mestre
+  let galeriaTokenCache = []; let galeriaTokenEscolhida = null;
   let atualizando = false;
   let atualizacaoPendente = false;
   let mesaAtiva = false;
@@ -1551,7 +1552,7 @@
     const status = document.getElementById('tts-imagem-token-status');
     if (status) status.textContent = imagensPorGuid[guid]
       ? 'Este token já tem imagem manual. Salvar troca; Remover volta à textura.'
-      : 'Defina uma imagem por URL ou upload e salve.';
+      : 'Escolha na galeria, ou defina por URL/upload e salve.';
   }
   function montarPainelImagemToken() {
     const painel = document.getElementById('tts-painel-mestre');
@@ -1564,9 +1565,10 @@
       '<p class="texto-vazio">Clique num token do mapa para selecionar, depois defina a imagem dele. Fica salva para as próximas sessões.</p>' +
       '<p id="tts-imagem-token-nome">Nenhum token selecionado.</p>' +
       '<input id="tts-imagem-token-url" maxlength="1000" placeholder="URL da imagem">' +
+      '<button type="button" class="btn-primario" onclick="abrirGaleriaTokenTts()">🖼️ Escolher imagem da galeria</button>' +
       '<input id="tts-imagem-token-arquivo" type="file" accept="image/*">' +
       '<button type="button" class="btn-secundario" onclick="salvarImagemTokenTts()">🖼️ Salvar imagem do token</button>' +
-      '<button type="button" class="btn-secundario" onclick="removerImagemTokenTts()">Remover imagem manual</button>' +
+      '<button type="button" class="btn-secundario" onclick="removerImagemTokenTts()">↩️ Voltar à imagem automática</button>' +
       '<p id="tts-imagem-token-status"></p>';
     painel.appendChild(div);
   }
@@ -1626,8 +1628,143 @@
     const campoUrl = document.getElementById('tts-imagem-token-url');
     if (campoUrl) campoUrl.value = '';
     redesenhar();
-    if (status) status.textContent = 'Imagem manual removida — token voltou à imagem do nome/textura.';
+    if (status) status.textContent = 'Imagem manual removida — token voltou à imagem automática (nome/textura).';
   }
+
+  // ---- Escolher imagem do token na galeria da campanha (mestre) ----
+  // Só entram imagens que a RLS deixa este usuário ler. Imagem privada
+  // de nota, ao virar token, é copiada para a galeria da campanha com
+  // aviso claro: quem vê o token passa a ver a imagem. A original da
+  // nota continua privada.
+  function imagemGaleriaPrivada(img) {
+    return !!(img && (img.publico === false || img.chave_importacao || img.bucket === 'notas-imagens' || img.bucket === 'galeria-privada'));
+  }
+  async function urlImagemGaleria(img) {
+    const sb = cliente();
+    if (img.bucket && img.storage_path && img.bucket !== 'galeria') {
+      const { data } = await sb.storage.from(img.bucket).createSignedUrl(img.storage_path, 3600);
+      if (data && data.signedUrl) return data.signedUrl;
+    }
+    if (img.url && /^https?:\/\//i.test(img.url)) return img.url;
+    if (img.storage_path) return sb.storage.from(img.bucket || 'galeria').getPublicUrl(img.storage_path).data.publicUrl;
+    return '';
+  }
+  function fecharGaleriaTokenTts() {
+    document.getElementById('tts-galeria-token')?.remove();
+    galeriaTokenEscolhida = null;
+  }
+  async function abrirGaleriaTokenTts() {
+    const sb = cliente(), id = campanhaId();
+    const status = document.getElementById('tts-imagem-token-status');
+    if (!ehMestre()) { if (status) status.textContent = '❌ Só o mestre muda a imagem dos tokens.'; return; }
+    if (!tokenSelecionado) { if (status) status.textContent = 'Clique num token do mapa primeiro.'; return; }
+    if (!sb || !id) return;
+    fecharGaleriaTokenTts();
+    const wrap = document.getElementById('tts-mapa-wrap');
+    const modal = document.createElement('div');
+    modal.id = 'tts-galeria-token';
+    modal.className = 'tts-galeria-token';
+    modal.innerHTML =
+      '<div class="tts-galeria-token-caixa" role="dialog" aria-label="Escolher imagem da galeria">' +
+      '<div class="tts-galeria-token-topo"><strong>🖼️ Imagem para “' + esc(tokenSelecionado.nome) + '”</strong>' +
+      '<button type="button" class="btn-secundario" onclick="fecharGaleriaTokenTts()">✕ Voltar</button></div>' +
+      '<input id="tts-galeria-token-busca" type="search" placeholder="🔎 Procurar imagem pelo nome…" aria-label="Procurar imagem">' +
+      '<div id="tts-galeria-token-pastas" class="tts-galeria-token-pastas"></div>' +
+      '<div id="tts-galeria-token-grade" class="tts-galeria-token-grade"><p>Carregando galeria…</p></div>' +
+      '<div id="tts-galeria-token-confirmar"></div></div>';
+    (document.fullscreenElement === wrap ? wrap : document.body).appendChild(modal);
+    modal.addEventListener('click', e => { if (e.target === modal) fecharGaleriaTokenTts(); });
+    const { data, error } = await sb.from('galeria_imagens').select('*')
+      .eq('campanha_id', id).order('criado_em', { ascending: false }).limit(600);
+    const grade = document.getElementById('tts-galeria-token-grade');
+    if (!grade) return;
+    if (error) { grade.innerHTML = '<p>❌ Não consegui carregar a galeria.</p>'; return; }
+    galeriaTokenCache = data || [];
+    await Promise.all(galeriaTokenCache.slice(0, 160).map(async img => { img._url = await urlImagemGaleria(img); }));
+    galeriaTokenCache = galeriaTokenCache.filter(img => img._url);
+    const pastas = ['Todas', ...new Set(galeriaTokenCache.map(i => i.pasta || 'Geral'))];
+    const pastasEl = document.getElementById('tts-galeria-token-pastas');
+    pastasEl.innerHTML = pastas.map((p, i) =>
+      '<button type="button" class="btn-secundario' + (i === 0 ? ' ativo' : '') + '" data-pasta="' + esc(p) + '">' + esc(p) + '</button>').join('');
+    let pastaAtual = 'Todas';
+    const desenharGrade = () => {
+      const busca = normalizarNome(document.getElementById('tts-galeria-token-busca')?.value || '');
+      const lista = galeriaTokenCache.filter(img =>
+        (pastaAtual === 'Todas' || (img.pasta || 'Geral') === pastaAtual) &&
+        (!busca || normalizarNome(img.nome || '').includes(busca)));
+      grade.innerHTML = lista.length ? lista.map(img =>
+        '<button type="button" class="tts-galeria-token-item" data-imagem-id="' + esc(img.id) + '">' +
+        '<span class="tts-galeria-token-redonda"><img src="' + esc(img._url) + '" alt="" loading="lazy"></span>' +
+        '<small>' + esc(img.nome || 'Imagem da campanha') + '</small>' +
+        '<small>' + esc(img.pasta || 'Geral') + (imagemGaleriaPrivada(img) ? ' · 🔒 privada' : '') + '</small></button>').join('')
+        : '<p>Nenhuma imagem aqui. Importe nas Notas ou envie pela galeria da campanha.</p>';
+      grade.querySelectorAll('[data-imagem-id]').forEach(b => b.addEventListener('click', () => {
+        const img = galeriaTokenCache.find(i => String(i.id) === b.dataset.imagemId);
+        if (img) confirmarImagemGaleriaToken(img);
+      }));
+    };
+    pastasEl.querySelectorAll('[data-pasta]').forEach(b => b.addEventListener('click', () => {
+      pastaAtual = b.dataset.pasta;
+      pastasEl.querySelectorAll('button').forEach(x => x.classList.toggle('ativo', x === b));
+      desenharGrade();
+    }));
+    document.getElementById('tts-galeria-token-busca')?.addEventListener('input', desenharGrade);
+    desenharGrade();
+  }
+  function confirmarImagemGaleriaToken(img) {
+    galeriaTokenEscolhida = img;
+    const box = document.getElementById('tts-galeria-token-confirmar');
+    if (!box) return;
+    box.innerHTML =
+      '<div class="tts-galeria-token-previa"><span class="tts-galeria-token-redonda grande"><img src="' + esc(img._url) + '" alt=""></span>' +
+      '<div><strong>' + esc(img.nome || 'Imagem da campanha') + '</strong>' +
+      (imagemGaleriaPrivada(img)
+        ? '<p>🔒 Esta imagem é privada. Ao usar no token, uma cópia fica visível para quem vê o token na campanha. A imagem original da nota continua privada.</p>'
+        : '<p>Assim ela fica no token, redonda.</p>') +
+      '<button type="button" class="btn-primario" onclick="usarImagemGaleriaTokenTts()">✅ Usar esta imagem</button></div></div>';
+    box.scrollIntoView({ block: 'nearest' });
+  }
+  async function usarImagemGaleriaTokenTts() {
+    const sb = cliente(), id = campanhaId();
+    const img = galeriaTokenEscolhida;
+    const status = document.getElementById('tts-imagem-token-status');
+    if (!ehMestre() || !tokenSelecionado || !img || !sb || !id) return;
+    try {
+      let url = img._url;
+      if (imagemGaleriaPrivada(img)) {
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error('Não consegui copiar a imagem privada.');
+        const blob = await resp.blob();
+        const ext = ((img.nome || img.storage_path || 'png').split('.').pop() || 'png')
+          .toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
+        const caminho = `${id}/tts-token-${tokenSelecionado.guid}-${Date.now()}.${ext}`;
+        const { error: erroUp } = await sb.storage.from('galeria')
+          .upload(caminho, blob, { cacheControl: '3600', contentType: blob.type || img.mime || 'image/png' });
+        if (erroUp) throw erroUp;
+        url = sb.storage.from('galeria').getPublicUrl(caminho).data.publicUrl;
+      }
+      const { error } = await sb.from('vtt_tokens').upsert({
+        campanha_id: id, id: 'tts-guid:' + tokenSelecionado.guid,
+        nome: tokenSelecionado.nome, imagem_url: url, tipo: 'tts_imagem',
+        imagem_storage_path: null, imagem_bucket: null, imagem_publico: true,
+        x: -100, y: -100, tamanho: 45, atualizado_em: new Date().toISOString()
+      }, { onConflict: 'campanha_id,id' });
+      if (error) throw error;
+      imagensPorGuid[tokenSelecionado.guid] = url;
+      ultimaBuscaImagens = Date.now();
+      const campoUrl = document.getElementById('tts-imagem-token-url');
+      if (campoUrl) campoUrl.value = url;
+      fecharGaleriaTokenTts();
+      redesenhar();
+      if (status) status.textContent = `✅ Imagem da galeria salva em "${tokenSelecionado.nome}" — vale já e nas próximas sessões.`;
+    } catch (e) {
+      const box = document.getElementById('tts-galeria-token-confirmar');
+      if (box) box.insertAdjacentHTML('beforeend', '<p>❌ ' + esc(e.message) + '</p>');
+    }
+  }
+  global.abrirGaleriaTokenTts = abrirGaleriaTokenTts;
+  global.fecharGaleriaTokenTts = fecharGaleriaTokenTts;
+  global.usarImagemGaleriaTokenTts = usarImagemGaleriaTokenTts;
   global.salvarImagemTokenTts = salvarImagemTokenTts;
   global.removerImagemTokenTts = removerImagemTokenTts;
   global.atualizarMesaAoVivo = atualizarMesaAoVivo;
