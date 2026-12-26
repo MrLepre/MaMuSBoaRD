@@ -45,6 +45,11 @@
   let fogBancoAtivo = null; // null = ainda nao sei, false = SQL nao aplicado
   let fogSalvando = false;
   let fogPendenteSalvar = false;
+  // Eco do Tabletop para o fog pintado: so chama de "no Tabletop"
+  // quando o estado publicado voltar com a mesma versao aplicada.
+  let fogTabletopPendente = null; // {versao, expira}
+  let fogTabletopConfirmada = null; // versao aplicada no Tabletop
+  let fogEnvioAutomaticoVersao = null; // reenvio 1x por versao/sessao
   let modoNevoa = 'esconder'; // esconder | revelar
   let raioNevoa = 1.2; // casas
   let tracoNevoaAtivo = null;
@@ -342,6 +347,54 @@
       p: t.p.map(([x, z]) => [Math.round(x * 1000) / 1000, Math.round(z * 1000) / 1000])
     }));
   }
+  // Fog pintado tambem no Tabletop: o mestre enfileira os tracos atuais
+  // na fila de comandos existente (policy so do mestre, sem SQL novo;
+  // tipo 'anunciar' com dados.fog_pincel, que o Lua reconhece e nao
+  // anuncia). O Lua redesenha as placas de nuvem de forma idempotente
+  // por versao e devolve fundo.fog_pincel no estado publicado.
+  async function enviarFogParaTabletop() {
+    if (!ehMestre()) return;
+    const versao = fogVersao;
+    fogTabletopPendente = { versao, expira: Date.now() + 9000 };
+    statusNevoa(fogTracos.length
+      ? '🌫️ Fog pintado no site — aguardando aparecer no Tabletop…'
+      : 'Fog pintado limpo no site — aguardando limpar no Tabletop…');
+    try {
+      await enfileirarComandoTts('anunciar', {
+        fog_pincel: { versao, tracos: fogParaBanco() }
+      });
+    } catch (e) {
+      fogTabletopPendente = null;
+      statusNevoa('⚠️ Fog pintado salvo no site, mas não consegui enviar ao Tabletop: ' + e.message);
+    }
+  }
+  // Eco do Tabletop: fundo.fog_pincel e a versao aplicada pelo Lua.
+  function sincronizarFogTabletop(fundo) {
+    const eco = fundo && fundo.fog_pincel;
+    if (eco && Number.isFinite(Number(eco.versao))) {
+      fogTabletopConfirmada = Number(eco.versao);
+      if (fogTabletopPendente && fogTabletopConfirmada >= fogTabletopPendente.versao) {
+        fogTabletopPendente = null;
+        const placas = Number(eco.placas) || 0;
+        statusNevoa(fogTracos.length
+          ? `✅ Fog pintado no site e no Tabletop (${placas} placa(s) de névoa).`
+          : '✅ Fog pintado limpo no site e no Tabletop. O fog do asset não foi mexido.');
+      }
+    }
+    if (fogTabletopPendente && Date.now() > fogTabletopPendente.expira) {
+      fogTabletopPendente = null;
+      statusNevoa('⚠️ O fog pintado está valendo no site, mas não voltou do Tabletop. Confira se ele está aberto com o Lua novo da ponte (fog pincel); pinte ou limpe de novo depois de atualizar.');
+    }
+    // Mesa aberta com fog pintado que o Tabletop ainda nao aplicou
+    // (ex.: pintou com ele fechado): reenvia uma vez por versao.
+    if (ehMestre() && fogBancoAtivo && !fogTabletopPendente
+        && fogTabletopConfirmada !== fogVersao
+        && fogEnvioAutomaticoVersao !== fogVersao
+        && (fogTracos.length || fogVersao > 0)) {
+      fogEnvioAutomaticoVersao = fogVersao;
+      enviarFogParaTabletop();
+    }
+  }
   async function salvarFogPincel() {
     if (fogSalvando) { fogPendenteSalvar = true; return; }
     const sb = cliente(), id = campanhaId();
@@ -354,9 +407,7 @@
       if (error) throw error;
       fogVersao = Number(data) || fogVersao + 1;
       fogBancoAtivo = true;
-      statusNevoa(fogTracos.length
-        ? '🌫️ Fog pintado salvo — player já vê a região coberta.'
-        : 'Fog pintado limpo. O fog do asset do Tabletop não foi mexido.');
+      enviarFogParaTabletop();
     } catch (e) {
       const rpcAusente = e.code === 'PGRST202' || e.code === '42883'
         || /tts_salvar_fog_pincel/.test(String(e.message || ''));
@@ -391,7 +442,7 @@
       if (error) throw error;
       fogVersao = Number(data) || fogVersao + 1;
       fogBancoAtivo = true;
-      statusNevoa('Fog pintado limpo. O fog do asset do Tabletop não foi mexido.');
+      enviarFogParaTabletop();
     } catch (e) {
       const rpcAusente = e.code === 'PGRST202' || e.code === '42883'
         || /tts_limpar_fog_pincel/.test(String(e.message || ''));
@@ -1142,6 +1193,7 @@
       }
       ultimoEstado = data;
       sincronizarAreaRemota(data.fundo || null);
+      sincronizarFogTabletop(data.fundo || null);
       if (Date.now() - ultimaBuscaRolagens > 5000) {
         ultimaBuscaRolagens = Date.now();
         carregarRolagensTts(id, sequencia);
@@ -1225,6 +1277,7 @@
       visao.zoom = 1; visao.panX = 0; visao.panY = 0;
       ferramenta = 'token'; regua = null; areaRemota = null; areaPendente = null; pings.length = 0;
       fogTracos = []; fogVersao = 0; fogBancoAtivo = null; tracoNevoaAtivo = null;
+      fogTabletopPendente = null; fogTabletopConfirmada = null; fogEnvioAutomaticoVersao = null;
       cursorNevoa = null; fogRevisaoLocal++;
       atualizarBarraFerramentas();
       posicoesPendentes.clear();

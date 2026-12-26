@@ -4,9 +4,13 @@
 -- 3) Salve e rode. A mesa vai para o site a cada 2 segundos e os
 --    comandos do site (mover token, area de efeito etc.) sao buscados
 --    a cada 1 segundo. Area de efeito desenhada no site (circulo,
---    cone, linha de area) aparece aqui como contorno sobre o mapa;
---    script antigo nao conhece esse comando, entao atualize o Global
---    inteiro ao trocar de versao, mantendo CAMPANHA_ID e CODIGO.
+--    cone, linha de area) aparece aqui como contorno sobre o mapa.
+--    Fog pintado com o pincel no site (ferramenta Nevoa do mestre)
+--    aparece aqui como placas de nuvem travadas sobre o mapa;
+--    revelar/desfazer/limpar no site reflete aqui, sem tocar no
+--    asset de nevoa do mestre. Script antigo nao conhece esses
+--    comandos, entao atualize o Global inteiro ao trocar de versao,
+--    mantendo CAMPANHA_ID e CODIGO.
 
 CAMPANHA_ID = "COLE-O-ID-DA-CAMPANHA"
 CODIGO = "COLE-O-CODIGO-GERADO"
@@ -83,6 +87,15 @@ local function textoDoObjeto(objeto)
   return nome, desc, string.lower(nome .. " " .. desc)
 end
 
+-- Placas do fog pintado no site: nome reconhecivel, fora de tokens,
+-- fora da deteccao de asset de nevoa e fora do fundo. A descricao
+-- tambem leva "sem nevoa" como opt-out extra da deteccao por nome.
+local NOME_PLACA_FOG = "MaMuSBoaRD-fog-pincel"
+local function ehPlacaFogPincel(objeto)
+  local nome = objeto.getName() or ""
+  return string.sub(nome, 1, #NOME_PLACA_FOG) == NOME_PLACA_FOG
+end
+
 local function contemAlguma(texto, palavras)
   for _, p in ipairs(palavras) do
     if string.find(texto, p, 1, true) then return true end
@@ -93,6 +106,7 @@ end
 -- Retorna o motivo ("nome"/"tamanho") se o objeto e asset de nevoa.
 local function motivoAssetNevoa(objeto)
   if objeto.guid == fundoGuid then return nil end
+  if ehPlacaFogPincel(objeto) then return nil end
   local _, _, texto = textoDoObjeto(objeto)
   if contemAlguma(texto, PALAVRAS_SEM_NEVOA) then return nil end
   local l, espessura, a = tamanhoDoObjeto(objeto)
@@ -152,7 +166,7 @@ local function coletarNevoa()
           objeto.guid, motivo, nome, tostring(objeto.type), l, a))
       end
     end
-    if not nevoaGuids[objeto.guid] then
+    if not nevoaGuids[objeto.guid] and not ehPlacaFogPincel(objeto) then
       local ok, rev = pcall(function() return objeto.getFogOfWarReveal() end)
       if ok and type(rev) == "table" and rev.reveal then
         local pos = objeto.getPosition()
@@ -232,6 +246,7 @@ local function detectarFundo()
     local _, _, texto = textoDoObjeto(objeto)
     -- Nuvem nomeada nunca e o fundo, mesmo se for o maior objeto.
     if url ~= "" and not contemAlguma(texto, PALAVRAS_NEVOA)
+      and not ehPlacaFogPincel(objeto)
       and not string.find(texto, "mamusboard-area", 1, true) then
       local l, espessura, a = tamanhoDoObjeto(objeto)
       local area = l * a
@@ -262,17 +277,18 @@ local function detectarFundo()
 end
 
 -- Area de efeito vinda do site: contorno desenhado com vector lines
--- numa ancora invisivel travada sobre o tabuleiro. Nao e token, nao
+-- do Global, em coordenadas do mundo, acima do tabuleiro. Nao e token, nao
 -- entra na lista de objetos, nao revela nevoa. Uma area ativa por vez:
 -- desenhar outra substitui; limpar_area remove.
 local areaAtual = nil -- {id,modo,ilx,ilz,flx,flz,nick}
+local linhasAreaAtual = nil
 local MEIO_ANGULO_CONE = math.atan(0.5) -- largura no fim = comprimento
 
 local function alturaArea()
   if fundoInfo ~= nil then
-    return (fundoInfo.y or 1) + (fundoInfo.espessura or 0) / 2 + 0.12
+    return (fundoInfo.y or 1) + (fundoInfo.espessura or 0) / 2 + 0.9
   end
-  return 1.2
+  return 2.0
 end
 
 local function apagarAncoraArea()
@@ -286,11 +302,11 @@ local function apagarAncoraArea()
   end
 end
 
-local function pontosArco(raio, angulo, meiaAbertura, segmentos)
+local function pontosArco(ox, y, oz, raio, angulo, meiaAbertura, segmentos)
   local pontos = {}
   for i = 0, segmentos do
     local a = angulo - meiaAbertura + (2 * meiaAbertura) * i / segmentos
-    table.insert(pontos, {math.cos(a) * raio, 0.05, math.sin(a) * raio})
+    table.insert(pontos, {ox + math.cos(a) * raio, y, oz + math.sin(a) * raio})
   end
   return pontos
 end
@@ -302,52 +318,49 @@ local function desenharAreaTabletop(d, comandoId)
   local alcance = math.sqrt(dx * dx + dz * dz)
   if alcance < 0.1 then return false, "alcance invalido" end
   local angulo = math.atan2(dz, dx)
+  local y = alturaArea()
   local corBorda = {0.83, 0.69, 0.22}
   local corMiolo = {0.76, 0.12, 0.20}
   local linhas = {}
   local function linha(pontos, cor, espessura)
-    table.insert(linhas, {points = pontos, color = cor, thickness = espessura})
+    table.insert(linhas, {points = pontos, color = cor, thickness = espessura, rotation = {0, 0, 0}})
   end
   if d.modo == "circulo" then
-    linha(pontosArco(alcance, 0, math.pi, 48), corBorda, 0.14)
-    linha(pontosArco(alcance * 0.66, 0, math.pi, 40), corMiolo, 0.07)
-    linha(pontosArco(alcance * 0.33, 0, math.pi, 32), corMiolo, 0.07)
+    linha(pontosArco(ox, y, oz, alcance, 0, math.pi, 64), corBorda, 0.35)
+    linha(pontosArco(ox, y, oz, alcance * 0.66, 0, math.pi, 40), corMiolo, 0.12)
+    linha(pontosArco(ox, y, oz, alcance * 0.33, 0, math.pi, 32), corMiolo, 0.12)
   elseif d.modo == "cone" then
-    local contorno = {{0, 0.05, 0}}
-    for _, p in ipairs(pontosArco(alcance, angulo, MEIO_ANGULO_CONE, 24)) do
+    local contorno = {{ox, y, oz}}
+    for _, p in ipairs(pontosArco(ox, y, oz, alcance, angulo, MEIO_ANGULO_CONE, 24)) do
       table.insert(contorno, p)
     end
-    table.insert(contorno, {0, 0.05, 0})
-    linha(contorno, corBorda, 0.14)
-    linha(pontosArco(alcance * 0.66, angulo, MEIO_ANGULO_CONE, 18), corMiolo, 0.07)
-    linha(pontosArco(alcance * 0.33, angulo, MEIO_ANGULO_CONE, 12), corMiolo, 0.07)
+    table.insert(contorno, {ox, y, oz})
+    linha(contorno, corBorda, 0.35)
+    linha(pontosArco(ox, y, oz, alcance * 0.66, angulo, MEIO_ANGULO_CONE, 18), corMiolo, 0.12)
+    linha(pontosArco(ox, y, oz, alcance * 0.33, angulo, MEIO_ANGULO_CONE, 12), corMiolo, 0.12)
   elseif d.modo == "faixa" then
     local ux, uz = dx / alcance, dz / alcance
     local px, pz = -uz * 0.5, ux * 0.5
     linha({
-      {px, 0.05, pz}, {dx + px, 0.05, dz + pz},
-      {dx - px, 0.05, dz - pz}, {-px, 0.05, -pz}, {px, 0.05, pz}
-    }, corBorda, 0.14)
+      {ox + px, y, oz + pz}, {fx + px, y, fz + pz},
+      {fx - px, y, fz - pz}, {ox - px, y, oz - pz}, {ox + px, y, oz + pz}
+    }, corBorda, 0.35)
   else
     return false, "modo de area desconhecido"
   end
-  linha({{0, 0.05, 0}, {dx, 0.05, dz}}, corBorda, 0.08)
+  linha({{ox, y, oz}, {fx, y, fz}}, corBorda, 0.12)
   apagarAncoraArea()
-  local ancora = spawnObject({
-    type = "ScriptingTrigger",
-    position = {x = ox, y = alturaArea(), z = oz},
-    scale = {x = 1, y = 0.1, z = 1},
-    callback_function = function(spawned)
-      ancoraAreaGuid = spawned.guid
-      spawned.setName("MaMuSBoaRD-area")
-      spawned.setDescription("sem nevoa")
-      spawned.interactable = false
-      spawned.tooltip = false
-      pcall(function() spawned.setLock(true) end)
-      spawned.setVectorLines(linhas)
-    end
-  })
-  if ancora == nil then return false, "nao consegui criar a area" end
+  -- Global desenha em coordenadas do mundo: sem ancora invisivel que
+  -- possa nascer sob o tabuleiro ou dentro da nevoa e sumir.
+  linhasAreaAtual = linhas
+  local ok, erro = pcall(function() Global.setVectorLines(linhas) end)
+  if not ok then return false, "nao consegui desenhar a area: " .. tostring(erro) end
+  local okLer, lidas = pcall(function() return Global.getVectorLines() end)
+  print("[MaMuSBoaRD] Area: " .. #linhas .. " linha(s) enviadas, " ..
+    (okLer and type(lidas) == "table" and #lidas or -1) ..
+    " linha(s) no mundo, centro " .. string.format("%.1f,%.1f", ox, oz) ..
+    " raio/alcance " .. string.format("%.1f", alcance) .. " altura " ..
+    string.format("%.2f", y))
   areaAtual = {
     id = comandoId, modo = d.modo,
     ilx = tonumber(d.ilx) or 0, ilz = tonumber(d.ilz) or 0,
@@ -360,6 +373,8 @@ local function desenharAreaTabletop(d, comandoId)
 end
 
 local function limparAreaTabletop()
+  linhasAreaAtual = nil
+  pcall(function() Global.setVectorLines({}) end)
   apagarAncoraArea()
   areaAtual = nil
   print("[MaMuSBoaRD] Area de efeito limpa.")
@@ -374,12 +389,163 @@ local function areaJson()
     escapar(areaAtual.nick or ""))
 end
 
+-- Fog pintado no site espelhado aqui: cada regiao "esconder" vira
+-- placas circulares de nuvem (disco nativo Checker_White tingido
+-- de azul-acinzentado translucido, sem depender de imagem externa)
+-- travadas e nao
+-- interagiveis sobre o mapa. Tracos vem em coordenadas locais do
+-- tabuleiro, na ordem pintada: esconder adiciona discos, revelar
+-- remove os discos da regiao. Sincronizacao idempotente por versao:
+-- comando repetido ou velho nao redesenha nem duplica placa.
+-- Limites de performance: ate 60 discos por traco e 220 no total;
+-- traco longo aumenta o espacamento entre discos em vez de virar
+-- centenas de objetos.
+local MAX_DISCOS_TRACO = 60
+local MAX_DISCOS_FOG = 220
+local fogPincelVersao = -1 -- versao aplicada; -1 = nenhuma nesta sessao
+local fogPincelPlacas = 0
+
+local function alturaFogPincel()
+  if fundoInfo ~= nil then
+    return (fundoInfo.y or 1) + (fundoInfo.espessura or 0) / 2 + 0.55
+  end
+  return 1.6
+end
+
+local function localParaMundoFog(lx, lz)
+  if fundoInfo == nil then return lx, lz end
+  local rad = (fundoInfo.rot or 0) * math.pi / 180
+  local cos, sen = math.cos(rad), math.sin(rad)
+  return fundoInfo.x + lx * cos + lz * sen,
+    fundoInfo.z - lx * sen + lz * cos
+end
+
+-- Amostra o traco em centros de disco com espacamento ~raio (discos
+-- se sobrepoem e cobrem a faixa pintada), respeitando o teto.
+local function centrosDoTraco(traco)
+  local pontos = traco.p or {}
+  local raio = tonumber(traco.r) or 1
+  if raio < 0.15 then raio = 0.15 end
+  if raio > 4 then raio = 4 end
+  local centros = {}
+  if #pontos == 0 then return centros, raio end
+  local comprimento = 0
+  for i = 2, #pontos do
+    local dx = (tonumber(pontos[i][1]) or 0) - (tonumber(pontos[i - 1][1]) or 0)
+    local dz = (tonumber(pontos[i][2]) or 0) - (tonumber(pontos[i - 1][2]) or 0)
+    comprimento = comprimento + math.sqrt(dx * dx + dz * dz)
+  end
+  local passo = math.max(raio, comprimento / MAX_DISCOS_TRACO)
+  local acumulado = passo -- primeiro ponto sempre entra
+  for i = 1, #pontos do
+    local x = tonumber(pontos[i][1]) or 0
+    local z = tonumber(pontos[i][2]) or 0
+    if i > 1 then
+      local dx = x - (tonumber(pontos[i - 1][1]) or 0)
+      local dz = z - (tonumber(pontos[i - 1][2]) or 0)
+      acumulado = acumulado + math.sqrt(dx * dx + dz * dz)
+    end
+    if acumulado >= passo or i == #pontos then
+      table.insert(centros, {x = x, z = z})
+      acumulado = 0
+      if #centros >= MAX_DISCOS_TRACO then break end
+    end
+  end
+  return centros, raio
+end
+
+local function apagarPlacasFogPincel()
+  local placas = {}
+  for _, objeto in ipairs(getAllObjects()) do
+    if ehPlacaFogPincel(objeto) then table.insert(placas, objeto) end
+  end
+  for _, placa in ipairs(placas) do destroyObject(placa) end
+end
+
+local function aplicarFogPincel(d)
+  local versao = tonumber(d.versao)
+  if versao == nil then return false, "fog pincel sem versao" end
+  if versao <= fogPincelVersao then
+    print("[MaMuSBoaRD] Fog pincel v" .. versao ..
+      " ignorado: v" .. fogPincelVersao .. " ja aplicada (" ..
+      fogPincelPlacas .. " placa(s)).")
+    return true, "fog pincel v" .. versao .. " ja aplicado"
+  end
+  detectarFundo()
+  local discos = {}
+  for _, traco in ipairs(d.tracos or {}) do
+    local centros, raio = centrosDoTraco(traco)
+    if traco.m == "r" then
+      -- Revelar fura so as placas pintadas, nunca o asset do mestre.
+      local restantes = {}
+      for _, disco in ipairs(discos) do
+        local furado = false
+        for _, c in ipairs(centros) do
+          local dx, dz = disco.x - c.x, disco.z - c.z
+          local alcance = raio + disco.r * 0.35
+          if dx * dx + dz * dz <= alcance * alcance then
+            furado = true
+            break
+          end
+        end
+        if not furado then table.insert(restantes, disco) end
+      end
+      discos = restantes
+    else
+      for _, c in ipairs(centros) do
+        if #discos < MAX_DISCOS_FOG then
+          table.insert(discos, {x = c.x, z = c.z, r = raio})
+        end
+      end
+    end
+  end
+  apagarPlacasFogPincel()
+  local y = alturaFogPincel()
+  local rotY = fundoInfo ~= nil and (fundoInfo.rot or 0) or 0
+  local criadas = 0
+  for _, disco in ipairs(discos) do
+    local wx, wz = localParaMundoFog(disco.x, disco.z)
+    local diametro = disco.r * 2 * 1.15
+    local ok, placa = pcall(function()
+      return spawnObject({
+        type = "Checker_White",
+        position = {x = wx, y = y, z = wz},
+        rotation = {x = 0, y = rotY, z = 0},
+        scale = {x = diametro, y = 0.6, z = diametro},
+        callback_function = function(spawned)
+          spawned.setName(NOME_PLACA_FOG)
+          spawned.setDescription("sem nevoa - fog pintado no MaMuSBoaRD v" .. versao)
+          spawned.interactable = false
+          pcall(function() spawned.setColorTint({0.72, 0.79, 0.88, 0.88}) end)
+          pcall(function() spawned.setLock(true) end)
+        end
+      })
+    end)
+    if ok and placa ~= nil then
+      criadas = criadas + 1
+    end
+  end
+  fogPincelVersao = versao
+  fogPincelPlacas = criadas
+  print("[MaMuSBoaRD] Fog pincel v" .. versao .. ": " .. criadas ..
+    " placa(s) de nuvem no Tabletop.")
+  return true, "fog pincel v" .. versao .. " placas " .. criadas
+end
+
+local function fogPincelJson()
+  if fogPincelVersao < 0 then return nil end
+  return string.format('"fog_pincel":{"versao":%d,"placas":%d}',
+    fogPincelVersao, fogPincelPlacas)
+end
+
 local function fundoJson()
   local area = areaJson()
+  local fogPincel = fogPincelJson()
   if fundoInfo == nil then
     local partes = {}
     if #nevoas > 0 then table.insert(partes, nevoaJson()) end
     if area ~= nil then table.insert(partes, area) end
+    if fogPincel ~= nil then table.insert(partes, fogPincel) end
     if #partes == 0 then return "{}" end
     return "{" .. table.concat(partes, ",") .. "}"
   end
@@ -388,6 +554,7 @@ local function fundoJson()
     escapar(fundoInfo.url), fundoInfo.x, fundoInfo.z,
     fundoInfo.largura, fundoInfo.altura, fundoInfo.rot, nevoaJson())
   if area ~= nil then base = base .. "," .. area end
+  if fogPincel ~= nil then base = base .. "," .. fogPincel end
   return "{" .. base .. "}"
 end
 
@@ -396,6 +563,7 @@ local function coletarObjetos()
   for _, objeto in ipairs(getAllObjects()) do
     if objeto.guid ~= fundoGuid and not ehZona(objeto)
       and objeto.guid ~= ancoraAreaGuid
+      and not ehPlacaFogPincel(objeto)
       and not nevoaGuids[objeto.guid] then
       local nome = objeto.getName()
       if nome == nil or nome == "" then
@@ -435,6 +603,9 @@ local function enviar()
   enviando = enviando + 1
   local meuEnvio = enviando
   Wait.time(function() if enviando == meuEnvio then enviando = 0 end end, 4) -- trava de seguranca
+  if linhasAreaAtual ~= nil then
+    pcall(function() Global.setVectorLines(linhasAreaAtual) end)
+  end
   detectarFundo()
   coletarNevoa()
   local fundo = fundoJson()
@@ -487,7 +658,16 @@ end
 
 local function executar(comando)
   local d = comando.dados or {}
-  if comando.tipo == "anunciar" then
+  if comando.tipo == "anunciar" and type(d.fog_pincel) == "table" then
+    -- Fog pintado do site: nao anuncia nada, so redesenha as placas
+    -- e devolve o eco da versao aplicada no proximo estado.
+    local ok, resultado = aplicarFogPincel(d.fog_pincel)
+    if not ok then
+      print("[MaMuSBoaRD] Erro no fog pincel: " .. tostring(resultado))
+    end
+    concluir(comando.id, ok, resultado)
+    if ok then Wait.time(enviar, 0.7) end
+  elseif comando.tipo == "anunciar" then
     broadcastToAll(tostring(d.texto or ""), {1, 0.85, 0.4})
     concluir(comando.id, true, "anunciado")
   elseif comando.tipo == "spawn_token" then
