@@ -110,6 +110,7 @@ const CENTRAL_DASHBOARDS = {
 const MOBILE_NAV_ITEMS = [
   { aba:'grupo', icone:'👥', nome:'Grupo' },
   { aba:'sessoes', icone:'🎬', nome:'Sessões' },
+  { aba:'luvas', icone:'🧤', nome:'Luvas & Dragões' },
   { aba:'bestiario', icone:'📖', nome:'Bestiário' },
   { aba:'guias', icone:'📚', nome:'Guias' },
   { aba:'economia', icone:'💰', nome:'Economia' },
@@ -2703,7 +2704,7 @@ async function carregarResumoCentralCampanha(force = false) {
 
 // --- NAVEGAÇÃO DE ABAS ---
 function mudarAba(nomeAba, evento) {
-  const abasValidas = ['inicio', 'notas', 'ficha', 'comunidade', 'campanhas', 'sistemas', 'bestiario', 'guias', 'economia', 'jornais', 'calendario', 'noctavell', 'grupo', 'mapa', 'rolagens', 'diario', 'sessoes', 'galeria'];
+  const abasValidas = ['inicio', 'luvas', 'notas', 'ficha', 'comunidade', 'campanhas', 'sistemas', 'bestiario', 'guias', 'economia', 'jornais', 'calendario', 'noctavell', 'grupo', 'mapa', 'rolagens', 'diario', 'sessoes', 'galeria'];
 
   // PROTEÇÃO CONTRA ABERTURA ACIDENTAL DO SALÃO DE DADOS.
   // 'Rolagens' é uma ação deliberada: só entra por seu botão da navegação,
@@ -2755,6 +2756,7 @@ function mudarAba(nomeAba, evento) {
   // consultado somente quando realmente é necessário.
   if (nomeAba === 'bestiario') { inicializarBestiarioElarion(); }
   if (nomeAba === 'guias') { carregarGuiasRPG(); }
+  if (nomeAba === 'luvas') { window.MAMUS_GUIA_LUVAS?.montar?.(); }
   if (nomeAba === 'economia') { carregarEconomiaAtual(); }
   if (nomeAba === 'jornais') { carregarJornaisAtual(); }
   if (nomeAba === 'calendario') { carregarCalendarioAtual(); }
