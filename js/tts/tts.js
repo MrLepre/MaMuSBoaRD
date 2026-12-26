@@ -15,6 +15,11 @@
   let imagensPorGuid = {};
   let tokenSelecionado = null; // {guid, nome} escolhido pelo mestre
   let atualizando = false;
+  let atualizacaoPendente = false;
+  let mesaAtiva = false;
+  let campanhaMonitorada = null;
+  let sequenciaAtualizacao = 0;
+  let verificacaoMembro = { campanhaId: null, resultado: null, em: 0 };
   let ultimaBuscaImagens = 0;
   let ultimaBuscaRolagens = 0;
   // Arrastar token pelo site (mestre): posicao otimista local ate o
@@ -327,75 +332,210 @@
     if (fundoOk) ctx.restore();
     return visiveis.length;
   }
-  async function atualizarMesaAoVivo() {
-    if (atualizando) return; // refresh de 1s nao empilha requisicao lenta
+  function abaMapaAberta() {
+    const aba = document.getElementById('aba-mapa');
+    return !!(aba && aba.classList && aba.classList.contains('ativo')) ||
+      global.MAMUS_STATE?.ui?.currentTab === 'mapa';
+  }
+  function definirStatusMesa(texto) {
+    const status = document.getElementById('tts-status');
+    if (status) status.textContent = texto;
+  }
+  function nomeCampanhaAtual() {
+    return global.MAMUS_STATE?.campaign?.current?.nome || '';
+  }
+  function prefixoCampanha() {
+    const nome = nomeCampanhaAtual();
+    return nome ? `Campanha ativa: ${nome} · ` : '';
+  }
+  function statusSemCampanha() {
+    const tentativa = global.__mamusCampanhaSemAcesso;
+    if (tentativa?.nome) {
+      return `🔒 Você tentou entrar em “${tentativa.nome}”, mas ainda não é membro dela. A mesa ao vivo só aparece depois que o mestre aprovar sua entrada e você selecionar essa campanha.`;
+    }
+    return 'Selecione uma campanha para ver a mesa ao vivo. Ela carrega automaticamente aqui.';
+  }
+  function atualizarPainelMestre() {
+    const mestre = ehMestre();
+    const painelMestre = document.getElementById('tts-painel-mestre');
+    if (painelMestre) painelMestre.style.display = mestre ? 'block' : 'none';
+    const dicaArrasto = document.getElementById('tts-dica-arrasto');
+    if (dicaArrasto) dicaArrasto.style.display = mestre ? '' : 'none';
+    if (mestre) montarPainelImagemToken();
+  }
+  function formatarTempoDecorrido(segundos) {
+    if (segundos < 60) return `${segundos}s`;
+    const minutos = Math.floor(segundos / 60);
+    if (minutos < 60) return `${minutos} min`;
+    const horas = Math.floor(minutos / 60);
+    const resto = minutos % 60;
+    return resto ? `${horas}h${String(resto).padStart(2, '0')}` : `${horas}h`;
+  }
+  async function verificarMembroDaCampanha(sb, id) {
+    if (ehMestre()) return true;
+    const agora = Date.now();
+    if (verificacaoMembro.campanhaId === id && agora - verificacaoMembro.em < 10000) {
+      return verificacaoMembro.resultado;
+    }
+    try {
+      const { data, error } = await sb.rpc('eh_membro_da_campanha', { p_campanha: id });
+      const resultado = error ? null : data === true;
+      verificacaoMembro = { campanhaId: id, resultado, em: agora };
+      return resultado;
+    } catch (e) {
+      verificacaoMembro = { campanhaId: id, resultado: null, em: agora };
+      return null;
+    }
+  }
+  async function atualizarMesaAoVivo(forcar = false) {
+    if (atualizando) {
+      if (forcar) atualizacaoPendente = true;
+      return;
+    }
     atualizando = true;
     try { await atualizarMesaAoVivoInterno(); }
-    finally { atualizando = false; }
+    finally {
+      atualizando = false;
+      if (atualizacaoPendente && mesaAtiva) {
+        atualizacaoPendente = false;
+        atualizarMesaAoVivo();
+      } else {
+        atualizacaoPendente = false;
+      }
+    }
   }
   async function atualizarMesaAoVivoInterno() {
     const sb = cliente(), id = campanhaId();
-    const status = document.getElementById('tts-status');
+    const sequencia = sequenciaAtualizacao;
+    const aindaValida = () => mesaAtiva && sequencia === sequenciaAtualizacao && campanhaId() === id;
+    atualizarPainelMestre();
     if (!sb || !id) {
-      if (status) status.textContent = 'Selecione uma campanha para ver a mesa ao vivo.';
-      return;
-    }
-    let { data, error } = await sb.from('tts_estado')
-      .select('objetos,fundo,atualizado_em').eq('campanha_id', id).maybeSingle();
-    if (error) { // banco ainda sem coluna fundo
-      ({ data, error } = await sb.from('tts_estado')
-        .select('objetos,atualizado_em').eq('campanha_id', id).maybeSingle());
-    }
-    // Imagens dos tokens mudam pouco: busca no maximo a cada 10s para o
-    // refresh de 1s custar so a consulta do estado da mesa.
-    if (Date.now() - ultimaBuscaImagens > 10000) {
-      ultimaBuscaImagens = Date.now();
-      try {
-        const { data: tokens } = await sb.from('vtt_tokens')
-          .select('id,nome,imagem_url,tipo').eq('campanha_id', id);
-        imagensPorNome = {};
-        imagensPorGuid = {};
-        (tokens || []).forEach(t => {
-          if (!t.imagem_url) return;
-          if (t.tipo === 'tts_imagem' && String(t.id || '').startsWith('tts-guid:')) {
-            imagensPorGuid[String(t.id).slice('tts-guid:'.length)] = t.imagem_url;
-          } else if (t.nome) {
-            imagensPorNome[normalizarNome(t.nome)] = t.imagem_url;
-          }
-        });
-      } catch (e) { /* sem associação, segue só com imagem do TTS */ }
-    }
-    if (error) {
-      if (status) status.textContent = 'Não foi possível carregar a mesa ao vivo.';
-      return;
-    }
-    if (!data) {
-      if (status) status.textContent = 'A mesa do Tabletop ainda não enviou nada. O mestre precisa ligar a conexão no jogo.';
+      ultimoEstado = null;
       desenhar([]);
+      definirStatusMesa(statusSemCampanha());
       return;
     }
-    ultimoEstado = data;
-    if (Date.now() - ultimaBuscaRolagens > 5000) {
-      ultimaBuscaRolagens = Date.now();
-      carregarRolagensTts();
+    try {
+      let { data, error } = await sb.from('tts_estado')
+        .select('objetos,fundo,atualizado_em').eq('campanha_id', id).maybeSingle();
+      if (error) { // banco ainda sem coluna fundo
+        ({ data, error } = await sb.from('tts_estado')
+          .select('objetos,atualizado_em').eq('campanha_id', id).maybeSingle());
+      }
+      if (!aindaValida()) return;
+      // Imagens dos tokens mudam pouco: busca no maximo a cada 10s para o
+      // refresh de 1s custar so a consulta do estado da mesa.
+      if (Date.now() - ultimaBuscaImagens > 10000) {
+        ultimaBuscaImagens = Date.now();
+        try {
+          const { data: tokens } = await sb.from('vtt_tokens')
+            .select('id,nome,imagem_url,tipo').eq('campanha_id', id);
+          if (!aindaValida()) return;
+          imagensPorNome = {};
+          imagensPorGuid = {};
+          (tokens || []).forEach(t => {
+            if (!t.imagem_url) return;
+            if (t.tipo === 'tts_imagem' && String(t.id || '').startsWith('tts-guid:')) {
+              imagensPorGuid[String(t.id).slice('tts-guid:'.length)] = t.imagem_url;
+            } else if (t.nome) {
+              imagensPorNome[normalizarNome(t.nome)] = t.imagem_url;
+            }
+          });
+        } catch (e) { /* sem associação, segue só com imagem do TTS */ }
+      }
+      if (!aindaValida()) return;
+      if (error) {
+        console.warn('[TTS] erro ao carregar mesa ao vivo:', error);
+        definirStatusMesa('⚠️ Não foi possível carregar a mesa ao vivo agora. Verifique sua conexão; vou tentar de novo automaticamente. Se persistir, avise o mestre.');
+        return;
+      }
+      if (!data) {
+        // Com RLS, "sem linha" pode ser mesa nunca publicada OU conta sem
+        // acesso. A RPC de membro separa os dois casos sem expor a mesa.
+        const membro = await verificarMembroDaCampanha(sb, id);
+        if (!aindaValida()) return;
+        ultimoEstado = null;
+        desenhar([]);
+        if (membro === false) {
+          const pedidoPendente = typeof global.obterPedidoCampanha === 'function'
+            ? global.obterPedidoCampanha(id) : null;
+          definirStatusMesa(prefixoCampanha() + (pedidoPendente
+            ? '⏳ Seu pedido de entrada nesta campanha está pendente. A mesa ao vivo só aparece depois que o mestre aprovar e você selecionar a campanha de novo.'
+            : '🔒 Sua conta ainda não é membro desta campanha. Peça ao mestre para aprovar/adicionar você; depois selecione a campanha de novo.'));
+        } else if (membro === true) {
+          definirStatusMesa(prefixoCampanha() + (ehMestre()
+            ? 'Aguardando a primeira publicação do Tabletop. Confira se o Lua está com o CAMPANHA_ID e o CODIGO atuais e dê Save & Play; assim que publicar, a mesa aparece aqui automaticamente.'
+            : 'Você é membro, mas a mesa ainda não foi publicada pelo Tabletop. Assim que o mestre ligar a conexão no jogo, ela aparece aqui automaticamente.'));
+        } else {
+          definirStatusMesa(prefixoCampanha() + 'A mesa ainda não apareceu. Pode ser que o Tabletop ainda não tenha publicado ou que sua conta ainda não tenha acesso a esta campanha; avise o mestre se persistir.');
+        }
+        return;
+      }
+      ultimoEstado = data;
+      if (Date.now() - ultimaBuscaRolagens > 5000) {
+        ultimaBuscaRolagens = Date.now();
+        carregarRolagensTts(id, sequencia);
+      }
+      const noMapa = desenhar(data.objetos || [], data.fundo || null);
+      const quando = new Date(data.atualizado_em);
+      const segundos = Math.max(0, Math.round((Date.now() - quando.getTime()) / 1000));
+      if (segundos < 15) {
+        const objetosTexto = noMapa ? `${noMapa} objeto(s) no mapa` : 'nenhum objeto visível no centro do mapa';
+        definirStatusMesa(`${prefixoCampanha()}🔴 Ao vivo · atualizado há ${segundos}s · ${objetosTexto}${data.fundo && data.fundo.nevoa && data.fundo.nevoa.length ? ' · 🌫️ fog of war' : ''}`);
+      } else {
+        definirStatusMesa(prefixoCampanha() + (ehMestre()
+          ? `⏸️ Mesa sem atualização há ${formatarTempoDecorrido(segundos)}. O Tabletop pode estar fechado/pausado ou o Lua ainda não publicou com o código atual; confira CAMPANHA_ID/CODIGO e dê Save & Play.`
+          : `⏸️ Mesa sem atualização há ${formatarTempoDecorrido(segundos)}. O Tabletop pode estar fechado/pausado ou ainda não publicou com a conexão atual; avise o mestre. Esta tela atualiza sozinha quando voltar.`));
+      }
+    } catch (e) {
+      if (!aindaValida()) return;
+      console.warn('[TTS] erro ao carregar mesa ao vivo:', e);
+      definirStatusMesa('⚠️ Não foi possível carregar a mesa ao vivo agora. Verifique sua conexão; vou tentar de novo automaticamente. Se persistir, avise o mestre.');
     }
-    const noMapa = desenhar(data.objetos || [], data.fundo || null);
-    const quando = new Date(data.atualizado_em);
-    const segundos = Math.max(0, Math.round((Date.now() - quando.getTime()) / 1000));
-    if (status) {
-      status.textContent = segundos < 15
-        ? `🔴 Ao vivo · atualizado há ${segundos}s · ${noMapa} objeto(s) no mapa${data.fundo && data.fundo.nevoa && data.fundo.nevoa.length ? ' · 🌫️ fog of war' : ''}`
-        : `Último envio há ${segundos}s — o Tabletop pode estar pausado ou fechado.`;
-    }
+  }
+  function pararMesaAoVivo() {
+    mesaAtiva = false;
+    campanhaMonitorada = null;
+    sequenciaAtualizacao++;
+    atualizacaoPendente = false;
+    if (timer) clearInterval(timer);
+    timer = null;
   }
   function ligarMesaAoVivo() {
     ligarArrasto();
-    atualizarMesaAoVivo();
-    if (timer) clearInterval(timer);
-    timer = setInterval(atualizarMesaAoVivo, 1000);
-    const painelMestre = document.getElementById('tts-painel-mestre');
-    if (painelMestre) painelMestre.style.display = ehMestre() ? 'block' : 'none';
-    montarPainelImagemToken();
+    atualizarPainelMestre();
+    const id = campanhaId();
+    const trocouCampanha = campanhaMonitorada !== id;
+    mesaAtiva = true;
+    if (trocouCampanha) {
+      campanhaMonitorada = id;
+      sequenciaAtualizacao++;
+      ultimoEstado = null;
+      imagensPorNome = {};
+      imagensPorGuid = {};
+      tokenSelecionado = null;
+      posicoesPendentes.clear();
+      ultimaBuscaImagens = 0;
+      ultimaBuscaRolagens = 0;
+      verificacaoMembro = { campanhaId: null, resultado: null, em: 0 };
+      desenhar([]);
+      definirStatusMesa(id
+        ? prefixoCampanha() + 'Carregando a mesa ao vivo…'
+        : statusSemCampanha());
+    } else if (!ultimoEstado && id) {
+      definirStatusMesa(prefixoCampanha() + 'Carregando a mesa ao vivo…');
+    }
+    atualizarMesaAoVivo(true);
+    if (!timer) {
+      timer = setInterval(() => {
+        if (abaMapaAberta()) atualizarMesaAoVivo();
+        else pararMesaAoVivo();
+      }, 1000);
+    }
+  }
+  function sincronizarMesaAoVivo() {
+    if (abaMapaAberta()) ligarMesaAoVivo();
+    else pararMesaAoVivo();
   }
   async function gerarCodigoTts() {
     const sb = cliente(), id = campanhaId();
@@ -432,13 +572,15 @@
     }
   }
 
-  async function carregarRolagensTts() {
-    const sb = cliente(), id = campanhaId();
+  async function carregarRolagensTts(idCapturado, sequenciaCapturada) {
+    const sb = cliente(), id = idCapturado || campanhaId();
     const el = document.getElementById('tts-rolagens');
     if (!sb || !id || !el) return;
     const { data, error } = await sb.from('tts_rolagens')
       .select('nick,descricao,resultado,origem,criado_em')
       .eq('campanha_id', id).order('criado_em', { ascending: false }).limit(12);
+    if (sequenciaCapturada !== undefined &&
+        (sequenciaCapturada !== sequenciaAtualizacao || campanhaId() !== id)) return;
     if (error || !data?.length) {
       el.innerHTML = '<p class="texto-vazio">Nenhuma rolagem compartilhada ainda.</p>';
       return;
@@ -658,6 +800,8 @@
   document.addEventListener('fullscreenchange', ajustarCanvasTelaCheia);
   global.telaCheiaMesaAoVivo = telaCheiaMesaAoVivo;
   global.ligarMesaAoVivo = ligarMesaAoVivo;
+  global.pararMesaAoVivo = pararMesaAoVivo;
+  global.sincronizarMesaAoVivo = sincronizarMesaAoVivo;
   global.gerarCodigoTts = gerarCodigoTts;
   global.spawnTokenTts = spawnTokenTts;
   global.publicarRolagemTts = publicarRolagemTts;

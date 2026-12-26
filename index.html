@@ -683,8 +683,8 @@
       </div>
       <section class="card-secao tts-card">
         <div class="comunidade-card-titulo"><div><span class="eyebrow-galeria">TABLETOP SIMULATOR</span><h3>🎲 Mesa ao vivo</h3></div><button type="button" class="btn-secundario btn-social" onclick="ligarMesaAoVivo()">↻ Atualizar</button></div>
-        <p id="tts-status" class="texto-vazio">Toque em Atualizar para ver a mesa do Tabletop.</p>
-        <p class="texto-vazio">Mestre: arraste um token no mapa para mover a miniatura no Tabletop.</p>
+        <p id="tts-status" class="texto-vazio">A mesa ao vivo carrega automaticamente ao abrir o Mapa com uma campanha selecionada.</p>
+        <p id="tts-dica-arrasto" class="texto-vazio" style="display:none;">Mestre: arraste um token no mapa para mover a miniatura no Tabletop.</p>
         <div id="tts-mapa-wrap">
           <canvas id="tts-canvas" width="900" height="560" aria-label="Mesa do Tabletop ao vivo"></canvas>
           <button type="button" id="tts-btn-tela-cheia" class="btn-secundario btn-social" onclick="telaCheiaMesaAoVivo()">⛶ Tela cheia do mapa ao vivo</button>
@@ -924,8 +924,8 @@
   <script src="js/systems-modules/registry.js?v=marco8-modules-v1"></script>
   <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
   <script src="js/chat/chat.js?v=fase1-chat-v2"></script>
-<script src="js/tts/tts.js?v=tts-v12"></script>
-  <script src="app.js?v=vida-v2"></script>
+<script src="js/tts/tts.js?v=tts-v13"></script>
+  <script src="app.js?v=mesa-ao-vivo-v13"></script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
 <script src="js/vida/vida.js?v=vida-v6"></script> </body>
 </html>

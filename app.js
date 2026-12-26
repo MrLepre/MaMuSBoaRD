@@ -159,6 +159,7 @@ window.MAMUS_AUTH_HOOKS = {
   onUserSignedIn: async (user) => {
     atualizarInterfaceAuth(user);
     await carregarCampanhasDoUsuario(user.id);
+    window.sincronizarMesaAoVivo?.();
     carregarFichaDoUsuario(user.id);
     if (MAMUS_STATE.ui.currentTab === 'comunidade') await window.MAMUS_SOCIAL?.load?.();
   },
@@ -170,6 +171,7 @@ window.MAMUS_AUTH_HOOKS = {
     document.getElementById('vtt-tokens-camada')?.replaceChildren();
     MAMUS_STATE.campaign.current = null;
     MAMUS_STATE.system.current = null;
+    window.sincronizarMesaAoVivo?.();
     atualizarInterfaceAuth(null);
     atualizarInterfacePapelCampanha();
     aplicarTemaMesa();
@@ -374,6 +376,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         abasCarregadas.galeria = true;
         carregarGaleria();
       }
+      if (MAMUS_STATE.ui.currentTab === 'mapa') window.sincronizarMesaAoVivo?.();
 
       // Mapa e galeria agora carregam sob demanda, quando o jogador abre a aba.
       // Isso reduz consultas e trabalho inicial sem alterar o conteúdo dessas abas.
@@ -751,9 +754,14 @@ async function selecionarCampanha(campanhaId, mostrarFeedback = true) {
 
   const membro = ehMestreGlobal() || await usuarioEhMembroDaCampanha(campanhaId);
   if (!membro) {
+    // A campanha ativa NÃO troca: guarda a tentativa para o Mapa explicar
+    // por que a mesa daquela campanha não aparece (pedido/aprovação).
+    window.__mamusCampanhaSemAcesso = { id: campanhaId, nome: campanha.nome || 'campanha' };
+    window.sincronizarMesaAoVivo?.();
     return solicitarEntradaCampanha(campanhaId);
   }
 
+  window.__mamusCampanhaSemAcesso = null;
   MAMUS_STATE.campaign.current = campanha;
   atualizarVisibilidadeAcoesRapidas();
 
@@ -822,6 +830,7 @@ async function selecionarCampanha(campanhaId, mostrarFeedback = true) {
   if (MAMUS_STATE.ui.currentTab === 'jornais') carregarJornaisAtual(true);
 
   if (MAMUS_STATE.ui.currentTab === 'mapa') { abasCarregadas.mapa = true; carregarMapaAtual(); }
+  window.sincronizarMesaAoVivo?.();
   if (MAMUS_STATE.ui.currentTab === 'galeria') { abasCarregadas.galeria = true; carregarGaleria(true); window.carregarChatCampanha?.(true); }
   if (MAMUS_STATE.ui.currentTab === 'diario') carregarDiarioAtual();
   if (MAMUS_STATE.ui.currentTab === 'sessoes' && ehMestreDaCampanhaAtual()) carregarSessoesCampanha();
@@ -2764,6 +2773,8 @@ function mudarAba(nomeAba, evento) {
   if (nomeAba === 'sistemas' && supabaseClient) {
     globalThis.MAMUS_SYSTEMS?.load?.();
   }
+  // Mesa ao vivo: carrega sozinha ao abrir o Mapa e para fora dele.
+  window.sincronizarMesaAoVivo?.();
 }
 
 // --- MAPA / VTT ---
