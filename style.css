@@ -2942,3 +2942,39 @@ body.tema-base .logo-marca-imagem .logo-layer-gold {
 #aba-mapa:fullscreen #vtt-canvas { height: calc(100dvh - 175px) !important; }  /* Vida da rede: sino, notas, posts, vitrine */ .btn-notificacoes{position:relative;background:transparent;border:1px solid var(--cam-border);border-radius:10px;min-width:44px;min-height:44px;font-size:1.1rem;cursor:pointer} .notif-badge{position:absolute;top:-6px;right:-6px;background:var(--cam-primary);color:#fff;border-radius:999px;min-width:20px;height:20px;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;padding:0 5px} .nota-card{border:1px solid var(--cam-border);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--cam-panel)} .nota-card header{display:flex;justify-content:space-between;gap:8px;align-items:center} .nota-card p{white-space:pre-wrap;color:var(--cam-text)} .nota-acoes{display:flex;gap:8px} .post-form{display:grid;gap:8px;margin-top:12px} .vitrine ul{padding-left:18px}
 
 #primeiros-passos{background:var(--cam-panel,#17101f);border:1px solid var(--cam-border,#5a4320);border-radius:14px;padding:16px 18px;margin:14px 0;color:var(--cam-text,#f3ead2)} #primeiros-passos a{color:var(--cam-gold,#f3d075);text-decoration:none;font-weight:600} #primeiros-passos p{margin:6px 0}
+
+/* --- Cofre de notas conectado (wikilinks, tags, grafo) --- */
+.cofre{display:grid;grid-template-columns:280px 1fr;gap:14px;align-items:start}
+.cofre-lateral{border:1px solid var(--cam-border);border-radius:12px;background:var(--cam-panel);padding:10px;max-height:78vh;overflow:auto}
+.cofre-busca-linha{display:flex;gap:8px}
+.cofre-busca-linha input{flex:1;min-width:0}
+.cofre-tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.cofre-chip{border:1px solid var(--cam-border);background:var(--cam-panel-alt);color:var(--cam-gold-light);border-radius:999px;padding:3px 10px;cursor:pointer;font-size:.85rem}
+.cofre-chip.ativo{background:var(--cam-primary);color:#fff;border-color:var(--cam-primary)}
+.cofre-grupo h4{margin:12px 0 6px;color:var(--cam-gold-light);font-size:.9rem}
+.cofre-item{display:block;width:100%;text-align:left;border:1px solid transparent;background:transparent;color:var(--cam-text);border-radius:10px;padding:8px 10px;cursor:pointer}
+.cofre-item:hover{background:var(--cam-panel-alt)}
+.cofre-item.ativo{background:var(--cam-panel-alt);border-color:var(--cam-gold-dark)}
+.cofre-item strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cofre-item small{color:var(--cam-gold-light);opacity:.85}
+.cofre-principal{border:1px solid var(--cam-border);border-radius:12px;background:var(--cam-panel);padding:12px;min-width:0}
+.cofre-abas{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.cofre-abas button{border:1px solid var(--cam-border);background:var(--cam-panel-alt);color:var(--cam-text);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:40px}
+.cofre-abas button.ativo{background:var(--cam-primary);color:#fff;border-color:var(--cam-primary)}
+.cofre-status{margin-left:auto;color:var(--cam-gold-light);font-size:.88rem}
+#cofre-titulo{width:100%;font-size:1.25rem;font-weight:700;margin-bottom:8px}
+.cofre-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+#cofre-conteudo{width:100%;line-height:1.55;font-size:1rem}
+.cofre-backlinks{margin-top:14px;border-top:1px solid var(--cam-border);padding-top:10px}
+.cofre-backlinks h4{margin:0 0 8px;color:var(--cam-gold-light)}
+.cofre-leitura-card{line-height:1.6;overflow-wrap:anywhere}
+.cofre-wikilink{color:var(--cam-gold-light);text-decoration:none;border-bottom:1px dotted var(--cam-gold)}
+.cofre-wikilink-novo{opacity:.65;border-bottom-style:dashed}
+.cofre-tag{color:var(--cam-gold);text-decoration:none}
+.cofre-grafo-controles{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+#cofre-grafo{width:100%;border:1px solid var(--cam-border);border-radius:12px;background:var(--cam-bg);touch-action:none;cursor:grab}
+@media (max-width:760px){
+  .cofre{grid-template-columns:1fr}
+  .cofre-lateral{max-height:38vh}
+  .cofre-status{margin-left:0;width:100%}
+}
