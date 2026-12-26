@@ -82,6 +82,43 @@
     return notas.filter(n=>n.id!==nota.id && extrairWikilinks(n.conteudo).some(w=>norm(w.alvo)===alvo));
   }
 
+
+  /* ---------- assuntos do mapa (puro, testável) ---------- */
+  // Assunto = pasta de cima do Obsidian, com nome que leigo entende.
+  // Pública é um assunto só: "Públicas".
+  const ASSUNTO_CONHECIDO=[
+    [/bestiario/,'📖 Bestiário'],[/personage|npc/,'🧑 Personagens'],
+    [/mundo|lore|locais|reino|cidade/,'🌍 Mundo e lugares'],
+    [/sistema|regra|classe/,'🎲 Sistema'],[/sessao|sessoes/,'🎬 Sessões'],
+    [/item|itens|equipamento/,'🎒 Itens'],[/campanha/,'🏰 Campanha'],
+    [/joia|luva/,'🧤 Luvas e joias'],[/ideia/,'💡 Ideias']
+  ];
+  function assuntoDaNota(n){
+    if(n&&n.publica) return {chave:'publicas',nome:'🌍 Públicas'};
+    const cat=String((n&&n.categoria)||'').split('/')[0].trim();
+    const limpo=cat.replace(/^\d+[_\-\s]*/,'').replace(/_/g,' ').trim();
+    const alvo=norm(limpo);
+    for(const [re,nome] of ASSUNTO_CONHECIDO) if(re.test(alvo)) return {chave:norm(nome),nome};
+    if(limpo) return {chave:alvo,nome:limpo.charAt(0).toUpperCase()+limpo.slice(1)};
+    const tipo=TIPO_LABEL[n&&n.tipo];
+    return tipo?{chave:'tipo-'+n.tipo,nome:tipo}:{chave:'outras',nome:'📄 Outras notas'};
+  }
+  function agruparAssuntos(lista){
+    const mapa=new Map();
+    (lista||[]).forEach(n=>{
+      const a=assuntoDaNota(n);
+      if(!mapa.has(a.chave)) mapa.set(a.chave,{chave:a.chave,nome:a.nome,notas:[]});
+      mapa.get(a.chave).notas.push(n);
+    });
+    return [...mapa.values()].sort((a,b)=>b.notas.length-a.notas.length||a.nome.localeCompare(b.nome,'pt-BR'));
+  }
+  function vizinhasDe(lista,id){
+    const {arestas}=montarGrafo(lista||[]);
+    const ids=new Set();
+    arestas.forEach(a=>{ if(a.de===id) ids.add(a.para); if(a.para===id) ids.add(a.de); });
+    return (lista||[]).filter(n=>ids.has(n.id));
+  }
+
   /* ---------- importar Obsidian (puro, testável) ---------- */
   const PASTAS_IGNORADAS=new Set(['.obsidian','_backup_ia','.trash','.git','node_modules']);
   function caminhoLimpo(caminho){
@@ -255,6 +292,7 @@
     sec.innerHTML=`
       <h2>📝 Notas</h2>
       <p class="texto-vazio">Notas públicas de Luvas &amp; Dragões para todo mundo, mais as suas notas. Ligue uma nota na outra e ache tudo depois.</p>
+      <button type="button" class="cofre-mapa-topo" id="cofre-ver-mapa">🗺️ Ver mapa das notas</button>
       <div id="cofre-tela-lista">
         <div class="cofre-niveis" role="group" aria-label="Quais notas mostrar">
           <button type="button" class="cofre-nivel-btn ativo" data-cofre-nivel="todas">Todas</button>
@@ -282,7 +320,6 @@
         <input id="cofre-busca" class="cofre-busca-grande" placeholder="🔎 Procurar nota…" aria-label="Procurar nota">
         <div id="cofre-assuntos" class="cofre-tags"></div>
         <div id="cofre-lista" class="cofre-lista"><p class="texto-vazio">Carregando…</p></div>
-        <button type="button" class="btn-secundario cofre-mapa-btn" id="cofre-ver-mapa">🗺️ Ver mapa das notas</button>
       </div>
       <div id="cofre-tela-nota" style="display:none">
         <div class="cofre-nota-topo">
@@ -294,16 +331,25 @@
       </div>
       <div id="cofre-tela-mapa" style="display:none">
         <div class="cofre-nota-topo">
-          <button type="button" class="btn-secundario cofre-voltar" id="cofre-voltar-mapa">← Todas as notas</button>
+          <button type="button" class="btn-secundario cofre-voltar" id="cofre-mapa-voltar">← Voltar</button>
+          <button type="button" class="btn-secundario cofre-voltar" id="cofre-voltar-mapa">📝 Todas as notas</button>
         </div>
-        <p class="texto-vazio">Cada bolinha é uma nota. Linha entre bolinhas = notas ligadas. Toque numa bolinha para abrir.</p>
-        <p class="texto-vazio" id="cofre-mapa-aviso"></p>
+        <p class="cofre-mapa-explica"><strong>Toque num assunto para abrir. Toque numa nota para ler.</strong></p>
+        <input id="cofre-mapa-busca" class="cofre-busca-grande" placeholder="🔎 Procurar nota no mapa…" aria-label="Procurar nota no mapa">
+        <div id="cofre-mapa-resultados" class="cofre-mapa-resultados"></div>
+        <div class="cofre-mapa-modos" role="group" aria-label="Como ver o mapa">
+          <button type="button" class="cofre-nivel-btn" data-cofre-mapa-modo="assuntos">Ver só assuntos</button>
+          <button type="button" class="cofre-nivel-btn" data-cofre-mapa-modo="tudo">Ver tudo</button>
+        </div>
+        <div id="cofre-mapa-legenda" class="cofre-mapa-legenda" aria-label="Assuntos do mapa"></div>
+        <p class="texto-vazio" id="cofre-mapa-aviso" aria-live="polite"></p>
         <div class="cofre-grafo-controles">
           <button type="button" class="btn-secundario" data-cofre-zoom="-" aria-label="Diminuir mapa">−</button>
           <button type="button" class="btn-secundario" data-cofre-zoom="+" aria-label="Aumentar mapa">＋</button>
           <button type="button" class="btn-secundario" data-cofre-zoom="0">Centralizar</button>
         </div>
         <canvas id="cofre-grafo" height="580" aria-label="Mapa das notas"></canvas>
+        <div id="cofre-mapa-selecionada" class="cofre-mapa-selecionada" style="display:none"></div>
       </div>
       <div id="cofre-ligar" class="cofre-ligar" style="display:none" role="dialog" aria-label="Ligar com outra nota">
         <div class="cofre-ligar-caixa">
@@ -326,9 +372,12 @@
     sec.querySelectorAll('[data-cofre-nivel]').forEach(b=>b.addEventListener('click',()=>filtrarNivel(b.dataset.cofreNivel)));
     sec.querySelectorAll('[data-cofre-modelo]').forEach(b=>b.addEventListener('click',()=>criarNota(MODELOS[b.dataset.cofreModelo])));
     sec.querySelector('#cofre-busca').addEventListener('input',()=>{ limiteLista=300; renderLista(); });
-    sec.querySelector('#cofre-ver-mapa').addEventListener('click',()=>mostrarTela('mapa'));
+    sec.querySelector('#cofre-ver-mapa').addEventListener('click',()=>irMapa('assuntos'));
     sec.querySelector('#cofre-voltar').addEventListener('click',async()=>{ await salvarAberta(); mostrarTela('lista'); });
     sec.querySelector('#cofre-voltar-mapa').addEventListener('click',()=>mostrarTela('lista'));
+    sec.querySelector('#cofre-mapa-voltar').addEventListener('click',voltarMapa);
+    sec.querySelectorAll('[data-cofre-mapa-modo]').forEach(b=>b.addEventListener('click',()=>irMapa(b.dataset.cofreMapaModo)));
+    sec.querySelector('#cofre-mapa-busca').addEventListener('input',renderBuscaMapa);
     sec.querySelectorAll('[data-cofre-zoom]').forEach(b=>b.addEventListener('click',()=>zoomGrafo(b.dataset.cofreZoom)));
     sec.querySelector('#cofre-ligar-fechar').addEventListener('click',fecharLigar);
     sec.querySelector('#cofre-ligar-busca').addEventListener('input',renderLigarLista);
@@ -340,6 +389,14 @@
       const ligar=ev.target.closest('[data-cofre-ligar-com]');
       const exemplo=ev.target.closest('[data-cofre-exemplo]');
       const maisLista=ev.target.closest('[data-cofre-mais-lista]');
+      const mapaAssunto=ev.target.closest('[data-cofre-mapa-assunto]');
+      const mapaNota=ev.target.closest('[data-cofre-mapa-nota]');
+      const mapaAbrir=ev.target.closest('[data-cofre-mapa-abrir]');
+      const mapaLigadas=ev.target.closest('[data-cofre-mapa-ligadas]');
+      if(mapaAbrir){ ev.preventDefault(); abrirNota(mapaAbrir.dataset.cofreMapaAbrir); return; }
+      if(mapaLigadas){ ev.preventDefault(); irMapa('nota',null,mapaLigadas.dataset.cofreMapaLigadas); return; }
+      if(mapaNota){ ev.preventDefault(); irMapa('nota',null,mapaNota.dataset.cofreMapaNota); return; }
+      if(mapaAssunto){ ev.preventDefault(); irMapa('assunto',mapaAssunto.dataset.cofreMapaAssunto); return; }
       if(maisLista){ ev.preventDefault(); limiteLista+=300; renderLista(); }
       else if(ligar){ ev.preventDefault(); inserirLink(ligar.dataset.cofreLigarCom); }
       else if(exemplo){ ev.preventDefault(); criarExemplo(); }
@@ -810,91 +867,198 @@
       Ache qualquer uma na busca acima. Reimportar depois só atualiza, não duplica.</p>`);
   }
 
-  /* ---------- mapa das notas (canvas, sem biblioteca) ---------- */
+  /* ---------- mapa das notas: simples primeiro ----------
+     Abre só com os assuntos (bolinhas grandes nomeadas). Tocar num
+     assunto abre as notas dele; buscar uma nota mostra ela e as
+     ligadas. "Ver tudo" é o grafo grande, para quem quiser. */
   let grafo={nos:[],arestas:[],pos:new Map(),escala:1,ox:0,oy:0,assinatura:'',hoverId:null,ajustado:false};
+  let mapaModo='assuntos'; // assuntos | assunto | nota | tudo
+  let mapaAssunto=''; let mapaNotaId=null; let mapaSelecionada=null;
   const MAPA_MAX_NOS=300;
+  const MAPA_MAX_ASSUNTO=48;
+  const MAPA_MAX_VIZINHAS=24;
+  const CORES_ASSUNTO=['#d4af37','#c21f32','#3fa7d6','#59c135','#b678e8','#e8873a','#3ad6c2','#e85d9e','#8bc34a','#f2e14c','#7a9e43','#d66a3a'];
+  const corDoAssunto=chave=>{
+    const grupos=agruparAssuntos(notas);
+    const i=grupos.findIndex(g=>g.chave===chave);
+    return CORES_ASSUNTO[(i<0?0:i)%CORES_ASSUNTO.length];
+  };
+  function grausDe(lista){
+    const {arestas}=montarGrafo(lista);
+    const grau=new Map(lista.map(n=>[n.id,0]));
+    arestas.forEach(a=>{ grau.set(a.de,(grau.get(a.de)||0)+1); grau.set(a.para,(grau.get(a.para)||0)+1); });
+    return {grau,arestas};
+  }
   function notasDoMapa(){
     if(notas.length<=MAPA_MAX_NOS) return notas;
-    const grau=new Map();
-    const porTitulo=new Map();
-    notas.forEach(n=>{ const k=norm(n.titulo); if(k&&!porTitulo.has(k)) porTitulo.set(k,n); });
-    notas.forEach(n=>extrairWikilinks(n.conteudo).forEach(w=>{
-      const alvo=porTitulo.get(norm(w.alvo));
-      if(alvo&&alvo.id!==n.id){
-        grau.set(n.id,(grau.get(n.id)||0)+1);
-        grau.set(alvo.id,(grau.get(alvo.id)||0)+1);
-      }
-    }));
+    const {grau}=grausDe(notas);
     return [...notas].sort((a,b)=>(grau.get(b.id)||0)-(grau.get(a.id)||0)).slice(0,MAPA_MAX_NOS);
   }
-  function layoutGrafo(){
-    const {nos,arestas}=montarGrafo(notasDoMapa());
-    const assinatura=nos.map(n=>n.id).join(',')+'|'+arestas.length;
-    if(assinatura===grafo.assinatura&&grafo.pos.size===nos.length) return;
-    const grau=new Map(nos.map(n=>[n.id,0]));
-    arestas.forEach(a=>{ grau.set(a.de,grau.get(a.de)+1); grau.set(a.para,grau.get(a.para)+1); });
-    // hubs no centro, resto em espiral dourada já espaçado:
-    // 300 notas nascem ocupando um disco largo, não um bolo no meio.
-    const ordenados=[...nos].sort((a,b)=>(grau.get(b.id)||0)-(grau.get(a.id)||0));
-    const pos=new Map();
-    ordenados.forEach((n,i)=>{
-      const ang=i*2.399963; // ângulo dourado
-      const raio=i===0?0:34*Math.sqrt(i);
-      pos.set(n.id,{x:Math.cos(ang)*raio,y:Math.sin(ang)*raio,grau:grau.get(n.id)||0});
-    });
-    const arr=ordenados.map(n=>pos.get(n.id));
-    // relaxamento com grade espacial: repulsão forte até ~72px,
-    // mola fraca nas ligações, sem gravidade esmagando pro centro.
-    for(let it=0;it<160;it++){
-      const forca=1-it/200;
-      for(const a of arestas){
-        const p=pos.get(a.de), q=pos.get(a.para); if(!p||!q) continue;
-        const dx=q.x-p.x, dy=q.y-p.y, d=Math.max(20,Math.hypot(dx,dy));
-        const f=(d-120)/d*0.012*forca;
-        p.x+=dx*f; p.y+=dy*f; q.x-=dx*f; q.y-=dy*f;
-      }
-      const celula=80, grade=new Map();
-      arr.forEach((p,i)=>{
-        const k=Math.floor(p.x/celula)+':'+Math.floor(p.y/celula);
-        if(!grade.has(k)) grade.set(k,[]);
-        grade.get(k).push(i);
-      });
-      for(let i=0;i<arr.length;i++){
-        const p=arr[i], gx=Math.floor(p.x/celula), gy=Math.floor(p.y/celula);
-        for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++){
-          const vizinhos=grade.get((gx+a)+':'+(gy+b)); if(!vizinhos) continue;
-          for(const j of vizinhos){
-            if(j<=i) continue;
-            const q=arr[j]; let dx=q.x-p.x, dy=q.y-p.y; let d=Math.hypot(dx,dy);
-            if(d<76){
-              if(d<0.01){dx=Math.cos(i);dy=Math.sin(i);d=1;}
-              const f=(76-d)/d*0.22*forca;
-              p.x-=dx*f; p.y-=dy*f; q.x+=dx*f; q.y+=dy*f;
-            }
-          }
-        }
-      }
-    }
-    grafo={...grafo,nos,arestas,pos,assinatura,ajustado:false};
+  function gradePosicoes(quantidade,espacoX,espacoY){
+    const colunas=Math.max(1,Math.ceil(Math.sqrt(quantidade*1.4)));
+    return Array.from({length:quantidade},(_,i)=>({
+      x:(i%colunas-(colunas-1)/2)*espacoX,
+      y:(Math.floor(i/colunas)-Math.ceil(quantidade/colunas)/2+0.5)*espacoY
+    }));
   }
-  function alturaMapa(largura){ return largura<640?440:580; }
+  function construirMapa(){
+    const assinatura=[mapaModo,mapaAssunto,mapaNotaId,notas.length,
+      notas.reduce((s,n)=>s+String(n.conteudo||'').length,0)].join('|');
+    if(assinatura===grafo.assinatura&&grafo.nos.length) return;
+    let nos=[],arestas=[],pos=new Map(),aviso='';
+    const porId=new Map(notas.map(n=>[n.id,n]));
+    if(mapaModo==='assuntos'){
+      const grupos=agruparAssuntos(notas).slice(0,14);
+      const posicoes=gradePosicoes(grupos.length,230,170);
+      nos=grupos.map((g,i)=>({id:'assunto:'+g.chave,tipoNo:'assunto',chave:g.chave,
+        titulo:g.nome,sub:g.notas.length+(g.notas.length===1?' nota':' notas'),
+        cor:CORES_ASSUNTO[i%CORES_ASSUNTO.length],raio:44}));
+      grupos.forEach((g,i)=>pos.set('assunto:'+g.chave,{...posicoes[i],grau:g.notas.length}));
+      // linha entre assuntos que têm notas ligadas entre si
+      const assuntoPorNota=new Map(notas.map(n=>[n.id,assuntoDaNota(n).chave]));
+      const vistas=new Set();
+      montarGrafo(notas).arestas.forEach(a=>{
+        const de=assuntoPorNota.get(a.de), para=assuntoPorNota.get(a.para);
+        if(!de||!para||de===para) return;
+        const chave=[de,para].sort().join('>');
+        if(vistas.has(chave)||!pos.has('assunto:'+de)||!pos.has('assunto:'+para)) return;
+        vistas.add(chave); arestas.push({de:'assunto:'+de,para:'assunto:'+para});
+      });
+      aviso=notas.length?`Você tem ${notas.length} notas em ${grupos.length} assuntos. Toque num assunto para ver as notas dele.`:'';
+    } else if(mapaModo==='assunto'){
+      const grupo=agruparAssuntos(notas).find(g=>g.chave===mapaAssunto);
+      const todas=grupo?grupo.notas:[];
+      const {grau}=grausDe(notas);
+      const mostradas=[...todas].sort((a,b)=>(grau.get(b.id)||0)-(grau.get(a.id)||0)).slice(0,MAPA_MAX_ASSUNTO);
+      const ids=new Set(mostradas.map(n=>n.id));
+      const posicoes=gradePosicoes(mostradas.length,190,130);
+      nos=mostradas.map(n=>({id:n.id,tipoNo:'nota',notaId:n.id,titulo:n.titulo,
+        sub:n.publica?'🌍 Pública':'',cor:corDoAssunto(mapaAssunto),raio:26}));
+      mostradas.forEach((n,i)=>pos.set(n.id,{...posicoes[i],grau:grau.get(n.id)||0}));
+      arestas=montarGrafo(mostradas).arestas.filter(a=>ids.has(a.de)&&ids.has(a.para));
+      aviso=grupo
+        ? (todas.length>mostradas.length
+          ? `${grupo.nome}: mostrando as ${mostradas.length} notas mais ligadas, de ${todas.length}. Ache o resto na busca do mapa, aqui em cima.`
+          : `${grupo.nome}: ${todas.length} nota(s). Toque numa nota para escolher, depois em Abrir nota.`)
+        : 'Assunto não encontrado. Volte para os assuntos.';
+    } else if(mapaModo==='nota'){
+      const centro=porId.get(mapaNotaId);
+      if(centro){
+        const {grau}=grausDe(notas);
+        const vizinhas=vizinhasDe(notas,centro.id)
+          .sort((a,b)=>(grau.get(b.id)||0)-(grau.get(a.id)||0)).slice(0,MAPA_MAX_VIZINHAS);
+        nos=[{id:centro.id,tipoNo:'nota',notaId:centro.id,titulo:centro.titulo,
+          sub:'nota escolhida',cor:'#c21f32',raio:40},
+          ...vizinhas.map(n=>({id:n.id,tipoNo:'nota',notaId:n.id,titulo:n.titulo,
+            sub:n.publica?'🌍 Pública':'',cor:corDoAssunto(assuntoDaNota(n).chave),raio:26}))];
+        pos.set(centro.id,{x:0,y:0,grau:grau.get(centro.id)||0});
+        vizinhas.forEach((n,i)=>{
+          const ang=(i/Math.max(1,vizinhas.length))*Math.PI*2-Math.PI/2;
+          const raio=vizinhas.length>12?300:240;
+          pos.set(n.id,{x:Math.cos(ang)*raio,y:Math.sin(ang)*raio*0.78,grau:grau.get(n.id)||0});
+        });
+        arestas=vizinhas.map(n=>({de:centro.id,para:n.id}));
+        aviso=vizinhas.length
+          ? `“${centro.titulo}” no meio, com ${vizinhas.length} nota(s) ligada(s) em volta. Toque numa para escolher.`
+          : `“${centro.titulo}” ainda não está ligada a nenhuma nota.`;
+      } else aviso='Nota não encontrada. Procure outra na busca do mapa.';
+    } else { // tudo: grafo grande, só para quem pedir
+      const lista=notasDoMapa();
+      const {grau,arestas:ligacoes}=grausDe(lista);
+      const ordenadas=[...lista].sort((a,b)=>(grau.get(b.id)||0)-(grau.get(a.id)||0));
+      nos=ordenadas.map(n=>({id:n.id,tipoNo:'nota',notaId:n.id,titulo:n.titulo,sub:'',
+        cor:corDoAssunto(assuntoDaNota(n).chave),raio:12}));
+      ordenadas.forEach((n,i)=>{
+        const ang=i*2.399963, raio=i===0?0:34*Math.sqrt(i);
+        pos.set(n.id,{x:Math.cos(ang)*raio,y:Math.sin(ang)*raio,grau:grau.get(n.id)||0});
+      });
+      arestas=ligacoes;
+      aviso=notas.length>MAPA_MAX_NOS
+        ? `Ver tudo: as ${MAPA_MAX_NOS} notas mais ligadas, de ${notas.length}. Para entender fácil, volte em “Ver só assuntos”.`
+        : 'Ver tudo: todas as notas ligadas. Para entender fácil, volte em “Ver só assuntos”.';
+    }
+    grafo={...grafo,nos,arestas,pos,assinatura,ajustado:false,aviso,hoverId:null};
+  }
+  function irMapa(modo,assunto,notaId){
+    mapaModo=modo;
+    if(assunto!=null) mapaAssunto=assunto;
+    if(notaId!=null){ mapaNotaId=notaId; mapaSelecionada=notaId; }
+    if(modo==='assuntos'){ mapaSelecionada=null; }
+    grafo.assinatura='';
+    const busca=document.getElementById('cofre-mapa-busca'); if(busca) busca.value='';
+    const res=document.getElementById('cofre-mapa-resultados'); if(res) res.innerHTML='';
+    mostrarTela('mapa');
+  }
+  function voltarMapa(){
+    if(mapaModo==='nota'&&mapaAssunto) irMapa('assunto',mapaAssunto);
+    else if(mapaModo!=='assuntos') irMapa('assuntos');
+    else mostrarTela('lista');
+  }
+  function renderBuscaMapa(){
+    const caixa=document.getElementById('cofre-mapa-resultados'); if(!caixa) return;
+    const termo=norm(document.getElementById('cofre-mapa-busca')?.value||'');
+    if(termo.length<2){ caixa.innerHTML=''; return; }
+    const achadas=notas.filter(n=>norm(n.titulo).includes(termo)).slice(0,8);
+    caixa.innerHTML=achadas.length
+      ? achadas.map(n=>`<button type="button" class="cofre-mapa-resultado" data-cofre-mapa-nota="${esc(n.id)}">
+          <span class="cofre-cor-ponto" style="background:${corDoAssunto(assuntoDaNota(n).chave)}"></span>
+          <strong>${esc(n.titulo)}</strong><small>${esc(assuntoDaNota(n).nome)}${n.publica?' · 🌍 Pública':''}</small>
+        </button>`).join('')
+      : '<p class="texto-vazio">Nenhuma nota com esse nome.</p>';
+  }
+  function renderLegendaMapa(){
+    const el=document.getElementById('cofre-mapa-legenda'); if(!el) return;
+    el.innerHTML=agruparAssuntos(notas).slice(0,14).map((g,i)=>
+      `<button type="button" class="cofre-chip cofre-chip-grande${mapaModo==='assunto'&&mapaAssunto===g.chave?' ativo':''}" data-cofre-mapa-assunto="${esc(g.chave)}">
+        <span class="cofre-cor-ponto" style="background:${CORES_ASSUNTO[i%CORES_ASSUNTO.length]}"></span>${esc(g.nome)} <small>${g.notas.length}</small>
+      </button>`).join('');
+    document.querySelectorAll('[data-cofre-mapa-modo]').forEach(b=>
+      b.classList.toggle('ativo',b.dataset.cofreMapaModo===mapaModo||(b.dataset.cofreMapaModo==='assuntos'&&mapaModo==='assunto')));
+  }
+  function renderSelecionadaMapa(){
+    const el=document.getElementById('cofre-mapa-selecionada'); if(!el) return;
+    const n=notas.find(x=>x.id===mapaSelecionada);
+    if(!n||mapaModo==='assuntos'){ el.style.display='none'; el.innerHTML=''; return; }
+    el.style.display='';
+    el.innerHTML=`<strong>${esc(n.titulo)}</strong>
+      <small>${esc(assuntoDaNota(n).nome)}${n.publica?' · 🌍 Pública — todo mundo lê':''}</small>
+      <div class="cofre-acoes">
+        <button type="button" class="btn-ficha-principal cofre-acao-grande" data-cofre-mapa-abrir="${esc(n.id)}">📖 Abrir nota</button>
+        <button type="button" class="btn-secundario cofre-acao-grande" data-cofre-mapa-ligadas="${esc(n.id)}">🔗 Ver notas ligadas</button>
+      </div>`;
+  }
+  function alturaMapa(largura){ return largura<640?460:580; }
   function ajustarGrafo(largura,altura){
     if(!grafo.pos.size) return;
     let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
-    grafo.pos.forEach(p=>{ minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y); });
-    const margem=46;
-    grafo.escala=Math.max(0.08,Math.min(1.6,Math.min((largura-margem*2)/Math.max(1,maxX-minX),(altura-margem*2)/Math.max(1,maxY-minY))));
+    grafo.nos.forEach(n=>{ const p=grafo.pos.get(n.id); if(!p) return;
+      minX=Math.min(minX,p.x-n.raio);maxX=Math.max(maxX,p.x+n.raio);
+      minY=Math.min(minY,p.y-n.raio-24);maxY=Math.max(maxY,p.y+n.raio+30); });
+    const margem=24;
+    grafo.escala=Math.max(0.08,Math.min(1.4,Math.min((largura-margem*2)/Math.max(1,maxX-minX),(altura-margem*2)/Math.max(1,maxY-minY))));
     grafo.ox=-(minX+maxX)/2*grafo.escala;
     grafo.oy=-(minY+maxY)/2*grafo.escala;
     grafo.ajustado=true;
   }
+  function quebrarNome(ctx,texto,larguraMax){
+    const palavras=String(texto||'').split(/\s+/); const linhas=[]; let atual='';
+    for(const palavra of palavras){
+      const teste=atual?atual+' '+palavra:palavra;
+      if(ctx.measureText(teste).width<=larguraMax||!atual) atual=teste;
+      else { linhas.push(atual); atual=palavra; }
+      if(linhas.length===2) break;
+    }
+    if(atual&&linhas.length<3) linhas.push(atual);
+    return linhas.slice(0,3).map((l,i,arr)=>{
+      if(i===arr.length-1&&palavras.join(' ').length>arr.join(' ').length+1) return l.replace(/…?$/,'…');
+      return l;
+    });
+  }
   function desenharGrafo(){
     const cv=document.getElementById('cofre-grafo'); if(!cv) return;
-    layoutGrafo();
+    construirMapa(); renderLegendaMapa(); renderSelecionadaMapa();
     const aviso=document.getElementById('cofre-mapa-aviso');
-    if(aviso) aviso.textContent=notas.length>MAPA_MAX_NOS
-      ? `Você tem ${notas.length} notas: o mapa mostra as ${MAPA_MAX_NOS} mais ligadas para não travar. Arraste para passear, role o mouse ou aperte ＋ para aproximar e ver os nomes. Todas continuam na lista e na busca.`
-      : 'Arraste para passear, role o mouse ou aperte ＋ para aproximar e ver os nomes.';
+    if(aviso) aviso.textContent=grafo.aviso||'';
     const largura=cv.parentElement.clientWidth||360;
     const altura=alturaMapa(largura);
     if(!grafo.ajustado) ajustarGrafo(largura,altura);
@@ -903,60 +1067,64 @@
     const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
     const estilo=getComputedStyle(document.documentElement);
     const corTexto=estilo.getPropertyValue('--cam-text').trim()||'#eadfd0';
-    const corOuro=estilo.getPropertyValue('--cam-gold').trim()||'#d4af37';
     const corBorda=estilo.getPropertyValue('--cam-border').trim()||'#5b252b';
-    const corPrimaria=estilo.getPropertyValue('--cam-primary').trim()||'#c21f32';
     ctx.clearRect(0,0,largura,altura);
     const cx=largura/2+grafo.ox, cy=altura/2+grafo.oy, e=grafo.escala;
     if(!grafo.nos.length){
-      ctx.fillStyle=corTexto; ctx.font='14px sans-serif'; ctx.textAlign='center';
+      ctx.fillStyle=corTexto; ctx.font='15px sans-serif'; ctx.textAlign='center';
       ctx.fillText('Nenhuma nota ainda. Volte e toque em ＋ Nova nota.',cx,cy);
       return;
     }
-    const vizinhosHover=new Set();
-    if(grafo.hoverId) grafo.arestas.forEach(a=>{
-      if(a.de===grafo.hoverId) vizinhosHover.add(a.para);
-      if(a.para===grafo.hoverId) vizinhosHover.add(a.de);
+    const foco=grafo.hoverId||mapaSelecionada;
+    const vizinhos=new Set();
+    if(foco) grafo.arestas.forEach(a=>{
+      if(a.de===foco) vizinhos.add(a.para);
+      if(a.para===foco) vizinhos.add(a.de);
     });
-    ctx.lineWidth=1;
+    ctx.lineWidth=mapaModo==='tudo'?1:2;
     for(const a of grafo.arestas){
       const p=grafo.pos.get(a.de), q=grafo.pos.get(a.para); if(!p||!q) continue;
-      const destaque=grafo.hoverId&&(a.de===grafo.hoverId||a.para===grafo.hoverId);
-      ctx.strokeStyle=destaque?corOuro:corBorda;
-      ctx.globalAlpha=grafo.hoverId?(destaque?0.95:0.14):0.5;
+      const destaque=foco&&(a.de===foco||a.para===foco);
+      ctx.strokeStyle=destaque?'#d4af37':corBorda;
+      ctx.globalAlpha=foco&&mapaModo==='tudo'?(destaque?0.95:0.12):(destaque?0.95:0.45);
       ctx.beginPath(); ctx.moveTo(cx+p.x*e,cy+p.y*e); ctx.lineTo(cx+q.x*e,cy+q.y*e); ctx.stroke();
     }
     ctx.globalAlpha=1;
-    // nome só onde cabe: hubs principais, nota aberta, sob o mouse
-    // e vizinhas dela; aproximando, os nomes vão aparecendo.
-    const hubs=new Set([...grafo.nos].sort((a,b)=>(grafo.pos.get(b.id).grau||0)-(grafo.pos.get(a.id).grau||0)).slice(0,26).map(n=>n.id));
+    const hubs=new Set([...grafo.nos].sort((a,b)=>(grafo.pos.get(b.id)?.grau||0)-(grafo.pos.get(a.id)?.grau||0)).slice(0,18).map(n=>n.id));
     ctx.textAlign='center';
     for(const n of grafo.nos){
-      const p=grafo.pos.get(n.id); const x=cx+p.x*e, y=cy+p.y*e;
-      if(x<-40||x>largura+40||y<-40||y>altura+40){ p._sx=x;p._sy=y;p._r=0; continue; }
-      const r=Math.max(2.6,(3.4+Math.min(6,p.grau*0.9))*Math.max(0.75,Math.min(1.5,e*1.6)));
+      const p=grafo.pos.get(n.id); if(!p) continue;
+      const x=cx+p.x*e, y=cy+p.y*e;
+      const r=Math.max(mapaModo==='tudo'?3:16,n.raio*Math.min(1.15,Math.max(0.55,e)));
+      if(x<-90||x>largura+90||y<-90||y>altura+90){ p._sx=x;p._sy=y;p._r=0; continue; }
+      const apagado=foco&&mapaModo==='tudo'&&n.id!==foco&&!vizinhos.has(n.id);
+      ctx.globalAlpha=apagado?0.3:1;
       ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
-      ctx.fillStyle=n.id===abertaId||n.id===grafo.hoverId?corPrimaria:corOuro;
-      ctx.globalAlpha=grafo.hoverId&&n.id!==grafo.hoverId&&!vizinhosHover.has(n.id)?0.35:1;
-      ctx.fill(); ctx.globalAlpha=1;
-      ctx.strokeStyle=corBorda; ctx.lineWidth=0.8; ctx.stroke();
-      const mostrarNome=hubs.has(n.id)||n.id===abertaId||n.id===grafo.hoverId||vizinhosHover.has(n.id)||e>=0.85;
+      ctx.fillStyle=n.cor||'#d4af37'; ctx.fill();
+      ctx.strokeStyle=n.id===foco?'#ffffff':corBorda;
+      ctx.lineWidth=n.id===foco?3:1.2; ctx.stroke();
+      // nome legível em tudo que está na tela; no "ver tudo", só hubs/foco
+      const mostrarNome=mapaModo!=='tudo'||hubs.has(n.id)||n.id===foco||vizinhos.has(n.id)||e>=1;
       if(mostrarNome){
-        ctx.font=(n.id===grafo.hoverId?'bold ':'')+'11px sans-serif';
-        const rotulo=n.titulo.length>24?n.titulo.slice(0,23)+'…':n.titulo;
-        ctx.fillStyle='rgba(0,0,0,0.55)';
-        const w=ctx.measureText(rotulo).width;
-        ctx.fillRect(x-w/2-3,y+r+2,w+6,14);
+        const fonte=n.tipoNo==='assunto'?15:13;
+        ctx.font='bold '+fonte+'px sans-serif';
+        const linhas=quebrarNome(ctx,n.titulo,Math.max(90,r*3.4));
+        const alturaTexto=linhas.length*(fonte+2)+(n.sub?15:0);
+        const larguraTexto=Math.max(...linhas.map(l=>ctx.measureText(l).width),n.sub?ctx.measureText(n.sub).width:0);
+        ctx.fillStyle='rgba(0,0,0,0.68)';
+        ctx.fillRect(x-larguraTexto/2-6,y+r+4,larguraTexto+12,alturaTexto+8);
         ctx.fillStyle=corTexto;
-        ctx.fillText(rotulo,x,y+r+13);
+        linhas.forEach((linha,i)=>ctx.fillText(linha,x,y+r+4+fonte+i*(fonte+2)));
+        if(n.sub){ ctx.font='12px sans-serif'; ctx.fillText(n.sub,x,y+r+4+fonte+linhas.length*(fonte+2)+2); }
       }
-      p._sx=x; p._sy=y; p._r=Math.max(15,r+5);
+      ctx.globalAlpha=1;
+      p._sx=x; p._sy=y; p._r=Math.max(22,r+6);
     }
     if(!cv.dataset.ligado){
       cv.dataset.ligado='1';
       let arrastando=null, moveu=false;
       const ponto=ev=>{ const r=cv.getBoundingClientRect(); const t=ev.touches?ev.touches[0]:ev; return {x:t.clientX-r.left,y:t.clientY-r.top}; };
-      const notaEm=p=>{
+      const noEm=p=>{
         let melhor=null,menor=1e9;
         for(const n of grafo.nos){
           const q=grafo.pos.get(n.id); if(!q||!q._r) continue;
@@ -973,14 +1141,16 @@
           grafo.ox=arrastando.ox+(p.x-arrastando.x); grafo.oy=arrastando.oy+(p.y-arrastando.y);
           desenharGrafo(); return;
         }
-        const n=notaEm(p), id=n?n.id:null;
+        const n=noEm(p), id=n?n.id:null;
         if(id!==grafo.hoverId){ grafo.hoverId=id; cv.style.cursor=id?'pointer':'grab'; desenharGrafo(); }
       });
       cv.addEventListener('pointerleave',()=>{ if(grafo.hoverId){grafo.hoverId=null;desenharGrafo();} });
       cv.addEventListener('pointerup',ev=>{
         const p=ponto(ev); arrastando=null;
         if(moveu) return;
-        const n=notaEm(p); if(n) abrirNota(n.id);
+        const n=noEm(p); if(!n) return;
+        if(n.tipoNo==='assunto') irMapa('assunto',n.chave);
+        else { mapaSelecionada=n.notaId; desenharGrafo(); }
       });
       cv.addEventListener('wheel',ev=>{
         ev.preventDefault();
@@ -995,8 +1165,6 @@
     }
   }
   function zoomGrafo(sinal){
-    const cv=document.getElementById('cofre-grafo');
-    const largura=cv&&cv.parentElement?cv.parentElement.clientWidth||360:360;
     if(sinal==='0'){ grafo.ajustado=false; }
     else grafo.escala=Math.max(0.06,Math.min(3.2,grafo.escala*(sinal==='+'?1.35:0.74)));
     desenharGrafo();
@@ -1033,5 +1201,5 @@
   window.limparNota=()=>criarNota(MODELOS.branco);
   window.editarNota=abrirNota;
   window.apagarNota=async id=>{ abertaId=id; await apagarAberta(); };
-  window.__cofreTest={extrairWikilinks,extrairTags,renderMarkdown,montarGrafo,backlinksDe,norm,MODELOS,previa,nivelDe,NIVEL_LABEL,CAT_ORDEM,prepararNotaImportada,planejarImportacao,caminhoIgnorado,tirarRaizComum,lerZip,MAPA_MAX_NOS};
+  window.__cofreTest={extrairWikilinks,extrairTags,renderMarkdown,montarGrafo,backlinksDe,norm,MODELOS,previa,nivelDe,NIVEL_LABEL,CAT_ORDEM,prepararNotaImportada,planejarImportacao,caminhoIgnorado,tirarRaizComum,lerZip,MAPA_MAX_NOS,assuntoDaNota,agruparAssuntos,vizinhasDe,MAPA_MAX_ASSUNTO};
 })();

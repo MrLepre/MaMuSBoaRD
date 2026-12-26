@@ -127,7 +127,7 @@ function montarZip(entradas) {
     'UI: zip + prévia com botão Importar N notas');
   ok(codigo.includes('Continuar importando') && codigo.includes('onConflict'),
     'lotes com continuar sem duplicar');
-  ok(codigo.includes('MAPA_MAX_NOS=300') && codigo.includes('mais ligadas para não travar'),
+  ok(codigo.includes('MAPA_MAX_NOS=300') && codigo.includes('Ver só assuntos'),
     'mapa com teto e aviso simples');
 
   console.log(falhas ? `\n${falhas} falha(s)` : '\nTudo certo.');

@@ -3037,3 +3037,18 @@ body.tema-base .logo-marca-imagem .logo-layer-gold {
 .cofre-progresso>div{height:100%;background:var(--cam-primary);transition:width .2s}
 .cofre-mais-lista{width:100%;min-height:52px;margin-top:8px}
 @media (max-width:760px){.cofre-importar-escolhas .cofre-acao-grande{flex:1 1 100%}}
+
+/* Mapa das notas simples: botão no topo, assuntos grandes, busca */
+.cofre-mapa-topo{display:block;width:100%;min-height:60px;font-size:1.2rem;font-weight:800;border:2px solid var(--cam-gold);border-radius:14px;background:var(--cam-panel-alt);color:var(--cam-gold-light);cursor:pointer;margin:10px 0}
+.cofre-mapa-topo:focus-visible{outline:3px solid var(--cam-gold);outline-offset:2px}
+.cofre-mapa-explica{font-size:1.08rem;color:var(--cam-text);margin:10px 0}
+.cofre-mapa-modos{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.cofre-mapa-modos .cofre-nivel-btn{flex:1}
+.cofre-mapa-legenda{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.cofre-cor-ponto{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:1px solid rgba(0,0,0,.45)}
+.cofre-mapa-resultados{display:grid;gap:8px;margin:8px 0}
+.cofre-mapa-resultado{display:flex;align-items:center;gap:8px;text-align:left;min-height:56px;font-size:1.05rem;border:1px solid var(--cam-border);border-radius:12px;background:var(--cam-panel);color:var(--cam-text);cursor:pointer;padding:12px}
+.cofre-mapa-resultado small{color:var(--cam-gold-light)}
+.cofre-mapa-selecionada{border:2px solid var(--cam-gold);border-radius:14px;background:var(--cam-panel);padding:16px;margin:12px 0}
+.cofre-mapa-selecionada strong{display:block;font-size:1.35rem;margin-bottom:4px}
+.cofre-mapa-selecionada small{color:var(--cam-gold-light)}
