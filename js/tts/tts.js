@@ -319,8 +319,13 @@
       const y = pz(o.lz !== undefined ? o.lz : Number(o.z));
       const limpa = (o.guid && imagensPorGuid[o.guid]) || imagemLimpa(o.nome);
       const img = imagem(limpa || o.imagem || '');
-      const raioBase = Number(o.largura) > 0 ? (Number(o.largura) * escala) / 2 : escala * 0.7;
-      const raio = img ? Math.max(27, Math.min(72, raioBase * 1.25)) : Math.max(18, Math.min(34, escala * 0.55));
+      const raioBase = Number(o.largura) > 0 ? (Number(o.largura) * escala) / 2 : escala * 0.5;
+      // A largura do modelo no Tabletop costuma incluir bracos/armas e
+      // inflava o token. O desenho fica perto de uma casa da grade,
+      // com teto baixo; a area de toque do arrasto continua maior.
+      const raio = img
+        ? Math.max(13, Math.min(30, escala * 0.48, raioBase * 0.78))
+        : Math.max(12, Math.min(24, escala * 0.42, raioBase * 0.72));
       let nome = String(o.nome || 'Objeto').slice(0, 24);
       const chave = normalizarNome(nome);
       if (contagemNomes[chave] > 1) { vistos[chave] = (vistos[chave] || 0) + 1; nome += ' ' + vistos[chave]; }
@@ -330,7 +335,7 @@
     tokens.forEach(t => {
       const { x, y, img, raio } = t;
       ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,.65)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+      ctx.shadowColor = 'rgba(0,0,0,.65)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
       ctx.beginPath(); ctx.arc(x, y, raio, 0, Math.PI * 2);
       ctx.fillStyle = corToken; ctx.fill();
       ctx.restore();
@@ -361,26 +366,27 @@
       }
       ctx.restore();
       // Anel duplo do tema: contorno escuro + aro dourado, separa do mapa.
-      ctx.beginPath(); ctx.arc(x, y, raio + 1.5, 0, Math.PI * 2);
-      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, raio + 1, 0, Math.PI * 2);
+      ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.stroke();
       ctx.beginPath(); ctx.arc(x, y, raio, 0, Math.PI * 2);
-      ctx.lineWidth = 3.5; ctx.strokeStyle = corBorda; ctx.stroke();
+      ctx.lineWidth = 2.25; ctx.strokeStyle = corBorda; ctx.stroke();
       if (tokenSelecionado && tokenSelecionado.guid === t.guid && !(arrasto && arrasto.guid === t.guid)) {
-        ctx.beginPath(); ctx.arc(x, y, raio + 6, 0, Math.PI * 2);
-        ctx.lineWidth = 2.5; ctx.strokeStyle = corTexto; ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y, raio + 4, 0, Math.PI * 2);
+        ctx.lineWidth = 2; ctx.strokeStyle = corTexto; ctx.stroke();
       }
       if (arrasto && arrasto.guid === t.guid) {
-        ctx.beginPath(); ctx.arc(x, y, raio + 6, 0, Math.PI * 2);
-        ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(x, y, raio + 4, 0, Math.PI * 2);
+        ctx.lineWidth = 1.75; ctx.setLineDash([5, 4]); ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]);
       }
       // Selo com o numero no canto: "Miniatura 3" se reconhece de longe.
       const numero = / (\d+)$/.exec(t.nome);
       if (numero) {
         const bx = x + raio * 0.72, by = y - raio * 0.72;
-        ctx.beginPath(); ctx.arc(bx, by, 11, 0, Math.PI * 2);
+        const raioSelo = Math.max(7, Math.min(9, raio * 0.42));
+        ctx.beginPath(); ctx.arc(bx, by, raioSelo, 0, Math.PI * 2);
         ctx.fillStyle = corBorda; ctx.fill();
-        ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.stroke();
-        ctx.fillStyle = '#14100a'; ctx.font = '800 12px sans-serif';
+        ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.stroke();
+        ctx.fillStyle = '#14100a'; ctx.font = `800 ${Math.round(raioSelo * 1.15)}px sans-serif`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(numero[1], bx, by + 0.5); ctx.textBaseline = 'alphabetic';
       }
@@ -389,38 +395,51 @@
     // do outro) e sem sobreposicao: tenta embaixo, em cima e fileiras
     // afastadas ate achar lugar livre.
     const placas = [];
-    ctx.font = '700 13.5px sans-serif'; ctx.textAlign = 'center';
+    ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center';
     tokens.forEach(t => {
-      const larguraNome = ctx.measureText(t.nome).width + 14;
-      const alturaPlaca = 21;
-      const candidatos = [t.raio + 5, -(t.raio + alturaPlaca + 5), t.raio + 25, -(t.raio + alturaPlaca + 25), t.raio + 45, -(t.raio + alturaPlaca + 45)];
+      const larguraNome = ctx.measureText(t.nome).width + 10;
+      const alturaPlaca = 17;
+      // Em cluster, placa so em cima/embaixo vira uma pilha. Tenta
+      // tambem lados e diagonais, sem cobrir outra placa nem token.
+      const candidatos = [
+        [0, t.raio + 3], [0, -(t.raio + alturaPlaca + 3)],
+        [t.raio + 5, -alturaPlaca / 2], [-(t.raio + 5), -alturaPlaca / 2],
+        [t.raio + 5, t.raio + 3], [-(t.raio + 5), t.raio + 3],
+        [t.raio + 5, -(t.raio + alturaPlaca + 3)], [-(t.raio + 5), -(t.raio + alturaPlaca + 3)],
+        [0, t.raio + alturaPlaca + 7], [0, -(t.raio + alturaPlaca * 2 + 7)],
+        [0, t.raio + alturaPlaca * 2 + 11], [0, -(t.raio + alturaPlaca * 3 + 11)],
+        [t.raio + 5, alturaPlaca], [-(t.raio + 5), alturaPlaca],
+        [t.raio + 5, -alturaPlaca * 1.6], [-(t.raio + 5), -alturaPlaca * 1.6],
+        [0, t.raio + alturaPlaca * 3 + 15], [0, -(t.raio + alturaPlaca * 4 + 15)]
+      ];
       let escolhida = null;
-      for (const dy of candidatos) {
-        const rx = Math.max(2, Math.min(W - larguraNome - 2, t.x - larguraNome / 2));
+      for (const [dx, dy] of candidatos) {
+        const rx = Math.max(2, Math.min(W - larguraNome - 2, t.x + dx - (dx > 0 ? 0 : dx < 0 ? larguraNome : larguraNome / 2)));
         const ry = t.y + dy;
         if (ry < 2 || ry + alturaPlaca > H - 2) continue;
-        const colide = placas.some(p => rx < p.x + p.w && rx + larguraNome > p.x && ry < p.y + p.h && ry + alturaPlaca > p.y);
-        if (!colide) { escolhida = { x: rx, y: ry, w: larguraNome, h: alturaPlaca }; break; }
+        const colidePlaca = placas.some(p => rx < p.x + p.w && rx + larguraNome > p.x && ry < p.y + p.h && ry + alturaPlaca > p.y);
+        const colideToken = tokens.some(o => o !== t && rx < o.x + o.raio && rx + larguraNome > o.x - o.raio && ry < o.y + o.raio && ry + alturaPlaca > o.y - o.raio);
+        if (!colidePlaca && !colideToken) { escolhida = { x: rx, y: ry, w: larguraNome, h: alturaPlaca }; break; }
       }
       if (!escolhida) {
         const rx = Math.max(2, Math.min(W - larguraNome - 2, t.x - larguraNome / 2));
-        escolhida = { x: rx, y: t.y + t.raio + 5, w: larguraNome, h: alturaPlaca };
+        escolhida = { x: rx, y: t.y + t.raio + 3, w: larguraNome, h: alturaPlaca };
       }
       placas.push(escolhida);
       // Linha-guia quando a placa precisou se afastar do token.
-      if (Math.abs(escolhida.y - (t.y + t.raio + 5)) > 1) {
+      if (Math.abs(escolhida.y - (t.y + t.raio + 3)) > 1 || Math.abs(escolhida.x + larguraNome / 2 - t.x) > 1) {
         ctx.beginPath();
-        ctx.moveTo(t.x, t.y + (escolhida.y > t.y ? t.raio : -t.raio));
-        ctx.lineTo(escolhida.x + larguraNome / 2, escolhida.y > t.y ? escolhida.y : escolhida.y + alturaPlaca);
+        ctx.moveTo(t.x, t.y + (escolhida.y + alturaPlaca / 2 > t.y ? t.raio : -t.raio));
+        ctx.lineTo(escolhida.x + larguraNome / 2, escolhida.y + alturaPlaca / 2);
         ctx.lineWidth = 1; ctx.strokeStyle = corBorda; ctx.stroke();
       }
       ctx.fillStyle = 'rgba(10,8,18,.88)';
       ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(escolhida.x, escolhida.y, larguraNome, alturaPlaca, 9);
+      if (ctx.roundRect) ctx.roundRect(escolhida.x, escolhida.y, larguraNome, alturaPlaca, 7);
       else ctx.rect(escolhida.x, escolhida.y, larguraNome, alturaPlaca);
       ctx.fill(); ctx.strokeStyle = corBorda; ctx.lineWidth = 1; ctx.stroke();
       ctx.fillStyle = corTexto;
-      ctx.fillText(t.nome, escolhida.x + larguraNome / 2, escolhida.y + 15);
+      ctx.fillText(t.nome, escolhida.x + larguraNome / 2, escolhida.y + 12.5);
     });
     if (nevoaT.length) {
       // Camada de nevoa por cima de tudo, furada onde um revelador alcanca.
@@ -763,8 +782,13 @@
     canvas.addEventListener('pointerdown', evento => {
       if (!ehMestre()) return; // fila de comandos e do mestre (RLS)
       const p = posicaoNoCanvas(evento);
-      const alvo = [...tokensDesenhados].reverse().find(t =>
-        t.guid && Math.hypot(p.x - t.x, p.y - t.y) <= Math.max(t.raio + 6, 30));
+      // Toque maior que o desenho, mas em cluster vence o centro
+      // mais perto do dedo/mouse, nao simplesmente o ultimo da lista.
+      const alvo = tokensDesenhados
+        .filter(t => t.guid)
+        .map(t => ({ t, distancia: Math.hypot(p.x - t.x, p.y - t.y) }))
+        .filter(({ t, distancia }) => distancia <= Math.max(t.raio + 8, 30))
+        .sort((a, b) => a.distancia - b.distancia)[0]?.t;
       if (!alvo) return;
       arrasto = { guid: alvo.guid, nome: alvo.nome, moveu: false };
       canvas.setPointerCapture(evento.pointerId);
