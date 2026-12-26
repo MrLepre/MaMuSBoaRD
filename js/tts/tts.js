@@ -45,6 +45,133 @@
   function esc(v) {
     return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
+
+  // --- Fog of war com cara de nuvem ---
+  // Sprite procedural deterministico por zona (cacheado): ruido fBm para
+  // densidade/cor, borda irregular com feather para dentro da zona e
+  // puffs em camadas. Sem piscar a cada refresh de 1s e sem vazar da zona.
+  const nevoaCache = new Map();
+  function hashNevoa(x, y, seed) {
+    let n = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 974634211)) >>> 0;
+    n = Math.imul(n ^ (n >>> 13), 1274126177) >>> 0;
+    return ((n ^ (n >>> 16)) & 0xffff) / 65535;
+  }
+  function ruidoNevoa(x, y, seed) {
+    const xi = Math.floor(x), yi = Math.floor(y);
+    const xf = x - xi, yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const a = hashNevoa(xi, yi, seed), b = hashNevoa(xi + 1, yi, seed);
+    const c = hashNevoa(xi, yi + 1, seed), d = hashNevoa(xi + 1, yi + 1, seed);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
+  function fbmNevoa(x, y, seed) {
+    let soma = 0, amp = 0.55, freq = 1, norm = 0;
+    for (let o = 0; o < 4; o++) {
+      soma += amp * ruidoNevoa(x * freq, y * freq, seed + o * 17);
+      norm += amp; amp *= 0.55; freq *= 2.1;
+    }
+    return soma / norm;
+  }
+  function suaveNevoa(a, b, x) {
+    const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  }
+  function sementeNevoa(n) {
+    const txt = [n.lx, n.lz, n.largura, n.altura, n.rot || 0]
+      .map(v => Math.round((Number(v) || 0) * 10)).join(':');
+    let h = 2166136261;
+    for (let i = 0; i < txt.length; i++) { h ^= txt.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0) % 100000;
+  }
+  function spriteNevoa(n, lw, lh, mestre) {
+    const imgAsset = n.asset ? imagem(n.imagem) : null;
+    const escalaSprite = Math.min(1, 560 / Math.max(1, lw), 440 / Math.max(1, lh));
+    const w = Math.max(48, Math.round(lw * escalaSprite));
+    const h = Math.max(48, Math.round(lh * escalaSprite));
+    const seed = sementeNevoa(n);
+    const chave = [seed, w, h, mestre ? 'm' : 'p', imgAsset ? (n.imagem || '') : ''].join('|');
+    if (nevoaCache.has(chave)) return nevoaCache.get(chave);
+    const sprite = document.createElement('canvas');
+    sprite.width = w; sprite.height = h;
+    const g = sprite.getContext('2d');
+    // Asset de nuvem do mestre como textura principal, quando vier.
+    if (imgAsset) {
+      const cover = Math.max(w / imgAsset.naturalWidth, h / imgAsset.naturalHeight);
+      const dw = imgAsset.naturalWidth * cover, dh = imgAsset.naturalHeight * cover;
+      g.globalAlpha = mestre ? 0.5 : 0.92;
+      g.drawImage(imgAsset, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      g.globalAlpha = 1;
+    }
+    // Base procedural: densidade e cor por ruido, borda irregular suave.
+    const base = document.createElement('canvas');
+    base.width = w; base.height = h;
+    const bg = base.getContext('2d');
+    const dados = bg.createImageData(w, h);
+    const mascara = bg.createImageData(w, h);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const u = x / w, v = y / h;
+        const borda = Math.min(u, 1 - u, v, 1 - v);
+        const ruidoBorda = fbmNevoa(u * 3 + 9, v * 3 + 3, seed + 99);
+        const feather = suaveNevoa(0, 0.20, borda + (ruidoBorda - 0.5) * 0.26);
+        const dens = fbmNevoa(u * 2.6, v * 2.6, seed);
+        const dens2 = fbmNevoa(u * 6 + 4, v * 6 + 8, seed + 31);
+        let alfa = feather * Math.max(0, Math.min(1, 0.78 + dens * 0.45));
+        if (mestre) alfa *= 0.42;
+        if (imgAsset) alfa *= 0.62; // asset ja cobre; procedural so da volume
+        const t = Math.max(0, Math.min(1, dens * 0.8 + dens2 * 0.5 - 0.25));
+        const i = (y * w + x) * 4;
+        dados.data[i] = 54 + (176 - 54) * t;
+        dados.data[i + 1] = 63 + (186 - 63) * t;
+        dados.data[i + 2] = 80 + (202 - 80) * t;
+        dados.data[i + 3] = 255 * alfa;
+        mascara.data[i] = mascara.data[i + 1] = mascara.data[i + 2] = 255;
+        mascara.data[i + 3] = 255 * feather;
+      }
+    }
+    bg.putImageData(dados, 0, 0);
+    g.drawImage(base, 0, 0);
+    // Puffs volumosos: perimetro recortado + miolo, gradiente radial suave.
+    let rngEstado = seed * 2654435761 >>> 0;
+    const rng = () => {
+      rngEstado ^= rngEstado << 13; rngEstado ^= rngEstado >>> 17; rngEstado ^= rngEstado << 5;
+      return (rngEstado >>> 0) / 4294967296;
+    };
+    const menor = Math.min(w, h);
+    for (let i = 0; i < 150; i++) {
+      let cx, cy;
+      if (i < 70) {
+        const lado = Math.floor(rng() * 4), t = rng(), inset = 0.02 + rng() * 0.11;
+        if (lado === 0) { cx = t * w; cy = inset * h; }
+        else if (lado === 1) { cx = t * w; cy = (1 - inset) * h; }
+        else if (lado === 2) { cx = inset * w; cy = t * h; }
+        else { cx = (1 - inset) * w; cy = t * h; }
+      } else { cx = rng() * w; cy = rng() * h; }
+      const r = (0.06 + rng() * 0.18) * menor;
+      const claro = rng() > 0.4;
+      const alfaPuff = (0.06 + rng() * 0.14) * (mestre ? 0.5 : 1);
+      const grad = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+      const cor = claro ? '226,233,243' : '96,108,130';
+      grad.addColorStop(0, `rgba(${cor},${alfaPuff})`);
+      grad.addColorStop(0.65, `rgba(${cor},${alfaPuff * 0.45})`);
+      grad.addColorStop(1, `rgba(${cor},0)`);
+      g.save();
+      g.translate(cx, cy); g.scale(1, 0.62); g.translate(-cx, -cy);
+      g.fillStyle = grad;
+      g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }
+    // Mascara final: nada vaza da zona e a borda continua irregular.
+    const mascaraCanvas = document.createElement('canvas');
+    mascaraCanvas.width = w; mascaraCanvas.height = h;
+    mascaraCanvas.getContext('2d').putImageData(mascara, 0, 0);
+    g.globalCompositeOperation = 'destination-in';
+    g.drawImage(mascaraCanvas, 0, 0);
+    g.globalCompositeOperation = 'source-over';
+    if (nevoaCache.size > 24) nevoaCache.clear();
+    nevoaCache.set(chave, sprite);
+    return sprite;
+  }
   function desenhar(objetos, fundo) {
     const canvas = document.getElementById('tts-canvas');
     if (!canvas) return;
@@ -300,29 +427,23 @@
       const camada = document.createElement('canvas');
       camada.width = W; camada.height = H;
       const g = camada.getContext('2d');
-      g.fillStyle = mestre ? 'rgba(12,12,22,.45)' : 'rgba(8,8,16,.94)';
       nevoaT.forEach(n => {
+        const lw = n.largura * escala, lh = n.altura * escala;
+        if (!(lw > 0 && lh > 0)) return;
         g.save();
         g.translate(px(n.lx), pz(n.lz));
         g.rotate(-(n.rot || 0) * Math.PI / 180);
-        const lw = n.largura * escala, lh = n.altura * escala;
-        g.fillRect(-lw / 2, -lh / 2, lw, lh);
-        // Asset de nuvem: desenha a propria imagem do objeto por cima
-        // do escuro (que garante a cobertura mesmo com borda transparente).
-        const imgNuvem = n.asset ? imagem(n.imagem) : null;
-        if (imgNuvem) {
-          g.globalAlpha = mestre ? 0.55 : 0.95;
-          g.drawImage(imgNuvem, -lw / 2, -lh / 2, lw, lh);
-          g.globalAlpha = 1;
-        }
+        g.drawImage(spriteNevoa(n, lw, lh, mestre), -lw / 2, -lh / 2, lw, lh);
         g.restore();
       });
       g.globalCompositeOperation = 'destination-out';
       revT.forEach(r => {
         const raio = r.alcance * escala;
         if (raio <= 0) return;
-        const grad = g.createRadialGradient(px(r.lx), pz(r.lz), raio * 0.55, px(r.lx), pz(r.lz), raio);
+        const grad = g.createRadialGradient(px(r.lx), pz(r.lz), 0, px(r.lx), pz(r.lz), raio);
         grad.addColorStop(0, 'rgba(0,0,0,1)');
+        grad.addColorStop(0.55, 'rgba(0,0,0,.95)');
+        grad.addColorStop(0.82, 'rgba(0,0,0,.5)');
         grad.addColorStop(1, 'rgba(0,0,0,0)');
         g.fillStyle = grad;
         g.beginPath(); g.arc(px(r.lx), pz(r.lz), raio, 0, Math.PI * 2); g.fill();
