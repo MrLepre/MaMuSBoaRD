@@ -35,8 +35,23 @@
   // outros jogadores. Coordenadas de ping/regua ficam no sistema local
   // do tabuleiro, entao nao dependem de resolucao nem do zoom de cada um.
   const visao = { zoom: 1, panX: 0, panY: 0 };
-  let ferramenta = 'token'; // token | mover | ping | regua
+  let ferramenta = 'token'; // token | mover | ping | regua | nevoa
   let modoRegua = 'linha'; // linha | circulo | cone | faixa (area de efeito local)
+  // Fog por pincel do site, por campanha: tracos em coordenadas locais
+  // do tabuleiro, somados ao fog do asset do Tabletop. So o mestre
+  // pinta; o banco filtra objeto sob fog antes de entregar ao player.
+  let fogTracos = []; // [{m:'e'|'r', r:raio em casas, p:[[lx,lz],...]}]
+  let fogVersao = 0;
+  let fogBancoAtivo = null; // null = ainda nao sei, false = SQL nao aplicado
+  let fogSalvando = false;
+  let fogPendenteSalvar = false;
+  let modoNevoa = 'esconder'; // esconder | revelar
+  let raioNevoa = 1.2; // casas
+  let tracoNevoaAtivo = null;
+  let cursorNevoa = null;
+  let fogRevisaoLocal = 0;
+  let fogMascaraCache = { chave: '', canvas: null };
+  let fogTexturaCache = null;
   let espacoPressionado = false;
   const ponteiros = new Map();
   let gestoMapa = null; // pan, regua ou pinca em andamento
@@ -195,6 +210,199 @@
     nevoaCache.set(chave, sprite);
     return sprite;
   }
+  function prepararTracoFog(t) {
+    if (!t || !Array.isArray(t.p) || !t.p.length) return null;
+    const pontos = t.p
+      .filter(q => Array.isArray(q) && Number.isFinite(Number(q[0])) && Number.isFinite(Number(q[1])))
+      .map(q => [Number(q[0]), Number(q[1])]);
+    if (!pontos.length) return null;
+    const raio = Math.max(0.15, Math.min(4, Number(t.r) || 1));
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    pontos.forEach(([x, z]) => {
+      minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+      minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
+    });
+    return { m: t.m === 'r' ? 'r' : 'e', r: raio, p: pontos,
+      caixa: { minX: minX - raio, maxX: maxX + raio, minZ: minZ - raio, maxZ: maxZ + raio } };
+  }
+  function tracosFogVisiveis() {
+    return tracoNevoaAtivo ? fogTracos.concat(tracoNevoaAtivo) : fogTracos;
+  }
+  function distanciaPontoSegmento(lx, lz, a, b) {
+    const dx = b[0] - a[0], dz = b[1] - a[1];
+    const denom = dx * dx + dz * dz;
+    const t = denom ? Math.max(0, Math.min(1, ((lx - a[0]) * dx + (lz - a[1]) * dz) / denom)) : 0;
+    return Math.hypot(lx - (a[0] + dx * t), lz - (a[1] + dz * t));
+  }
+  // Ultimo traco que cobre o ponto decide: esconder cobre, revelar fura.
+  function pontoSobFogPincel(lx, lz) {
+    let resultado = false;
+    for (const t of tracosFogVisiveis()) {
+      if (lx < t.caixa.minX || lx > t.caixa.maxX || lz < t.caixa.minZ || lz > t.caixa.maxZ) continue;
+      let cobre = false;
+      if (t.p.length === 1) {
+        cobre = Math.hypot(lx - t.p[0][0], lz - t.p[0][1]) <= t.r;
+      } else {
+        for (let i = 0; i < t.p.length - 1; i++) {
+          if (distanciaPontoSegmento(lx, lz, t.p[i], t.p[i + 1]) <= t.r) { cobre = true; break; }
+        }
+      }
+      if (cobre) resultado = t.m === 'e';
+    }
+    return resultado;
+  }
+  function texturaFogPincel() {
+    if (fogTexturaCache) return fogTexturaCache;
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const g = c.getContext('2d');
+    let estado = 987654321;
+    const rng = () => {
+      estado ^= estado << 13; estado ^= estado >>> 17; estado ^= estado << 5;
+      return (estado >>> 0) / 4294967296;
+    };
+    for (let i = 0; i < 300; i++) {
+      const x = rng() * 512, y = rng() * 512, r = 18 + rng() * 74;
+      const claro = rng() > 0.34;
+      const alfa = 0.10 + rng() * 0.22;
+      const grad = g.createRadialGradient(x, y, 0, x, y, r);
+      const cor = claro ? '226,235,248' : '24,34,54';
+      grad.addColorStop(0, `rgba(${cor},${alfa})`);
+      grad.addColorStop(0.55, `rgba(${cor},${alfa * 0.55})`);
+      grad.addColorStop(1, `rgba(${cor},0)`);
+      g.save();
+      g.translate(x, y); g.scale(1, 0.62); g.translate(-x, -y);
+      g.fillStyle = grad;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }
+    fogTexturaCache = c;
+    return c;
+  }
+  // Mascara do fog pintado em resolucao fixa por casa, cacheada por
+  // revisao: zoom/pan so escalam o desenho, sem regenerar textura.
+  function mascaraFogPincel(grade) {
+    const tracos = tracosFogVisiveis();
+    if (!tracos.length || !grade) return null;
+    const larguraCasas = Math.max(1, grade.maxX - grade.minX);
+    const alturaCasas = Math.max(1, grade.maxZ - grade.minZ);
+    const chave = [fogRevisaoLocal, grade.minX.toFixed(2), grade.maxX.toFixed(2),
+      grade.minZ.toFixed(2), grade.maxZ.toFixed(2),
+      tracoNevoaAtivo ? tracoNevoaAtivo.p.length : 0].join('|');
+    if (fogMascaraCache.chave === chave) return fogMascaraCache.canvas;
+    const escalaMascara = Math.max(8, Math.min(36, 1400 / Math.max(larguraCasas, alturaCasas)));
+    const c = document.createElement('canvas');
+    c.width = Math.max(2, Math.ceil(larguraCasas * escalaMascara));
+    c.height = Math.max(2, Math.ceil(alturaCasas * escalaMascara));
+    const g = c.getContext('2d');
+    const mx = lx => (lx - grade.minX) * escalaMascara;
+    const mz = lz => (lz - grade.minZ) * escalaMascara;
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    tracos.forEach(t => {
+      g.globalCompositeOperation = t.m === 'r' ? 'destination-out' : 'source-over';
+      g.strokeStyle = 'rgb(31,42,63)';
+      g.fillStyle = 'rgb(31,42,63)';
+      g.lineWidth = t.r * 2 * escalaMascara;
+      g.beginPath();
+      if (t.p.length === 1) {
+        g.arc(mx(t.p[0][0]), mz(t.p[0][1]), t.r * escalaMascara, 0, Math.PI * 2);
+        g.fill();
+      } else {
+        g.moveTo(mx(t.p[0][0]), mz(t.p[0][1]));
+        for (let i = 1; i < t.p.length; i++) g.lineTo(mx(t.p[i][0]), mz(t.p[i][1]));
+        g.stroke();
+      }
+    });
+    // Volume de nuvem so onde a mascara existe; furo de revelar fica furo.
+    g.globalCompositeOperation = 'source-atop';
+    const textura = texturaFogPincel();
+    const padrao = g.createPattern ? g.createPattern(textura, 'repeat') : null;
+    if (padrao) { g.fillStyle = padrao; g.fillRect(0, 0, c.width, c.height); }
+    else g.drawImage(textura, 0, 0, c.width, c.height);
+    g.globalCompositeOperation = 'source-over';
+    fogMascaraCache = { chave, canvas: c };
+    return c;
+  }
+  function desenharFogPincel(ctx, px, pz, grade, mestre) {
+    const mascara = mascaraFogPincel(grade);
+    if (!mascara) return;
+    ctx.save();
+    ctx.globalAlpha = mestre ? 0.62 : 0.99;
+    ctx.drawImage(mascara, px(grade.minX), pz(grade.minZ),
+      px(grade.maxX) - px(grade.minX), pz(grade.maxZ) - pz(grade.minZ));
+    ctx.restore();
+  }
+  function statusNevoa(texto) {
+    const el = document.getElementById('tts-nevoa-status');
+    if (el) el.textContent = texto;
+  }
+  function fogParaBanco() {
+    return fogTracos.map(t => ({
+      m: t.m, r: Math.round(t.r * 100) / 100,
+      p: t.p.map(([x, z]) => [Math.round(x * 1000) / 1000, Math.round(z * 1000) / 1000])
+    }));
+  }
+  async function salvarFogPincel() {
+    if (fogSalvando) { fogPendenteSalvar = true; return; }
+    const sb = cliente(), id = campanhaId();
+    if (!sb || !id || !ehMestre()) return;
+    fogSalvando = true;
+    try {
+      const { data, error } = await sb.rpc('tts_salvar_fog_pincel', {
+        p_campanha: id, p_tracos: fogParaBanco(), p_versao: fogVersao
+      });
+      if (error) throw error;
+      fogVersao = Number(data) || fogVersao + 1;
+      fogBancoAtivo = true;
+      statusNevoa(fogTracos.length
+        ? '🌫️ Fog pintado salvo — player já vê a região coberta.'
+        : 'Fog pintado limpo. O fog do asset do Tabletop não foi mexido.');
+    } catch (e) {
+      const rpcAusente = e.code === 'PGRST202' || e.code === '42883'
+        || /tts_salvar_fog_pincel/.test(String(e.message || ''));
+      if (rpcAusente) {
+        fogBancoAtivo = false;
+        statusNevoa('⚠️ Fog pintado só nesta tela por enquanto: a parte do banco ainda não foi ativada.');
+      } else {
+        statusNevoa('❌ Não consegui salvar o fog pintado: ' + e.message);
+      }
+    } finally {
+      fogSalvando = false;
+      if (fogPendenteSalvar) { fogPendenteSalvar = false; salvarFogPincel(); }
+    }
+  }
+  function desfazerFogPincel() {
+    if (!ehMestre() || !fogTracos.length) return;
+    fogTracos.pop();
+    fogRevisaoLocal++;
+    redesenhar();
+    salvarFogPincel();
+  }
+  async function limparFogPincel() {
+    if (!ehMestre()) return;
+    fogTracos = [];
+    tracoNevoaAtivo = null;
+    fogRevisaoLocal++;
+    redesenhar();
+    const sb = cliente(), id = campanhaId();
+    if (!sb || !id) return;
+    try {
+      const { data, error } = await sb.rpc('tts_limpar_fog_pincel', { p_campanha: id });
+      if (error) throw error;
+      fogVersao = Number(data) || fogVersao + 1;
+      fogBancoAtivo = true;
+      statusNevoa('Fog pintado limpo. O fog do asset do Tabletop não foi mexido.');
+    } catch (e) {
+      const rpcAusente = e.code === 'PGRST202' || e.code === '42883'
+        || /tts_limpar_fog_pincel/.test(String(e.message || ''));
+      if (rpcAusente) {
+        fogBancoAtivo = false;
+        statusNevoa('⚠️ Fog pintado limpo só nesta tela: a parte do banco ainda não foi ativada.');
+      } else {
+        statusNevoa('❌ Limpei nesta tela, mas não consegui limpar no banco: ' + e.message);
+      }
+    }
+  }
   function desenhar(objetos, fundo) {
     const canvas = document.getElementById('tts-canvas');
     if (!canvas) return;
@@ -312,7 +520,11 @@
       if (!dentro) return false;
       return !revT.some(r => (x - r.lx) ** 2 + (z - r.lz) ** 2 <= r.alcance ** 2);
     };
-    if (!mestre) visiveis = visiveis.filter(o => !sobNevoa(o));
+    if (!mestre) visiveis = visiveis.filter(o => {
+      const lx = o.lx !== undefined ? o.lx : Number(o.x);
+      const lz = o.lz !== undefined ? o.lz : Number(o.z);
+      return !sobNevoa(o) && !pontoSobFogPincel(lx, lz);
+    });
     ctx.strokeStyle = 'rgba(255,255,255,.07)';
     ctx.lineWidth = 1;
     for (let gx = Math.ceil(grade.minX); gx <= grade.maxX; gx++) {
@@ -499,8 +711,20 @@
       });
       ctx.drawImage(camada, 0, 0);
     }
+    desenharFogPincel(ctx, px, pz, grade, mestre);
     desenharRegua(ctx, px, pz, escala);
     desenharPings(ctx, px, pz);
+    if (ferramenta === 'nevoa' && mestre && cursorNevoa) {
+      const estiloCursor = getComputedStyle(document.documentElement);
+      const corCursor = estiloCursor.getPropertyValue('--cam-gold').trim() || '#d4af37';
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(px(cursorNevoa.lx), pz(cursorNevoa.lz), Math.max(6, raioNevoa * escala), 0, Math.PI * 2);
+      ctx.fillStyle = modoNevoa === 'esconder' ? 'rgba(31,42,63,.35)' : 'rgba(255,255,255,.18)';
+      ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = corCursor; ctx.stroke();
+      ctx.restore();
+    }
     if (fundoOk) ctx.restore();
     return visiveis.length;
   }
@@ -850,32 +1074,43 @@
       return;
     }
     try {
-      let { data, error } = await sb.from('tts_estado')
-        .select('objetos,fundo,atualizado_em').eq('campanha_id', id).maybeSingle();
-      if (error) { // banco ainda sem coluna fundo
-        ({ data, error } = await sb.from('tts_estado')
-          .select('objetos,atualizado_em').eq('campanha_id', id).maybeSingle());
-      }
+      // Leitura filtrada no banco: player nao recebe objeto sob fog do
+      // asset nem sob fog pintado. Sem a RPC (SQL ainda nao aplicado),
+      // cai na leitura antiga e o fog pintado fica so local do mestre.
+      let data = null, error = null;
+      const leitura = await sb.rpc('tts_obter_estado', { p_campanha: id });
       if (!aindaValida()) return;
-      // Imagens dos tokens mudam pouco: busca no maximo a cada 10s para o
-      // refresh de 1s custar so a consulta do estado da mesa.
-      if (Date.now() - ultimaBuscaImagens > 10000) {
-        ultimaBuscaImagens = Date.now();
-        try {
-          const { data: tokens } = await sb.from('vtt_tokens')
-            .select('id,nome,imagem_url,tipo').eq('campanha_id', id);
-          if (!aindaValida()) return;
-          imagensPorNome = {};
-          imagensPorGuid = {};
-          (tokens || []).forEach(t => {
-            if (!t.imagem_url) return;
-            if (t.tipo === 'tts_imagem' && String(t.id || '').startsWith('tts-guid:')) {
-              imagensPorGuid[String(t.id).slice('tts-guid:'.length)] = t.imagem_url;
-            } else if (t.nome) {
-              imagensPorNome[normalizarNome(t.nome)] = t.imagem_url;
-            }
-          });
-        } catch (e) { /* sem associação, segue só com imagem do TTS */ }
+      if (!leitura.error && (Array.isArray(leitura.data)
+          || (leitura.data && typeof leitura.data === 'object'
+            && ('fog_tracos' in leitura.data || 'atualizado_em' in leitura.data)))) {
+        fogBancoAtivo = true;
+        const linha = Array.isArray(leitura.data) ? leitura.data[0] : leitura.data;
+        if (linha) {
+          if (!fogSalvando && !tracoNevoaAtivo) {
+            fogTracos = (Array.isArray(linha.fog_tracos) ? linha.fog_tracos : [])
+              .map(prepararTracoFog).filter(Boolean);
+            fogVersao = Number(linha.fog_versao) || 0;
+            fogRevisaoLocal++;
+          }
+          if (linha.atualizado_em) {
+            data = { objetos: linha.objetos || [], fundo: linha.fundo || null,
+              atualizado_em: linha.atualizado_em };
+          }
+        }
+      } else {
+        const rpcAusente = !leitura.error || leitura.error.code === 'PGRST202' || leitura.error.code === '42883'
+          || /tts_obter_estado/.test(String(leitura.error.message || ''));
+        if (!rpcAusente) {
+          error = leitura.error;
+        } else {
+          fogBancoAtivo = false;
+          ({ data, error } = await sb.from('tts_estado')
+            .select('objetos,fundo,atualizado_em').eq('campanha_id', id).maybeSingle());
+          if (error) { // banco ainda sem coluna fundo
+            ({ data, error } = await sb.from('tts_estado')
+              .select('objetos,atualizado_em').eq('campanha_id', id).maybeSingle());
+          }
+        }
       }
       if (!aindaValida()) return;
       if (error) {
@@ -912,11 +1147,48 @@
         carregarRolagensTts(id, sequencia);
       }
       const noMapa = desenhar(data.objetos || [], data.fundo || null);
+      // Imagens dos tokens mudam pouco: busca no maximo a cada 10s para o
+      // refresh de 1s custar so a consulta do estado da mesa.
+      if (Date.now() - ultimaBuscaImagens > 10000) {
+        ultimaBuscaImagens = Date.now();
+        try {
+          // Imagem so dos objetos que esta conta pode ver: nome/imagem de
+          // token sob fog nao desce para o player nem pela tabela de tokens.
+          const objetosVisiveis = tokensDesenhados;
+          const idsVisiveis = [...new Set(objetosVisiveis
+            .map(o => o && o.guid ? 'tts-guid:' + o.guid : '').filter(Boolean))];
+          const nomesVisiveis = [...new Set(objetosVisiveis
+            .map(o => o && o.nome ? String(o.nome).replace(/ \d+$/, '') : '').filter(Boolean))];
+          const consultas = [];
+          if (idsVisiveis.length) {
+            consultas.push(sb.from('vtt_tokens')
+              .select('id,nome,imagem_url,tipo').eq('campanha_id', id).in('id', idsVisiveis));
+          }
+          if (nomesVisiveis.length) {
+            consultas.push(sb.from('vtt_tokens')
+              .select('id,nome,imagem_url,tipo').eq('campanha_id', id).in('nome', nomesVisiveis));
+          }
+          const respostas = consultas.length ? await Promise.all(consultas) : [];
+          if (!aindaValida()) return;
+          const tokens = respostas.flatMap(r => r.data || []);
+          imagensPorNome = {};
+          imagensPorGuid = {};
+          (tokens || []).forEach(t => {
+            if (!t.imagem_url) return;
+            if (t.tipo === 'tts_imagem' && String(t.id || '').startsWith('tts-guid:')) {
+              imagensPorGuid[String(t.id).slice('tts-guid:'.length)] = t.imagem_url;
+            } else if (t.nome) {
+              imagensPorNome[normalizarNome(t.nome)] = t.imagem_url;
+            }
+          });
+          redesenhar();
+        } catch (e) { /* sem associação, segue só com imagem do TTS */ }
+      }
       const quando = new Date(data.atualizado_em);
       const segundos = Math.max(0, Math.round((Date.now() - quando.getTime()) / 1000));
       if (segundos < 15) {
         const objetosTexto = noMapa ? `${noMapa} objeto(s) no mapa` : 'nenhum objeto visível no centro do mapa';
-        definirStatusMesa(`${prefixoCampanha()}🔴 Ao vivo · atualizado há ${segundos}s · ${objetosTexto}${data.fundo && data.fundo.nevoa && data.fundo.nevoa.length ? ' · 🌫️ fog of war' : ''}`);
+        definirStatusMesa(`${prefixoCampanha()}🔴 Ao vivo · atualizado há ${segundos}s · ${objetosTexto}${(data.fundo && data.fundo.nevoa && data.fundo.nevoa.length) || fogTracos.length ? ' · 🌫️ fog of war' : ''}`);
       } else {
         definirStatusMesa(prefixoCampanha() + (ehMestre()
           ? `⏸️ Mesa sem atualização há ${formatarTempoDecorrido(segundos)}. O Tabletop pode estar fechado/pausado ou o Lua ainda não publicou com o código atual; confira CAMPANHA_ID/CODIGO e dê Save & Play.`
@@ -952,6 +1224,8 @@
       cancelarZoomRoda();
       visao.zoom = 1; visao.panX = 0; visao.panY = 0;
       ferramenta = 'token'; regua = null; areaRemota = null; areaPendente = null; pings.length = 0;
+      fogTracos = []; fogVersao = 0; fogBancoAtivo = null; tracoNevoaAtivo = null;
+      cursorNevoa = null; fogRevisaoLocal++;
       atualizarBarraFerramentas();
       posicoesPendentes.clear();
       ultimaBuscaImagens = 0;
@@ -1209,7 +1483,16 @@
     atualizarBarraFerramentas();
   }
   function definirFerramenta(nova) {
+    if (nova === 'nevoa' && !ehMestre()) nova = 'token';
     ferramenta = ferramenta === nova ? 'token' : nova;
+    if (ferramenta !== 'nevoa') cursorNevoa = null;
+    atualizarBarraFerramentas();
+    redesenhar();
+  }
+  function definirModoNevoa(modo) {
+    if (!ehMestre()) return;
+    modoNevoa = modo === 'revelar' ? 'revelar' : 'esconder';
+    if (ferramenta !== 'nevoa') ferramenta = 'nevoa';
     atualizarBarraFerramentas();
     redesenhar();
   }
@@ -1231,8 +1514,21 @@
     const canvas = document.getElementById('tts-canvas');
     if (canvas) {
       canvas.style.cursor = ferramenta === 'mover' || espacoPressionado ? 'grab'
-        : ferramenta === 'ping' || ferramenta === 'regua' ? 'crosshair' : '';
+        : ferramenta === 'ping' || ferramenta === 'regua' || ferramenta === 'nevoa' ? 'crosshair' : '';
     }
+    const botaoNevoa = [...document.querySelectorAll('[data-tts-ferramenta]')]
+      .find(botao => botao.dataset.ttsFerramenta === 'nevoa');
+    if (botaoNevoa) botaoNevoa.style.display = ehMestre() ? '' : 'none';
+    if (ferramenta === 'nevoa' && !ehMestre()) ferramenta = 'token';
+    document.querySelectorAll('[data-tts-modo-nevoa]').forEach(botao => {
+      const ativa = ferramenta === 'nevoa' && botao.dataset.ttsModoNevoa === modoNevoa;
+      botao.classList.toggle('ativo', ativa);
+      botao.setAttribute('aria-pressed', ativa ? 'true' : 'false');
+    });
+    const barraNevoa = document.getElementById('tts-nevoa-modos');
+    if (barraNevoa) barraNevoa.style.display = ferramenta === 'nevoa' && ehMestre() ? 'flex' : 'none';
+    const rotuloRaio = document.getElementById('tts-nevoa-raio-rotulo');
+    if (rotuloRaio) rotuloRaio.textContent = raioNevoa.toFixed(1).replace('.', ',') + ' casas';
     document.querySelectorAll('[data-tts-modo-regua]').forEach(botao => {
       const ativa = ferramenta === 'regua' && botao.dataset.ttsModoRegua === modoRegua;
       botao.classList.toggle('ativo', ativa);
@@ -1246,9 +1542,11 @@
         ? 'Ping: clique/toque no mapa para marcar para toda a campanha.'
         : ferramenta === 'regua'
           ? 'Régua/área: arraste no mapa. 1 casa = 1,5 m. Modos: 1 linha, 2 círculo, 3 cone, 4 linha de área. Círculo/cone/linha de área aparecem também no Tabletop. Shift encaixa no centro da casa; Esc limpa.'
-          : ferramenta === 'mover'
-            ? 'Mover mapa: arraste para deslocar a visão. Pinça ou roda do mouse dá zoom.'
-            : 'Zoom: roda do mouse ou pinça. Alt+clique pinga. Arraste o fundo para mover a visão.';
+          : ferramenta === 'nevoa'
+            ? 'Névoa (só mestre): arraste para pintar. Esconder cobre para o player; Revelar fura o fog pintado. [ ] muda o pincel, Ctrl+Z desfaz o último traço. Não mexe no fog do asset do Tabletop.'
+            : ferramenta === 'mover'
+              ? 'Mover mapa: arraste para deslocar a visão. Pinça ou roda do mouse dá zoom.'
+              : 'Zoom: roda do mouse ou pinça. Alt+clique pinga. Arraste o fundo para mover a visão.';
     }
   }
   function montarBarraFerramentas() {
@@ -1263,6 +1561,7 @@
       '<button type="button" data-tts-ferramenta="mover" aria-pressed="false" title="Mover mapa (H)">✋<span>Mover</span></button>' +
       '<button type="button" data-tts-ferramenta="ping" aria-pressed="false" title="Ping para a campanha (P)">📍<span>Ping</span></button>' +
       '<button type="button" data-tts-ferramenta="regua" aria-pressed="false" title="Régua (R)">📏<span>Régua</span></button>' +
+      '<button type="button" data-tts-ferramenta="nevoa" aria-pressed="false" title="Névoa por pincel, só mestre (F)" style="display:none">🌫️<span>Névoa</span></button>' +
       '<span class="tts-ferramentas-separador" aria-hidden="true"></span>' +
       '<button type="button" data-tts-acao="zoom-menos" aria-label="Diminuir zoom" title="Diminuir zoom">−</button>' +
       '<span id="tts-zoom-rotulo" aria-live="polite">100%</span>' +
@@ -1287,6 +1586,34 @@
       if (botaoModo) { definirModoRegua(botaoModo.dataset.ttsModoRegua); return; }
       if (evento.target.closest('[data-tts-acao="limpar-area"]')) limparAreaCompartilhada();
     });
+    const modosNevoa = document.createElement('div');
+    modosNevoa.id = 'tts-nevoa-modos';
+    modosNevoa.className = 'tts-nevoa-modos';
+    modosNevoa.setAttribute('role', 'toolbar');
+    modosNevoa.setAttribute('aria-label', 'Pincel de névoa do mestre');
+    modosNevoa.style.display = 'none';
+    modosNevoa.innerHTML =
+      '<button type="button" data-tts-modo-nevoa="esconder" aria-pressed="true" title="Pincel esconder">🌑<span>Esconder</span></button>' +
+      '<button type="button" data-tts-modo-nevoa="revelar" aria-pressed="false" title="Pincel revelar">☀️<span>Revelar</span></button>' +
+      '<label class="tts-nevoa-tamanho">Pincel ' +
+      '<input id="tts-nevoa-raio" type="range" min="0.4" max="3" step="0.1" value="1.2" aria-label="Tamanho do pincel em casas">' +
+      '<span id="tts-nevoa-raio-rotulo">1,2 casas</span></label>' +
+      '<button type="button" data-tts-acao="desfazer-nevoa" title="Desfazer último traço (Ctrl+Z)">↩<span>Desfazer</span></button>' +
+      '<button type="button" data-tts-acao="limpar-nevoa" title="Limpar só o fog pintado">✕<span>Limpar pintado</span></button>';
+    wrap.appendChild(modosNevoa);
+    modosNevoa.addEventListener('click', evento => {
+      const botaoModo = evento.target.closest('[data-tts-modo-nevoa]');
+      if (botaoModo) { definirModoNevoa(botaoModo.dataset.ttsModoNevoa); return; }
+      const acao = evento.target.closest('[data-tts-acao]')?.dataset.ttsAcao;
+      if (acao === 'desfazer-nevoa') desfazerFogPincel();
+      else if (acao === 'limpar-nevoa') limparFogPincel();
+    });
+    modosNevoa.addEventListener('input', evento => {
+      if (evento.target.id !== 'tts-nevoa-raio') return;
+      raioNevoa = Math.max(0.4, Math.min(3, Number(evento.target.value) || 1.2));
+      atualizarBarraFerramentas();
+      redesenhar();
+    });
     const dica = document.createElement('p');
     dica.id = 'tts-ferramentas-dica';
     dica.className = 'tts-ferramentas-dica';
@@ -1296,6 +1623,11 @@
     statusDaArea.className = 'tts-area-status';
     statusDaArea.setAttribute('aria-live', 'polite');
     wrap.appendChild(statusDaArea);
+    const statusDaNevoa = document.createElement('p');
+    statusDaNevoa.id = 'tts-nevoa-status';
+    statusDaNevoa.className = 'tts-nevoa-status';
+    statusDaNevoa.setAttribute('aria-live', 'polite');
+    wrap.appendChild(statusDaNevoa);
     barra.addEventListener('click', evento => {
       const botaoFerramenta = evento.target.closest('[data-tts-ferramenta]');
       if (botaoFerramenta) { definirFerramenta(botaoFerramenta.dataset.ttsFerramenta); return; }
@@ -1350,6 +1682,15 @@
       } else if (/^[hH]$/.test(evento.key)) definirFerramenta('mover');
       else if (/^[pP]$/.test(evento.key)) definirFerramenta('ping');
       else if (/^[rR]$/.test(evento.key)) definirFerramenta('regua');
+      else if (/^[fF]$/.test(evento.key)) definirFerramenta('nevoa');
+      else if (evento.key === '[' || evento.key === ']') {
+        raioNevoa = Math.max(0.4, Math.min(3, raioNevoa + (evento.key === ']' ? 0.2 : -0.2)));
+        const campoRaio = document.getElementById('tts-nevoa-raio');
+        if (campoRaio) campoRaio.value = String(raioNevoa);
+        atualizarBarraFerramentas(); redesenhar();
+      } else if ((evento.ctrlKey || evento.metaKey) && /^[zZ]$/.test(evento.key)) {
+        evento.preventDefault(); desfazerFogPincel();
+      }
       else if (evento.key === '+' || evento.key === '=') aplicarZoom(1.25);
       else if (evento.key === '-') aplicarZoom(0.8);
       else if (evento.key === '0') centralizarVisao();
@@ -1373,10 +1714,26 @@
           zoom: visao.zoom, panX: visao.panX, panY: visao.panY
         };
         arrasto = null;
+        if (gestoMapa?.tipo === 'nevoa') {
+          tracoNevoaAtivo = null;
+          fogRevisaoLocal++;
+        }
         evento.preventDefault();
         return;
       }
       const local = canvasParaLocal(p.x, p.y);
+      if (ferramenta === 'nevoa' && ehMestre() && local && evento.button !== 1 && !espacoPressionado) {
+        cursorNevoa = local;
+        tracoNevoaAtivo = prepararTracoFog({
+          m: modoNevoa === 'revelar' ? 'r' : 'e', r: raioNevoa,
+          p: [[local.lx, local.lz]]
+        });
+        gestoMapa = { tipo: 'nevoa', pointerId: evento.pointerId };
+        fogRevisaoLocal++;
+        redesenhar();
+        evento.preventDefault();
+        return;
+      }
       if (ferramenta === 'ping' || evento.altKey) {
         enviarPing(local);
         evento.preventDefault();
@@ -1430,6 +1787,27 @@
         evento.preventDefault();
         return;
       }
+      if (gestoMapa?.tipo === 'nevoa' && gestoMapa.pointerId === evento.pointerId && tracoNevoaAtivo) {
+        const local = canvasParaLocal(p.x, p.y);
+        if (local) {
+          cursorNevoa = local;
+          const ultimo = tracoNevoaAtivo.p[tracoNevoaAtivo.p.length - 1];
+          const passoMinimo = Math.max(0.06, tracoNevoaAtivo.r * 0.32);
+          if (Math.hypot(local.lx - ultimo[0], local.lz - ultimo[1]) >= passoMinimo
+              && tracoNevoaAtivo.p.length < 800) {
+            tracoNevoaAtivo.p.push([local.lx, local.lz]);
+            tracoNevoaAtivo = prepararTracoFog(tracoNevoaAtivo);
+            fogRevisaoLocal++;
+          }
+          redesenhar();
+        }
+        evento.preventDefault();
+        return;
+      }
+      if (ferramenta === 'nevoa' && ehMestre() && !gestoMapa && !arrasto) {
+        cursorNevoa = canvasParaLocal(p.x, p.y);
+        redesenhar();
+      }
       if (gestoMapa?.tipo === 'pan' && gestoMapa.pointerId === evento.pointerId) {
         visao.panX = gestoMapa.panX + p.x - gestoMapa.inicio.x;
         visao.panY = gestoMapa.panY + p.y - gestoMapa.inicio.y;
@@ -1454,6 +1832,16 @@
         return;
       }
       if (gestoMapa && gestoMapa.pointerId === evento.pointerId) {
+        if (gestoMapa.tipo === 'nevoa' && tracoNevoaAtivo) {
+          if (fogTracos.length >= 240) {
+            statusNevoa('⚠️ Traços de fog demais. Limpe o fog pintado e pinte de novo com pincel maior.');
+          } else {
+            fogTracos.push(tracoNevoaAtivo);
+            salvarFogPincel();
+          }
+          tracoNevoaAtivo = null;
+          fogRevisaoLocal++;
+        }
         if (gestoMapa.tipo === 'regua' && regua) {
           regua.fixada = true;
           if (regua.modo !== 'linha'
