@@ -15,7 +15,7 @@
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
- <link rel="stylesheet" href="style.css?v=design-v22">
+ <link rel="stylesheet" href="style.css?v=design-v23">
  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -25,7 +25,7 @@
  <script src="js/realtime.js?v=tts-ping-v1"></script>
  <script src="js/auth/auth.js?v=onboarding-v4"></script>
  <script src="js/campaigns/campaigns.js?v=campaigns-v3"></script>
- <script src="js/social/social.js?v=social-v5"></script>
+ <script src="js/social/social.js?v=social-v6"></script>
  <script src="js/systems/systems.js?v=marco5-systems-v3"></script>
 </head>
 <body>
@@ -309,7 +309,7 @@
  </section>
 
  <section class="card-secao comunidade-card">
- <div class="comunidade-card-titulo"><div><span class="eyebrow-galeria">AMIGOS</span><h3>Minha rede</h3></div><span id="social-amigos-count" class="social-badge" aria-live="polite">…</span></div>
+ <div class="comunidade-card-titulo"><div><span class="eyebrow-galeria">AMIGOS</span><h3>Minha rede</h3></div><span id="social-amigos-count" class="social-badge" aria-live="polite" aria-label="Amigos na rede">0</span></div>
  <div class="social-search-row"><input id="social-busca-usuario" type="search" maxlength="60" placeholder="Nome ou @username" aria-label="Buscar por nome ou username"><button type="button" class="btn-secundario" onclick="buscarUsuariosSocial()">Buscar</button></div>
  <div class="social-filtros-busca">
  <select id="social-filtro-papel" onchange="buscarUsuariosSocial()"><option value="">Todos os papéis</option><option value="jogador">Só jogadores</option><option value="mestre">Só mestres</option><option value="ambos">Mestre e jogador</option></select>
@@ -914,7 +914,7 @@
  <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
  <script src="js/chat/chat.js?v=fase1-chat-v2"></script>
 <script src="js/tts/tts.js?v=tts-v38"></script>
- <script src="app.js?v=design-v22"></script>
+ <script src="app.js?v=design-v23"></script>
  <script>/* SW design-v19: update forcado + reload unico seguro quando um
    worker novo assume uma pagina ja controlada (usuario antigo sem
    Ctrl+Shift+R). Primeira instalacao nao recarrega. */
@@ -943,9 +943,9 @@ if("serviceWorker" in navigator){
   });
 }</script>
 <script src="js/vida/vida.js?v=vida-v7"></script>
-<script src="js/notas/cofre.js?v=cofre-v19"></script>
+<script src="js/notas/cofre.js?v=cofre-v20"></script>
 <script src="js/onboarding/onboarding.js?v=onboarding-v4"></script>
-<script src="js/nav/nav.js?v=nav-v15"></script>
+<script src="js/nav/nav.js?v=nav-v16"></script>
 <script src="js/mapa-mobile/mapa-mobile.js?v=mapa-mobile-v4"></script>
 </body>
 </html>

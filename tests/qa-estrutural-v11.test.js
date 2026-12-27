@@ -13,9 +13,9 @@ const social=fs.readFileSync('js/social/social.js','utf8');
 const cofre=fs.readFileSync('js/notas/cofre.js','utf8');
 
 /* SW: network-first no-cache, skipWaiting/claim, registro com update+reload unico */
-assert(sw.includes('mamus-cache-v89')&&sw.includes("cache:'no-cache'")&&sw.includes('skipWaiting')&&sw.includes('clients.claim')&&sw.includes('SKIP_WAITING'),'SW v78');
-assert(html.includes('design-v22')&&html.includes('updateViaCache:"none"')&&html.includes('reg.update()')&&html.includes('controllerchange')&&html.includes('mamus_sw_reload_v15'),'registro SW update');
-assert(html.includes('nav-v15')&&html.includes('cofre-v19')&&html.includes('social-v5'),'assets versionados');
+assert(sw.includes('mamus-cache-v90')&&sw.includes("cache:'no-cache'")&&sw.includes('skipWaiting')&&sw.includes('clients.claim')&&sw.includes('SKIP_WAITING'),'SW v78');
+assert(html.includes('design-v23')&&html.includes('updateViaCache:"none"')&&html.includes('reg.update()')&&html.includes('controllerchange')&&html.includes('mamus_sw_reload_v15'),'registro SW update');
+assert(html.includes('nav-v16')&&html.includes('cofre-v20')&&html.includes('social-v6'),'assets versionados');
 
 /* Sessao: campo certo nos dois consumidores + alias */
 assert(app.includes("nomeAba==='sessoes'&&!estadoGate.mestre"),'sessoes usa estado.mestre');

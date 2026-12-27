@@ -5192,3 +5192,181 @@ small,.card-campanha-meta,.contexto-campanha-sistema,
 /* Transicao: barra de campanha nunca cortada sob o header. */
 #contexto-campanha{scroll-margin-top:96px}
 .painel{scroll-margin-top:96px}
+
+/* ============================================================
+   design-v23 — auditoria live v22. Contêiner uma vez, sem
+   box-in-box: seção/objeto ganha superfície e raio; dentro
+   dela, divisor fino. Um ativo, abas legíveis, nativo no tema.
+   Sem cor fixa nova: só variáveis sistema/campanha.
+   ============================================================ */
+:root{--ds-container:color-mix(in srgb,var(--ds-surface) 92%,var(--ds-bg));
+  --ds-container-raio:8px;--ds-regua:1px solid var(--ds-linha)}
+/* Contêiner principal das telas e objetos independentes. */
+.central-personagem-card,.central-mestre-card,.central-sistema-card,
+.central-sessao-card,.central-painel-card,.comunidade-card,.card-secao,
+.vitrine-card,.galeria-item,.diario-registro,.ficha-grupo-linha,
+.card-sistema,.social-mesa,.cofre-item{
+  background:var(--ds-container);border:1px solid var(--ds-linha);
+  border-radius:var(--ds-container-raio);box-shadow:none;
+  padding:clamp(18px,2.2vw,28px);min-width:0}
+.card-secao .card-secao,.comunidade-card .card-secao,
+.central-painel-card .central-painel-card,.galeria-item .galeria-item{
+  background:transparent;border:none;border-radius:0;padding:0}
+.central-kpi{background:var(--ds-container);border:1px solid var(--ds-linha);
+  border-radius:var(--ds-container-raio);padding:16px 18px}
+.central-atividade-item,.central-lista-atalhos button{
+  border-bottom:1px solid var(--ds-linha);border-radius:0;background:transparent}
+.central-atividade-item:last-child,.central-lista-atalhos button:last-child{border-bottom:none}
+/* Central equilibrada em 1920: grade usa a medida, sem coluna morta. */
+.central-hero{grid-template-columns:minmax(0,1fr) auto;max-width:none}
+.central-dashboard-principal{display:grid;
+  grid-template-columns:minmax(0,1.25fr) minmax(320px,.75fr);
+  gap:20px;align-items:stretch}
+.central-dashboard-principal:has(#central-mestre-card[style*="none"]){
+  grid-template-columns:minmax(0,1fr)}
+.central-dashboard-principal:has(#central-mestre-card[style*="none"])
+  .central-personagem-conteudo{display:grid;
+  grid-template-columns:minmax(260px,.8fr) minmax(0,1.2fr);
+  gap:24px;align-items:center}
+.central-grid-inferior{display:grid;
+  grid-template-columns:minmax(0,1.25fr) minmax(320px,.75fr);gap:20px}
+.central-sistema-widgets{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+@media(max-width:900px){
+  .central-dashboard-principal,.central-grid-inferior{grid-template-columns:minmax(0,1fr)}
+  .central-dashboard-principal:has(#central-mestre-card[style*="none"])
+    .central-personagem-conteudo{grid-template-columns:minmax(0,1fr)}}
+/* Um ativo só. Aberto é estado do botão, nunca segunda tela. */
+#btn-nav-mais.aberto:not(.atual){background:transparent!important;
+  color:var(--ds-muted);box-shadow:none!important}
+#btn-nav-mais.atual{background:var(--ds-primary-soft);color:var(--ds-text);
+  box-shadow:inset 3px 0 0 var(--ds-accent)}
+.nav-item-principal.ativo{background:var(--ds-primary-soft);color:var(--ds-text);
+  box-shadow:inset 3px 0 0 var(--ds-accent)}
+.nav-item-principal.atual{background:transparent;color:var(--ds-muted);box-shadow:none}
+.logo-mamusboard{border-radius:6px}
+.logo-mamusboard.atual{box-shadow:inset 0 -3px 0 var(--ds-accent)}
+.logo-mamusboard:focus-visible{outline:2px solid var(--ds-accent);outline-offset:2px}
+/* Header/sidebar: marca no eixo, chevron junto do rótulo, sem vazio solto. */
+@media(min-width:901px){
+  .sidebar-cabecalho{padding:14px 18px 10px;border-bottom:1px solid var(--ds-linha)}
+  .sidebar-cabecalho-linha{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .sidebar-cabecalho-marca{display:block;min-width:0}
+  .btn-recolher-sidebar{flex:none;width:44px;height:44px;display:grid;place-items:center;
+    border:1px solid var(--ds-linha);border-radius:6px;color:var(--ds-muted)}
+  .btn-recolher-sidebar:hover{color:var(--ds-text);background:var(--ds-primary-soft)}
+  .sidebar-navegacao{display:flex;flex-direction:column}
+  .sidebar-rodape{margin-top:auto}
+  #app-shell.sidebar-recolhida .sidebar-cabecalho-marca{display:none}
+  #app-shell.sidebar-recolhida .sidebar-cabecalho-linha{justify-content:center}
+}
+/* Notas: só a aba ativa sublinha; ações contidas. */
+.cofre-niveis,.cofre-abas,.cofre-filtros{display:flex;flex-wrap:wrap;gap:8px;
+  border-bottom:1px solid var(--ds-linha);padding-bottom:0}
+.cofre-nivel-btn,.cofre-abas button,.cofre-filtros button{
+  width:auto;max-width:220px;min-height:44px;padding:9px 14px;
+  background:transparent;color:var(--ds-muted);border:none;
+  border-bottom:3px solid transparent;border-radius:6px 6px 0 0;
+  text-decoration:none;font-weight:700}
+.cofre-nivel-btn:hover,.cofre-abas button:hover,.cofre-filtros button:hover{
+  color:var(--ds-text);background:color-mix(in srgb,var(--ds-text) 5%,transparent)}
+.cofre-nivel-btn.ativo,.cofre-abas button.ativo,.cofre-filtros button.ativo,
+.cofre-filtros button[aria-selected="true"]{
+  background:var(--ds-primary-soft);color:var(--ds-text);
+  border-bottom:3px solid var(--ds-accent);font-weight:800}
+.cofre-acoes,.cofre-editor-acoes,.diario-acoes{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cofre-acoes button,.diario-acoes button{width:auto;max-width:320px;flex:0 1 auto}
+/* Galeria/Diário/Fichas/Sistemas: objeto legível, sem vão gigante. */
+.galeria-item{display:flex;flex-direction:column;gap:12px}
+.galeria-item-abrir{border:1px solid var(--ds-linha);border-radius:6px;overflow:hidden}
+.galeria-item figcaption{display:grid;gap:4px;padding:0}
+.galeria-item .social-avatar,.galeria-item .social-avatar-fallback,
+.diario-registro .social-avatar,.diario-registro .social-avatar-fallback{
+  width:56px;height:56px;flex-basis:56px;font-size:1.25rem}
+.ficha-grupo-linha{display:grid;grid-template-columns:minmax(0,1fr) auto;
+  gap:16px;align-items:center;margin-bottom:12px}
+.ficha-grupo-linha>div:last-child{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.card-sistema{display:flex;flex-direction:column;gap:12px;height:100%}
+#lista-sistemas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));
+  gap:20px;align-items:stretch}
+.diario-registro{margin-bottom:16px}
+.diario-registro-meta{color:var(--ds-muted);font-size:.85rem}
+#aba-grupo .btn-secundario,#aba-diario .btn-ficha-principal{
+  width:auto;max-width:320px}
+/* Arquivo: botão no tema, sem caixa vazia ao lado. */
+input[type="file"]{width:auto;max-width:100%;min-height:48px;padding:0;
+  background:transparent;border:none;color:transparent;font-size:0}
+input[type="file"]::file-selector-button{min-height:48px;margin:0;padding:10px 16px;
+  background:transparent;color:var(--ds-text);border:1px solid var(--ds-border-strong);
+  border-radius:6px;font-size:.95rem;font-weight:700;cursor:pointer}
+input[type="file"]::file-selector-button:hover{
+  background:var(--ds-primary-soft);border-color:var(--ds-accent)}
+/* Skeleton Perfil/Notas no layout real, sem formulário vazio piscando. */
+.comunidade-conteudo-carregando{position:relative;min-height:520px}
+.comunidade-conteudo-carregando>*{visibility:hidden}
+.comunidade-conteudo-carregando::before,.comunidade-conteudo-carregando::after{
+  content:"";position:absolute;left:0;right:0;border-radius:8px;
+  background:linear-gradient(100deg,
+    color-mix(in srgb,var(--ds-text) 12%,var(--ds-bg)) 40%,
+    color-mix(in srgb,var(--ds-text) 22%,var(--ds-bg)) 50%,
+    color-mix(in srgb,var(--ds-text) 12%,var(--ds-bg)) 60%);
+  background-size:200% 100%;animation:mamus-skeleton 1.4s ease-in-out infinite}
+.comunidade-conteudo-carregando::before{top:0;height:220px}
+.comunidade-conteudo-carregando::after{top:244px;height:220px}
+#cofre-lista .skeleton-lista{padding:4px 0}
+#cofre-lista .skeleton-lista span{height:64px;margin-bottom:12px;border-radius:8px}
+@media(prefers-reduced-motion:reduce){
+  .comunidade-conteudo-carregando::before,.comunidade-conteudo-carregando::after{animation:none}}
+/* Nativo no tema: slider, scrollbar, data/hora, checkbox. */
+html{color-scheme:dark;scrollbar-width:thin;
+  scrollbar-color:var(--ds-border-strong) var(--ds-bg)}
+body,*{scrollbar-width:thin;scrollbar-color:var(--ds-border-strong) transparent}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:var(--ds-bg)}
+*::-webkit-scrollbar-thumb{background:var(--ds-border-strong);border-radius:8px;
+  border:2px solid var(--ds-bg)}
+input[type="range"]{accent-color:var(--ds-accent);min-height:44px;padding:0;
+  background:transparent;border:none;cursor:pointer}
+input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:999px;
+  background:color-mix(in srgb,var(--ds-accent) 38%,var(--ds-sunken))}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
+  width:22px;height:22px;margin-top:-8px;border-radius:50%;
+  background:var(--ds-accent);border:2px solid var(--ds-bg)}
+input[type="range"]::-moz-range-track{height:6px;border-radius:999px;
+  background:color-mix(in srgb,var(--ds-accent) 38%,var(--ds-sunken))}
+input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;
+  background:var(--ds-accent);border:2px solid var(--ds-bg)}
+input[type="date"],input[type="time"],input[type="datetime-local"]{
+  color-scheme:dark;background:var(--ds-sunken);color:var(--ds-text);
+  border:1px solid var(--ds-border);border-radius:6px}
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator{
+  filter:invert(.82) sepia(.35) saturate(2);cursor:pointer}
+input[type="checkbox"],input[type="radio"]{accent-color:var(--ds-accent)}
+/* Detalhes: contador da rede é selo, não reticências soltas;
+   régua de título sempre na largura da seção. */
+#social-amigos-count{min-width:36px;justify-content:center;text-align:center}
+.cabecalho-campanhas,.cabecalho-galeria,.comunidade-cabecalho,.central-hero{
+  border-bottom:var(--ds-regua)}
+.cabecalho-campanhas h2::after,.cabecalho-galeria h2::after,
+.comunidade-cabecalho h2::after,.central-hero h2::after,
+.central-card-titulo h3::after,.comunidade-card-titulo h3::after{content:none}
+/* Detalhes e títulos: um marcador, régua só sob o bloco. */
+summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:44px;
+  cursor:pointer;color:var(--ds-text)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"›";margin-left:auto;color:var(--ds-accent);
+  font-weight:800;transition:transform .15s}
+details[open]>summary::after{transform:rotate(90deg)}
+summary:focus-visible{outline:3px solid var(--ds-accent);outline-offset:2px}
+.builder-item-avancado{border-color:var(--ds-linha);background:transparent}
+.builder-item-avancado summary,.sessao-detalhe summary,.cofre-mais summary{color:var(--ds-text)}
+.builder-item-avancado summary small{color:var(--ds-muted)}
+.card-secao>h3{display:block}
+.card-secao>h3::after{content:none}
+.painel>h2{border-bottom:1px solid var(--ds-linha);padding-bottom:20px;margin-bottom:28px}
+.preview-secao h4,.preview-cabecalho{border-bottom-color:var(--ds-linha)}
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator{filter:none;opacity:.78}
+input[type="range"]::-moz-range-progress{height:6px;border-radius:999px;background:var(--ds-accent)}

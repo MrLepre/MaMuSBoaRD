@@ -9,7 +9,7 @@ const camp=fs.readFileSync('js/campaigns/campaigns.js','utf8');
 const social=fs.readFileSync('js/social/social.js','utf8');
 const cofre=fs.readFileSync('js/notas/cofre.js','utf8');
 const tts=fs.readFileSync('js/tts/tts.js','utf8');
-assert(html.includes('design-v22')&&html.includes('nav-v15')&&html.includes('cofre-v19'),'versoes v10');
+assert(html.includes('design-v23')&&html.includes('nav-v16')&&html.includes('cofre-v20'),'versoes v10');
 assert(app.includes('MOTIVOS_GATE')&&app.includes('capturarTituloOriginal')&&app.includes('motivoGateDoControle'),'gate fonte unica');
 assert(app.includes('MutationObserver')&&app.includes('agendarGate'),'gate conteudo dinamico');
 assert(app.includes('function desselecionarCampanha')&&app.includes('mamus_sem_campanha_explicito'),'desselecionar explicito');

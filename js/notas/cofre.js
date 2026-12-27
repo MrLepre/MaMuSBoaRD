@@ -398,7 +398,7 @@
  </div>
  <input id="cofre-busca" class="cofre-busca-grande" data-requer-campanha placeholder="Procurar nota…" aria-label="Procurar nota">
  <div id="cofre-assuntos" class="cofre-tags"></div>
- <div id="cofre-lista" class="cofre-lista"><p class="texto-vazio">Carregando…</p></div>
+ <div id="cofre-lista" class="cofre-lista" aria-busy="true"><div class="skeleton-linhas" role="status" aria-label="Carregando notas"><span></span><span></span><span></span><span></span><span></span></div></div>
  </div>
  <div id="cofre-tela-nota" style="display:none">
  <div class="cofre-nota-topo">
@@ -515,10 +515,11 @@
   }
 
   async function carregar(){
-    carregandoNotas=true; renderLista();
+    carregandoNotas=true;
     if(!montarUI()){carregandoNotas=false;return;}
+    renderLista();
     const c=sb(); const lista=document.getElementById('cofre-lista');
-    if(!c){ carregandoNotas=false; lista.innerHTML='<p class="texto-vazio">Sem conexão com o banco.</p>'; return; }
+    if(!c){ carregandoNotas=false; lista.removeAttribute('aria-busy'); lista.innerHTML='<p class="texto-vazio">Sem conexão com o banco.</p>'; return; }
     const {data:u}=await c.auth.getUser(); uid=u?.user?.id||null;
     const campanhaId=uid?campanhaAtualId():null;
     const subtitulo=document.getElementById('cofre-subtitulo');
@@ -538,7 +539,7 @@
     }
     if(!uid||!campanhaId){
       notas=[]; atualizarContagens(); renderAssuntos();
-      carregandoNotas=false; lista.innerHTML='<div class="cofre-vazio"><p><strong>Escolha uma campanha primeiro.</strong></p><p>As notas são de cada campanha: as de uma não aparecem na outra.</p></div>';
+      carregandoNotas=false; lista.removeAttribute('aria-busy'); lista.innerHTML='<div class="cofre-vazio"><p><strong>Escolha uma campanha primeiro.</strong></p><p>As notas são de cada campanha: as de uma não aparecem na outra.</p></div>';
       return;
     }
     // Só notas da campanha ativa, paginando sem teto: públicas dela,
@@ -611,7 +612,7 @@
   }
   function renderLista(){
     const el=document.getElementById('cofre-lista'); if(!el) return;
-    if(carregandoNotas && !notas.length){ el.setAttribute&&el.setAttribute('aria-busy','true'); el.innerHTML='<div class="skeleton-lista"><span></span><span></span><span></span></div>'; return; }
+    if(carregandoNotas && !notas.length){ el.setAttribute&&el.setAttribute('aria-busy','true'); el.innerHTML='<div class="skeleton-linhas" role="status" aria-label="Carregando notas"><span></span><span></span><span></span><span></span><span></span></div>'; return; }
     el.removeAttribute&&el.removeAttribute('aria-busy');
     const busca=norm(document.getElementById('cofre-busca')?.value||'');
     const fixadas=pins();

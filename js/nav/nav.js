@@ -116,6 +116,12 @@
       b.classList.toggle('atual', atual);
       if(atual) b.setAttribute('aria-current','page'); else if(b.getAttribute('aria-current')==='page') b.removeAttribute('aria-current');
     });
+    var logo = document.querySelector('.logo-mamusboard');
+    if (logo) {
+      logo.classList.toggle('atual', aba === 'inicio');
+      if (aba === 'inicio') logo.setAttribute('aria-current', 'page');
+      else logo.removeAttribute('aria-current');
+    }
     var mais = document.getElementById('btn-nav-mais');
     var caixaMais = document.getElementById('nav-mais');
     if (caixaMais && !caixaMais.hidden) alternarMais(false); /* selecionar subitem fecha o flyout */

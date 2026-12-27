@@ -39,7 +39,7 @@
     ensureSocialState();
     const sb=client(), user=await currentUser(), id=user?.id||uid(); if(!sb||!id) return null;
     let {data,error}=await sb.from('perfis').select('id,username,display_name,bio,avatar_url,papel,cidade,sistemas_joga,sistemas_mestra,disponibilidade,procurando_mesa,procurando_jogadores').eq('id',id).maybeSingle();
-    if(error){ console.error('[Social] perfil:',error); return null; }
+    if(error){ console.error('[Social] perfil:',error); const st=document.getElementById('social-perfil-status'); if(st)st.textContent='—'; return null; }
     if(!data){
       const display=nick();
       const base=String(display).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9_]+/g,'_').replace(/^_+|_+$/g,'').slice(0,24)||'jogador';
@@ -170,7 +170,7 @@
     if(error){console.error('[Social] amizades:',error);const c=document.getElementById('social-amigos-count');if(c)c.textContent='—';const el=document.getElementById('social-amigos');if(el)el.innerHTML='<p class="texto-vazio" role="alert">Não foi possível carregar sua rede agora.</p>';return;}
     const ids=(rels||[]).map(r=>r.user_a===id?r.user_b:r.user_a);
     let profiles=[];
-    if(ids.length){ const r=await sb.from('perfis').select('id,username,display_name,bio,avatar_url,papel,cidade,sistemas_joga,sistemas_mestra,disponibilidade,procurando_mesa,procurando_jogadores').in('id',ids); if(!r.error) profiles=r.data||[]; }
+    if(ids.length){ const r=await sb.from('perfis').select('id,username,display_name,bio,avatar_url,papel,cidade,sistemas_joga,sistemas_mestra,disponibilidade,procurando_mesa,procurando_jogadores').in('id',ids); if(r.error){const c=document.getElementById('social-amigos-count');if(c)c.textContent='—';const el=document.getElementById('social-amigos');if(el)el.innerHTML='<p class="texto-vazio" role="alert">Não foi possível carregar sua rede agora.</p>';return;} profiles=r.data||[]; }
     state.social.friends=profiles; renderFriends(); renderSearchResults();
   }
 
@@ -455,6 +455,10 @@
     const id=user?.id||uid();
     if(aviso)aviso.style.display=id?'none':'block';
     if(conteudo)conteudo.style.display=id?'grid':'none';
+    if(conteudo && id && !social.profile){
+      conteudo.classList.add('comunidade-conteudo-carregando');
+      conteudo.setAttribute('aria-busy','true');
+    }
     if(!id){
       if(nome)nome.textContent='Entre na rede';
       if(bio)bio.textContent='Faça login para carregar seu perfil.';
@@ -465,7 +469,7 @@
     if(statusEl && !(social.profile)) statusEl.textContent=global.ehMestreGlobal?.()?'MASTER GLOBAL':'Carregando…';
     const amigosEl=document.getElementById('social-amigos'), contador=document.getElementById('social-amigos-count');
     if(amigosEl && !(social.friends||[]).length) amigosEl.innerHTML='<p class="texto-vazio" aria-live="polite">Carregando sua rede…</p>';
-    if(contador && !(social.friends||[]).length) contador.textContent='…';
+    if(contador && !(social.friends||[]).length) contador.textContent='0';
     try{
       assinarMensagensDiretas();
       const results=await Promise.allSettled([ensureProfile(),loadFriends(),loadRequests(),carregarDescobertaSocial(),carregarNovidadesSocial(),carregarPublicacaoAtual(),carregarConversas()]);
@@ -477,6 +481,10 @@
       }
     }finally{
       social.loading=false;
+      if(conteudo){
+        conteudo.classList.remove('comunidade-conteudo-carregando');
+        conteudo.removeAttribute('aria-busy');
+      }
     }
   }
 

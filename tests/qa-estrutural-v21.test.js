@@ -13,8 +13,8 @@ assert(html.includes('aviso-nav-sem-campanha')&&app.includes('aviso-nav-sem-camp
 assert(v21.includes('.sidebar-cabecalho-marca{display:none}'),'sem logo duplicada desktop');
 assert(v21.includes('#btn-nav-mais.atual,.nav-item-principal.ativo'),'active unico');
 assert(v21.includes('.card-sistema-acoes{margin-top:auto'),'sistemas acoes na base');
-assert(sys.includes('skeleton-lista')&&cofre.includes('skeleton-lista'),'skeleton sistemas/galeria');
+assert(sys.includes('skeleton-lista')&&cofre.includes('skeleton-grade'),'skeleton sistemas/galeria');
 assert(app.includes('aria-label="Carregando seus registros"'),'skeleton diario');
 assert(ficha.includes('.classe-opcao-camelot{')&&ficha.includes('.select-classe-camelot{display:none}'),'chips ficha separados');
-assert(html.includes('design-v22')&&html.includes('nav-v15'),'cache bust v21');
+assert(html.includes('design-v23')&&html.includes('nav-v16'),'cache bust v21');
 console.log('qa-estrutural-v21 ok');
