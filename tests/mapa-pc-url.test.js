@@ -17,5 +17,5 @@ ok(tts.includes('bloqueia o recorte')&&tts.includes('Para não esticar, baixe a 
 ok(tts.includes('comprimirMapaParaJpeg')&&tts.includes('2048 / Math.max'),'compressão até 2048 sem destruir leitura');
 ok(tts.includes('await usarMapaGaleriaTts()'),'guardar já usa na mesa, mesmo recorte/status');
 ok(tts.includes("throw new Error('Só o mestre troca o mapa da mesa.')"),'player não troca');
-ok(idx.includes('tts.js?v=tts-v32'),'versão nova servida');
+ok(idx.includes('tts.js?v=tts-v33'),'versão nova servida');
 console.log(f?`\n${f} falha(s)`:'\nTudo certo.');process.exit(f?1:0);

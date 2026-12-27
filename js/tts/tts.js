@@ -37,6 +37,14 @@
   // outros jogadores. Coordenadas de ping/regua ficam no sistema local
   // do tabuleiro, entao nao dependem de resolucao nem do zoom de cada um.
   const visao = { zoom: 1, panX: 0, panY: 0 };
+  // Copia da visao da campanha atual: sair/voltar de aba (ou um id de
+  // campanha transitoriamente nulo na troca de aba) nao pode resetar
+  // zoom/pan. So troca de campanha de verdade ou centralizar reseta.
+  let visaoSalva = null; // {campanhaId, zoom, panX, panY}
+  function salvarVisao() {
+    const id = campanhaMonitorada || campanhaId();
+    if (id) visaoSalva = { campanhaId: id, zoom: visao.zoom, panX: visao.panX, panY: visao.panY };
+  }
   let ferramenta = 'token'; // token | mover | ping | regua
   let modoRegua = 'linha'; // linha | circulo | cone | faixa (area de efeito local)
   let espacoPressionado = false;
@@ -985,6 +993,7 @@
     }
   }
   function pararMesaAoVivo() {
+    salvarVisao();
     mesaAtiva = false;
     // Nao zera campanhaMonitorada: sair e voltar para a MESMA campanha
     // preserva zoom/pan e token selecionado. So troca de campanha (em
@@ -998,9 +1007,15 @@
     ligarArrasto();
     atualizarPainelMestre();
     const id = campanhaId();
-    const trocouCampanha = campanhaMonitorada !== id;
+    // Id nulo transitorio (auth/aba trocando) nao e troca de campanha:
+    // mantem visao, selecao e campanha monitorada ate o id voltar.
+    const trocouCampanha = !!id && !!campanhaMonitorada && campanhaMonitorada !== id;
     mesaAtiva = true;
-    if (trocouCampanha) {
+    if (id && !trocouCampanha && visaoSalva && visaoSalva.campanhaId === id) {
+      visao.zoom = visaoSalva.zoom; visao.panX = visaoSalva.panX; visao.panY = visaoSalva.panY;
+      campanhaMonitorada = id;
+    }
+    if (trocouCampanha || (id && !campanhaMonitorada)) {
       campanhaMonitorada = id;
       sequenciaAtualizacao++;
       ultimoEstado = null;
@@ -1010,6 +1025,7 @@
       atualizarRotuloTokenSelecionado();
       cancelarZoomRoda();
       visao.zoom = 1; visao.panX = 0; visao.panY = 0;
+      visaoSalva = { campanhaId: id, zoom: 1, panX: 0, panY: 0 };
       ferramenta = 'token'; regua = null; areaRemota = null; areaPendente = null; pings.length = 0;
       atualizarBarraFerramentas();
       posicoesPendentes.clear();
@@ -1023,6 +1039,7 @@
     } else if (!ultimoEstado && id) {
       definirStatusMesa(prefixoCampanha() + 'Carregando a mesa ao vivo…');
     }
+    atualizarBarraFerramentas();
     atualizarMesaAoVivo(true);
     if (!timer) {
       timer = setInterval(() => {
@@ -1205,6 +1222,7 @@
       visao.panY = centro.y - canvas.height / 2 - (localAncora.lz - transformacao.centroZ) * escala;
     }
     limitarPan();
+    salvarVisao();
   }
   // Roda do mouse: normaliza deltaMode (Firefox manda linhas, Chrome
   // pixels, trackpad valores pequenos) e suaviza em poucos frames,
@@ -1259,12 +1277,14 @@
       visao.panY = centro.y - canvas.height / 2 - (antes.lz - transformacao.centroZ) * escala;
     }
     limitarPan();
+    salvarVisao();
     redesenhar();
     atualizarBarraFerramentas();
   }
   function centralizarVisao() {
     cancelarZoomRoda();
     visao.zoom = 1; visao.panX = 0; visao.panY = 0;
+    salvarVisao();
     redesenhar();
     atualizarBarraFerramentas();
   }
@@ -1501,7 +1521,7 @@
         }
       }
       gestoMapa = { tipo: 'pan', pointerId: evento.pointerId, inicio: p, panX: visao.panX, panY: visao.panY,
-        limiar: limiarArrasto, podeLimparSelecao: !querMoverMapa && evento.button === 0 };
+        limiar: limiarArrasto, moveuPan: false, podeLimparSelecao: evento.button === 0 };
       canvas.style.cursor = 'grabbing';
       evento.preventDefault();
     });
@@ -1528,9 +1548,11 @@
         return;
       }
       if (gestoMapa?.tipo === 'pan' && gestoMapa.pointerId === evento.pointerId) {
+        if (Math.hypot(p.x - gestoMapa.inicio.x, p.y - gestoMapa.inicio.y) >= (gestoMapa.limiar || 6)) gestoMapa.moveuPan = true;
         visao.panX = gestoMapa.panX + p.x - gestoMapa.inicio.x;
         visao.panY = gestoMapa.panY + p.y - gestoMapa.inicio.y;
         limitarPan();
+        salvarVisao();
         redesenhar();
         evento.preventDefault();
         return;
@@ -1557,7 +1579,7 @@
         if (gestoMapa.tipo === 'pan' && gestoMapa.podeLimparSelecao && evento.type === 'pointerup') {
           // Clique intencional no fundo limpa; arrastar o fundo (pan), nao.
           const p = posicaoNoCanvas(evento);
-          if (Math.hypot(p.x - gestoMapa.inicio.x, p.y - gestoMapa.inicio.y) < (gestoMapa.limiar || 6)) {
+          if (!gestoMapa.moveuPan && Math.hypot(p.x - gestoMapa.inicio.x, p.y - gestoMapa.inicio.y) < (gestoMapa.limiar || 6)) {
             limparSelecaoTokenTts();
           }
         }

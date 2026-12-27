@@ -376,12 +376,15 @@
           <button type="button" class="cofre-nivel-btn" data-cofre-nivel="minhas">🔒 Minhas</button>
         </div>
         <button type="button" class="cofre-nova-grande" id="cofre-nova">＋ Nova nota</button>
-        <button type="button" class="btn-secundario cofre-importar-btn" id="cofre-importar-abrir">📥 Importar meu Obsidian</button>
-        <button type="button" class="btn-secundario cofre-importar-btn" id="cofre-imagens-abrir">🖼️ Importar imagens das notas</button>
+        <button type="button" class="btn-secundario cofre-importar-btn" id="cofre-importar-abrir" aria-expanded="false">📥 Importar meu Obsidian</button>
+        <button type="button" class="btn-secundario cofre-importar-btn" id="cofre-imagens-abrir" aria-expanded="false">🖼️ Importar imagens das notas</button>
         <div id="cofre-importar" class="cofre-importar" style="display:none">
-          <p><strong>Trazer todas as notas do seu Obsidian pra cá.</strong>
+          <p id="cofre-importar-intro-notas"><strong>Trazer todas as notas do seu Obsidian pra cá.</strong>
           Escolha a pasta do seu cofre (a pasta que guarda suas notas) ou um arquivo .zip dele.
           Elas entram 🔒 só suas — ninguém mais vê.</p>
+          <p id="cofre-importar-intro-imagens" style="display:none"><strong>Trazer as imagens das suas notas.</strong>
+          Escolha a mesma pasta do cofre ou o .zip. Elas vão para a galeria da campanha, no álbum
+          <strong>Imagens das notas</strong>, e aparecem dentro das notas. Imagem de nota privada continua só sua.</p>
           <div class="cofre-importar-escolhas">
             <button type="button" class="btn-ficha-principal cofre-acao-grande" id="cofre-importar-pasta">📁 Escolher a pasta do cofre</button>
             <button type="button" class="btn-secundario cofre-acao-grande" id="cofre-importar-zip">🗜️ Escolher arquivo .zip</button>
@@ -438,18 +441,26 @@
         </div>
       </div>`;
     sec.querySelector('#cofre-nova').addEventListener('click',()=>criarNota(MODELOS.branco));
-    sec.querySelector('#cofre-importar-abrir').addEventListener('click',()=>{
+    // Um importador de cada vez: abrir um fecha o outro (intro, modo e
+    // previa do outro somem); clicar de novo no mesmo fecha o painel.
+    let modoImportacao=null;
+    const abrirImportador=modo=>{
       const painel=document.getElementById('cofre-importar');
-      painel.style.display=painel.style.display==='none'?'':'none';
-    });
-    let modoImportacao='notas';
-    sec.querySelector('#cofre-imagens-abrir').addEventListener('click',()=>{
-      modoImportacao='imagens';
-      const painel=document.getElementById('cofre-importar'); painel.style.display='';
-      previaImportacao('<p><strong>Trazer as imagens das suas notas.</strong> Escolha a mesma pasta do cofre ou o .zip. Elas vão para a galeria da campanha, no álbum <strong>Imagens das notas</strong>, e aparecem dentro das notas. Imagem de nota privada continua só sua.</p>');
-      painel.scrollIntoView({block:'nearest'});
-    });
-    sec.querySelector('#cofre-importar-abrir').addEventListener('click',()=>{ modoImportacao='notas'; });
+      const jaAberto=painel.style.display!=='none'&&modoImportacao===modo;
+      if(jaAberto){
+        painel.style.display='none'; modoImportacao=null;
+      }else{
+        if(modoImportacao&&modoImportacao!==modo) previaImportacao('');
+        modoImportacao=modo; painel.style.display='';
+        document.getElementById('cofre-importar-intro-notas').style.display=modo==='notas'?'':'none';
+        document.getElementById('cofre-importar-intro-imagens').style.display=modo==='imagens'?'':'none';
+        painel.scrollIntoView({block:'nearest'});
+      }
+      document.getElementById('cofre-importar-abrir').setAttribute('aria-expanded',String(modoImportacao==='notas'));
+      document.getElementById('cofre-imagens-abrir').setAttribute('aria-expanded',String(modoImportacao==='imagens'));
+    };
+    sec.querySelector('#cofre-importar-abrir').addEventListener('click',()=>abrirImportador('notas'));
+    sec.querySelector('#cofre-imagens-abrir').addEventListener('click',()=>abrirImportador('imagens'));
     sec.querySelector('#cofre-importar-pasta').addEventListener('click',()=>document.getElementById('cofre-importar-input-pasta').click());
     sec.querySelector('#cofre-importar-zip').addEventListener('click',()=>document.getElementById('cofre-importar-input-zip').click());
     sec.querySelector('#cofre-importar-input-pasta').addEventListener('change',ev=>modoImportacao==='imagens'?prepararImagens(ev.target.files,'pasta'):prepararImportacao(ev.target.files,'pasta'));
@@ -1474,6 +1485,41 @@
     }
     renderGaleriaGrid();
   }
+  // Lightbox simples: clicar na imagem amplia, com nome e atalho para
+  // a nota ligada. Fecha no botao, no fundo ou com Esc. Mobile: imagem
+  // inteira na tela, botao de fechar grande.
+  function fecharLightboxGaleria(){
+    document.getElementById('galeria-lightbox')?.remove();
+    document.removeEventListener('keydown',escLightboxGaleria);
+  }
+  function escLightboxGaleria(ev){ if(ev.key==='Escape') fecharLightboxGaleria(); }
+  function abrirLightboxGaleria(g){
+    const url=g&&(g._url||g.url||''); if(!url) return;
+    fecharLightboxGaleria();
+    const nome=g.nome||'Imagem da campanha';
+    const caixa=document.createElement('div');
+    caixa.id='galeria-lightbox'; caixa.className='galeria-lightbox';
+    caixa.setAttribute('role','dialog'); caixa.setAttribute('aria-modal','true');
+    caixa.setAttribute('aria-label',nome);
+    caixa.innerHTML=`<figure class="galeria-lightbox-caixa">
+      <button type="button" class="galeria-lightbox-fechar" data-lightbox-fechar aria-label="Fechar imagem ampliada">✕ Fechar</button>
+      <img src="${esc(url)}" alt="${esc(nome)}">
+      <figcaption><strong>${esc(nome)}</strong><br><small>${esc(g.pasta||'Geral')}</small>
+      ${(g._notas||[]).length?`<br><small>Aparece em:</small> ${g._notas.map(n=>`<button type="button" class="cofre-chip" data-lightbox-nota="${esc(n.id)}">📝 ${esc(n.titulo)}</button>`).join(' ')}`:''}
+      </figcaption></figure>`;
+    caixa.addEventListener('click',ev=>{
+      if(ev.target===caixa||ev.target.closest('[data-lightbox-fechar]')){ fecharLightboxGaleria(); return; }
+      const nota=ev.target.closest('[data-lightbox-nota]');
+      if(nota){
+        fecharLightboxGaleria();
+        if(typeof window.mudarAba==='function') window.mudarAba('notas');
+        abrirNota(nota.dataset.lightboxNota);
+      }
+    });
+    document.body.appendChild(caixa);
+    document.addEventListener('keydown',escLightboxGaleria);
+    caixa.querySelector('[data-lightbox-fechar]')?.focus();
+  }
   function renderGaleriaGrid(){
     const grid=document.getElementById('galeria-grid'); if(!grid) return;
     const busca=norm(galeriaBusca);
@@ -1485,7 +1531,7 @@
       const url=g._url||g.url||'';
       const nivel=g.chave_importacao?((g._notas||[]).some(n=>n.publica)?'🌍 Pública':(g._notas||[]).some(n=>n.compartilhada)?'👥 Campanha':'🔒 Só você'):(g.publico?'🌐 Jogadores':'🔒 Oculta');
       return `<figure class="galeria-item${galeriaDestaque===g.id?' galeria-destaque':''}" data-galeria-imagem="${esc(g.id)}">
-        ${url?`<img src="${esc(url)}" alt="${esc(g.nome||'Imagem da campanha')}" loading="lazy">`:'<div class="estado-galeria">Sem prévia</div>'}
+        ${url?`<button type="button" class="galeria-item-abrir" data-galeria-ampliar="${esc(g.id)}" aria-label="Ampliar ${esc(g.nome||'imagem')}"><img src="${esc(url)}" alt="${esc(g.nome||'Imagem da campanha')}" loading="lazy"></button>`:'<div class="estado-galeria">Sem prévia</div>'}
         <figcaption><strong>${esc(g.nome||'Imagem da campanha')}</strong><br><small>${esc(g.pasta||'Geral')} · ${nivel}</small>
         ${(g._notas||[]).length?`<br><small>Aparece em:</small> ${g._notas.map(n=>`<button type="button" class="cofre-chip" data-galeria-nota="${esc(n.id)}">📝 ${esc(n.titulo)}</button>`).join(' ')}`:''}
         </figcaption></figure>`;
@@ -1493,6 +1539,10 @@
     grid.querySelectorAll('[data-galeria-nota]').forEach(b=>b.addEventListener('click',()=>{
       if(typeof window.mudarAba==='function') window.mudarAba('notas');
       abrirNota(b.dataset.galeriaNota);
+    }));
+    grid.querySelectorAll('[data-galeria-ampliar]').forEach(b=>b.addEventListener('click',()=>{
+      const g=galeriaCache.find(x=>String(x.id)===String(b.dataset.galeriaAmpliar));
+      if(g) abrirLightboxGaleria(g);
     }));
   }
   window.carregarGaleria=carregarGaleria;
@@ -1529,5 +1579,5 @@
   window.limparNota=()=>criarNota(MODELOS.branco);
   window.editarNota=abrirNota;
   window.apagarNota=async id=>{ abertaId=id; await apagarAberta(); };
-  window.__cofreTest={extrairReferenciasImagem,resolverImagem,planejarImagens,extrairWikilinks,extrairTags,renderMarkdown,montarGrafo,backlinksDe,norm,MODELOS,previa,nivelDe,NIVEL_LABEL,CAT_ORDEM,prepararNotaImportada,planejarImportacao,caminhoIgnorado,tirarRaizComum,lerZip,MAPA_MAX_NOS,assuntoDaNota,agruparAssuntos,vizinhasDe,MAPA_MAX_ASSUNTO};
+  window.__cofreTest={abrirLightboxGaleria,fecharLightboxGaleria,extrairReferenciasImagem,resolverImagem,planejarImagens,extrairWikilinks,extrairTags,renderMarkdown,montarGrafo,backlinksDe,norm,MODELOS,previa,nivelDe,NIVEL_LABEL,CAT_ORDEM,prepararNotaImportada,planejarImportacao,caminhoIgnorado,tirarRaizComum,lerZip,MAPA_MAX_NOS,assuntoDaNota,agruparAssuntos,vizinhasDe,MAPA_MAX_ASSUNTO};
 })();
