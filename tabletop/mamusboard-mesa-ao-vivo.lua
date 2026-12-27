@@ -1,7 +1,8 @@
 -- MaMuSBoaRD x Tabletop Simulator — script da mesa ao vivo
--- 1) No MaMuSBoaRD, campanha como mestre, Mapa Tatico, gere o codigo.
--- 2) No TTS: Modding > Scripting, cole no Global, troque os valores.
--- 3) Salve e rode. A mesa vai para o site a cada 2 segundos e os
+-- 1) No MaMuSBoaRD, como mestre: Mapa > Conectar Tabletop > gerar.
+-- 2) Copie ou baixe o arquivo pronto (ja vem preenchido, nao edite).
+-- 3) No TTS: Modding > Scripting > Global > apague o antigo > cole
+--    tudo > Save & Play. A mesa vai para o site a cada 2 segundos e os
 --    comandos do site (mover token, area de efeito etc.) sao buscados
 --    a cada 1 segundo. Area de efeito desenhada no site (circulo,
 --    cone, linha de area) aparece aqui como contorno sobre o mapa.
@@ -21,6 +22,7 @@
 
 CAMPANHA_ID = "COLE-O-ID-DA-CAMPANHA"
 CODIGO = "COLE-O-CODIGO-GERADO"
+VERSAO_LUA = 34 -- o site usa isto para avisar se o arquivo esta antigo
 
 local SUPABASE_URL = "https://rolrbrtpqbchyxmjmvzr.supabase.co"
 local CHAVE_PUBLICA = "sb_publishable_mJmJfELKk4O1HCTzoKxDdw_EWaiv4j1"
@@ -498,11 +500,11 @@ local function fundoJson()
     local partes = {}
     if #nevoas > 0 then table.insert(partes, nevoaJson()) end
     if area ~= nil then table.insert(partes, area) end
-    if #partes == 0 then return "{}" end
+    table.insert(partes, 1, '"versao_lua":' .. VERSAO_LUA)
     return "{" .. table.concat(partes, ",") .. "}"
   end
   local base = string.format(
-    '"url":"%s","x":%.3f,"z":%.3f,"largura":%.3f,"altura":%.3f,"rot":%.1f,%s',
+    '"versao_lua":' .. VERSAO_LUA .. ',"url":"%s","x":%.3f,"z":%.3f,"largura":%.3f,"altura":%.3f,"rot":%.1f,%s',
     escapar(fundoInfo.url), fundoInfo.x, fundoInfo.z,
     fundoInfo.largura, fundoInfo.altura, fundoInfo.rot, nevoaJson())
   if area ~= nil then base = base .. "," .. area end

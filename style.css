@@ -3098,3 +3098,16 @@ body.tema-base .logo-marca-imagem .logo-layer-gold {
 .galeria-lightbox-caixa figcaption{overflow-wrap:anywhere}
 .galeria-lightbox-fechar{justify-self:end;min-height:48px;padding:10px 18px;font-size:1rem;font-weight:700;border-radius:10px;border:1px solid var(--cam-border);background:var(--cam-panel-alt);color:var(--cam-text);cursor:pointer}
 @media (max-width:760px){.galeria-lightbox{padding:8px}.galeria-lightbox-caixa{max-height:96vh;padding:10px}.galeria-lightbox-caixa img{max-height:72vh}}
+
+/* Conectar Tabletop em 3 passos: botoes grandes, linguagem simples */
+.tts-conectar{display:grid;gap:10px;margin:12px 0}
+.tts-conectar-btn{min-height:52px;width:100%;font-size:1rem;font-weight:800;border-radius:12px;cursor:pointer}
+.tts-conectar-btn:disabled{opacity:.45;cursor:not-allowed}
+.tts-conexao-status{margin:0;padding:10px 12px;border:1px solid var(--cam-border);border-radius:12px;background:var(--cam-panel-alt);color:var(--cam-text);line-height:1.45}
+.tts-conectar-passos{display:grid;gap:10px}
+.tts-passo{display:grid;gap:8px;padding:12px;border:1px solid var(--cam-border);border-radius:14px;background:var(--cam-panel);color:var(--cam-text)}
+.tts-passo strong{font-size:1.02rem}
+.tts-passo span,.tts-passo small{color:var(--cam-muted);line-height:1.45}
+.tts-caminho{padding:10px;border-radius:10px;background:var(--cam-panel-alt);color:var(--cam-text)!important;font-weight:800;text-align:center}
+.tts-conectar-acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:560px){.tts-conectar-acoes{grid-template-columns:1fr}.tts-conectar-btn{min-height:56px}}

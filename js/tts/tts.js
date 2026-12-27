@@ -22,6 +22,11 @@
   let campanhaMonitorada = null;
   let sequenciaAtualizacao = 0;
   let verificacaoMembro = { campanhaId: null, resultado: null, em: 0 };
+  const VERSAO_LUA_ATUAL = 34;
+  // Lua preenchido fica SO em memoria desta aba: nunca localStorage,
+  // nunca console. Trocar de campanha ou deixar de ser mestre apaga.
+  let luaPronto = null; // {campanhaId, texto}
+  let conexaoInfo = { estado: 'desconhecido', ultimoSinal: null, objetos: 0, versaoLua: null };
   let ultimaBuscaImagens = 0;
   let ultimaBuscaRolagens = 0;
   // Arrastar token pelo site (qualquer membro da campanha, sem vinculo
@@ -820,7 +825,50 @@
       dicaArrasto.style.display = '';
       dicaArrasto.textContent = 'Arraste qualquer token visível para mover a miniatura no Tabletop. Arraste o fundo para mover a visão.';
     }
-    if (mestre) { montarPainelMapaMesa(); montarPainelImagemToken(); }
+    if (!mestre || (luaPronto && luaPronto.campanhaId !== campanhaId())) {
+      luaPronto = null;
+      const copiar = document.getElementById('tts-copiar-lua');
+      const baixar = document.getElementById('tts-baixar-lua');
+      if (copiar) copiar.disabled = true;
+      if (baixar) baixar.disabled = true;
+      const saida = document.getElementById('tts-codigo');
+      if (saida) saida.textContent = '';
+    }
+    if (mestre) { montarPainelMapaMesa(); montarPainelImagemToken(); renderizarStatusConexao(); }
+  }
+  function renderizarStatusConexao() {
+    const el = document.getElementById('tts-conexao-status');
+    if (!el || !ehMestre()) return;
+    const info = conexaoInfo;
+    const sinal = info.ultimoSinal
+      ? ` Último sinal há ${formatarTempoDecorrido(Math.max(0, Math.round((Date.now() - info.ultimoSinal) / 1000)))}.`
+      : '';
+    if (info.estado === 'conectado') {
+      const versao = info.versaoLua === VERSAO_LUA_ATUAL
+        ? ' Arquivo do Tabletop atualizado.'
+        : ' ⚠️ Arquivo do Tabletop antigo: a mesa continua funcionando, mas atualize pelo passo 1 quando puder (isso gera código novo).';
+      el.textContent = `✅ Conectado · ${info.objetos} objeto(s) no mapa.${sinal}${versao}`;
+    } else if (info.estado === 'aguardando') {
+      el.textContent = '⏳ Aguardando o Tabletop publicar. Confira: arquivo colado no Global e Save & Play apertado. Se o console do Tabletop disser “código de conexão inválido”, o arquivo lá está com código velho: gere um novo no passo 1 e cole o arquivo inteiro de novo.';
+    } else if (info.estado === 'desconectado') {
+      el.textContent = `🔌 Desconectado.${sinal} A imagem do mapa é a última recebida. Causas comuns: Tabletop fechado, arquivo antigo ou código inválido. Abra “Conectar Tabletop” e siga os 3 passos; gerar código novo invalida o anterior.`;
+    } else {
+      el.textContent = 'Confira o estado da conexão. Abrir isto não gera código nem derruba a mesa atual.';
+    }
+  }
+  function abrirConectarTabletop() {
+    if (!ehMestre()) return;
+    const passos = document.getElementById('tts-conectar-passos');
+    if (passos) passos.hidden = !passos.hidden;
+    renderizarStatusConexao();
+    atualizarMesaAoVivo(true);
+  }
+  async function testarConexaoTabletop() {
+    if (!ehMestre()) return;
+    const el = document.getElementById('tts-conexao-status');
+    if (el) el.textContent = '🩺 Testando… buscando o último sinal do Tabletop.';
+    await atualizarMesaAoVivo(true);
+    renderizarStatusConexao();
   }
   function formatarTempoDecorrido(segundos) {
     if (segundos < 60) return `${segundos}s`;
@@ -916,6 +964,7 @@
         const membro = await verificarMembroDaCampanha(sb, id);
         if (!aindaValida()) return;
         ultimoEstado = null;
+        conexaoInfo = { estado: 'aguardando', ultimoSinal: null, objetos: 0, versaoLua: null };
         desenhar([]);
         if (membro === false) {
           const pedidoPendente = typeof global.obterPedidoCampanha === 'function'
@@ -978,6 +1027,13 @@
       }
       const quando = new Date(data.atualizado_em);
       const segundos = Math.max(0, Math.round((Date.now() - quando.getTime()) / 1000));
+      conexaoInfo = {
+        estado: segundos < 15 ? 'conectado' : 'desconectado',
+        ultimoSinal: quando.getTime(),
+        objetos: noMapa || 0,
+        versaoLua: Number(data.fundo && data.fundo.versao_lua) || null
+      };
+      renderizarStatusConexao();
       if (segundos < 15) {
         const objetosTexto = noMapa ? `${noMapa} objeto(s) no mapa` : 'nenhum objeto visível no centro do mapa';
         definirStatusMesa(`${prefixoCampanha()}🔴 Ao vivo · atualizado há ${segundos}s · ${objetosTexto}${data.fundo && data.fundo.nevoa && data.fundo.nevoa.length ? ' · 🌫️ fog of war' : ''}`);
@@ -1055,16 +1111,71 @@
   async function gerarCodigoTts() {
     const sb = cliente(), id = campanhaId();
     const saida = document.getElementById('tts-codigo');
-    if (!sb || !id || !saida) return;
-    if (!global.confirm('Gerar código novo invalida o anterior na hora. O Tabletop só volta depois de colar o código novo no Lua e dar Save & Play. Continuar?')) return;
-    saida.textContent = 'Gerando...';
+    if (!sb || !id || !saida || !ehMestre()) return;
+    if (!global.confirm('Gerar código novo invalida o anterior na hora. O Tabletop só volta depois de colar o arquivo novo inteiro no Global e dar Save & Play. Continuar?')) return;
+    saida.textContent = 'Gerando código e preparando o arquivo pronto…';
     const { data, error } = await sb.rpc('tts_gerar_codigo', { p_campanha: id });
-    if (error) { saida.textContent = '❌ ' + error.message; return; }
-    saida.innerHTML =
-      'Cole no script do Tabletop:<br>' +
-      `<code>CAMPANHA_ID = "${esc(id)}"</code><br>` +
-      `<code>CODIGO = "${esc(data)}"</code><br>` +
-      '<small>Gerar de novo invalida o código anterior.</small>';
+    if (error) { saida.textContent = '❌ Não consegui gerar o código. Tente de novo; se continuar, me avise.'; return; }
+    try {
+      const resposta = await fetch('tabletop/mamusboard-mesa-ao-vivo.lua', { cache: 'no-store' });
+      if (!resposta.ok) throw new Error('lua-http-' + resposta.status);
+      const modelo = await resposta.text();
+      // Troca TODAS as ocorrencias: as comparacoes de placeholder no
+      // corpo do Lua tambem precisam sair, senao sobra COLE-O- no arquivo.
+      const texto = modelo
+        .split('COLE-O-ID-DA-CAMPANHA').join(id)
+        .split('COLE-O-CODIGO-GERADO').join(String(data));
+      if (texto.includes('COLE-O-ID-DA-CAMPANHA') || texto.includes('COLE-O-CODIGO-GERADO')) {
+        throw new Error('lua-placeholder');
+      }
+      luaPronto = { campanhaId: id, texto };
+      const copiar = document.getElementById('tts-copiar-lua');
+      const baixar = document.getElementById('tts-baixar-lua');
+      if (copiar) copiar.disabled = false;
+      if (baixar) baixar.disabled = false;
+      conexaoInfo = { estado: 'aguardando', ultimoSinal: conexaoInfo.ultimoSinal, objetos: conexaoInfo.objetos, versaoLua: conexaoInfo.versaoLua };
+      renderizarStatusConexao();
+      saida.textContent = '✅ Arquivo pronto, já preenchido. Agora copie ou baixe no passo 2 e cole inteiro no Tabletop. Não compartilhe esse arquivo: ele tem o código desta campanha.';
+    } catch (e) {
+      luaPronto = null;
+      saida.innerHTML = '⚠️ O código foi gerado, mas não consegui montar o arquivo automático. Cole estas duas linhas no começo do Lua atual:<br>' +
+        `<code>CAMPANHA_ID = "${esc(id)}"</code><br><code>CODIGO = "${esc(data)}"</code>`;
+    }
+  }
+  async function copiarLuaTabletop() {
+    const saida = document.getElementById('tts-codigo');
+    if (!ehMestre() || !luaPronto || luaPronto.campanhaId !== campanhaId()) {
+      if (saida) saida.textContent = 'Gere o código no passo 1 primeiro; o arquivo pronto aparece aqui.';
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(luaPronto.texto);
+      if (saida) saida.textContent = '✅ Lua inteiro copiado. No Tabletop: Modding → Scripting → Global → apague o antigo → cole → Save & Play.';
+    } catch (e) {
+      const area = document.createElement('textarea');
+      area.value = luaPronto.texto;
+      area.style.position = 'fixed'; area.style.opacity = '0';
+      document.body.appendChild(area); area.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      area.remove();
+      if (saida) saida.textContent = ok
+        ? '✅ Lua inteiro copiado. Cole no Global do Tabletop e dê Save & Play.'
+        : '❌ O navegador bloqueou copiar. Use “Baixar arquivo .lua”.';
+    }
+  }
+  function baixarLuaTabletop() {
+    const saida = document.getElementById('tts-codigo');
+    if (!ehMestre() || !luaPronto || luaPronto.campanhaId !== campanhaId()) {
+      if (saida) saida.textContent = 'Gere o código no passo 1 primeiro; o arquivo pronto aparece aqui.';
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([luaPronto.texto], { type: 'text/plain;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'mamusboard-mesa-ao-vivo.lua';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    if (saida) saida.textContent = '✅ Arquivo baixado, já preenchido. Abra, copie tudo e cole no Global do Tabletop. Não compartilhe: tem o código da campanha.';
   }
   async function enfileirarComandoTts(tipo, dados) {
     const sb = cliente(), id = campanhaId();
@@ -2405,6 +2516,10 @@
   global.pararMesaAoVivo = pararMesaAoVivo;
   global.sincronizarMesaAoVivo = sincronizarMesaAoVivo;
   global.gerarCodigoTts = gerarCodigoTts;
+  global.abrirConectarTabletop = abrirConectarTabletop;
+  global.copiarLuaTabletop = copiarLuaTabletop;
+  global.baixarLuaTabletop = baixarLuaTabletop;
+  global.testarConexaoTabletop = testarConexaoTabletop;
   global.spawnTokenTts = spawnTokenTts;
   global.publicarRolagemTts = publicarRolagemTts;
   global.receberPingMesaAoVivo = receberPingMesaAoVivo;

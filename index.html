@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=lightbox-galeria-v1">
+  <link rel="stylesheet" href="style.css?v=conectar-tabletop-v1">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -694,9 +694,15 @@
         <h4 class="perfil-publico-subtitulo">🎲 Rolagens da mesa</h4>
         <div id="tts-rolagens"><p class="texto-vazio">Nenhuma rolagem compartilhada ainda.</p></div>
         <div id="tts-painel-mestre" style="display:none;">
-          <p><strong>Conexão do mestre:</strong> gere o código, cole no script do Tabletop e a mesa aparece aqui para todo mundo da campanha.</p>
-          <button type="button" class="btn-ficha-principal" onclick="gerarCodigoTts()">Gerar código de conexão</button>
-          <p id="tts-codigo"></p>
+          <div class="tts-conectar">
+            <button type="button" class="btn-ficha-principal tts-conectar-btn" onclick="abrirConectarTabletop()">🔌 Conectar Tabletop</button>
+            <p id="tts-conexao-status" class="tts-conexao-status" aria-live="polite">Confira o estado da conexão. Abrir isto não gera código nem derruba a mesa atual.</p>
+            <div id="tts-conectar-passos" class="tts-conectar-passos" hidden>
+              <div class="tts-passo"><strong>1. Pegue o arquivo pronto</strong><span>Você não precisa entender Lua. O arquivo já vai com esta campanha e o código novo.</span><button type="button" class="btn-ficha-principal tts-conectar-btn" onclick="gerarCodigoTts()">Gerar código e preparar arquivo</button><small>⚠️ Gerar código novo invalida o anterior na hora. Só faça se for trocar o arquivo no Tabletop agora.</small></div>
+              <div class="tts-passo"><strong>2. Copie ou baixe</strong><span>Use um dos dois. Não edite nada dentro do arquivo.</span><div class="tts-conectar-acoes"><button type="button" class="btn-secundario tts-conectar-btn" id="tts-copiar-lua" onclick="copiarLuaTabletop()" disabled>📋 Copiar Lua inteiro</button><button type="button" class="btn-secundario tts-conectar-btn" id="tts-baixar-lua" onclick="baixarLuaTabletop()" disabled>⬇️ Baixar arquivo .lua</button></div><p id="tts-codigo"></p></div>
+              <div class="tts-passo"><strong>3. Cole no Tabletop</strong><span class="tts-caminho">Modding → Scripting → Global → apague o antigo → cole tudo → Save &amp; Play</span><span>Volte aqui: em poucos segundos o estado muda para conectado.</span><button type="button" class="btn-secundario tts-conectar-btn" onclick="testarConexaoTabletop()">🩺 Testar conexão</button></div>
+            </div>
+          </div>
           <div class="tts-spawn">
             <strong>Montar na mesa:</strong>
             <input id="tts-token-nome" maxlength="60" placeholder="Nome do token">
@@ -926,7 +932,7 @@
   <script src="js/systems-modules/registry.js?v=marco8-modules-v1"></script>
   <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
   <script src="js/chat/chat.js?v=fase1-chat-v2"></script>
-<script src="js/tts/tts.js?v=tts-v33"></script>
+<script src="js/tts/tts.js?v=tts-v34"></script>
   <script src="app.js?v=import-obsidian-v1"></script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
 <script src="js/vida/vida.js?v=vida-v6"></script>
