@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=onboarding-v2">
+  <link rel="stylesheet" href="style.css?v=nav-v1">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -41,7 +41,7 @@
             <span class="logo-layer logo-layer-red" aria-hidden="true"></span>
             <span class="logo-layer logo-layer-gold" aria-hidden="true"></span>
           </span>
-          <span class="logo-wordmark"><span class="logo-texto">MaMuSBoaRD</span><small>MESA VIRTUAL DE RPG</small></span>
+          <span class="logo-wordmark"><span class="logo-texto">MaMuSBoaRD</span><small>RPG PELO CELULAR</small></span>
         </button>
       </div>
       <div class="auth-container" aria-label="Autenticação">
@@ -66,8 +66,8 @@
       <div class="sidebar-cabecalho">
         <div class="sidebar-cabecalho-linha">
           <div class="sidebar-cabecalho-marca">
-            <span class="sidebar-overline">MESA VIRTUAL</span>
-            <strong>Central de Comando</strong>
+            <span class="sidebar-overline">MAMUSBOARD</span>
+            <strong>Sua mesa</strong>
           </div>
           <button type="button" id="btn-recolher-sidebar" class="btn-recolher-sidebar" aria-label="Recolher menu lateral" aria-expanded="true" title="Recolher menu lateral" onclick="alternarSidebarNavegacao(event)">‹</button>
         </div>
@@ -111,7 +111,7 @@
         </div>
       </nav>
       <div class="sidebar-rodape">
-        <div class="sidebar-status"><span class="sidebar-status-dot"></span><span>Távola sincronizada</span></div>
+        <div class="sidebar-status"><span class="sidebar-status-dot"></span><span>Mesa sincronizada</span></div>
         <small>MaMuSBoaRD • VTT multicampanha</small>
       </div>
     </aside>
@@ -925,7 +925,7 @@
 
   <div id="toast-container"></div>
 
-  <div id="status-conexao" class="status-conexao" aria-live="polite"><span class="status-ponto"></span><span id="status-conexao-texto">Conectando à Távola...</span></div>
+  <div id="status-conexao" class="status-conexao" aria-live="polite"><span class="status-ponto"></span><span id="status-conexao-texto">Conectando à mesa...</span></div>
 
   <script src="js/characters/characters.js?v=marco6-characters-v1"></script>
   <script src="js/tabletop/tabletop.js?v=tela-cheia-v2"></script>
@@ -933,10 +933,11 @@
   <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
   <script src="js/chat/chat.js?v=fase1-chat-v2"></script>
 <script src="js/tts/tts.js?v=tts-v34"></script>
-  <script src="app.js?v=import-obsidian-v1"></script>
+  <script src="app.js?v=nav-v1"></script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
 <script src="js/vida/vida.js?v=vida-v6"></script>
 <script src="js/notas/cofre.js?v=cofre-v10"></script>
 <script src="js/onboarding/onboarding.js?v=onboarding-v2"></script>
+<script src="js/nav/nav.js?v=nav-v1"></script>
 </body>
 </html>

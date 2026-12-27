@@ -107,18 +107,21 @@ const CENTRAL_DASHBOARDS = {
   }
 };
 
+/* Secundários atrás do Mais. Principal (Jogar/Campanha/Notas/Galeria/Perfil)
+   vive na barra inferior e na sidebar, fora desta lista. */
 const MOBILE_NAV_ITEMS = [
+  { aba:'inicio', icone:'⌂', nome:'Central' },
+  { aba:'ficha', icone:'👤', nome:'Minha Ficha' },
+  { aba:'rolagens', icone:'🎲', nome:'Dados' },
+  { aba:'galeria', icone:'💬', nome:'Chat', acao:'chat' },
   { aba:'grupo', icone:'👥', nome:'Grupo' },
   { aba:'sessoes', icone:'🎬', nome:'Sessões' },
+  { aba:'diario', icone:'📔', nome:'Diário' },
   { aba:'bestiario', icone:'📖', nome:'Bestiário' },
   { aba:'guias', icone:'📚', nome:'Guias' },
   { aba:'economia', icone:'💰', nome:'Economia' },
   { aba:'jornais', icone:'📰', nome:'Jornais' },
   { aba:'calendario', icone:'🗓️', nome:'Calendário' },
-  { aba:'comunidade', icone:'🌐', nome:'Comunidade' },
-  { aba:'campanhas', icone:'🏰', nome:'Campanhas' },
-  { aba:'diario', icone:'📔', nome:'Diário' },
-  { aba:'galeria', icone:'💬', nome:'Galeria' },   { aba:'notas', icone:'📝', nome:'Notas' },
   { aba:'noctavell', icone:'🕯️', nome:'Véu' },
   { aba:'sistemas', icone:'⚙️', nome:'Sistemas' }
 ];
@@ -3292,7 +3295,7 @@ function renderizarMenuMobileMais() {
     return btn.style.display !== 'none';
   });
   grid.innerHTML = disponiveis.map(item => `
-    <button type="button" class="mobile-more-item" onclick="navegarMobile('${item.aba}')">
+    <button type="button" class="mobile-more-item" onclick="${item.acao === 'chat' ? 'mamusAbrirChat()' : `navegarMobile('${item.aba}')`}">
       <span>${item.icone}</span><strong>${escaparHTML(item.nome)}</strong>
     </button>`).join('');
 }
