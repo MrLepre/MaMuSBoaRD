@@ -3111,3 +3111,37 @@ body.tema-base .logo-marca-imagem .logo-layer-gold {
 .tts-caminho{padding:10px;border-radius:10px;background:var(--cam-panel-alt);color:var(--cam-text)!important;font-weight:800;text-align:center}
 .tts-conectar-acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(max-width:560px){.tts-conectar-acoes{grid-template-columns:1fr}.tts-conectar-btn{min-height:56px}}
+
+/* Onboarding simples: uma ação principal por estado, tema da campanha. */
+.onboarding-inicio{margin:0 0 18px;padding:22px;border:1px solid var(--cam-border);border-radius:16px;background:linear-gradient(150deg,var(--cam-panel-alt),var(--cam-panel));color:var(--mamus-ivory,#f0e8d8)}
+.onboarding-inicio h2{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2.2rem);line-height:1.15}
+.onboarding-eyebrow{margin:0 0 6px;text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;color:var(--cam-gold-light)}
+.onboarding-frase{margin:0 0 16px;font-size:1rem;line-height:1.55;color:var(--mamus-muted,#c9c0ae);max-width:42rem}
+.onboarding-acoes{display:flex;flex-wrap:wrap;gap:10px}
+.onboarding-btn{min-height:48px;padding:12px 20px;font-size:1rem}
+.onboarding-nota{margin:12px 0 0;color:var(--mamus-muted,#c9c0ae)}
+.onboarding-convite{margin-top:18px}
+.onboarding-convite label{display:block;margin-bottom:8px;font-weight:700}
+.onboarding-convite-linha{display:flex;gap:10px;flex-wrap:wrap}
+.onboarding-convite input{flex:1 1 240px;min-height:48px;padding:12px;border-radius:10px;font-size:1rem;box-sizing:border-box}
+.onboarding-erro{color:#ff8b96;font-weight:700}
+.onboarding-checklist{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:12px}
+.onboarding-checklist li{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--cam-border);border-radius:12px;background:var(--cam-panel)}
+.onboarding-checklist li>span{font-size:1.2rem;line-height:1.4;color:var(--cam-gold-light)}
+.onboarding-checklist li div{display:grid;gap:8px;justify-items:start}
+.onboarding-dica{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 14px;padding:14px;border:1px solid var(--cam-border);border-radius:12px;background:var(--cam-panel-alt);color:var(--mamus-ivory,#f0e8d8)}
+.onboarding-dica p{flex:1 1 240px;margin:0;line-height:1.5}
+#aba-inicio.onboarding-foco .central-hero,#aba-inicio.onboarding-foco .central-dashboard-principal,#aba-inicio.onboarding-foco .central-sistema-card,#aba-inicio.onboarding-foco .central-acoes-rapidas,#aba-inicio.onboarding-foco .central-sessao-card,#aba-inicio.onboarding-foco .central-kpis,#aba-inicio.onboarding-foco .central-atividade-card,#aba-inicio.onboarding-foco .central-grid-inferior,#aba-inicio.onboarding-foco #central-sem-campanha{display:none}
+.auth-modos{display:flex;gap:6px;width:100%}
+.auth-modos button{flex:1;min-height:44px;border-radius:9px;cursor:pointer}
+.auth-modos button.ativo{outline:2px solid var(--cam-gold,#d9a52e);font-weight:800}
+.auth-ajuda{flex-basis:100%;margin:2px 0;color:var(--mamus-muted,#c9c0ae);font-size:.9rem;line-height:1.4}
+.auth-erro{flex-basis:100%;margin:0;color:#ff8b96;font-weight:700;min-height:1.2em}
+.form-login input{min-height:44px;font-size:1rem}
+.form-login button{min-height:44px}
+@media(max-width:560px){
+  .onboarding-inicio{padding:18px}
+  .onboarding-acoes .onboarding-btn{flex:1 1 100%}
+  .onboarding-convite-linha .onboarding-btn{flex:1 1 100%}
+  .onboarding-checklist li div,.onboarding-checklist .onboarding-btn{width:100%}
+}

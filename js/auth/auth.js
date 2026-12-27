@@ -19,6 +19,34 @@
     return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || '').trim());
   }
   function popup(texto){ window.mostrarPopup?.(texto); }
+  let authModoAtual = 'login';
+  function erroAuth(mensagem, campoId){
+    const erro = document.getElementById('auth-erro');
+    if (erro) erro.textContent = mensagem || '';
+    ['auth-nick','auth-email','auth-senha'].forEach(id=>{
+      const c=document.getElementById(id);
+      if(c) c.setAttribute('aria-invalid', id===campoId ? 'true' : 'false');
+    });
+    if (campoId) document.getElementById(campoId)?.focus();
+  }
+  function mamusAuthModo(modo){
+    authModoAtual = modo === 'cadastro' ? 'cadastro' : 'login';
+    garantirCamposLogin();
+    const email = document.getElementById('auth-email');
+    const ajuda = document.getElementById('auth-ajuda');
+    const nick = document.getElementById('auth-nick');
+    if (email) email.style.display = authModoAtual === 'cadastro' ? '' : 'none';
+    if (nick) nick.placeholder = authModoAtual === 'cadastro' ? 'Seu nick (sem @)' : 'Nick ou e-mail';
+    if (ajuda) ajuda.textContent = authModoAtual === 'cadastro'
+      ? 'Conta nova: nick, e-mail real e senha de 8+ caracteres. Depois você entra pelo e-mail.'
+      : 'Conta antiga entra pelo nick. Conta nova entra pelo e-mail cadastrado.';
+    document.querySelectorAll('[data-auth-modo]').forEach(b=>{
+      const ativo = b.dataset.authModo === authModoAtual;
+      b.classList.toggle('ativo', ativo);
+      b.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+    });
+    erroAuth('');
+  }
 
   function garantirEstilosSeguranca(){
     if (document.getElementById('mamus-seguranca-estilos')) return;
@@ -79,8 +107,26 @@
     email.placeholder = 'E-mail real (só conta nova)';
     email.autocomplete = 'email';
     email.setAttribute('aria-label', 'E-mail real para conta nova');
+    email.style.display = 'none';
     if (senha) form.insertBefore(email, senha);
     else form.appendChild(email);
+
+    const modos = document.createElement('div');
+    modos.className = 'auth-modos';
+    modos.innerHTML = '<button type="button" data-auth-modo="login">Entrar</button><button type="button" data-auth-modo="cadastro">Criar conta</button>';
+    modos.querySelectorAll('[data-auth-modo]').forEach(b=>b.addEventListener('click',()=>mamusAuthModo(b.dataset.authModo)));
+    form.insertBefore(modos, form.firstChild);
+    const ajuda = document.createElement('p');
+    ajuda.id = 'auth-ajuda'; ajuda.className = 'auth-ajuda';
+    form.appendChild(ajuda);
+    const erro = document.createElement('p');
+    erro.id = 'auth-erro'; erro.className = 'auth-erro'; erro.setAttribute('role','alert');
+    form.appendChild(erro);
+    form.addEventListener('keydown', (e)=>{
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      if (authModoAtual === 'cadastro') fazerCadastro(); else fazerLogin();
+    });
 
     const esqueci = document.createElement('button');
     esqueci.type = 'button';
@@ -88,6 +134,7 @@
     esqueci.textContent = 'Esqueci minha senha';
     esqueci.addEventListener('click', abrirPedidoReset);
     form.appendChild(esqueci);
+    mamusAuthModo(authModoAtual);
   }
 
   async function nickJaUsado(supabase, nick){
@@ -108,13 +155,15 @@
   async function fazerCadastro(){
     const supabase = client(); if (!supabase) return alert('Supabase não inicializado.');
     garantirCamposLogin();
+    if (authModoAtual !== 'cadastro') { mamusAuthModo('cadastro'); erroAuth('Preencha nick, e-mail real e senha. Depois toque em Criar Conta.', 'auth-nick'); return; }
+    erroAuth('');
     const nick = document.getElementById('auth-nick')?.value?.trim();
     const email = document.getElementById('auth-email')?.value?.trim().toLowerCase();
     const password = document.getElementById('auth-senha')?.value;
-    if (!nick || nick.includes('@')) return popup('❌ Informe um nick para a conta nova, sem @.');
-    if (!emailValido(email)) return popup('❌ Informe um e-mail real válido para criar a conta.');
-    if (!password || password.length < 8) return popup('❌ Crie uma senha com pelo menos 8 caracteres.');
-    if (await nickJaUsado(supabase, nick)) return popup('❌ Esse nick já está em uso. Escolha outro.');
+    if (!nick || nick.includes('@')) return erroAuth('Informe um nick para a conta nova, sem @.', 'auth-nick');
+    if (!emailValido(email)) return erroAuth('Informe um e-mail real válido para criar a conta.', 'auth-email');
+    if (!password || password.length < 8) return erroAuth('Crie uma senha com pelo menos 8 caracteres.', 'auth-senha');
+    if (await nickJaUsado(supabase, nick)) return erroAuth('Esse nick já está em uso. Escolha outro.', 'auth-nick');
 
     const { error } = await supabase.auth.signUp({
       email,
@@ -124,30 +173,33 @@
     if (error) {
       const mensagem = String(error.message || '').toLowerCase();
       if (mensagem.includes('already') || mensagem.includes('registered') || mensagem.includes('exists')) {
-        return popup('❌ Esse e-mail ou nick já está em uso. Tente entrar ou escolha outro.');
+        return erroAuth('Esse e-mail ou nick já está em uso. Tente entrar ou escolha outro.', 'auth-email');
       }
-      return popup('❌ Não foi possível criar a conta agora. Confira os dados e tente de novo.');
+      return erroAuth('Não foi possível criar a conta agora. Confira os dados e tente de novo.');
     }
-    popup('✅ Conta criada! Entre usando seu e-mail e a senha.');
+    mamusAuthModo('login'); popup('✅ Conta criada! Agora entre usando seu e-mail e a senha.'); const campoLogin=document.getElementById('auth-nick'); if(campoLogin){campoLogin.value=email; document.getElementById('auth-senha')?.focus();}
   }
 
   async function fazerLogin(){
     const supabase = client(); if (!supabase) return alert('Supabase não inicializado.');
     garantirCamposLogin();
+    if (authModoAtual !== 'login') { mamusAuthModo('login'); erroAuth('Entre com seu e-mail e senha.', 'auth-nick'); return; }
+    erroAuth('');
     const identificador = document.getElementById('auth-nick')?.value?.trim();
     const password = document.getElementById('auth-senha')?.value;
-    if (!identificador || !password) return popup('❌ Informe nick ou e-mail e a senha.');
+    if (!identificador) return erroAuth('Informe seu nick ou e-mail.', 'auth-nick');
+    if (!password) return erroAuth('Informe sua senha.', 'auth-senha');
     if (identificador.includes('@') && !emailValido(identificador)) {
-      return popup('❌ Confira o e-mail informado.');
+      return erroAuth('Confira o e-mail informado.', 'auth-nick');
     }
     const { data, error } = await supabase.auth.signInWithPassword({
       email: identificadorParaEmail(identificador),
       password
     });
     if (error) {
-      return popup(identificador.includes('@')
-        ? '❌ E-mail ou senha incorretos.'
-        : '❌ Nick ou senha incorretos. Conta nova entra pelo e-mail cadastrado.');
+      return erroAuth(identificador.includes('@')
+        ? 'E-mail ou senha incorretos. Confira e tente de novo.'
+        : 'Nick ou senha incorretos. Conta nova entra pelo e-mail cadastrado.', 'auth-senha');
     }
     popup('✅ Login realizado!');
     window.MAMUS_AUTH_HOOKS?.onUserSignedIn?.(data.user);
@@ -447,6 +499,7 @@
   window.fazerLogout = fazerLogout;
   window.atualizarInterfaceAuth = atualizarInterfaceAuth;
   window.abrirPedidoReset = abrirPedidoReset;
+  window.mamusAuthModo = mamusAuthModo;
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', garantirCamposLogin, { once: true });

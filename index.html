@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=conectar-tabletop-v1">
+  <link rel="stylesheet" href="style.css?v=onboarding-v1">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -23,7 +23,7 @@
   <script src="js/core/state.js?v=marco1-core-v1"></script>
   <script src="js/core/bootstrap.js?v=marco1-core-v1"></script>
   <script src="js/realtime.js?v=tts-ping-v1"></script>
-  <script src="js/auth/auth.js?v=reset-aprovado-v1"></script>
+  <script src="js/auth/auth.js?v=onboarding-v1"></script>
   <script src="js/campaigns/campaigns.js?v=marco4-campaigns-v1"></script>
   <script src="js/social/social.js?v=elogio-v1"></script>
   <script src="js/systems/systems.js?v=marco5-systems-v1"></script>
@@ -128,7 +128,7 @@
       </div>
 
       <main>
-        <section id="aba-inicio" class="painel ativo painel-central">       <div id="vitrine" class="card-secao vitrine" style="display:none;"></div>        <section id="primeiros-passos" class="vitrine-card" style="display:none"></section><section id="agenda-card" class="vitrine-card"><h3>📅 Próximas sessões</h3><div id="agenda-lista"></div><div class="nota-form"><input id="agenda-titulo" placeholder="Título (ex.: Sessão 12)"><input id="agenda-quando" type="datetime-local"><button type="button" class="btn-ficha-principal" onclick="agendarSessao()">Agendar (mestre)</button></div></section><p><button type="button" class="btn-secundario" onclick="navigator.clipboard.writeText(location.href);this.textContent='✅ Link copiado!'">🔗 Copiar link pra convidar</button></p>
+        <section id="aba-inicio" class="painel ativo painel-central"><section id="onboarding-inicio" class="onboarding-inicio" aria-live="polite"></section>       <div id="vitrine" class="card-secao vitrine" style="display:none;"></div>        <section id="primeiros-passos" class="vitrine-card" style="display:none"></section><section id="agenda-card" class="vitrine-card"><h3>📅 Próximas sessões</h3><div id="agenda-lista"></div><div class="nota-form"><input id="agenda-titulo" placeholder="Título (ex.: Sessão 12)"><input id="agenda-quando" type="datetime-local"><button type="button" class="btn-ficha-principal" onclick="agendarSessao()">Agendar (mestre)</button></div></section><p><button type="button" class="btn-secundario" onclick="navigator.clipboard.writeText(location.href);this.textContent='✅ Link copiado!'">🔗 Copiar link pra convidar</button></p>
           <div class="central-hero">
             <div class="central-hero-texto">
               <span class="eyebrow-galeria">CENTRAL DA CAMPANHA</span>
@@ -937,5 +937,6 @@
   <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
 <script src="js/vida/vida.js?v=vida-v6"></script>
 <script src="js/notas/cofre.js?v=cofre-v10"></script>
+<script src="js/onboarding/onboarding.js?v=onboarding-v1"></script>
 </body>
 </html>
