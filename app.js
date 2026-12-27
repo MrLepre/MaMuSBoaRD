@@ -303,7 +303,11 @@ function aplicarEstadoCampanhaUI() {
     btn.disabled = !liberado;
     if(!liberado){btn.classList.remove('ativo');btn.removeAttribute('aria-current');}
     btn.setAttribute('aria-disabled', liberado ? 'false' : 'true');
-    if (liberado) { btn.removeAttribute('title'); btn.removeAttribute('data-tooltip'); }
+    if (liberado && id === 'jogar' && !estado.temCampanha) {
+      btn.title = 'Escolher campanha'; btn.setAttribute('data-tooltip', btn.title);
+      btn.setAttribute('aria-label', 'Jogar — escolher campanha');
+    } else if (liberado) { btn.removeAttribute('title'); btn.removeAttribute('data-tooltip');
+      if (id === 'jogar') btn.setAttribute('aria-label', 'Jogar'); }
     else { btn.title = estado.carregando ? 'Carregando suas campanhas…'
       : (id === 'notas' || id === 'galeria' ? 'Selecione uma campanha primeiro' : 'Faça login primeiro');
       btn.setAttribute('data-tooltip', btn.title); }
@@ -311,6 +315,7 @@ function aplicarEstadoCampanhaUI() {
 
   const avisoNav = document.getElementById('aviso-nav-sem-campanha');
   if (avisoNav) avisoNav.hidden = !(estado.logado && !estado.temCampanha && !estado.carregando);
+  if (typeof garantirAbaGuiasVisivel === 'function') garantirAbaGuiasVisivel();
   atualizarInterfacePapelCampanha(); window.carregarAgenda?.();
   atualizarVisibilidadeAcoesRapidas();
   if (typeof atualizarGruposNavegacao === 'function') atualizarGruposNavegacao();
@@ -2428,7 +2433,7 @@ async function removerImagemDiario(index){
 async function carregarHistoricoDiarioPessoal(){
   const box=document.getElementById('lista-diario-historico'), painel=document.getElementById('diario-historico-pessoal'); if(!box||!painel) return;
   if(!supabaseClient||!obterCampanhaIdAtual()||!window.usuarioAtualId){painel.style.display='none';return;}
-  painel.style.display='block'; box.innerHTML='<div class="skeleton-lista" aria-live="polite" aria-label="Carregando seus registros"><span></span><span></span><span></span></div>';
+  painel.style.display='block'; box.innerHTML='<div class="skeleton-linhas" aria-live="polite" aria-label="Carregando seus registros"><span></span><span></span><span></span></div>';
   const {data,error}=await supabaseClient.from('sessao_diarios').select('id,sessao_id,titulo,conteudo,imagens,atualizado_em,sessoes_campanha(numero,nome,encerrada_em)').eq('campanha_id',obterCampanhaIdAtual()).eq('user_id',window.usuarioAtualId).order('atualizado_em',{ascending:false}).limit(30);
   if(error){painel.style.display='block';box.innerHTML=`<div class="diario-erro"><p>${escaparHTML(mensagemAmigavelDiario(error,'carregar seus registros'))}</p><button type="button" class="btn-secundario" onclick="carregarHistoricoDiarioPessoal()">Tentar de novo</button></div>`;return;}
   painel.style.display='block';
@@ -2676,6 +2681,21 @@ function centralDashboardGenerico() {
   };
 }
 
+
+function centralIconeSvg(aba) {
+  const caminhos = {
+    ficha:'<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/>',
+    mapa:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>',
+    rolagens:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.3"/><circle cx="15" cy="15" r="1.3"/><circle cx="15" cy="9" r="1.3"/><circle cx="9" cy="15" r="1.3"/>',
+    bestiario:'<path d="M5 4h13v16H5zM9 9h6M9 13h4"/>',
+    calendario:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+    economia:'<circle cx="12" cy="12" r="8"/><path d="M12 7v10M15 9.2c-.7-1-1.8-1.4-3-1.4-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4 0 1.3-1.3 2.2-3 2.2-1.2 0-2.3-.5-3-1.5"/>',
+    jornais:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2V5zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7"/>',
+    noctavell:'<path d="M19 14A8 8 0 1 1 10 5a6.5 6.5 0 0 0 9 9z"/>'
+  };
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (caminhos[aba] || caminhos.ficha) + '</svg>';
+}
+
 function renderizarDashboardSistema() {
   const card = document.getElementById('central-sistema-card');
   const titulo = document.getElementById('central-sistema-titulo');
@@ -2699,7 +2719,7 @@ function renderizarDashboardSistema() {
 
   widgets.innerHTML = dashboard.widgets.map(w => `
  <button type="button" class="central-sistema-widget" onclick="mudarAba('${escaparHTML(w.aba)}')">
- <span class="central-sistema-widget-icone">${w.icon}</span>
+ <span class="central-sistema-widget-icone" aria-hidden="true">${centralIconeSvg(w.aba)}</span>
  <span class="central-sistema-widget-corpo"><strong>${escaparTextoCentral(w.titulo)}</strong><small>${escaparTextoCentral(w.texto)}</small></span>
  <span class="central-sistema-widget-seta">›</span>
  </button>
@@ -2905,7 +2925,7 @@ function renderizarAtividadesCentral() {
   }
   box.innerHTML = centralAtividades.slice(0, 10).map(a => `
  <div class="central-atividade-item">
- <span class="central-atividade-icone" aria-hidden="true"></span>
+ <span class="central-atividade-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></span>
  <div class="central-atividade-texto">${escaparHTML(semEmojiAtividade(a.texto))}${semEmojiAtividade(a.meta) ? ` <strong>· ${escaparHTML(semEmojiAtividade(a.meta))}</strong>` : ''}</div>
  <span class="central-atividade-tempo">${escaparHTML(centralTempoRelativo(a.quando))}</span>
  </div>

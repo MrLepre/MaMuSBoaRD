@@ -15,7 +15,7 @@
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
- <link rel="stylesheet" href="style.css?v=design-v24">
+ <link rel="stylesheet" href="style.css?v=design-v25">
  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -26,7 +26,7 @@
  <script src="js/auth/auth.js?v=onboarding-v4"></script>
  <script src="js/campaigns/campaigns.js?v=campaigns-v3"></script>
  <script src="js/social/social.js?v=social-v6"></script>
- <script src="js/systems/systems.js?v=marco5-systems-v3"></script>
+ <script src="js/systems/systems.js?v=marco5-systems-v4"></script>
 </head>
 <body>
  <!-- Cabeçalho global da aplicação -->
@@ -176,10 +176,10 @@
  </section>
 
  <div class="central-acoes-rapidas">
- <button type="button" data-requer-campanha onclick="mudarAba('ficha')"><strong>Meu personagem</strong><small>Ficha, evolução e inventário</small></button>
- <button type="button" data-requer-campanha onclick="mudarAba('grupo')"><strong>Meu grupo</strong><small>Ver os personagens da campanha</small></button>
- <button type="button" data-requer-campanha onclick="mudarAba('mapa')"><strong>Mesa tática</strong><small>Mapa, tokens e combate</small></button>
- <button type="button" data-requer-campanha onclick="mudarAba('rolagens')"><strong>Salão de dados</strong><small>Rolagens e histórico</small></button>
+ <button type="button" data-requer-campanha onclick="mudarAba('ficha')"><span class="central-acao-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg></span><strong>Meu personagem</strong><small>Ficha, evolução e inventário</small></button>
+ <button type="button" data-requer-campanha onclick="mudarAba('grupo')"><span class="central-acao-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2"/><path d="M3 20c1-3 3.2-4.4 6-4.4s5 1.4 6 4.4M16 6.5a3.2 3.2 0 0 1 0 5.6"/></svg></span><strong>Meu grupo</strong><small>Ver os personagens da campanha</small></button>
+ <button type="button" data-requer-campanha onclick="mudarAba('mapa')"><span class="central-acao-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg></span><strong>Mesa tática</strong><small>Mapa, tokens e combate</small></button>
+ <button type="button" data-requer-campanha onclick="mudarAba('rolagens')"><span class="central-acao-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.3"/><circle cx="15" cy="15" r="1.3"/><circle cx="15" cy="9" r="1.3"/><circle cx="9" cy="15" r="1.3"/></svg></span><strong>Salão de dados</strong><small>Rolagens e histórico</small></button>
  </div>
 
  <section class="central-sessao-card" id="central-sessao-card">
@@ -195,10 +195,10 @@
  </section>
 
  <div class="central-kpis">
- <article class="central-kpi"><span>◆</span><div><small>DATA DA CAMPANHA</small><strong id="central-kpi-data">—</strong><em id="central-kpi-data-detalhe">Selecione uma campanha</em></div></article>
- <article class="central-kpi"><span>◆</span><div><small>SESSÃO</small><strong id="central-kpi-sessao">Nenhuma</strong><em id="central-kpi-sessao-detalhe">Nenhuma sessão ativa</em></div></article>
- <article class="central-kpi"><span>◆</span><div><small>PERSONAGENS</small><strong id="central-kpi-grupo">—</strong><em>Fichas na campanha</em></div></article>
- <article class="central-kpi"><span>◆</span><div><small>MAPA</small><strong id="central-kpi-mapa">—</strong><em id="central-kpi-mapa-detalhe">Estado do mapa</em></div></article>
+ <article class="central-kpi"><span class="central-kpi-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></span><div><small>DATA DA CAMPANHA</small><strong id="central-kpi-data">—</strong><em id="central-kpi-data-detalhe">Selecione uma campanha</em></div></article>
+ <article class="central-kpi"><span class="central-kpi-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></span><div><small>SESSÃO</small><strong id="central-kpi-sessao">Nenhuma</strong><em id="central-kpi-sessao-detalhe">Nenhuma sessão ativa</em></div></article>
+ <article class="central-kpi"><span class="central-kpi-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2"/><path d="M3 20c1-3 3.2-4.4 6-4.4s5 1.4 6 4.4M16 6.5a3.2 3.2 0 0 1 0 5.6"/></svg></span><div><small>PERSONAGENS</small><strong id="central-kpi-grupo">—</strong><em>Fichas na campanha</em></div></article>
+ <article class="central-kpi"><span class="central-kpi-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg></span><div><small>MAPA</small><strong id="central-kpi-mapa">—</strong><em id="central-kpi-mapa-detalhe">Estado do mapa</em></div></article>
  </div>
 
  <section class="central-painel-card central-atividade-card">
@@ -214,9 +214,9 @@
  <section class="central-painel-card">
  <div class="central-card-titulo"><div><span class="eyebrow-galeria">ACESSO RÁPIDO</span><h3>Atalhos da mesa</h3></div></div>
  <div class="central-lista-atalhos">
- <button type="button" data-requer-campanha onclick="mudarAba('calendario')"><span></span><div><strong>Calendário</strong><small>Tempo e eventos do mundo</small></div></button>
- <button type="button" data-requer-campanha onclick="mudarAba('bestiario')"><span></span><div><strong>Bestiário</strong><small>Criaturas e criação de tokens</small></div></button>
- <button type="button" data-requer-campanha onclick="mudarAba('galeria')"><span></span><div><strong>Galeria</strong><small>Imagens e comunicação</small></div></button>
+ <button type="button" data-requer-campanha onclick="mudarAba('calendario')"><span class="central-atalho-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></span><div><strong>Calendário</strong><small>Tempo e eventos do mundo</small></div></button>
+ <button type="button" data-requer-campanha onclick="mudarAba('bestiario')"><span class="central-atalho-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h13v16H5zM9 9h6M9 13h4"/></svg></span><div><strong>Bestiário</strong><small>Criaturas e criação de tokens</small></div></button>
+ <button type="button" data-requer-campanha onclick="mudarAba('galeria')"><span class="central-atalho-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg></span><div><strong>Galeria</strong><small>Imagens e comunicação</small></div></button>
  </div>
  </section>
  </div>
@@ -364,7 +364,7 @@
  <div id="perfil-publico-conteudo"><p class="texto-vazio">Carregando perfil...</p></div>
  </section>
  </div>
- <section id="aba-campanhas" class="painel"><p class="aviso-sem-campanha"><strong>Nenhuma campanha selecionada.</strong> Notas, Galeria e Mapa ficam desabilitados até você entrar numa campanha abaixo. A cor do site volta ao tema da campanha ao entrar.</p>
+ <section id="aba-campanhas" class="painel"><p class="aviso-sem-campanha"><strong>Nenhuma campanha selecionada.</strong> Jogar abre a Central para você escolher. Notas, Galeria e Mapa liberam ao entrar numa campanha abaixo. A cor do site volta ao tema da campanha ao entrar.</p>
  <div class="cabecalho-campanhas">
  <div>
  <span class="eyebrow-galeria">Távola de Campanhas</span>
@@ -378,11 +378,10 @@
  <h3 id="titulo-form-campanha">Criar nova campanha</h3>
  <p id="texto-form-campanha">Escolha um nome para a nova mesa. Ela será criada separada da campanha atual.</p>
  <div class="form-nova-campanha">
- <input id="nova-campanha-nome" type="text" maxlength="80" placeholder="Ex.: A Queda de Avalon">
- <input id="nova-campanha-descricao" type="text" maxlength="180" placeholder="Descrição curta (opcional)">
+ <label class="campo-formulario-campanha"><span>Nome da campanha</span><input id="nova-campanha-nome" type="text" maxlength="80" placeholder="Ex.: A Queda de Avalon"></label>
+ <label class="campo-formulario-campanha"><span>Descrição curta (opcional)</span><input id="nova-campanha-descricao" type="text" maxlength="180" placeholder="O tom e a proposta da mesa"></label>
  <label class="campo-formulario-campanha"><span>Sistema RPG</span><select id="nova-campanha-sistema"><option value="">Carregando sistemas...</option></select></label>
- <button id="btn-salvar-campanha" type="button" onclick="criarNovaCampanha()" class="btn-ficha-principal">Criar Campanha</button>
- <button type="button" onclick="fecharNovaCampanha()" class="btn-secundario">Cancelar</button>
+ <div class="form-acoes"><button id="btn-salvar-campanha" type="button" onclick="criarNovaCampanha()" class="btn-ficha-principal">Criar Campanha</button><button type="button" onclick="fecharNovaCampanha()" class="btn-secundario">Cancelar</button></div>
  </div>
  </div>
 
@@ -643,7 +642,7 @@
  <!-- Painel retrátil usando a tag <details> -->
  <details id="painel-upload-mestre" class="painel-upload-mestre" data-requer-mestre-campanha style="display:none;">
  <summary>
-          Painel do Mestre: enviar novo mapa (clique para recolher/expandir)
+          Painel do Mestre — enviar novo mapa
  </summary>
  <div class="painel-upload-corpo">
  <label class="campo-arquivo">Arquivo do mapa<input type="file" id="arquivo-mapa" accept="image/*"><small>PNG, JPG, WEBP ou GIF.</small></label>
@@ -651,9 +650,7 @@
  </div>
  </details>
 
- <div id="container-mapa">
- <p class="texto-vazio">Nenhum mapa carregado no momento.</p>
- </div>
+ <div id="container-mapa" aria-busy="true"><div class="skeleton-mapa" role="status" aria-label="Carregando mapa"><span>Carregando mapa…</span></div></div>
  <div class="mapa-dados-barra" aria-label="Rolagem rápida sem sair do mapa">
  <span class="mapa-dados-titulo">Dados</span>
  <button type="button" class="btn-dado" data-requer-campanha data-lados="4">d4</button>
@@ -909,12 +906,12 @@
 
 
  <script src="js/characters/characters.js?v=marco6-characters-v6"></script>
- <script src="js/tabletop/tabletop.js?v=tela-cheia-v2"></script>
+ <script src="js/tabletop/tabletop.js?v=tela-cheia-v3"></script>
  <script src="js/systems-modules/registry.js?v=marco8-modules-v1"></script>
  <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
  <script src="js/chat/chat.js?v=fase1-chat-v2"></script>
 <script src="js/tts/tts.js?v=tts-v38"></script>
- <script src="app.js?v=design-v24"></script>
+ <script src="app.js?v=design-v25"></script>
  <script>/* SW design-v19: update forcado + reload unico seguro quando um
    worker novo assume uma pagina ja controlada (usuario antigo sem
    Ctrl+Shift+R). Primeira instalacao nao recarrega. */
@@ -943,9 +940,9 @@ if("serviceWorker" in navigator){
   });
 }</script>
 <script src="js/vida/vida.js?v=vida-v7"></script>
-<script src="js/notas/cofre.js?v=cofre-v20"></script>
+<script src="js/notas/cofre.js?v=cofre-v21"></script>
 <script src="js/onboarding/onboarding.js?v=onboarding-v4"></script>
-<script src="js/nav/nav.js?v=nav-v16"></script>
+<script src="js/nav/nav.js?v=nav-v17"></script>
 <script src="js/mapa-mobile/mapa-mobile.js?v=mapa-mobile-v4"></script>
 </body>
 </html>

@@ -647,7 +647,11 @@
       ||(a.publica&&b.publica?String(a.titulo).localeCompare(String(b.titulo),'pt-BR')
         :String(b.atualizado_em).localeCompare(String(a.atualizado_em))));
     if(!lista.length){
-      el.innerHTML='<p class="texto-vazio">Nada com esse nome. Apague a busca ou crie uma nota nova.</p>';
+      el.innerHTML='<div class="cofre-vazio"><p><strong>Nada com esse nome.</strong></p><p>Limpe a busca para ver todas as notas desta campanha ou crie uma nota nova.</p><button type="button" class="btn-secundario" data-cofre-limpar-busca="1">Limpar busca</button></div>';
+      el.querySelector('[data-cofre-limpar-busca]')?.addEventListener('click',()=>{
+        const b=document.getElementById('cofre-busca'); if(b) b.value='';
+        filtroAssunto=''; renderAssuntos(); renderLista();
+      });
       return;
     }
     const cabecalho={0:'Minhas notas',1:'Compartilhadas da campanha',2:'Públicas desta campanha'};
