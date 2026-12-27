@@ -15,7 +15,7 @@
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
- <link rel="stylesheet" href="style.css?v=design-v13">
+ <link rel="stylesheet" href="style.css?v=design-v14">
  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -23,7 +23,7 @@
  <script src="js/core/state.js?v=marco1-core-v1"></script>
  <script src="js/core/bootstrap.js?v=marco1-core-v1"></script>
  <script src="js/realtime.js?v=tts-ping-v1"></script>
- <script src="js/auth/auth.js?v=onboarding-v3"></script>
+ <script src="js/auth/auth.js?v=onboarding-v4"></script>
  <script src="js/campaigns/campaigns.js?v=campaigns-v3"></script>
  <script src="js/social/social.js?v=social-v5"></script>
  <script src="js/systems/systems.js?v=marco5-systems-v2"></script>
@@ -514,10 +514,10 @@
  </section>
 
  <section id="aba-grupo" class="painel">
- <h2>Fichas dos Cavaleiros da Távola</h2>
+ <h2>Fichas do Grupo</h2>
  <button onclick="carregarFichasDoGrupo()" class="btn-secundario">Atualizar Lista do Grupo</button>
  <div id="lista-fichas-grupo">
- <p style="color: var(--ds-muted);">Carregando fichas...</p>
+ <p class="texto-vazio">Abra esta tela para carregar as fichas do grupo.</p>
  </div>
  </section>
 
@@ -729,7 +729,7 @@
  <div class="cabecalho-campanhas">
  <div>
  <span class="eyebrow-galeria">Diário da sessão</span>
- <h2>Meu Bloco de Notas</h2>
+ <h2>Meu Diário</h2>
  <p class="subtexto-galeria">Anote descobertas, pistas, falas e momentos importantes. O conteúdo fica catalogado na sessão atual e pode receber imagens.</p>
  </div>
  <div id="status-diario-sessao" class="status-galeria">Sem sessão aberta</div>
@@ -787,7 +787,7 @@
  <h2>Galeria e Recursos Visuais</h2>
  <p class="subtexto-galeria">Organize imagens por pastas e escolha o que fica visível para o grupo.</p>
  </div>
- <div id="status-galeria" class="status-galeria">Selecione uma campanha</div>
+ <div id="status-galeria" class="status-galeria" aria-live="polite">Carregando galeria…</div>
  </div>
 
  <div class="chat-campanha" data-requer-campanha>
@@ -908,14 +908,14 @@
  <div id="toast-container"></div>
 
 
- <script src="js/characters/characters.js?v=marco6-characters-v2"></script>
+ <script src="js/characters/characters.js?v=marco6-characters-v3"></script>
  <script src="js/tabletop/tabletop.js?v=tela-cheia-v2"></script>
  <script src="js/systems-modules/registry.js?v=marco8-modules-v1"></script>
  <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
  <script src="js/chat/chat.js?v=fase1-chat-v2"></script>
 <script src="js/tts/tts.js?v=tts-v38"></script>
- <script src="app.js?v=design-v13"></script>
- <script>/* SW design-v13: update forcado + reload unico seguro quando um
+ <script src="app.js?v=design-v14"></script>
+ <script>/* SW design-v14: update forcado + reload unico seguro quando um
    worker novo assume uma pagina ja controlada (usuario antigo sem
    Ctrl+Shift+R). Primeira instalacao nao recarrega. */
 if("serviceWorker" in navigator){
@@ -923,8 +923,8 @@ if("serviceWorker" in navigator){
   var recarregouSW=false;
   navigator.serviceWorker.addEventListener("controllerchange",function(){
     if(!tinhaControlador||recarregouSW)return;
-    try{ if(sessionStorage.getItem("mamus_sw_reload_v13"))return;
-      sessionStorage.setItem("mamus_sw_reload_v13","1"); }catch(e){}
+    try{ if(sessionStorage.getItem("mamus_sw_reload_v14"))return;
+      sessionStorage.setItem("mamus_sw_reload_v14","1"); }catch(e){}
     recarregouSW=true; location.reload();
   });
   window.addEventListener("load",function(){
@@ -943,9 +943,9 @@ if("serviceWorker" in navigator){
   });
 }</script>
 <script src="js/vida/vida.js?v=vida-v7"></script>
-<script src="js/notas/cofre.js?v=cofre-v16"></script>
-<script src="js/onboarding/onboarding.js?v=onboarding-v3"></script>
-<script src="js/nav/nav.js?v=nav-v10"></script>
+<script src="js/notas/cofre.js?v=cofre-v17"></script>
+<script src="js/onboarding/onboarding.js?v=onboarding-v4"></script>
+<script src="js/nav/nav.js?v=nav-v11"></script>
 <script src="js/mapa-mobile/mapa-mobile.js?v=mapa-mobile-v4"></script>
 </body>
 </html>

@@ -3700,21 +3700,7 @@ small{letter-spacing:normal;text-transform:none}
 .central-personagem-acoes .btn-ficha-principal{min-width:min(280px,100%);min-height:52px;
   font-weight:800;background:var(--ds-primary);color:var(--ds-on-primary)}
 
-/* Sidebar recolhida: ícone nunca fica mudo — rótulo visível em
-   hover/foco e aria-label no botão. */
-#app-shell.sidebar-recolhida .nav-item-principal,
-#app-shell.sidebar-recolhida .abas-navegacao button{position:relative;min-height:52px}
-#app-shell.sidebar-recolhida .nav-item-principal::after{
-  content:attr(data-rotulo);position:absolute;left:calc(100% + 14px);top:50%;
-  transform:translate(4px,-50%);z-index:60;padding:7px 10px;white-space:nowrap;
-  background:var(--ds-raised);color:var(--ds-text);border:1px solid var(--ds-border);
-  border-radius:2px;font-size:.85rem;font-weight:700;opacity:0;pointer-events:none;
-  transition:opacity var(--ds-fast) var(--ds-ease),transform var(--ds-fast) var(--ds-ease)}
-#app-shell.sidebar-recolhida .nav-item-principal:hover::after,
-#app-shell.sidebar-recolhida .nav-item-principal:focus-visible::after{
-  opacity:1;transform:translate(0,-50%)}
-#app-shell.sidebar-recolhida .sidebar-navegacao{overflow:visible}
-#app-shell.sidebar-recolhida .abas-navegacao{overflow:visible}
+/* Tooltip recolhido: regra unica no design-v14 (fim do arquivo). */
 
 /* Ritmo das seções restantes: respiro consistente, sem buraco */
 .central-sessao-card,.central-atividade-card{padding-block:32px}
@@ -4000,19 +3986,6 @@ h2{letter-spacing:.01em}
   scrollbar-color:var(--ds-border) transparent}
 .abas-navegacao::-webkit-scrollbar{width:6px}
 .abas-navegacao::-webkit-scrollbar-thumb{background:var(--ds-border);border-radius:3px}
-#app-shell.sidebar-recolhida .nav-grupo button{position:relative}
-#app-shell.sidebar-recolhida .nav-grupo button::after{
-  content:attr(data-rotulo);position:absolute;left:calc(100% + 14px);top:50%;
-  transform:translate(4px,-50%);z-index:60;padding:7px 10px;white-space:nowrap;
-  background:var(--ds-raised);color:var(--ds-text);border:1px solid var(--ds-border);
-  border-radius:2px;font-size:.85rem;font-weight:700;opacity:0;pointer-events:none;
-  transition:opacity var(--ds-fast) var(--ds-ease),transform var(--ds-fast) var(--ds-ease)}
-#app-shell.sidebar-recolhida .nav-grupo button:hover::after,
-#app-shell.sidebar-recolhida .nav-grupo button:focus-visible::after{
-  opacity:1;transform:translate(0,-50%)}
-@media(prefers-reduced-motion:reduce){
-  #app-shell.sidebar-recolhida .nav-grupo button::after{transition:none}
-}
 
 /* Estados sem contradicao: onboarding anonimo e a tela; a
    central logada nao repete ausencia nem convite duplicado. */
@@ -4558,3 +4531,110 @@ body{overflow-anchor:none}
 .card-campanha{grid-template-columns:minmax(0,1fr) auto}
 .card-campanha.ativa{margin-left:0}
 #tts-status,#tts-dica-arrasto,#tts-ferramentas-dica{max-width:none}
+
+/* ============================================================
+   Estrutural (design-v14) — auditoria live v13.
+   Causa recorrente: camadas v1-v6 definiam largura/tooltip/
+   ativo e v7-v13 sobrescreviam por cima. Aqui a regra final
+   e unica: uma largura, um padding, flyout do Mais sobreposto,
+   tooltip com texto, ativo pela rota exata. Sem cor fixa nova:
+   so variaveis do tema sistema/campanha. Sem box-in-box.
+   ============================================================ */
+/* Largura unica: sidebar enxuta, conteudo usa o desktop sem
+   faixa morta e sem encostar nas bordas (campanha ativa ou nao). */
+@media(min-width:901px){
+  .sidebar-navegacao{width:232px}
+  #conteudo-aplicacao{margin-left:232px}
+  #app-shell.sidebar-recolhida .sidebar-navegacao{width:76px}
+  #app-shell.sidebar-recolhida #conteudo-aplicacao{margin-left:76px}
+  body:has(#app-shell.sidebar-recolhida) #topo-geral{margin-left:76px}
+  #topo-geral{margin-left:232px}
+}
+#conteudo-aplicacao{min-width:0;max-width:100%}
+#conteudo-aplicacao main,#contexto-campanha,.topo-mesa{
+  width:min(1440px,100%);max-width:1440px;margin-inline:auto;box-sizing:border-box}
+#conteudo-aplicacao main{padding:clamp(24px,3vw,44px) clamp(20px,3vw,44px) 76px}
+#contexto-campanha{padding-inline:clamp(20px,3vw,44px)}
+.painel{min-width:0;max-width:100%}
+.painel>*{min-width:0;max-width:100%}
+/* Numeracao de secao com respiro (01 nao cola no titulo). */
+.painel>.card-secao>h3::before,.painel>.central-painel-card .central-card-titulo h3::before{
+  margin-right:12px}
+.eyebrow-galeria::before{margin-right:6px}
+/* Mais: flyout sobreposto e legivel, nunca truncado na sidebar. */
+@media(min-width:901px){
+  #nav-mais{position:fixed;left:232px;top:64px;bottom:0;width:264px;z-index:1250;
+    overflow-y:auto;overflow-x:hidden;background:var(--ds-surface);
+    border-right:1px solid var(--ds-linha);padding:16px 12px 24px;
+    box-shadow:18px 0 40px color-mix(in srgb,#000 38%,transparent)}
+  #app-shell.sidebar-recolhida #nav-mais{left:76px;top:64px;width:264px}
+  #nav-mais[hidden]{display:none}
+  #nav-mais .nav-grupo button{width:100%;display:flex;align-items:center;gap:10px;
+    justify-content:flex-start;text-align:left;white-space:normal;padding:10px 11px}
+  #nav-mais .nav-grupo button span:nth-child(2){display:inline;min-width:0;
+    overflow-wrap:anywhere;white-space:normal}
+  #nav-mais .nav-grupo button .nav-icone{flex:0 0 22px}
+  .abas-navegacao{overflow:visible}
+}
+/* Ativo pela rota exata: item do Mais atual e o destaque;
+   principal so acende na propria tela. */
+#nav-mais .nav-grupo button.atual{background:var(--ds-primary-soft);color:var(--ds-text);
+  box-shadow:inset 3px 0 0 var(--ds-accent);font-weight:800}
+#btn-nav-mais.atual{color:var(--ds-accent);box-shadow:inset 3px 0 0 var(--ds-accent)}
+/* Tooltip recolhido com texto (caixinha vazia era ::after sem
+   conteudo visivel por overflow da sidebar). */
+@media(min-width:901px){
+  #app-shell.sidebar-recolhida .sidebar-navegacao{overflow:visible;z-index:1300}
+  #app-shell.sidebar-recolhida .nav-item-principal{position:relative;overflow:visible}
+  #app-shell.sidebar-recolhida .nav-item-principal::after{
+    content:attr(data-rotulo);position:absolute;left:calc(100% + 12px);top:50%;
+    transform:translateY(-50%);z-index:1400;white-space:nowrap;opacity:0;
+    background:var(--ds-surface);color:var(--ds-text);
+    border:1px solid var(--ds-border-strong);border-radius:2px;
+    padding:6px 10px;font-size:.82rem;font-weight:700;pointer-events:none}
+  #app-shell.sidebar-recolhida .nav-item-principal:hover::after,
+  #app-shell.sidebar-recolhida .nav-item-principal:focus-visible::after{opacity:1}
+}
+/* Jogar: dados nao sobrepoem o mapa no desktop; mesa larga. */
+@media(min-width:761px){.mapa-dados-barra{position:static}}
+.mapa-dados-titulo{display:inline;color:var(--ds-muted);font-weight:800}
+#tts-mapa-wrap{max-width:min(100%,1200px)}
+#contexto-campanha{position:sticky;top:64px;z-index:55;background:var(--ds-bg)}
+@media(max-width:900px){#contexto-campanha{top:64px}}
+/* Campanha: campos de sessao contidos, sem oliva, destrutivas discretas. */
+#agenda-card .nota-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px) auto;
+  gap:10px;align-items:end;max-width:920px}
+#agenda-card input[type="datetime-local"]{background:var(--ds-sunken);color:var(--ds-text);
+  color-scheme:dark}
+.card-campanha .btn-encerrar-campanha,.card-campanha .btn-perigo-campanha{
+  background:transparent;border:1px solid transparent;color:var(--ds-muted);
+  font-size:.88rem;min-height:44px}
+.card-campanha .btn-encerrar-campanha:hover,.card-campanha .btn-perigo-campanha:hover{
+  border-color:var(--ds-border);color:var(--ds-text)}
+@media(max-width:760px){#agenda-card .nota-form{grid-template-columns:minmax(0,1fr)}}
+/* Notas: so o filtro ativo sublinha. */
+.cofre-abas button,.cofre-nivel-btn{border-bottom:2px solid transparent;text-decoration:none}
+.cofre-abas button.ativo,.cofre-nivel-btn.ativo{border-bottom:2px solid var(--ds-accent)}
+/* Galeria: arquivo alinhado, sem letterbox gigante. */
+.form-galeria-mestre{align-items:end}
+.campo-galeria input[type="file"]{min-height:48px}
+.galeria-item-abrir{aspect-ratio:4/3;background:var(--ds-sunken)}
+.galeria-item-abrir img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.galeria-item figcaption{display:grid;gap:2px;margin-top:8px}
+/* Perfil: sem vazio sob Explorar, contador inteiro. */
+.comunidade-grid{align-items:start}
+.social-badge{white-space:normal;overflow-wrap:anywhere;text-align:center}
+/* Sistemas: botoes alinhados na base, descricao inteira. */
+#lista-sistemas{align-items:stretch}
+#lista-sistemas>*{display:flex;flex-direction:column;min-width:0}
+#lista-sistemas .btn-sistema-acao{margin-top:auto;align-self:flex-start}
+#lista-sistemas p{overflow-wrap:anywhere}
+/* Fichas: meta visivel, apagar discreto. */
+.ficha-grupo-linha{display:flex;justify-content:space-between;gap:16px;align-items:center;
+  padding:16px 0;border-bottom:1px solid var(--ds-linha);min-width:0}
+.ficha-grupo-linha strong{display:block}
+.ficha-grupo-meta{display:block;margin-top:2px}
+.ficha-grupo-linha .btn-perigo{background:transparent;border:1px solid transparent;
+  color:var(--ds-muted);font-size:.88rem}
+.ficha-grupo-linha .btn-perigo:hover{border-color:var(--ds-border);color:var(--ds-text)}
+@media(max-width:640px){.ficha-grupo-linha{flex-direction:column;align-items:flex-start}}

@@ -181,7 +181,7 @@
     return '<ol class="onboarding-checklist">' +
       passo(true, 'Campanha criada') +
       escolha +
-      passo(convidou, convidou ? 'Convite copiado' : 'Convidar os jogadores',
+      passo(convidou, convidou ? 'Convite já copiado' : 'Convidar os jogadores',
         '<button type="button" class="btn-secundario onboarding-btn" onclick="mamusOnboardingCopiarConvite(this)">Copiar link de convite</button>') +
       '</ol>';
   }

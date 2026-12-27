@@ -2352,7 +2352,7 @@ async function carregarDiarioAtual(){
   if(!MAMUS_STATE.session.current) await carregarSessaoAtual();
   if(!MAMUS_STATE.session.current){ atualizarEditorDiarioUI(); carregarHistoricoDiarioPessoal(); return; }
   const {data,error}=await supabaseClient.from('sessao_diarios').select('*').eq('sessao_id',MAMUS_STATE.session.current.id).eq('user_id',window.usuarioAtualId).maybeSingle();
-  if(error){ mostrarPopup(mensagemAmigavelDiario(error)); return; }
+  if(error){ atualizarEditorDiarioUI(); const painel=document.getElementById('diario-historico-pessoal'),box=document.getElementById('lista-diario-historico'); if(painel&&box){painel.style.display='block';box.innerHTML=`<div class="diario-erro" role="alert"><p>${escaparHTML(mensagemAmigavelDiario(error))}</p><button type="button" class="btn-secundario" onclick="carregarDiarioAtual()">Tentar de novo</button></div>`;} return; }
   diarioAtual=data||null; diarioImagens=Array.isArray(data?.imagens)?data.imagens:[];
   const titulo=document.getElementById('diario-titulo'), conteudo=document.getElementById('diario-conteudo');
   if(titulo) titulo.value=data?.titulo||''; if(conteudo) conteudo.value=data?.conteudo||'';
@@ -2414,6 +2414,7 @@ async function removerImagemDiario(index){
 async function carregarHistoricoDiarioPessoal(){
   const box=document.getElementById('lista-diario-historico'), painel=document.getElementById('diario-historico-pessoal'); if(!box||!painel) return;
   if(!supabaseClient||!obterCampanhaIdAtual()||!window.usuarioAtualId){painel.style.display='none';return;}
+  painel.style.display='block'; box.innerHTML='<div class="estado-galeria" aria-live="polite">Carregando seus registros…</div>';
   const {data,error}=await supabaseClient.from('sessao_diarios').select('id,sessao_id,titulo,conteudo,imagens,atualizado_em,sessoes_campanha(numero,nome,encerrada_em)').eq('campanha_id',obterCampanhaIdAtual()).eq('user_id',window.usuarioAtualId).order('atualizado_em',{ascending:false}).limit(30);
   if(error){painel.style.display='block';box.innerHTML=`<div class="diario-erro"><p>${escaparHTML(mensagemAmigavelDiario(error,'carregar seus registros'))}</p><button type="button" class="btn-secundario" onclick="carregarHistoricoDiarioPessoal()">Tentar de novo</button></div>`;return;}
   painel.style.display='block';

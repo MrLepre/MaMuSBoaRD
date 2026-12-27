@@ -15,7 +15,8 @@ assert.strictEqual(destinoJogar(false), 'inicio');
 /* Cada aba acende o principal certo; secundária acende o Mais. */
 assert.strictEqual(principalDaAba('mapa'), 'jogar');
 assert.strictEqual(principalDaAba('campanhas'), 'campanha');
-assert.strictEqual(principalDaAba('grupo'), 'campanha');
+assert.strictEqual(principalDaAba('grupo'), 'mais');
+assert.strictEqual(principalDaAba('diario'), 'mais');
 assert.strictEqual(principalDaAba('notas'), 'notas');
 assert.strictEqual(principalDaAba('galeria'), 'galeria');
 assert.strictEqual(principalDaAba('comunidade'), 'perfil');
@@ -30,10 +31,10 @@ const nav = fs.readFileSync(path.join(root, 'js/nav/nav.js'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
 
 /* Versões novas servidas, antigas preservadas onde importa. */
-assert(index.includes('js/nav/nav.js?v=nav-v10'));
-assert(index.includes('style.css?v=design-v13') && index.includes('app.js?v=design-v13'));
-assert(index.includes('tts-v38') && index.includes('cofre-v16') && index.includes('onboarding-v3'));
-assert(sw.includes('mamus-cache-v80') && sw.includes('js/nav/nav.js'));
+assert(index.includes('js/nav/nav.js?v=nav-v11'));
+assert(index.includes('style.css?v=design-v14') && index.includes('app.js?v=design-v14'));
+assert(index.includes('tts-v38') && index.includes('cofre-v17') && index.includes('onboarding-v4'));
+assert(sw.includes('mamus-cache-v81') && sw.includes('js/nav/nav.js'));
 
 /* Nenhuma função apagada: botões antigos seguem no index com ids. */
 ['btn-aba-bestiario', 'btn-aba-guias', 'btn-aba-noctavell', 'btn-aba-economia',

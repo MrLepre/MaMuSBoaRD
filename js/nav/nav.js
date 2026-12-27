@@ -17,8 +17,8 @@
   /* Aba -> item principal que acende. Secundária acende o Mais. */
   var ABA_PRINCIPAL = {
     mapa: 'jogar', inicio: null,
-    campanhas: 'campanha', grupo: 'campanha', sessoes: 'campanha',
-    notas: 'notas', diario: 'notas',
+    campanhas: 'campanha',
+    notas: 'notas',
     galeria: 'galeria',
     comunidade: 'perfil'
   };
@@ -113,6 +113,8 @@
       if(atual) b.setAttribute('aria-current','page'); else if(b.getAttribute('aria-current')==='page') b.removeAttribute('aria-current');
     });
     var mais = document.getElementById('btn-nav-mais');
+    var caixaMais = document.getElementById('nav-mais');
+    if (caixaMais && !caixaMais.hidden && principal !== 'mais') alternarMais(false);
     /* Mais aberto não é uma segunda tela ativa: só aria-expanded. */
     if (mais) { mais.classList.remove('ativo'); mais.classList.toggle('atual', principal === 'mais'); }
   }

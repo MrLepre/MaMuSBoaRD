@@ -323,7 +323,9 @@ async function carregarFichasDoGrupo() {
     
     const infoDiv = document.createElement('div');
     const nomeCavaleiro = item.nome_personagem || 'Cavaleiro Desconhecido';
-    infoDiv.innerHTML = `<strong style="color: #fff; font-size: 1.1rem;">${escaparHTML(nomeCavaleiro)}</strong>`;
+    const dados=item.dados_ficha||{};
+    const meta=[dados.classe||dados.class||dados.arquetipo,dados.nivel!=null?'Nível '+dados.nivel:(dados.level!=null?'Nível '+dados.level:''),dados.raca||dados.race,item.autor_nick||dados.autor_nick||dados.nick||(item.user_id===meuUserId?'Sua ficha':'')].filter(Boolean).join(' · ');
+    infoDiv.innerHTML = `<strong>${escaparHTML(nomeCavaleiro)}</strong>`+(meta?`<span class="ficha-grupo-meta">${escaparHTML(meta)}</span>`:'');
     
     const acoesDiv = document.createElement('div');
     acoesDiv.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;';

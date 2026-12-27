@@ -1459,9 +1459,13 @@
       window.aplicarEstadoCampanhaUI?.();
       return;
     }
+    const statusCarga=document.getElementById('status-galeria'); if(statusCarga)statusCarga.textContent='Carregando galeria…';
+    grid.setAttribute?.('aria-busy','true');
+    if(!galeriaCache.length) grid.innerHTML='<div class="estado-galeria" aria-live="polite">Carregando imagens da campanha…</div>';
     let q=c.from('galeria_imagens').select('*').eq('campanha_id',campanhaId).order('criado_em',{ascending:false}).limit(600);
     const {data,error}=await q;
-    if(error){ grid.innerHTML='<div class="estado-galeria" role="alert">Não foi possível carregar a galeria agora. <button type="button" class="btn-secundario" onclick="carregarGaleria(true)">Tentar de novo</button></div>'; return; }
+    grid.removeAttribute?.('aria-busy');
+    if(error){ const st=document.getElementById('status-galeria'); if(st)st.textContent='Não foi possível carregar'; grid.innerHTML='<div class="estado-galeria" role="alert">Não foi possível carregar a galeria agora. <button type="button" class="btn-secundario" onclick="carregarGaleria(true)">Tentar de novo</button></div>'; return; }
     /* Sem duplicata de apresentacao: mesmo id/storage_path aparece uma vez.
        Oculta (publico=false, sem nota ligada) so o mestre ve. */
     const mestreGal=typeof window.ehMestreDaCampanhaAtual==='function'&&window.ehMestreDaCampanhaAtual();
@@ -1491,6 +1495,7 @@
     const notaPorId=new Map(notas.map(n=>[n.id,n]));
     galeriaCache.forEach(g=>{ g._notas=links.filter(l=>l.imagem_id===g.id)
       .map(l=>notaPorId.get(l.nota_id)).filter(Boolean); });
+    grid.removeAttribute?.('aria-busy');
     renderGaleria();
   }
   function renderGaleria(){

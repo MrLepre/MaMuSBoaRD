@@ -1,0 +1,20 @@
+/* QA estrutural design-v14: auditoria live v13. */
+const fs=require('fs'),assert=require('assert');
+const css=fs.readFileSync('style.css','utf8'),html=fs.readFileSync('index.html','utf8');
+const nav=fs.readFileSync('js/nav/nav.js','utf8'),cofre=fs.readFileSync('js/notas/cofre.js','utf8');
+const app=fs.readFileSync('app.js','utf8'),chars=fs.readFileSync('js/characters/characters.js','utf8');
+const sw=fs.readFileSync('service-worker.js','utf8');
+assert(html.includes('style.css?v=design-v14')&&html.includes('nav-v11')&&html.includes('cofre-v17'),'assets v14');
+assert(sw.includes('mamus-cache-v81'),'cache v81');
+const v14=css.slice(css.indexOf('Estrutural (design-v14)'));
+assert(v14.includes('width:min(1440px,100%)'),'largura unica');
+assert(v14.includes('#nav-mais{position:fixed;left:232px'),'flyout Mais');
+assert(v14.includes('content:attr(data-rotulo)'),'tooltip texto');
+assert(!/#[0-9a-f]{6}/i.test(v14),'sem cor fixa nova v14');
+assert(!nav.includes("grupo: 'campanha'")&&!nav.includes("diario: 'notas'"),'ativo rota exata');
+assert(cofre.includes('Carregando galeria'),'galeria loading honesto');
+assert(html.includes('Carregando galeria'),'status inicial galeria');
+assert(html.includes('<h2>Meu Diário</h2>'),'diario nome unico');
+assert(app.includes('carregarDiarioAtual()">Tentar de novo'),'diario retry inline');
+assert(chars.includes('ficha-grupo-meta'),'fichas metadata');
+console.log('qa-estrutural-v14 ok');
