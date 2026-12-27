@@ -5756,3 +5756,56 @@ body.sem-campanha-ativa .nav-mais-aviso{display:block}
 #nav-mais button:disabled[data-tooltip]:focus-visible::after{
   content:attr(data-tooltip);left:calc(100% + 12px);top:50%;
   transform:translateY(-50%);max-width:240px;white-space:normal;text-align:left;z-index:1300}
+
+/* ============================================================
+   design-v27 — auditoria live v26. Especificidade vence camada
+   antiga; tema sistema/campanha, sem box-in-box.
+   ============================================================ */
+/* Central atalhos: anywhere antigo tinha especificidade maior. */
+.central-lista-atalhos button strong,.central-lista-atalhos button small,
+.central-acoes-rapidas button strong,.central-acoes-rapidas button small{
+  display:block;overflow-wrap:normal;word-break:normal;hyphens:none}
+.central-grid-inferior{grid-template-columns:minmax(0,1fr) minmax(420px,.9fr)}
+.central-lista-atalhos button{grid-template-columns:44px minmax(190px,1fr);gap:14px;text-align:left}
+.central-lista-atalhos button>div{min-width:190px}
+@media(max-width:1100px){.central-grid-inferior{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.central-lista-atalhos button{grid-template-columns:40px minmax(0,1fr)}
+  .central-lista-atalhos button>div{min-width:0}}
+/* Jogar: canvas ocupa a largura inteira, sem metade morta. */
+#aba-mapa .tts-card,#container-mapa,#tts-mapa-wrap,#vtt-canvas{width:100%;max-width:none}
+#tts-canvas{display:block;width:100%;max-width:none;height:auto;aspect-ratio:900/560;max-height:none}
+#container-mapa>div{width:100%;max-width:none}
+.mapa-toolbar-vtt{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mapa-controle-slider{display:flex;align-items:center;gap:10px;flex:1 1 280px;min-width:min(280px,100%)}
+.mapa-controle-slider input[type="range"]{flex:1;min-width:180px;width:auto}
+/* Slider nunca vira caixinha curta. */
+input[type="range"]{min-width:180px}
+@media(max-width:560px){input[type="range"]{min-width:140px}.mapa-controle-slider input[type="range"]{min-width:140px}}
+/* Diario: um cartao so; selo junto do cabecalho, sem caixa solta. */
+#diario-historico-pessoal{background:transparent;border:none;border-radius:0;padding:0;box-shadow:none}
+#lista-diario-historico .diario-registro{background:var(--ds-container);border:1px solid var(--ds-linha);
+  border-radius:var(--ds-container-raio);padding:20px;min-width:0}
+#status-diario-sessao{max-width:100%;white-space:normal;text-align:left}
+.diario-registro h4,.diario-registro-meta{overflow-wrap:normal;word-break:normal}
+/* Pedidos usa a largura da tela, nao a do formulario. */
+#painel-pedidos-campanha{width:100%;max-width:none}
+#lista-pedidos-campanha{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+#lista-pedidos-campanha>.estado-galeria{grid-column:1/-1}
+@media(max-width:900px){#lista-pedidos-campanha{grid-template-columns:minmax(0,1fr)}}
+/* Select: chevron grande e legivel em qualquer tema. */
+select:not([multiple]){appearance:none;-webkit-appearance:none;padding-right:52px;
+  background-color:var(--ds-sunken);
+  background-image:linear-gradient(45deg,transparent 48%,var(--ds-accent) 48%,var(--ds-accent) 62%,transparent 62%),
+  linear-gradient(135deg,var(--ds-accent) 38%,var(--ds-accent) 52%,transparent 52%);
+  background-position:calc(100% - 24px) 54%,calc(100% - 15px) 54%;
+  background-size:9px 9px;background-repeat:no-repeat}
+/* Mais aberto sobre Perfil nao e segundo ativo, nem no hover. */
+#btn-nav-mais.aberto:not(.atual),#btn-nav-mais.aberto:not(.atual):hover,
+#btn-nav-mais.aberto:not(.atual):focus-visible{
+  background:transparent!important;color:var(--ds-muted);box-shadow:none!important}
+#btn-nav-mais.aberto:not(.atual) .nav-icone{color:var(--ds-muted)}
+/* Galeria arquivo: so o botao, sem segmento vazio ao lado. */
+.campo-galeria input[type="file"],.social-form input[type="file"]{
+  width:fit-content;max-width:100%;color:transparent;font-size:0}
+.campo-galeria{align-items:start}
+input[type="file"]::file-selector-button{margin-right:0}

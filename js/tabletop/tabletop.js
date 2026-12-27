@@ -117,9 +117,7 @@ function exibirMapaNaTela(url) {
   let zoomControlHTML = '';
   if (ehMestreDaCampanhaAtual()) {
     zoomControlHTML = `
- <div style="display: flex; align-items: center; gap: 6px; color: #fff; font-size: 0.85rem;">
- <span>Zoom:</span>
- <input type="range" min="50" max="300" value="${MAMUS_STATE.tabletop.zoom}" oninput="alterarZoomMaster(this.value)" style="width: 80px; cursor: pointer;">
+ <div class="mapa-controle-slider"><span>Zoom:</span><input type="range" min="50" max="300" value="${MAMUS_STATE.tabletop.zoom}" oninput="alterarZoomMaster(this.value)" aria-label="Zoom do mapa">
  <span id="zoom-label" style="color: var(--ds-accent);">${MAMUS_STATE.tabletop.zoom}%</span>
  </div>
  <button id="btn-cadeado-vtt" onclick="alternarMovimentoMapa()" style="background: ${MAMUS_STATE.tabletop.movementUnlocked ? 'var(--ds-accent)' : 'var(--ds-border)'}; color: #fff; border: 1px solid #4a3d24; padding: 0.3rem 0.5rem; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">
@@ -138,15 +136,13 @@ function exibirMapaNaTela(url) {
   const alturaMapa = MAMUS_STATE.tabletop.immersive ? '80vh' : '55vh';
 
   container.innerHTML = `
- <div style="margin-bottom: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: var(--ds-surface); padding: 8px; border-radius: 6px; border: 1px solid var(--ds-border);">
+ <div class="mapa-toolbar-vtt">
  <button onclick="alternarGridVTT()" style="padding: 6px 10px; font-size: 0.85rem;"> Grelha</button>
  <button onclick="abrirModalConfigToken()" style="padding: 6px 10px; font-size: 0.85rem;"> Meu Token</button>
 
       ${zoomControlHTML}
 
- <div style="display: flex; align-items: center; gap: 6px; color: #fff; font-size: 0.85rem;">
- <span>Grid:</span>
- <input type="range" min="20" max="80" value="${MAMUS_STATE.tabletop.gridSize}" oninput="ajustarGridTamanhoVTT(this.value)" style="width: 70px; cursor: pointer;">
+ <div class="mapa-controle-slider"><span>Grid:</span><input type="range" min="20" max="80" value="${MAMUS_STATE.tabletop.gridSize}" oninput="ajustarGridTamanhoVTT(this.value)" aria-label="Tamanho da grade">
  <span id="grid-size-label" style="color: var(--ds-accent);">${MAMUS_STATE.tabletop.gridSize}px</span>
  </div>
  </div>
