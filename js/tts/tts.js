@@ -1467,9 +1467,9 @@
     barra.setAttribute('role', 'toolbar');
     barra.setAttribute('aria-label', 'Ferramentas do mapa ao vivo');
     barra.innerHTML =
-      '<button type="button" data-tts-ferramenta="mover" aria-pressed="false" title="Mover mapa (H)">✋<span>Mover</span></button>' +
-      '<button type="button" data-tts-ferramenta="ping" aria-pressed="false" title="Ping para a campanha (P)">📍<span>Ping</span></button>' +
-      '<button type="button" data-tts-ferramenta="regua" aria-pressed="false" title="Régua (R)">📏<span>Régua</span></button>' +
+      '<button type="button" data-tts-ferramenta="mover" aria-pressed="false" title="Mover mapa (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3m3-3 3 3M12 21l-3-3m3 3 3-3M3 12l3-3m-3 3 3 3M21 12l-3-3m3 3-3 3"/></svg><span>Mover</span></button>' +
+      '<button type="button" data-tts-ferramenta="ping" aria-pressed="false" title="Ping para a campanha (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/></svg><span>Ping</span></button>' +
+      '<button type="button" data-tts-ferramenta="regua" aria-pressed="false" title="Régua (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17L17 3l4 4L7 21zM8 16l2 2M11 13l2 2M14 10l2 2"/></svg><span>Régua</span></button>' +
       '<span class="tts-ferramentas-separador" aria-hidden="true"></span>' +
       '<button type="button" data-tts-acao="zoom-menos" aria-label="Diminuir zoom" title="Diminuir zoom">−</button>' +
       '<span id="tts-zoom-rotulo" aria-live="polite">100%</span>' +
@@ -1536,7 +1536,7 @@
       if (status) status.textContent = '⚠️ Ping não foi ao Tabletop: mesa ainda não carregou.';
       return;
     }
-    if (status) status.textContent = '📍 Enviando ping ao Tabletop…';
+    if (status) status.textContent = 'Enviando ping ao Tabletop…';
     sb.rpc('tts_ping_tabletop', {
       p_campanha: id, p_x: mundo.x, p_z: mundo.z,
       p_lx: local.lx, p_lz: local.lz,
@@ -1546,7 +1546,7 @@
         console.warn('[TTS] ping nao foi ao Tabletop:', error.message);
         if (status) status.textContent = '⚠️ Ping não foi ao Tabletop: ' + error.message;
       } else if (status) {
-        status.textContent = '📍 Ping enviado, aguardando Tabletop…';
+        status.textContent = 'Ping enviado, aguardando Tabletop…';
       }
     }).catch(e => {
       console.warn('[TTS] ping nao foi ao Tabletop:', e);
@@ -1769,7 +1769,7 @@
     div.innerHTML =
       '<strong>Mapa da mesa:</strong>' +
       '<p class="texto-vazio">Troca a imagem do centro do Tabletop mantendo o tamanho que cobre o centro. Se a imagem tiver outro formato, recorto o centro dela sem deformar.</p>' +
-      '<button type="button" class="btn-primario" onclick="abrirGaleriaMapaTts()">🗺️ Trocar mapa da mesa</button>' +
+      '<button type="button" class="btn-primario" onclick="abrirGaleriaMapaTts()">Trocar mapa da mesa</button>' +
       '<p id="tts-mapa-status" aria-live="polite"></p>';
     painel.appendChild(div);
   }
@@ -1789,11 +1789,11 @@
     modal.className = 'tts-galeria-token';
     modal.innerHTML =
       '<div class="tts-galeria-token-caixa" role="dialog" aria-label="Trocar mapa da mesa">' +
-      '<div class="tts-galeria-token-topo"><strong>🗺️ Trocar mapa da mesa</strong>' +
+      '<div class="tts-galeria-token-topo"><strong>Trocar mapa da mesa</strong>' +
       '<button type="button" class="btn-secundario" onclick="fecharGaleriaMapaTts()">✕ Voltar</button></div>' +
       '<p class="texto-vazio">Escolha o mapa. Ele cobre o centro do Tabletop no mesmo tamanho de agora, sem deformar.</p>' +
       '<div class="tts-galeria-token-pastas" role="tablist" aria-label="De onde vem o mapa">' +
-      '<button type="button" class="btn-secundario ativo" data-mapa-aba="galeria" onclick="abaMapaTts(\'galeria\')">🖼️ Galeria</button>' +
+      '<button type="button" class="btn-secundario ativo" data-mapa-aba="galeria" onclick="abaMapaTts(\'galeria\')">Galeria</button>' +
       '<button type="button" class="btn-secundario" data-mapa-aba="pc" onclick="abaMapaTts(\'pc\')">📁 Do meu PC</button>' +
       '<button type="button" class="btn-secundario" data-mapa-aba="url" onclick="abaMapaTts(\'url\')">🔗 Por URL</button></div>' +
       '<div id="tts-mapa-aba-galeria">' +
@@ -2297,9 +2297,9 @@
       '<p class="texto-vazio">Clique num token do mapa para selecionar, depois defina a imagem dele. Fica salva para as próximas sessões.</p>' +
       '<p id="tts-imagem-token-nome">Nenhum token selecionado.</p>' +
       '<input id="tts-imagem-token-url" maxlength="1000" placeholder="URL da imagem">' +
-      '<button type="button" class="btn-primario" onclick="abrirGaleriaTokenTts()">🖼️ Escolher imagem da galeria</button>' +
+      '<button type="button" class="btn-primario" onclick="abrirGaleriaTokenTts()">Escolher imagem da galeria</button>' +
       '<input id="tts-imagem-token-arquivo" type="file" accept="image/*">' +
-      '<button type="button" class="btn-secundario" onclick="salvarImagemTokenTts()">🖼️ Salvar imagem do token</button>' +
+      '<button type="button" class="btn-secundario" onclick="salvarImagemTokenTts()">Salvar imagem do token</button>' +
       '<button type="button" class="btn-secundario" onclick="removerImagemTokenTts()">↩️ Voltar à imagem automática</button>' +
       '<p id="tts-imagem-token-status"></p>';
     painel.appendChild(div);
@@ -2400,7 +2400,7 @@
     modal.className = 'tts-galeria-token';
     modal.innerHTML =
       '<div class="tts-galeria-token-caixa" role="dialog" aria-label="Escolher imagem da galeria">' +
-      '<div class="tts-galeria-token-topo"><strong>🖼️ Imagem para “' + esc(tokenSelecionado.nome) + '”</strong>' +
+      '<div class="tts-galeria-token-topo"><strong>Imagem para “' + esc(tokenSelecionado.nome) + '”</strong>' +
       '<button type="button" class="btn-secundario" onclick="fecharGaleriaTokenTts()">✕ Voltar</button></div>' +
       '<input id="tts-galeria-token-busca" type="search" placeholder="🔎 Procurar imagem pelo nome…" aria-label="Procurar imagem">' +
       '<div id="tts-galeria-token-pastas" class="tts-galeria-token-pastas"></div>' +

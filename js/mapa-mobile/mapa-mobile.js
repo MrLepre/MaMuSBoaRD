@@ -35,10 +35,10 @@
     barra.className = 'mapa-mobile-barra';
     barra.setAttribute('aria-label', 'Ações do mapa');
     barra.innerHTML =
-      '<button type="button" data-mapa-mobile="mover" aria-pressed="false"><span aria-hidden="true">✋</span><small>Mover</small></button>' +
-      '<button type="button" data-mapa-mobile="ping" aria-pressed="false"><span aria-hidden="true">📍</span><small>Ping</small></button>' +
-      '<button type="button" data-mapa-mobile="regua" aria-pressed="false"><span aria-hidden="true">📏</span><small>Régua</small></button>' +
-      '<button type="button" data-mapa-mobile="notas" aria-expanded="false"><span aria-hidden="true">📝</span><small>Notas</small></button>' +
+      '<button type="button" data-mapa-mobile="mover" aria-pressed="false"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3m3-3 3 3M12 21l-3-3m3 3 3-3M3 12l3-3m-3 3 3 3M21 12l-3-3m3 3-3 3"/></svg></span><small>Mover</small></button>' +
+      '<button type="button" data-mapa-mobile="ping" aria-pressed="false"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/></svg></span><small>Ping</small></button>' +
+      '<button type="button" data-mapa-mobile="regua" aria-pressed="false"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17L17 3l4 4L7 21zM8 16l2 2M11 13l2 2M14 10l2 2"/></svg></span><small>Régua</small></button>' +
+      '<button type="button" data-mapa-mobile="notas" aria-expanded="false"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h6M9 16h6"/></svg></span><small>Notas</small></button>' +
       '<button type="button" data-mapa-mobile="mais" aria-expanded="false"><span aria-hidden="true">⋯</span><small>Mais</small></button>';
     aba.appendChild(barra);
     var folha = document.createElement('section');
@@ -137,7 +137,7 @@
       '<button type="button" data-mapa-mobile-acao="centralizar">⌂ Centralizar</button>' +
       '<button type="button" data-mapa-mobile-acao="trocar-visao">⇄ Mapa do site / ao vivo</button>' +
       (mestre && nomeToken.indexOf('Nenhum') !== 0
-        ? '<button type="button" data-mapa-mobile-acao="imagem-token">🖼️ Imagem do token</button>' : '') +
+        ? '<button type="button" data-mapa-mobile-acao="imagem-token">Imagem do token</button>' : '') +
       (mestre ? '<button type="button" data-mapa-mobile-acao="trocar-mapa">🗺️ Trocar mapa da mesa</button>' : '') +
       (mestre ? '<button type="button" data-mapa-mobile-acao="conectar">🔌 Conectar Tabletop</button>' : '') +
       (mestre ? '<button type="button" data-mapa-mobile-acao="enviar-mapa">⬆️ Enviar mapa do site</button>' : '') +

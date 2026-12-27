@@ -5,7 +5,7 @@ const tts = fs.readFileSync(path.join(raiz, 'js/tts/tts.js'), 'utf8');
 const css = fs.readFileSync(path.join(raiz, 'style.css'), 'utf8');
 const idx = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8');
 let falhas = 0; const ok = (c,n)=>{ console.log((c?'✅ ':'❌ ')+n); if(!c) falhas++; };
-ok(tts.includes('🖼️ Escolher imagem da galeria'), 'botão claro no painel do token');
+ok(tts.includes('Escolher imagem da galeria'), 'botão claro no painel do token');
 ok(tts.includes("from('galeria_imagens')") && tts.includes(".eq('campanha_id', id)"), 'galeria só da campanha ativa, RLS filtra');
 ok(tts.includes('Procurar imagem pelo nome'), 'busca por nome');
 ok(tts.includes('tts-galeria-token-pastas'), 'álbuns/pastas');
@@ -19,7 +19,7 @@ ok(tts.includes('Só o mestre muda a imagem dos tokens'), 'player não troca ima
 ok(tts.includes('↩️ Voltar à imagem automática'), 'remover volta ao automático');
 ok(tts.includes("document.fullscreenElement === wrap ? wrap : document.body"), 'abre dentro da tela cheia');
 ok(css.includes('.tts-galeria-token-grade') && css.includes('border-radius:50%'), 'grade tocável e token redondo');
-ok(idx.includes('tts.js?v=tts-v35'), 'versão nova servida');
+ok(idx.includes('tts.js?v=tts-v36'), 'versão nova servida');
 ok(!tts.includes('fog pincel') && !tts.includes('iniciativa'), 'sem fog pincel/iniciativa');
 console.log(falhas ? `\n${falhas} falha(s)` : '\nTudo certo.');
 process.exit(falhas ? 1 : 0);

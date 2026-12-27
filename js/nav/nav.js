@@ -75,6 +75,8 @@
       if (!icone || icone.querySelector('svg')) return;
       icone.classList.add('nav-icone');
       icone.innerHTML = svgSec(m ? m[1] : '');
+      var rotulo = (btn.textContent || '').trim();
+      if (rotulo) { btn.dataset.rotulo = rotulo; btn.setAttribute('aria-label', rotulo); }
     });
   }
 

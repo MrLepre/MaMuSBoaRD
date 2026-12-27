@@ -55,7 +55,7 @@ ok(sql.includes("'notas-imagens', 'notas-imagens', false"), 'bucket privado');
 ok(sql.includes('publico = false') && sql.includes("pasta = 'Imagens das notas'"), 'álbum nasce não-público');
 ok(sql.includes('nota_legivel') && sql.includes('imagem_nota_legivel'), 'leitura segue a nota');
 ok(!/create policy[^;]*for select[^;]*using \(true\)/i.test(sql), 'nenhuma leitura aberta');
-ok(codigo.includes('🖼️ Importar imagens das notas'), 'botão claro nas Notas');
+ok(codigo.includes('Importar imagens das notas'), 'botão claro nas Notas');
 ok(codigo.includes('window.carregarGaleria'), 'galeria carrega álbum');
 ok(codigo.includes('data-cofre-imagem-galeria'), 'imagem na nota abre galeria');
 ok(codigo.includes('data-galeria-nota'), 'galeria abre nota');

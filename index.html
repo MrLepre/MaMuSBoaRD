@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=design-v7">
+  <link rel="stylesheet" href="style.css?v=design-v8">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -74,39 +74,39 @@
       <nav class="abas-navegacao" aria-label="Módulos da mesa">
         <div class="nav-grupo" data-nav-group="mesa">
           <div class="nav-grupo-titulo">MESA</div>
-          <button class="ativo nav-principal" data-nav-group-item="mesa" onclick="mudarAba('inicio', event)"><span>⌂</span><span>Central</span></button>
-          <button data-nav-group-item="mesa" onclick="mudarAba('ficha', event)"><span>👤</span><span>Minha Ficha</span></button>
-          <button data-nav-group-item="mesa" onclick="mudarAba('grupo', event)"><span>👥</span><span>Fichas do Grupo</span></button>
-          <button data-nav-group-item="mesa" onclick="mudarAba('mapa', event)"><span>🗺️</span><span>Mapa Tático</span></button>
-          <button data-nav-group-item="mesa" onclick="mudarAba('rolagens', event)"><span>🎲</span><span>Rolagens</span></button>
+          <button class="ativo nav-principal" data-nav-group-item="mesa" onclick="mudarAba('inicio', event)"><span></span><span>Central</span></button>
+          <button data-nav-group-item="mesa" onclick="mudarAba('ficha', event)"><span></span><span>Minha Ficha</span></button>
+          <button data-nav-group-item="mesa" onclick="mudarAba('grupo', event)"><span></span><span>Fichas do Grupo</span></button>
+          <button data-nav-group-item="mesa" onclick="mudarAba('mapa', event)"><span></span><span>Mapa Tático</span></button>
+          <button data-nav-group-item="mesa" onclick="mudarAba('rolagens', event)"><span></span><span>Rolagens</span></button>
         </div>
 
         <div class="nav-grupo" data-nav-group="mundo">
           <div class="nav-grupo-titulo">MUNDO</div>
-          <button id="btn-aba-bestiario" data-nav-group-item="mundo" onclick="mudarAba('bestiario', event)" style="display:none;"><span>📖</span><span>Bestiário</span></button>
-          <button id="btn-aba-guias" class="aba-mundo" data-nav-group-item="mundo" onclick="mudarAba('guias', event)" aria-hidden="true"><span>📚</span><span>Guia da Campanha</span></button>
-          <button id="btn-aba-noctavell" class="aba-mundo" data-nav-group-item="mundo" onclick="mudarAba('noctavell', event)" style="display:none;"><span>🕯️</span><span>Véu</span></button>
-          <button id="btn-aba-economia" class="aba-mundo" data-nav-group-item="mundo" onclick="mudarAba('economia', event)" aria-label="Economia do Mundo"><span>💰</span><span>Economia</span></button>
-          <button id="btn-aba-jornais" class="aba-mundo" data-nav-group-item="mundo" onclick="mudarAba('jornais', event)" aria-label="Jornais do Mundo"><span>📰</span><span>Jornais</span></button>
-          <button id="btn-aba-calendario" class="aba-mundo" data-nav-group-item="mundo" onclick="mudarAba('calendario', event)" aria-label="Calendário das Brasas"><span>🗓️</span><span>Calendário</span></button>
+          <button id="btn-aba-bestiario" data-nav-group-item="mundo" onclick="mudarAba('bestiario', event)" style="display:none;"><span></span><span>Bestiário</span></button>
+          <button id="btn-aba-guias" class="aba-mundo" data-nav-group-item="mundo" onclick="mudarAba('guias', event)" aria-hidden="true"><span></span><span>Guia da Campanha</span></button>
+          <button id="btn-aba-noctavell" class="aba-mundo" data-nav-group-item="mundo" onclick="mudarAba('noctavell', event)" style="display:none;"><span></span><span>Véu</span></button>
+          <button id="btn-aba-economia" class="aba-mundo" data-nav-group-item="mundo" onclick="mudarAba('economia', event)" aria-label="Economia do Mundo"><span></span><span>Economia</span></button>
+          <button id="btn-aba-jornais" class="aba-mundo" data-nav-group-item="mundo" onclick="mudarAba('jornais', event)" aria-label="Jornais do Mundo"><span></span><span>Jornais</span></button>
+          <button id="btn-aba-calendario" class="aba-mundo" data-nav-group-item="mundo" onclick="mudarAba('calendario', event)" aria-label="Calendário das Brasas"><span></span><span>Calendário</span></button>
         </div>
 
         <div class="nav-grupo" data-nav-group="comunidade">
           <div class="nav-grupo-titulo">COMUNIDADE</div>
-          <button data-nav-group-item="comunidade" onclick="mudarAba('comunidade', event)"><span>🌐</span><span>Comunidade</span></button>
+          <button data-nav-group-item="comunidade" onclick="mudarAba('comunidade', event)"><span></span><span>Comunidade</span></button>
         </div>
 
         <div class="nav-grupo" data-nav-group="campanha">
           <div class="nav-grupo-titulo">CAMPANHA</div>
-          <button data-nav-group-item="campanha" onclick="mudarAba('campanhas', event)"><span>🏰</span><span>Campanhas</span></button>
-          <button id="btn-aba-sessoes" data-nav-group-item="campanha" onclick="mudarAba('sessoes', event)" style="display:none;"><span>🎬</span><span>Sessões</span></button>
-          <button id="btn-aba-diario" data-nav-group-item="campanha" onclick="mudarAba('diario', event)"><span>📔</span><span>Meu Diário</span></button>
-          <button data-nav-group-item="campanha" onclick="mudarAba('galeria', event)"><span>💬</span><span>Chat & Galeria</span></button>           <button data-nav-group-item="campanha" onclick="mudarAba('notas', event); carregarNotas()"><span>📝</span><span>Minhas Notas</span></button>
+          <button data-nav-group-item="campanha" onclick="mudarAba('campanhas', event)"><span></span><span>Campanhas</span></button>
+          <button id="btn-aba-sessoes" data-nav-group-item="campanha" onclick="mudarAba('sessoes', event)" style="display:none;"><span></span><span>Sessões</span></button>
+          <button id="btn-aba-diario" data-nav-group-item="campanha" onclick="mudarAba('diario', event)"><span></span><span>Meu Diário</span></button>
+          <button data-nav-group-item="campanha" onclick="mudarAba('galeria', event)"><span></span><span>Chat & Galeria</span></button>           <button data-nav-group-item="campanha" onclick="mudarAba('notas', event); carregarNotas()"><span></span><span>Minhas Notas</span></button>
         </div>
 
         <div class="nav-grupo" data-nav-group="mestre">
           <div class="nav-grupo-titulo">MESTRE</div>
-          <button id="btn-aba-sistemas" data-nav-group-item="mestre" onclick="mudarAba('sistemas', event)"><span>⚙️</span><span>Sistemas RPG</span></button>
+          <button id="btn-aba-sistemas" data-nav-group-item="mestre" onclick="mudarAba('sistemas', event)"><span></span><span>Sistemas RPG</span></button>
         </div>
       </nav>
       <div class="sidebar-rodape">
@@ -148,7 +148,7 @@
               </div>
               <div id="central-personagem-conteudo" class="central-personagem-conteudo">
                 <div class="central-personagem-vazio">
-                  <span>👤</span>
+                  <span></span>
                   <div><strong>Você ainda não possui uma ficha nesta campanha.</strong><p>Importe uma ficha existente ou crie seu personagem diretamente pela mesa.</p></div>
                 </div>
                 <div class="central-personagem-acoes">
@@ -203,10 +203,10 @@
           </section>
 
           <div class="central-kpis">
-            <article class="central-kpi"><span>📅</span><div><small>DATA DA CAMPANHA</small><strong id="central-kpi-data">—</strong><em id="central-kpi-data-detalhe">Selecione uma campanha</em></div></article>
-            <article class="central-kpi"><span>🎬</span><div><small>SESSÃO</small><strong id="central-kpi-sessao">Nenhuma</strong><em id="central-kpi-sessao-detalhe">Nenhuma sessão ativa</em></div></article>
-            <article class="central-kpi"><span>👥</span><div><small>PERSONAGENS</small><strong id="central-kpi-grupo">—</strong><em>Fichas na campanha</em></div></article>
-            <article class="central-kpi"><span>🗺️</span><div><small>MAPA</small><strong id="central-kpi-mapa">—</strong><em id="central-kpi-mapa-detalhe">Estado do mapa</em></div></article>
+            <article class="central-kpi"><span>◆</span><div><small>DATA DA CAMPANHA</small><strong id="central-kpi-data">—</strong><em id="central-kpi-data-detalhe">Selecione uma campanha</em></div></article>
+            <article class="central-kpi"><span>◆</span><div><small>SESSÃO</small><strong id="central-kpi-sessao">Nenhuma</strong><em id="central-kpi-sessao-detalhe">Nenhuma sessão ativa</em></div></article>
+            <article class="central-kpi"><span>◆</span><div><small>PERSONAGENS</small><strong id="central-kpi-grupo">—</strong><em>Fichas na campanha</em></div></article>
+            <article class="central-kpi"><span>◆</span><div><small>MAPA</small><strong id="central-kpi-mapa">—</strong><em id="central-kpi-mapa-detalhe">Estado do mapa</em></div></article>
           </div>
 
           <section class="central-painel-card central-atividade-card">
@@ -222,15 +222,15 @@
             <section class="central-painel-card">
               <div class="central-card-titulo"><div><span class="eyebrow-galeria">ACESSO RÁPIDO</span><h3>Atalhos da mesa</h3></div></div>
               <div class="central-lista-atalhos">
-                <button type="button" onclick="mudarAba('calendario')"><span>🗓️</span><div><strong>Calendário</strong><small>Tempo e eventos do mundo</small></div></button>
-                <button type="button" onclick="mudarAba('bestiario')"><span>📖</span><div><strong>Bestiário</strong><small>Criaturas e criação de tokens</small></div></button>
-                <button type="button" onclick="mudarAba('galeria')"><span>🖼️</span><div><strong>Galeria</strong><small>Imagens e comunicação</small></div></button>
+                <button type="button" onclick="mudarAba('calendario')"><span></span><div><strong>Calendário</strong><small>Tempo e eventos do mundo</small></div></button>
+                <button type="button" onclick="mudarAba('bestiario')"><span></span><div><strong>Bestiário</strong><small>Criaturas e criação de tokens</small></div></button>
+                <button type="button" onclick="mudarAba('galeria')"><span></span><div><strong>Galeria</strong><small>Imagens e comunicação</small></div></button>
               </div>
             </section>
           </div>
 
           <div id="central-sem-campanha" class="central-sem-campanha">
-            <div><span>🏰</span><div><strong>Nenhuma campanha ativa</strong><p>Entre em uma campanha existente ou crie uma nova para liberar os módulos da mesa.</p></div></div>
+            <div><span></span><div><strong>Nenhuma campanha ativa</strong><p>Entre em uma campanha existente ou crie uma nova para liberar os módulos da mesa.</p></div></div>
             <button type="button" class="btn-ficha-principal" onclick="mudarAba('campanhas')">Escolher campanha</button>
           </div>
         </section>
@@ -241,17 +241,17 @@
     </button>
 
     <div id="menu-acoes-rapidas" class="menu-acoes-rapidas" aria-hidden="true">
-      <button type="button" class="acao-rapida acao-rolagem" onclick="acaoRapida('rolagem')"><span class="acao-icone">🎲</span><span><strong>Rolar</strong><small>Dados e expressões</small></span>
+      <button type="button" class="acao-rapida acao-rolagem" onclick="acaoRapida('rolagem')"><span class="acao-icone">◆</span><span><strong>Rolar</strong><small>Dados e expressões</small></span>
       </button>
-      <button type="button" class="acao-rapida acao-ataque" onclick="acaoRapida('ataque')"><span class="acao-icone">⚔️</span><span><strong>Ação / Ataque</strong><small>Rolar uma ação rápida</small></span>
+      <button type="button" class="acao-rapida acao-ataque" onclick="acaoRapida('ataque')"><span class="acao-icone">◆</span><span><strong>Ação / Ataque</strong><small>Rolar uma ação rápida</small></span>
       </button>
-      <button type="button" class="acao-rapida acao-vida" onclick="acaoRapida('vida')"><span class="acao-icone">❤️</span><span><strong>Alterar Vida</strong><small>Último token tocado</small></span>
+      <button type="button" class="acao-rapida acao-vida" onclick="acaoRapida('vida')"><span class="acao-icone">◆</span><span><strong>Alterar Vida</strong><small>Último token tocado</small></span>
       </button>
-      <button type="button" class="acao-rapida acao-chat" onclick="acaoRapida('chat')"><span class="acao-icone">💬</span><span><strong>Chat & Galeria</strong><small>Ir para comunicação</small></span>
+      <button type="button" class="acao-rapida acao-chat" onclick="acaoRapida('chat')"><span class="acao-icone">◆</span><span><strong>Chat & Galeria</strong><small>Ir para comunicação</small></span>
       </button>
-      <button type="button" class="acao-rapida acao-nota" onclick="acaoRapida('nota')"><span class="acao-icone">📝</span><span><strong>Nota rápida</strong><small>Salvar uma anotação</small></span>
+      <button type="button" class="acao-rapida acao-nota" onclick="acaoRapida('nota')"><span class="acao-icone">◆</span><span><strong>Nota rápida</strong><small>Salvar uma anotação</small></span>
       </button>
-      <button type="button" class="acao-rapida acao-mapa" onclick="acaoRapida('mapa')"><span class="acao-icone">🗺️</span><span><strong>Ir para o Mapa</strong><small>Abrir a mesa tática</small></span>
+      <button type="button" class="acao-rapida acao-mapa" onclick="acaoRapida('mapa')"><span class="acao-icone">◆</span><span><strong>Ir para o Mapa</strong><small>Abrir a mesa tática</small></span>
       </button>
     </div>
   </div>
@@ -500,7 +500,7 @@
       </div>
     </section>
 
-    <section id="aba-ficha" class="painel ativo">
+    <section id="aba-ficha" class="painel">
       <h2>Minha Ficha do Personagem</h2>
       <div class="card-secao">
         <h3>1. Importar Ficha Existente</h3>
@@ -682,7 +682,7 @@
           <canvas id="tts-canvas" width="900" height="560" aria-label="Mesa do Tabletop ao vivo"></canvas>
           <button type="button" id="tts-btn-tela-cheia" class="btn-secundario btn-social" onclick="telaCheiaMesaAoVivo()">Tela cheia do mapa ao vivo</button>
         </div>
-        <h4 class="perfil-publico-subtitulo">🎲 Rolagens da mesa</h4>
+        <h4 class="perfil-publico-subtitulo">Rolagens da mesa</h4>
         <div id="tts-rolagens"><p class="texto-vazio">Nenhuma rolagem compartilhada ainda.</p></div>
         <div id="tts-painel-mestre" style="display:none;">
           <div class="tts-conectar">
@@ -705,7 +705,7 @@
       </section>
     </section>
 
-    <section id="aba-notas" class="painel">       <h2>Minhas Notas</h2>       <p class="texto-vazio">Seu cofre simples: NPCs, lugares, itens e ideias, sem sintaxe. Só você vê.</p>       <div class="card-secao">         <input type="hidden" id="nota-id">         <input id="nota-titulo" maxlength="120" placeholder="Título da nota" style="width:100%;margin-bottom:8px;">         <select id="nota-tipo" style="margin-bottom:8px;">           <option value="ideia">💡 Ideia</option><option value="npc">🧑 NPC</option>           <option value="lugar">📍 Lugar</option><option value="item">🎒 Item</option>           <option value="sessao">🎬 Sessão</option><option value="campanha">🏰 Campanha</option>         </select>         <textarea id="nota-conteudo" rows="6" maxlength="20000" placeholder="Escreva do seu jeito..." style="width:100%;"></textarea>         <div style="display:flex;gap:8px;margin-top:8px;">           <button type="button" class="btn-ficha-principal" onclick="salvarNota()">Salvar nota</button><label><input type="checkbox" id="nota-compartilhar"> Compartilhar com a campanha ativa</label>           <button type="button" class="btn-secundario" onclick="limparNota()">Nova</button>         </div>       </div>       <input id="notas-busca" placeholder="Buscar nas notas..." oninput="carregarNotas()" style="width:100%;margin:10px 0;">       <div id="notas-lista"><p class="texto-vazio">Carregando...</p></div><h3>Notas da campanha</h3><div id="notas-campanha-lista"></div><button type="button" class="btn-secundario" onclick="carregarNotasCampanha()">Atualizar</button>     </section>      <section id="aba-rolagens" class="painel">
+    <section id="aba-notas" class="painel">       <h2>Minhas Notas</h2>       <p class="texto-vazio">Seu cofre simples: NPCs, lugares, itens e ideias, sem sintaxe. Só você vê.</p>       <div class="card-secao">         <input type="hidden" id="nota-id">         <input id="nota-titulo" maxlength="120" placeholder="Título da nota" style="width:100%;margin-bottom:8px;">         <select id="nota-tipo" style="margin-bottom:8px;">           <option value="ideia">Ideia</option><option value="npc">NPC</option>           <option value="lugar">Lugar</option><option value="item">Item</option>           <option value="sessao">Sessão</option><option value="campanha">Campanha</option>         </select>         <textarea id="nota-conteudo" rows="6" maxlength="20000" placeholder="Escreva do seu jeito..." style="width:100%;"></textarea>         <div style="display:flex;gap:8px;margin-top:8px;">           <button type="button" class="btn-ficha-principal" onclick="salvarNota()">Salvar nota</button><label><input type="checkbox" id="nota-compartilhar"> Compartilhar com a campanha ativa</label>           <button type="button" class="btn-secundario" onclick="limparNota()">Nova</button>         </div>       </div>       <input id="notas-busca" placeholder="Buscar nas notas..." oninput="carregarNotas()" style="width:100%;margin:10px 0;">       <div id="notas-lista"><p class="texto-vazio">Carregando...</p></div><h3>Notas da campanha</h3><div id="notas-campanha-lista"></div><button type="button" class="btn-secundario" onclick="carregarNotasCampanha()">Atualizar</button>     </section>      <section id="aba-rolagens" class="painel">
       <h2>Salão de Rolagens de Dados</h2>
       <div style="background: #202024; padding: 15px; border-radius: 6px; margin-bottom: 15px;">
         <h3>Rolagem Rápida</h3>
@@ -756,7 +756,7 @@
           <textarea id="diario-conteudo" rows="16" maxlength="30000" placeholder="Escreva aqui o que seu personagem descobriu, sentiu ou precisa lembrar..."></textarea>
         </label>
         <div class="diario-imagens-area">
-          <div class="diario-imagens-cabecalho"><strong>🖼️ Imagens do diário</strong><span>Você pode anexar mapas, pistas, retratos e referências.</span></div>
+          <div class="diario-imagens-cabecalho"><strong>Imagens do diário</strong><span>Você pode anexar mapas, pistas, retratos e referências.</span></div>
           <input id="diario-arquivos" type="file" accept="image/*" multiple>
           <div id="diario-imagens-preview" class="diario-imagens-grid"></div>
         </div>
@@ -815,7 +815,7 @@
       <div id="painel-galeria-mestre" class="card-galeria-mestre" style="display:none;">
         <div class="titulo-painel-galeria">
           <div>
-            <strong>👑 Biblioteca do Mestre</strong>
+            <strong>Biblioteca do Mestre</strong>
             <small>Envie e organize os recursos visuais da campanha.</small>
           </div>
         </div>
@@ -835,8 +835,8 @@
           <label class="campo-galeria">
             <span>Visibilidade</span>
             <select id="visibilidade-imagem">
-              <option value="publica">🌐 Visível para os jogadores</option>
-              <option value="oculta">🔒 Oculta para os jogadores</option>
+              <option value="publica">Visível para os jogadores</option>
+              <option value="oculta">Oculta para os jogadores</option>
             </select>
           </label>
           <button onclick="fazerUploadImagem()" class="btn-publicar-galeria">Adicionar à Biblioteca</button>
@@ -899,10 +899,10 @@
 
   <!-- Navegação móvel da Fase 1.5 -->
   <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="Navegação rápida móvel">
-    <button type="button" class="mobile-nav-item" data-mobile-aba="inicio" onclick="navegarMobile('inicio')"><span>⌂</span><small>Central</small></button>
-    <button type="button" class="mobile-nav-item" data-mobile-aba="mapa" onclick="navegarMobile('mapa')"><span>🗺️</span><small>Mapa</small></button>
-    <button type="button" class="mobile-nav-item" data-mobile-aba="rolagens" onclick="navegarMobile('rolagens')"><span>🎲</span><small>Dados</small></button>
-    <button type="button" class="mobile-nav-item" data-mobile-aba="ficha" onclick="navegarMobile('ficha')"><span>👤</span><small>Ficha</small></button>
+    <button type="button" class="mobile-nav-item" data-mobile-aba="inicio" onclick="navegarMobile('inicio')"><span></span><small>Central</small></button>
+    <button type="button" class="mobile-nav-item" data-mobile-aba="mapa" onclick="navegarMobile('mapa')"><span></span><small>Mapa</small></button>
+    <button type="button" class="mobile-nav-item" data-mobile-aba="rolagens" onclick="navegarMobile('rolagens')"><span></span><small>Dados</small></button>
+    <button type="button" class="mobile-nav-item" data-mobile-aba="ficha" onclick="navegarMobile('ficha')"><span></span><small>Ficha</small></button>
     <button type="button" id="btn-mobile-mais" class="mobile-nav-item" aria-expanded="false" aria-controls="mobile-more-menu" onclick="alternarMenuMobileMais(event)"><span>⋯</span><small>Mais</small></button>
   </nav>
   <div id="mobile-more-menu" class="mobile-more-menu" aria-hidden="true">
@@ -922,13 +922,13 @@
   <script src="js/systems-modules/registry.js?v=marco8-modules-v1"></script>
   <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
   <script src="js/chat/chat.js?v=fase1-chat-v2"></script>
-<script src="js/tts/tts.js?v=tts-v35"></script>
-  <script src="app.js?v=design-v7"></script>
+<script src="js/tts/tts.js?v=tts-v36"></script>
+  <script src="app.js?v=design-v8"></script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
 <script src="js/vida/vida.js?v=vida-v6"></script>
-<script src="js/notas/cofre.js?v=cofre-v11"></script>
+<script src="js/notas/cofre.js?v=cofre-v12"></script>
 <script src="js/onboarding/onboarding.js?v=onboarding-v2"></script>
-<script src="js/nav/nav.js?v=nav-v5"></script>
-<script src="js/mapa-mobile/mapa-mobile.js?v=mapa-mobile-v1"></script>
+<script src="js/nav/nav.js?v=nav-v6"></script>
+<script src="js/mapa-mobile/mapa-mobile.js?v=mapa-mobile-v2"></script>
 </body>
 </html>

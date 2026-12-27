@@ -18,7 +18,7 @@ assert.ok(cofre.indexOf('cofre-mapa-topo') > 0, 'botão grande no topo');
 assert.ok(iBotao < cofre.indexOf('data-cofre-nivel="todas"'), 'botão do mapa antes dos filtros');
 assert.ok(iBotao < cofre.indexOf('id="cofre-lista"'), 'botão do mapa antes da lista, sem rolar');
 assert.strictEqual((cofre.match(/id="cofre-ver-mapa"/g) || []).length, 1, 'um botão só, não escondido embaixo');
-assert.ok(cofre.includes('🗺️ Ver mapa das notas'), 'rótulo claro do botão');
+assert.ok(cofre.includes('Ver mapa das notas'), 'rótulo claro do botão');
 
 // Mapa abre simples: assuntos, busca, botões claros, explicação de 1 frase
 for (const esperado of ['Toque num assunto para abrir. Toque numa nota para ler.',
@@ -51,11 +51,11 @@ assert.strictEqual(grupos[0].nome, '📖 Bestiário');
 assert.strictEqual(grupos[0].notas.length, 807);
 assert.ok(grupos.some(g => g.nome === '🧑 Personagens' && g.notas.length === 400), 'personagens agrupados');
 assert.ok(grupos.some(g => g.nome === '🌍 Mundo e lugares'), 'mundo com nome simples');
-assert.ok(grupos.some(g => g.nome === '🌍 Públicas' && g.notas.length === 26), 'públicas num assunto só');
+assert.ok(grupos.some(g => g.nome === 'Públicas' && g.notas.length === 26), 'públicas num assunto só');
 assert.strictEqual(grupos.reduce((s, g) => s + g.notas.length, 0), 1334, 'nenhuma nota some no agrupamento');
 
 assert.strictEqual(T.assuntoDaNota({ categoria: '03_Bestiario/X' }).nome, '📖 Bestiário');
-assert.strictEqual(T.assuntoDaNota({ publica: true, categoria: '🎲 Sistema' }).nome, '🌍 Públicas');
+assert.strictEqual(T.assuntoDaNota({ publica: true, categoria: '🎲 Sistema' }).nome, 'Públicas');
 assert.strictEqual(T.assuntoDaNota({ tipo: 'npc' }).nome, '🧑 NPC');
 
 const viz = T.vizinhasDe(notas, 'b0');
@@ -65,8 +65,8 @@ assert.strictEqual(T.MAPA_MAX_ASSUNTO, 48, 'assunto mostra no máximo 48 nomeada
 assert.ok(cofre.includes('MAPA_MAX_VIZINHAS=24'), 'nota mostra no máximo 24 vizinhas nomeadas');
 
 // Versão nova servida e CSS do botão/legenda/selecionada
-assert.ok(index.includes('cofre.js?v=cofre-v11'), 'cofre-v11 no index');
-assert.ok(index.includes('style.css?v=design-v7'), 'css novo no index');
+assert.ok(index.includes('cofre.js?v=cofre-v12'), 'cofre-v12 no index');
+assert.ok(index.includes('style.css?v=design-v8'), 'css novo no index');
 for (const classe of ['.cofre-mapa-topo', '.cofre-mapa-legenda', '.cofre-mapa-selecionada', '.cofre-mapa-resultado']) {
   assert.ok(css.includes(classe), 'css: ' + classe);
 }

@@ -121,7 +121,7 @@ function montarZip(entradas) {
   ok(sql.trimEnd().endsWith('commit;'), 'SQL termina em commit;');
 
   // Interface: botão, pasta, zip, prévia, progresso, mapa com teto.
-  ok(codigo.includes('📥 Importar meu Obsidian') && codigo.includes('webkitdirectory'),
+  ok(codigo.includes('Importar meu Obsidian') && codigo.includes('webkitdirectory'),
     'UI: botão importar + escolher pasta');
   ok(codigo.includes('accept=".zip') && codigo.includes('Importar ${plano.prontas.length} notas'),
     'UI: zip + prévia com botão Importar N notas');

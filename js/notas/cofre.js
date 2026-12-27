@@ -94,7 +94,7 @@
     [/joia|luva/,'🧤 Luvas e joias'],[/ideia/,'💡 Ideias']
   ];
   function assuntoDaNota(n){
-    if(n&&n.publica) return {chave:'publicas',nome:'🌍 Públicas'};
+    if(n&&n.publica) return {chave:'publicas',nome:'Públicas'};
     const cat=String((n&&n.categoria)||'').split('/')[0].trim();
     const limpo=cat.replace(/^\d+[_\-\s]*/,'').replace(/_/g,' ').trim();
     const alvo=norm(limpo);
@@ -353,12 +353,12 @@
   const previa=n=>String(n.conteudo||'').replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g,'$1').replace(/[#>*`_-]/g,' ').replace(/\s+/g,' ').trim().slice(0,110);
 
   const MODELOS={
-    branco:{rotulo:'📄 Em branco',tipo:'ideia',titulo:'Nova nota',texto:''},
-    npc:{rotulo:'🧑 NPC',tipo:'npc',titulo:'Novo NPC',texto:'Quem é:\n\nO que quer:\n\nSegredo:\n\nOnde encontrar: '},
-    lugar:{rotulo:'📍 Lugar',tipo:'lugar',titulo:'Novo lugar',texto:'O que é:\n\nQuem fica lá:\n\nPerigo ou mistério:\n'},
-    item:{rotulo:'🎒 Item',tipo:'item',titulo:'Novo item',texto:'O que faz:\n\nQuem está com ele:\n\nDe onde veio:\n'},
-    sessao:{rotulo:'🎬 Sessão',tipo:'sessao',titulo:'Nova sessão',texto:'O que aconteceu:\n\nDecisões do grupo:\n\nFicou pendente:\n'},
-    ideia:{rotulo:'💡 Ideia',tipo:'ideia',titulo:'Nova ideia',texto:'A ideia:\n\nQuando usar:\n'}
+    branco:{rotulo:'Em branco',tipo:'ideia',titulo:'Nova nota',texto:''},
+    npc:{rotulo:'NPC',tipo:'npc',titulo:'Novo NPC',texto:'Quem é:\n\nO que quer:\n\nSegredo:\n\nOnde encontrar: '},
+    lugar:{rotulo:'Lugar',tipo:'lugar',titulo:'Novo lugar',texto:'O que é:\n\nQuem fica lá:\n\nPerigo ou mistério:\n'},
+    item:{rotulo:'Item',tipo:'item',titulo:'Novo item',texto:'O que faz:\n\nQuem está com ele:\n\nDe onde veio:\n'},
+    sessao:{rotulo:'Sessão',tipo:'sessao',titulo:'Nova sessão',texto:'O que aconteceu:\n\nDecisões do grupo:\n\nFicou pendente:\n'},
+    ideia:{rotulo:'Ideia',tipo:'ideia',titulo:'Nova ideia',texto:'A ideia:\n\nQuando usar:\n'}
   };
 
   function montarUI(){
@@ -366,18 +366,18 @@
     if(!sec||sec.dataset.cofre) return !!sec;
     sec.dataset.cofre='1';
     sec.innerHTML=`
-      <h2>📝 Notas</h2>
+      <h2>Notas</h2>
       <p class="texto-vazio" id="cofre-subtitulo">Notas desta campanha. Ligue uma nota na outra e ache tudo depois.</p>
-      <button type="button" class="cofre-mapa-topo" id="cofre-ver-mapa">🗺️ Ver mapa das notas</button>
+      <button type="button" class="cofre-mapa-topo" id="cofre-ver-mapa">Ver mapa das notas</button>
       <div id="cofre-tela-lista">
         <div class="cofre-niveis" role="group" aria-label="Quais notas mostrar">
           <button type="button" class="cofre-nivel-btn ativo" data-cofre-nivel="todas">Todas</button>
-          <button type="button" class="cofre-nivel-btn" data-cofre-nivel="publicas">🌍 Públicas</button>
-          <button type="button" class="cofre-nivel-btn" data-cofre-nivel="minhas">🔒 Minhas</button>
+          <button type="button" class="cofre-nivel-btn" data-cofre-nivel="publicas">Públicas</button>
+          <button type="button" class="cofre-nivel-btn" data-cofre-nivel="minhas">Minhas</button>
         </div>
-        <button type="button" class="cofre-nova-grande" id="cofre-nova">＋ Nova nota</button>
-        <button type="button" class="btn-secundario cofre-importar-btn" id="cofre-importar-abrir" aria-expanded="false">📥 Importar meu Obsidian</button>
-        <button type="button" class="btn-secundario cofre-importar-btn" id="cofre-imagens-abrir" aria-expanded="false">🖼️ Importar imagens das notas</button>
+        <button type="button" class="cofre-nova-grande" id="cofre-nova">+ Nova nota</button>
+        <button type="button" class="btn-secundario cofre-importar-btn" id="cofre-importar-abrir" aria-expanded="false">Importar meu Obsidian</button>
+        <button type="button" class="btn-secundario cofre-importar-btn" id="cofre-imagens-abrir" aria-expanded="false">Importar imagens das notas</button>
         <div id="cofre-importar" class="cofre-importar" style="display:none">
           <p id="cofre-importar-intro-notas"><strong>Trazer todas as notas do seu Obsidian pra cá.</strong>
           Escolha a pasta do seu cofre (a pasta que guarda suas notas) ou um arquivo .zip dele.
@@ -397,7 +397,7 @@
           <span>Ou comece com modelo:</span>
           ${Object.entries(MODELOS).filter(([k])=>k!=='branco').map(([k,m])=>`<button type="button" class="cofre-chip cofre-chip-grande" data-cofre-modelo="${k}">${m.rotulo}</button>`).join('')}
         </div>
-        <input id="cofre-busca" class="cofre-busca-grande" placeholder="🔎 Procurar nota…" aria-label="Procurar nota">
+        <input id="cofre-busca" class="cofre-busca-grande" placeholder="Procurar nota…" aria-label="Procurar nota">
         <div id="cofre-assuntos" class="cofre-tags"></div>
         <div id="cofre-lista" class="cofre-lista"><p class="texto-vazio">Carregando…</p></div>
       </div>
@@ -412,10 +412,10 @@
       <div id="cofre-tela-mapa" style="display:none">
         <div class="cofre-nota-topo">
           <button type="button" class="btn-secundario cofre-voltar" id="cofre-mapa-voltar">← Voltar</button>
-          <button type="button" class="btn-secundario cofre-voltar" id="cofre-voltar-mapa">📝 Todas as notas</button>
+          <button type="button" class="btn-secundario cofre-voltar" id="cofre-voltar-mapa">Todas as notas</button>
         </div>
         <p class="cofre-mapa-explica"><strong>Toque num assunto para abrir. Toque numa nota para ler.</strong></p>
-        <input id="cofre-mapa-busca" class="cofre-busca-grande" placeholder="🔎 Procurar nota no mapa…" aria-label="Procurar nota no mapa">
+        <input id="cofre-mapa-busca" class="cofre-busca-grande" placeholder="Procurar nota no mapa…" aria-label="Procurar nota no mapa">
         <div id="cofre-mapa-resultados" class="cofre-mapa-resultados"></div>
         <div class="cofre-mapa-modos" role="group" aria-label="Como ver o mapa">
           <button type="button" class="cofre-nivel-btn" data-cofre-mapa-modo="assuntos">Ver só assuntos</button>
@@ -435,7 +435,7 @@
         <div class="cofre-ligar-caixa">
           <h3>🔗 Ligar com outra nota</h3>
           <p class="texto-vazio">Escolha a nota. O link entra no seu texto onde o cursor estava.</p>
-          <input id="cofre-ligar-busca" class="cofre-busca-grande" placeholder="🔎 Procurar pelo nome…" aria-label="Procurar nota para ligar">
+          <input id="cofre-ligar-busca" class="cofre-busca-grande" placeholder="Procurar pelo nome…" aria-label="Procurar nota para ligar">
           <div id="cofre-ligar-lista"></div>
           <button type="button" class="btn-secundario cofre-voltar" id="cofre-ligar-fechar">Cancelar</button>
         </div>
@@ -584,7 +584,7 @@
       publicas:notas.filter(n=>n.publica).length,
       minhas:uid?notas.filter(n=>n.dono_id===uid).length:0
     };
-    const rotulo={todas:'Todas',publicas:'🌍 Públicas',minhas:'🔒 Minhas'};
+    const rotulo={todas:'Todas',publicas:'Públicas',minhas:'Minhas'};
     document.querySelectorAll('[data-cofre-nivel]').forEach(b=>{
       const n=b.dataset.cofreNivel;
       if(rotulo[n]) b.textContent=`${rotulo[n]} (${q[n]})`;
@@ -616,7 +616,7 @@
       el.innerHTML=`<div class="cofre-vazio">
         <p><strong>Suas notas ficam aqui.</strong> É fácil:</p>
         <ol>
-          <li>Toque em <strong>＋ Nova nota</strong> e escreva.</li>
+          <li>Toque em <strong>+ Nova nota</strong> e escreva.</li>
           <li>Dentro da nota, toque em <strong>🔗 Ligar com outra nota</strong> para conectar.</li>
           <li>Depois ache tudo na <strong>busca</strong> ou no <strong>mapa das notas</strong>.</li>
         </ol>
@@ -646,7 +646,7 @@
       el.innerHTML='<p class="texto-vazio">Nada com esse nome. Apague a busca ou crie uma nota nova.</p>';
       return;
     }
-    const cabecalho={0:'🔒 Minhas notas',1:'👥 Compartilhadas da campanha',2:'🌍 Públicas desta campanha'};
+    const cabecalho={0:'Minhas notas',1:'Compartilhadas da campanha',2:'Públicas desta campanha'};
     let grupoAtual=-1;
     // Cofre inteiro na tela de uma vez pesa no celular: mostra em
     // blocos, contagem e busca continuam valendo para todas.
@@ -1479,7 +1479,7 @@
     if(pastasEl){
       pastasEl.innerHTML=pastas.map(p=>
         `<button class="pasta-galeria${galeriaPasta===p?' ativa':''}" data-galeria-pasta="${esc(p)}">${p==='Imagens das notas'?'🖼️':'📁'} ${esc(p)}</button>`).join('')
-        +`<input id="galeria-busca" class="cofre-busca-grande" placeholder="🔎 Procurar imagem pelo nome…" value="${esc(galeriaBusca)}" aria-label="Procurar imagem">`;
+        +`<input id="galeria-busca" class="cofre-busca-grande" placeholder="Procurar imagem pelo nome…" value="${esc(galeriaBusca)}" aria-label="Procurar imagem">`;
       pastasEl.querySelectorAll('[data-galeria-pasta]').forEach(b=>b.addEventListener('click',()=>{ galeriaPasta=b.dataset.galeriaPasta; renderGaleria(); }));
       pastasEl.querySelector('#galeria-busca')?.addEventListener('input',ev=>{ galeriaBusca=ev.target.value; renderGaleriaGrid(); });
     }

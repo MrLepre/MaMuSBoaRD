@@ -3468,7 +3468,7 @@ main{max-width:1080px}
    encostado numa régua fina na cor da campanha.
    Recusa: box-in-box, gradiente genérico, emoji como ícone
    principal, sombra em tudo, card igual sem hierarquia.
-   Cor: nenhuma fixa nova — tudo deriva de --cam-*/--ds-*, que
+   Cor: nenhuma fixa nova — tudo deriva das variaveis do tema, que
    mudam com sistema e campanha. Preto/branco só em color-mix.
    ============================================================ */
 :root{
@@ -3871,3 +3871,175 @@ h2{letter-spacing:.01em}
   #toast-container{bottom:calc(76px + env(safe-area-inset-bottom))}
   .acoes-rapidas{bottom:calc(76px + env(safe-area-inset-bottom))}
 }
+
+/* ============================================================
+   QA profissional (design-v8) — auditoria live com print.
+   Causa raiz dos titulos espremidos: um comentario antigo
+   fechava cedo e engolia o bloco de variaveis da identidade;
+   corrigido na origem. Aqui: header sem sobreposicao, hero
+   com largura de leitura, secundario legivel, cor viva do
+   sistema domada nas superficies grandes, truncamento so
+   onde ha titulo completo, mapa sem achatar e nav unica.
+   Cor: somente variaveis do tema sistema/campanha.
+   ============================================================ */
+
+/* Header: marca e auth na mesma linha no desktop, empilhados
+   sem sobrepor no celular. Auth e formulario compacto, nao
+   faixa de largura total. */
+.topo-mesa{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;
+  padding:14px clamp(16px,3vw,32px);min-height:0}
+.topo-marca{flex:0 1 auto;min-width:0}
+.auth-container{flex:1 1 460px;max-width:720px;margin-left:auto;min-width:0}
+#form-login{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;
+  gap:8px 12px;align-items:end;width:100%}
+#form-login .auth-modos{grid-column:1/-1;display:flex;gap:24px}
+#form-login .auth-modos button{flex:none;width:auto;background:transparent;border:none;border-bottom:2px solid transparent;
+  border-radius:0;padding:6px 2px;min-height:40px;color:var(--ds-muted);font-weight:700}
+#form-login .auth-modos button.ativo{color:var(--ds-text);border-bottom-color:var(--ds-primary)}
+#form-login input{min-width:0;width:100%}
+#form-login .auth-ajuda{grid-column:1/-1;margin:0;font-size:.92rem}
+#form-login .auth-erro{grid-column:1/-1;margin:0;color:var(--ds-accent);font-weight:700}
+#form-login .auth-erro:empty{display:none}
+#form-login .btn-esqueci-senha{grid-column:1/-1;justify-self:start;background:transparent;border:none;
+  color:var(--ds-muted);text-decoration:underline;text-underline-offset:3px;padding:4px 2px;min-height:36px}
+#form-login .btn-esqueci-senha:hover{color:var(--ds-text)}
+@media(max-width:760px){
+  .topo-mesa{flex-direction:column;align-items:stretch;gap:10px;padding:12px 16px}
+  .auth-container{flex:none;max-width:none;margin-left:0}
+  #form-login{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #form-login input{grid-column:1/-1}
+  #form-login .btn-acao,#form-login .btn-secundario{width:100%}
+  #form-login .auth-modos{gap:20px}
+}
+
+/* Hero e titulos: largura de leitura, vazio a direita vira
+   respiro com regua, nunca coluna espremida. */
+.onboarding-inicio{max-width:920px}
+.onboarding-inicio h2,.onboarding-titulo{max-width:18ch}
+.cabecalho-campanhas h2,.comunidade-cabecalho h2,#aba-notas h2,#aba-galeria h2{
+  max-width:26ch}
+.central-hero-texto{min-width:0}
+.central-card-titulo h3,.comunidade-card-titulo h3{min-width:0;overflow-wrap:break-word}
+
+/* Cor viva do sistema: CTA continua da campanha, mas mistura
+   com o fundo tira o neon das superficies grandes. Sidebar
+   ativa e abas usam veu, nao bloco saturado. */
+.btn-ficha-principal,.btn-acao,.btn-nova-campanha,.onboarding-btn.btn-ficha-principal{
+  background:color-mix(in srgb,var(--ds-primary) 86%,var(--ds-bg));color:var(--ds-on-primary)}
+.cofre-nivel-btn.ativo,.cofre-abas button.ativo,.mapa-mobile-barra button.ativo,
+.tts-ferramentas button.ativo{
+  background:color-mix(in srgb,var(--ds-primary) 82%,var(--ds-bg));color:var(--ds-on-primary)}
+.nav-item-principal.ativo,.abas-navegacao button.ativo,.mobile-nav-item.ativo{
+  background:var(--id-veu);color:var(--ds-text)}
+
+/* Secundario: texto com regua, nunca slab escuro cortado.
+   Alvo de toque inteiro e rotulo inteiro. */
+.btn-secundario,.nav-hub-btn,.btn-social{
+  background:transparent;color:var(--ds-text);min-height:44px;
+  padding:10px 6px;border:none;border-bottom:1px solid var(--ds-border);
+  border-radius:0;white-space:normal;overflow-wrap:break-word;text-align:left}
+.btn-secundario:hover,.nav-hub-btn:hover,.btn-social:hover{
+  background:transparent;border-bottom-color:var(--ds-accent);color:var(--ds-text)}
+.nav-hub-acoes{display:flex;flex-wrap:wrap;gap:4px 28px}
+.nav-hub-btn{flex:0 1 auto}
+
+/* Notas: contraste real. Aba ativa legivel, modelo e busca
+   sem emoji, importar e acao secundaria, nao parede. */
+.cofre-nivel-btn{background:transparent;color:var(--ds-muted);border:none;
+  border-bottom:2px solid var(--ds-linha);border-radius:0;min-height:48px;
+  padding:10px 14px;font-weight:700}
+.cofre-nivel-btn:hover{color:var(--ds-text)}
+.cofre-nova-grande{width:auto;min-width:min(280px,100%);min-height:52px}
+.cofre-mapa-topo{background:transparent;color:var(--ds-text);
+  border:1px solid var(--ds-border);border-radius:2px;min-height:52px}
+.cofre-importar-btn{width:auto}
+.cofre-modelo-btn,.cofre-chip{color:var(--ds-text)}
+#aba-notas .cofre-busca-grande,#galeria-busca{width:100%;min-height:48px}
+
+/* Truncamento: nome inteiro quebra linha; reticencias so em
+   metadado com title. Perfil, galeria e marcadores respiram. */
+.info-imagem-galeria strong,.galeria-item figcaption strong,.cofre-item strong,
+.social-user-row strong,.central-kpi strong,.central-kpi em{
+  white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.social-user-row,.galeria-item,.cofre-item{min-width:0}
+.galeria-item figcaption small,.info-imagem-galeria span{overflow-wrap:anywhere}
+
+/* Galeria: busca visivel acima das pastas, midia retangular,
+   indisponivel digno, nada circular fora de avatar. */
+#galeria-busca{display:block;margin:0 0 16px}
+.galeria-item-abrir img,.card-imagem-galeria img,.thumb-galeria,.thumb-galeria img{
+  border-radius:2px;aspect-ratio:4/3}
+.social-avatar,.social-avatar-fallback{border-radius:50%}
+
+/* Mapa: canvas mantem proporcao em qualquer largura, sem
+   margem de Steam Deck; toolbar SVG no tema. */
+#tts-mapa-wrap{width:100%;max-width:min(100%,calc(min(72vh,760px)*1.607));
+  margin-inline:auto}
+#tts-canvas{width:100%;height:auto;aspect-ratio:900/560}
+.tts-ferramentas button svg,.mapa-mobile-barra button svg{
+  width:20px;height:20px;flex:none;fill:none;stroke:currentColor;
+  stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mapa-mobile-barra button span{display:grid;place-items:center}
+@media(max-width:900px){
+  #tts-mapa-wrap{max-width:100%}
+  .tts-ferramentas{max-width:calc(100% - 16px);flex-wrap:wrap}
+}
+
+/* Nav unica: sidebar no desktop, barra no celular, nunca as
+   duas. Um ativo por superficie visivel. Recolhida tem
+   tooltip em principal e Mais. Header nao rouba o topo da
+   sidebar; scrollbar fina e discreta. */
+@media(min-width:901px){.mobile-bottom-nav{display:none!important}}
+@media(max-width:900px){.sidebar-navegacao{display:none}}
+@media(min-width:901px){
+  .sidebar-navegacao{top:0;bottom:0;height:100dvh}
+  #topo-geral{margin-left:258px;transition:margin-left .24s ease}
+  body:has(#app-shell.sidebar-recolhida) #topo-geral{margin-left:76px}
+}
+.abas-navegacao{scrollbar-width:thin;
+  scrollbar-color:var(--ds-border) transparent}
+.abas-navegacao::-webkit-scrollbar{width:6px}
+.abas-navegacao::-webkit-scrollbar-thumb{background:var(--ds-border);border-radius:3px}
+#app-shell.sidebar-recolhida .nav-grupo button{position:relative}
+#app-shell.sidebar-recolhida .nav-grupo button::after{
+  content:attr(data-rotulo);position:absolute;left:calc(100% + 14px);top:50%;
+  transform:translate(4px,-50%);z-index:60;padding:7px 10px;white-space:nowrap;
+  background:var(--ds-raised);color:var(--ds-text);border:1px solid var(--ds-border);
+  border-radius:2px;font-size:.85rem;font-weight:700;opacity:0;pointer-events:none;
+  transition:opacity var(--ds-fast) var(--ds-ease),transform var(--ds-fast) var(--ds-ease)}
+#app-shell.sidebar-recolhida .nav-grupo button:hover::after,
+#app-shell.sidebar-recolhida .nav-grupo button:focus-visible::after{
+  opacity:1;transform:translate(0,-50%)}
+@media(prefers-reduced-motion:reduce){
+  #app-shell.sidebar-recolhida .nav-grupo button::after{transition:none}
+}
+
+/* Estados sem contradicao: onboarding anonimo e a tela; a
+   central logada nao repete ausencia nem convite duplicado. */
+#aba-inicio:has(#onboarding-inicio:not(:empty)) #agenda-card,
+#aba-inicio:has(#onboarding-inicio:not(:empty)) .central-dashboard-principal,
+#aba-inicio:has(#onboarding-inicio:not(:empty)) .central-grid-inferior{display:none}
+
+/* v8 ajuste fino pos-print: aba de notas e texto sublinhado,
+   nova nota e selo retangular, central anonima e so o hero. */
+.cofre-nivel-btn.ativo{background:transparent;color:var(--ds-text);
+  border-bottom:2px solid var(--ds-primary)}
+.cofre-nova-grande{border-radius:2px;
+  background:color-mix(in srgb,var(--ds-primary) 86%,var(--ds-bg));
+  color:var(--ds-on-primary)}
+#aba-inicio.onboarding-foco>*:not(#onboarding-inicio){display:none!important}
+#form-login .auth-modos button{border:none;border-bottom:2px solid transparent;box-shadow:none}
+#form-login .auth-modos button.ativo{border-bottom-color:var(--ds-primary)}
+#form-login input{max-width:none}
+@media(max-width:760px){
+  .onboarding-inicio h2,.onboarding-titulo{font-size:clamp(2rem,9vw,2.6rem)!important;max-width:14ch}
+  #aba-notas h2,#aba-galeria h2,.cabecalho-campanhas h2{font-size:clamp(1.7rem,7vw,2.2rem)!important}
+}
+
+#form-login .auth-modos button.ativo{outline:none}
+.btn-atualizar-galeria{background:transparent;color:var(--ds-text);
+  border:none;border-bottom:1px solid var(--ds-border);border-radius:0;
+  min-height:44px;padding:10px 6px;font-weight:700}
+.btn-atualizar-galeria:hover{background:transparent;border-bottom-color:var(--ds-accent)}
+.galeria-item figcaption strong{display:block}
+.galeria-item figcaption small{display:block;margin-top:2px}

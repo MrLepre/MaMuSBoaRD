@@ -110,20 +110,20 @@ const CENTRAL_DASHBOARDS = {
 /* Secundários atrás do Mais. Principal (Jogar/Campanha/Notas/Galeria/Perfil)
    vive na barra inferior e na sidebar, fora desta lista. */
 const MOBILE_NAV_ITEMS = [
-  { aba:'inicio', icone:'⌂', nome:'Central' },
-  { aba:'ficha', icone:'👤', nome:'Minha Ficha' },
-  { aba:'rolagens', icone:'🎲', nome:'Dados' },
-  { aba:'galeria', icone:'💬', nome:'Chat', acao:'chat' },
-  { aba:'grupo', icone:'👥', nome:'Grupo' },
-  { aba:'sessoes', icone:'🎬', nome:'Sessões' },
-  { aba:'diario', icone:'📔', nome:'Diário' },
-  { aba:'bestiario', icone:'📖', nome:'Bestiário' },
-  { aba:'guias', icone:'📚', nome:'Guias' },
-  { aba:'economia', icone:'💰', nome:'Economia' },
-  { aba:'jornais', icone:'📰', nome:'Jornais' },
-  { aba:'calendario', icone:'🗓️', nome:'Calendário' },
-  { aba:'noctavell', icone:'🕯️', nome:'Véu' },
-  { aba:'sistemas', icone:'⚙️', nome:'Sistemas' }
+  { aba:'inicio', icone:'◆', nome:'Central' },
+  { aba:'ficha', icone:'◆', nome:'Minha Ficha' },
+  { aba:'rolagens', icone:'◆', nome:'Dados' },
+  { aba:'galeria', icone:'◆', nome:'Chat', acao:'chat' },
+  { aba:'grupo', icone:'◆', nome:'Grupo' },
+  { aba:'sessoes', icone:'◆', nome:'Sessões' },
+  { aba:'diario', icone:'◆', nome:'Diário' },
+  { aba:'bestiario', icone:'◆', nome:'Bestiário' },
+  { aba:'guias', icone:'◆', nome:'Guias' },
+  { aba:'economia', icone:'◆', nome:'Economia' },
+  { aba:'jornais', icone:'◆', nome:'Jornais' },
+  { aba:'calendario', icone:'◆', nome:'Calendário' },
+  { aba:'noctavell', icone:'◆', nome:'Véu' },
+  { aba:'sistemas', icone:'◆', nome:'Sistemas' }
 ];
 
 
