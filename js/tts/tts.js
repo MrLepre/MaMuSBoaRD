@@ -966,8 +966,8 @@
         definirStatusMesa(`${prefixoCampanha()}🔴 Ao vivo · atualizado há ${segundos}s · ${objetosTexto}${data.fundo && data.fundo.nevoa && data.fundo.nevoa.length ? ' · 🌫️ fog of war' : ''}`);
       } else {
         definirStatusMesa(prefixoCampanha() + (ehMestre()
-          ? `⏸️ Mesa sem atualização há ${formatarTempoDecorrido(segundos)}. O Tabletop pode estar fechado/pausado ou o Lua ainda não publicou com o código atual; confira CAMPANHA_ID/CODIGO e dê Save & Play.`
-          : `⏸️ Mesa sem atualização há ${formatarTempoDecorrido(segundos)}. O Tabletop pode estar fechado/pausado ou ainda não publicou com a conexão atual; avise o mestre. Esta tela atualiza sozinha quando voltar.`));
+          ? `🔌 Tabletop desconectado há ${formatarTempoDecorrido(segundos)} — esta imagem é a última recebida. Se o console mostrar “Código de conexão inválido”, gere um código novo abaixo, cole CAMPANHA_ID e CODIGO no Lua e dê Save & Play. Reconecta sozinho quando o código estiver certo.`
+          : `🔌 Tabletop desconectado há ${formatarTempoDecorrido(segundos)} — esta imagem é a última recebida. Avise o mestre; esta tela atualiza sozinha quando voltar.`));
       }
     } catch (e) {
       if (!aindaValida()) return;
@@ -1027,6 +1027,7 @@
     const sb = cliente(), id = campanhaId();
     const saida = document.getElementById('tts-codigo');
     if (!sb || !id || !saida) return;
+    if (!global.confirm('Gerar código novo invalida o anterior na hora. O Tabletop só volta depois de colar o código novo no Lua e dar Save & Play. Continuar?')) return;
     saida.textContent = 'Gerando...';
     const { data, error } = await sb.rpc('tts_gerar_codigo', { p_campanha: id });
     if (error) { saida.textContent = '❌ ' + error.message; return; }

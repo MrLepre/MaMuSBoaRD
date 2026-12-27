@@ -545,9 +545,20 @@ local function coletarObjetos()
 end
 
 local enviando = 0 -- contador: so a requisicao mais nova destrava
+local codigoInvalidoAvisado = false
+local ciclosAguardandoCodigo = 0
 local function enviar()
-  if CAMPANHA_ID == "COLE-O-ID-DA-CAMPANHA" then
-    print("[MaMuSBoaRD] Configure CAMPANHA_ID e CODIGO no script.")
+  if CAMPANHA_ID == "COLE-O-ID-DA-CAMPANHA" or CODIGO == "COLE-O-CODIGO-GERADO" then
+    if not codigoInvalidoAvisado then
+      codigoInvalidoAvisado = true
+      print("[MaMuSBoaRD] Desconectado: configure CAMPANHA_ID e CODIGO no script e de Save & Play.")
+    end
+    return
+  end
+  -- Codigo invalido: tenta de novo so a cada ~15s, sem spam no console.
+  -- Quando o mestre colar o codigo certo e der Save & Play, reconecta.
+  if ciclosAguardandoCodigo > 0 then
+    ciclosAguardandoCodigo = ciclosAguardandoCodigo - 1
     return
   end
   if enviando > 0 then return end -- nao empilha nem deixa estado velho passar na frente
@@ -571,6 +582,11 @@ local function enviar()
       ["Content-Type"] = "application/json" },
     function(resposta)
       if enviando == meuEnvio then enviando = 0 end
+      if not resposta.is_error and resposta.response_code < 400
+        and codigoInvalidoAvisado then
+        codigoInvalidoAvisado = false
+        print("[MaMuSBoaRD] Reconectado: mesa publicada no site.")
+      end
       if resposta.is_error or resposta.response_code >= 400 then
         -- Fallback: banco ainda sem a coluna/RPC de fundo; envia so objetos.
         local corpoAntigo = string.format(
@@ -583,8 +599,22 @@ local function enviar()
             ["Content-Type"] = "application/json" },
           function(r2)
             if r2.is_error or r2.response_code >= 400 then
-              print("[MaMuSBoaRD] Falha ao enviar a mesa: " ..
-                tostring(r2.response_code) .. " " .. tostring(r2.text))
+              local texto = tostring(r2.text or "")
+              if string.find(texto, "digo de conex", 1, true) then
+                ciclosAguardandoCodigo = 7 -- enviar roda ~2s: nova tentativa em ~15s
+                if not codigoInvalidoAvisado then
+                  codigoInvalidoAvisado = true
+                  print("[MaMuSBoaRD] Desconectado: codigo de conexao invalido. No site, gere um codigo novo, cole CAMPANHA_ID e CODIGO neste script e de Save & Play.")
+                end
+              else
+                print("[MaMuSBoaRD] Falha ao enviar a mesa: " ..
+                  tostring(r2.response_code) .. " " .. texto)
+              end
+            else
+              if codigoInvalidoAvisado then
+                codigoInvalidoAvisado = false
+                print("[MaMuSBoaRD] Reconectado: mesa publicada no site.")
+              end
             end
           end)
       end
