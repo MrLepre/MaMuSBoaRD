@@ -3757,3 +3757,95 @@ small{letter-spacing:normal;text-transform:none}
   .central-acoes-rapidas button::before,
   #app-shell.sidebar-recolhida .nav-item-principal::after{transition:none}
 }
+
+/* ============================================================
+   QA live (design-v6) — prioridades da auditoria desktop.
+   Contenção primeiro: nada corta à direita, nada cobre clicável,
+   um ativo só, contraste legível. Sem cor fixa nova.
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+html,body{overflow-x:clip;max-width:100%}
+main,.painel,#conteudo-aplicacao{min-width:0;max-width:100%}
+img,canvas,video,iframe{max-width:100%}
+button{max-width:100%}
+h2,h3{overflow-wrap:break-word}
+.texto-vazio,.subtexto-galeria,small{color:var(--ds-muted)}
+.eyebrow-galeria{color:var(--ds-accent)}
+
+/* Central: título/subtítulo em coluna, badge nunca corta */
+.central-card-titulo,.comunidade-card-titulo{display:grid;
+  grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px 16px}
+.central-card-titulo>div,.comunidade-card-titulo>div{min-width:0}
+.central-card-titulo h3,.comunidade-card-titulo h3{display:block}
+.central-card-titulo h3::after,.comunidade-card-titulo h3::after{display:none}
+.central-card-titulo .eyebrow-galeria,.comunidade-card-titulo .eyebrow-galeria{display:block;margin-bottom:4px}
+.central-save-status,.central-session-badge,.central-system-badge,.social-badge{
+  white-space:normal;text-align:right;max-width:180px}
+.central-kpis{display:none}
+.central-dashboard-principal,.central-grid-inferior{min-width:0}
+.central-hero-acoes button{white-space:normal}
+
+/* Jogar/mapa: vazio contido, mídia sem borda branca, dados acessíveis */
+#container-mapa{min-height:0;max-height:min(62vh,640px);overflow:auto;
+  background:var(--ds-sunken);border:1px solid var(--ds-linha);border-radius:2px}
+#container-mapa:empty,#container-mapa:has(>p:only-child){min-height:180px;display:grid;place-items:center}
+#container-mapa img{border:none!important;outline:1px solid var(--ds-linha);outline-offset:-1px;
+  display:block;margin-inline:auto;object-fit:contain}
+#tts-mapa-wrap{max-width:100%;overflow:hidden}
+#tts-canvas{width:100%;height:auto;display:block;background:var(--ds-sunken)}
+.mapa-dados-barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  padding:10px 0;background:transparent;border:none}
+.mapa-dados-titulo{display:none}
+.tts-card{padding-block:28px}
+#aba-mapa .comunidade-card-titulo button{flex:none;white-space:nowrap}
+
+/* FAB e toast nunca cobrem ação nem cortam na borda */
+.acoes-rapidas{right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:80}
+#toast-container{position:fixed;left:max(16px,env(safe-area-inset-left));
+  bottom:max(16px,env(safe-area-inset-bottom));z-index:90;max-width:min(360px,calc(100vw - 32px));
+  pointer-events:none}
+#toast-container .toast{pointer-events:auto}
+.status-conexao{max-width:calc(100vw - 32px)}
+
+/* Campanha: conteúdo manda, excluir é texto discreto, form respira */
+.lista-campanhas{max-width:100%}
+.card-campanha{grid-template-columns:minmax(0,1fr) minmax(180px,auto)}
+.card-campanha>div:last-child{justify-content:flex-end}
+.card-campanha .btn-perigo-campanha{font-size:.85rem;opacity:.75;order:3}
+.form-nova-campanha{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form-nova-campanha input,.form-nova-campanha select{width:100%;min-width:0}
+@media(max-width:640px){.card-campanha{grid-template-columns:minmax(0,1fr)}
+  .card-campanha>div:last-child{justify-content:flex-start}
+  .form-nova-campanha{grid-template-columns:minmax(0,1fr)}}
+
+/* Notas/Galeria: contexto coerente, upload depois do conteúdo */
+#aba-notas h2,#aba-galeria h2{margin-bottom:8px}
+.galeria-grid-profissional{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:20px}
+.card-imagem-galeria img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--ds-sunken)}
+.barra-pastas-galeria{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+#aba-galeria .card-galeria-mestre{order:2}
+
+/* Perfil: papel e online juntos, avatar sem emoji, contraste */
+.social-perfil-topo{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.social-avatar-fallback{display:grid;place-items:center;font-family:var(--ds-font-display);
+  font-weight:900;color:var(--ds-accent);background:var(--ds-primary-soft);
+  border:1px solid var(--ds-border-strong)}
+.social-badge{color:var(--ds-accent)}
+.comunidade-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:clamp(24px,4vw,48px)}
+
+/* Mais/sidebar: rodapé não quebra, itens não cortam */
+.sidebar-rodape small{white-space:normal;line-height:1.4}
+#nav-mais{padding-bottom:24px}
+.abas-navegacao{overflow-x:hidden}
+.abas-navegacao button{min-width:0}
+.abas-navegacao button span:last-child{min-width:0;overflow-wrap:break-word}
+.ficha-grupo-linha{display:flex;justify-content:space-between;align-items:center;gap:12px;
+  flex-wrap:wrap;padding:16px 4px;border-bottom:1px solid var(--ds-linha)}
+
+/* Serifada caixa alta só em título; corpo é UI legível */
+p,li,label,input,select,textarea,button{font-family:var(--ds-font-ui)}
+h2{letter-spacing:.01em}
+@media(max-width:760px){
+  #toast-container{bottom:calc(76px + env(safe-area-inset-bottom))}
+  .acoes-rapidas{bottom:calc(76px + env(safe-area-inset-bottom))}
+}

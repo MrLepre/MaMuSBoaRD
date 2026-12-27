@@ -62,6 +62,7 @@
       btn.classList.toggle('ativo', ativo);
       if (ativo) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
     });
+    document.querySelectorAll('#nav-mais button.ativo').forEach(function(b){ if(principal!=='mais') b.classList.remove('ativo'); });
     var mais = document.getElementById('btn-nav-mais');
     if (mais) mais.classList.toggle('ativo', principal === 'mais');
   }

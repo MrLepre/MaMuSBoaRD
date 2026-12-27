@@ -144,6 +144,11 @@ async function carregarFichaDoUsuario(userId) {
     return;
   }
 
+  if (!data?.dados_ficha) {
+    const c=document.getElementById('container-ficha-carregada');
+    if(c) c.innerHTML='<p class="texto-vazio">'+(obterCampanhaIdAtual()?'Você ainda não tem ficha nesta campanha. Crie uma acima ou importe o JSON.':'Escolha uma campanha para carregar sua ficha.')+'</p>';
+    return;
+  }
   if (data && data.dados_ficha) {
     MAMUS_STATE.character.current = data.dados_ficha;
     MAMUS_STATE.character.lastSavedAt = data.updated_at || null;
@@ -286,10 +291,16 @@ async function carregarFichasDoGrupo() {
     return;
   }
 
-  const { data, error } = await supabase()
-    .from('fichas')
-    .select('*')
-    .eq('campanha_id', campanhaId);
+  let data, error;
+  try {
+    ({ data, error } = await Promise.race([
+      supabase().from('fichas').select('*').eq('campanha_id', campanhaId),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error('tempo esgotado')),8000))
+    ]));
+  } catch(e) {
+    lista.innerHTML='<p class="texto-vazio">Não consegui carregar as fichas agora. <button type="button" class="btn-secundario" onclick="carregarFichasDoGrupo()">Tentar de novo</button></p>';
+    return;
+  }
 
   if (error || !data || data.length === 0) {
     lista.innerHTML = '<p style="color: #a8a8b3;">Nenhuma ficha encontrada no grupo.</p>';
@@ -300,7 +311,7 @@ async function carregarFichasDoGrupo() {
   
   data.forEach((item) => {
     const card = document.createElement('div');
-    card.style.cssText = 'background: #202024; padding: 1rem; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #29292e; margin-bottom: 8px;';
+    card.className='ficha-grupo-linha';
     
     const infoDiv = document.createElement('div');
     const nomeCavaleiro = item.nome_personagem || 'Cavaleiro Desconhecido';
@@ -311,7 +322,7 @@ async function carregarFichasDoGrupo() {
 
     const botaoVer = document.createElement('button');
     botaoVer.innerText = 'Ver Ficha';
-    botaoVer.style.cssText = 'background: #8257e5; color: #fff; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-weight: bold;';
+    botaoVer.className='btn-secundario';
     botaoVer.onclick = () => {
       abrirFichaGrupo(item.dados_ficha);
     };
@@ -320,7 +331,7 @@ async function carregarFichasDoGrupo() {
     if ((meuUserId && item.user_id === meuUserId) || ehMestreDaCampanhaAtual()) {
       const botaoEditar = document.createElement('button');
       botaoEditar.innerText = ehMestreDaCampanhaAtual() && item.user_id !== meuUserId ? '👑 Editar como Mestre' : '✏️ Editar';
-      botaoEditar.style.cssText = 'background: #315d36; color: #dfffe3; border: 1px solid #7fd88b; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-weight: bold;';
+      botaoEditar.className='btn-secundario';
       botaoEditar.onclick = () => {
         abrirEditorFicha(item.dados_ficha, item.user_id);
       };
@@ -330,7 +341,7 @@ async function carregarFichasDoGrupo() {
     if (ehMestreDaCampanhaAtual()) {
       const botaoExcluir = document.createElement('button');
       botaoExcluir.innerText = '🗑️ Apagar';
-      botaoExcluir.style.cssText = 'background:#4a2020; color:#ffd7d7; border:1px solid #9b4b4b; padding:0.4rem 0.8rem; border-radius:4px; cursor:pointer; font-weight:bold;';
+      botaoExcluir.className='btn-perigo';
       botaoExcluir.onclick = () => excluirFichaDoGrupo(item.id, nomeCavaleiro);
       acoesDiv.appendChild(botaoExcluir);
     }

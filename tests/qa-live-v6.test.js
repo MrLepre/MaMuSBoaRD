@@ -1,0 +1,14 @@
+const fs=require('fs'),assert=require('assert');
+const css=fs.readFileSync('style.css','utf8'),html=fs.readFileSync('index.html','utf8');
+const nav=fs.readFileSync('js/nav/nav.js','utf8'),chars=fs.readFileSync('js/characters/characters.js','utf8');
+const v6=css.slice(css.indexOf('QA live (design-v6)'));
+assert(v6.includes('overflow-x:clip'),'sem corte horizontal');
+assert(v6.includes('#toast-container')&&v6.includes('pointer-events:none'),'toast nao cobre clicavel');
+assert(v6.includes('.central-kpis{display:none}'),'kpi redundante fora');
+assert(!/:\s*#[0-9a-fA-F]{3,8}\b/.test(v6),'sem cor fixa nova v6');
+assert(nav.includes("querySelectorAll('#nav-mais button.ativo')"),'um nav ativo so');
+assert(chars.includes('tempo esgotado')&&chars.includes('Tentar de novo'),'grupo com timeout e retry');
+assert(chars.includes('Você ainda não tem ficha nesta campanha'),'ficha vazia logada nao pede login');
+assert(!html.includes('#8257e5')&&!html.includes('#04d361'),'botoes fora da paleta removidos');
+assert(html.includes('style.css?v=design-v6'),'v6 servido');
+console.log('qa-live-v6 OK');
