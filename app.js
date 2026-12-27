@@ -746,6 +746,7 @@ function atualizarContextoCampanha() {
     }
   }
   const contexto = document.getElementById('contexto-campanha');
+  document.getElementById('aba-inicio')?.classList.toggle('sem-campanha', !MAMUS_STATE.campaign.current);
   const nome = document.getElementById('campanha-ativa-nome');
   const sistema = document.getElementById('campanha-ativa-sistema');
   const papel = document.getElementById('campanha-ativa-papel');
@@ -2234,7 +2235,7 @@ function aplicarEstadoSidebar(recolhida, persistir = true) {
   botao.title = usarRecolhida ? 'Expandir menu lateral' : 'Recolher menu lateral';
   botao.textContent = usarRecolhida ? '›' : '‹';
 
-  sidebar.querySelectorAll('.abas-navegacao button[data-nav-group-item]').forEach(btn => {
+  sidebar.querySelectorAll('.abas-navegacao button').forEach(btn => {
     const label = btn.querySelector('span:nth-child(2)')?.textContent?.trim();
     if (label) btn.title = usarRecolhida ? label : '';
   });
@@ -2509,7 +2510,7 @@ function centralRenderizarPersonagem() {
 
   if (!MAMUS_STATE.campaign.current || !MAMUS_STATE.character.current) {
     titulo.textContent = 'Nenhum personagem carregado';
-    conteudo.innerHTML = `<div class="central-personagem-vazio"><span>👤</span><div><strong>${MAMUS_STATE.campaign.current ? 'Você ainda não possui uma ficha nesta campanha.' : 'Nenhuma campanha selecionada.'}</strong><p>${MAMUS_STATE.campaign.current ? 'Importe uma ficha existente ou crie seu personagem diretamente pela mesa.' : 'Escolha uma campanha para carregar o personagem correspondente.'}</p></div></div><div class="central-personagem-acoes">${MAMUS_STATE.campaign.current ? '<button type="button" class="btn-ficha-principal" onclick="mudarAba(\'ficha\')">👤 Abrir Minha Ficha</button>' : '<button type="button" class="btn-ficha-principal" onclick="mudarAba(\'campanhas\')">🏰 Escolher Campanha</button>'}</div>`;
+    conteudo.innerHTML = `<div class="central-personagem-vazio"><span>👤</span><div><strong>${MAMUS_STATE.campaign.current ? 'Você ainda não possui uma ficha nesta campanha.' : 'Nenhuma campanha selecionada.'}</strong><p>${MAMUS_STATE.campaign.current ? 'Importe uma ficha existente ou crie seu personagem diretamente pela mesa.' : 'Escolha uma campanha para carregar o personagem correspondente.'}</p></div></div><div class="central-personagem-acoes">${MAMUS_STATE.campaign.current ? '<button type="button" class="btn-ficha-principal" onclick="mudarAba(\'ficha\')">Abrir minha ficha</button>' : '<button type="button" class="btn-ficha-principal" onclick="mudarAba(\'campanhas\')">Escolher campanha</button>'}</div>`;
   } else {
     const nome = centralLerValor(MAMUS_STATE.character.current,['nome','personagem_nome','identidade.nome']) || 'Personagem';
     const nivel = centralEncontrarNivel(MAMUS_STATE.character.current);
@@ -2656,6 +2657,7 @@ function renderizarCentralCampanha(dados = centralResumoCache.dados || {}) {
   const mapaDetalhe = document.getElementById('central-kpi-mapa-detalhe');
   const noticia = document.getElementById('central-ultima-noticia');
   const contexto = document.getElementById('contexto-campanha');
+  document.getElementById('aba-inicio')?.classList.toggle('sem-campanha', !MAMUS_STATE.campaign.current);
 
   if (!MAMUS_STATE.campaign.current) {
     if (titulo) titulo.textContent = 'Bem-vindo ao MaMuSBoaRD';

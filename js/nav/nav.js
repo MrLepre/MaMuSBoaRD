@@ -94,10 +94,10 @@
     principal.id = 'nav-principal';
     principal.className = 'nav-principal-lista';
     principal.innerHTML = PRINCIPAIS.map(function (item) {
-      return '<button type="button" class="nav-item-principal" data-nav-principal="' + item.id + '">' +
+      return '<button type="button" class="nav-item-principal" data-nav-principal="' + item.id + '" data-rotulo="' + item.nome + '" aria-label="' + item.nome + '">' +
         '<span class="nav-icone">' + ICONES[item.id] + '</span><span>' + item.nome + '</span></button>';
     }).join('') +
-      '<button type="button" id="btn-nav-mais" class="nav-item-principal nav-item-mais" aria-expanded="false" aria-controls="nav-mais">' +
+      '<button type="button" id="btn-nav-mais" class="nav-item-principal nav-item-mais" data-rotulo="Mais" aria-label="Mais" aria-expanded="false" aria-controls="nav-mais">' +
       '<span class="nav-icone">' + ICONES.mais + '</span><span>Mais</span></button>';
     nav.insertBefore(principal, nav.firstChild);
 
