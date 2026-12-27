@@ -282,7 +282,7 @@
     if(badge){ badge.textContent=String(naoLidas); badge.style.display=naoLidas?'inline-flex':'none'; }
     const ids=[...porPessoa.keys()];
     if(!ids.length){
-      el.innerHTML='<p class="texto-vazio">Nenhuma conversa ainda. Abra o perfil de um jogador e toque em Mensagem.</p>';
+      el.innerHTML='<p class="texto-vazio">Nenhuma conversa ainda. Abra o perfil de um jogador e clique em Mensagem.</p>';
       return;
     }
     const r=await sb.from('perfis').select('id,username,display_name,avatar_url').in('id',ids);

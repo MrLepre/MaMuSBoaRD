@@ -1,4 +1,4 @@
-/* QA profissional design-v11: regressoes da auditoria live.
+/* QA profissional design-v12: regressoes da auditoria live.
    Causa raiz dos titulos espremidos era comentario CSS fechado
    cedo por sequencia de variavel com barra-asterisco. */
 const fs = require('fs'), assert = require('assert');
@@ -21,8 +21,8 @@ assert(v8.includes('attr(data-rotulo)'), 'sidebar recolhida tem tooltip');
 assert(v8.includes('aspect-ratio:900/560'), 'canvas do mapa nao achata');
 assert(v8.includes('@media(min-width:901px){.mobile-bottom-nav{display:none!important}}'), 'uma nav por superficie');
 assert(!html.includes('id="aba-ficha" class="painel ativo"'), 'um painel ativo inicial');
-assert(html.includes('style.css?v=design-v11') && html.includes('app.js?v=design-v11'), 'versao v8 servida');
-assert(sw.includes('mamus-cache-v78'), 'cache renovado');
+assert(html.includes('style.css?v=design-v12') && html.includes('app.js?v=design-v12'), 'versao v8 servida');
+assert(sw.includes('mamus-cache-v79'), 'cache renovado');
 assert(nav.includes('btn.dataset.rotulo'), 'itens do Mais ganham rotulo de tooltip');
 for (const rotulo of ['Ver mapa das notas', 'Públicas', 'Minhas', '+ Nova nota', 'Importar meu Obsidian']) {
   assert(cofre.includes(rotulo), 'notas sem emoji: ' + rotulo);

@@ -995,7 +995,7 @@ function atualizarContextoCampanha() {
   contexto.style.display = 'flex';
   nome.textContent = MAMUS_STATE.campaign.current.nome || 'Campanha';
   sistema.textContent = `Sistema: ${MAMUS_STATE.system.current?.nome || 'Não definido'}`;
-  if (papel) papel.textContent = `Papel: ${ehMestreDaCampanhaAtual() ? 'Mestre' : 'Jogador'}`;
+  if (papel) papel.textContent = `Papel: ${ehMestreGlobal() ? 'Master global' : ehMestreDaCampanhaAtual() ? 'Mestre' : 'Jogador'}`;
   aplicarEstadoCampanhaUI();
 }
 
@@ -1162,7 +1162,7 @@ function renderizarListaCampanhas() {
     card.innerHTML = `
  <div class="card-campanha-conteudo">
  <span class="card-campanha-indice" aria-hidden="true">${String(indice + 1).padStart(2, '0')}</span>
- <div><h3>${escaparHTML(campanha.nome)} ${encerrada ? '<span class="status-campanha encerrada">Encerrada</span>' : '<span class="status-campanha">Ativa</span>'}</h3>
+ <div><h3>${escaparHTML(campanha.nome)} ${encerrada ? '<span class="status-campanha encerrada">Encerrada</span>' : '<span class="status-campanha">Em andamento</span>'}</h3>
  <p>${escaparHTML(campanha.descricao || 'Sem descrição.')}</p>
  <span class="card-campanha-meta">${escaparHTML(sistema)} · ${membroConhecido ? 'Você tem acesso' : 'Acesso mediante aprovação do Mestre'}</span></div>
  </div>
@@ -2415,7 +2415,7 @@ async function carregarHistoricoDiarioPessoal(){
   const box=document.getElementById('lista-diario-historico'), painel=document.getElementById('diario-historico-pessoal'); if(!box||!painel) return;
   if(!supabaseClient||!obterCampanhaIdAtual()||!window.usuarioAtualId){painel.style.display='none';return;}
   const {data,error}=await supabaseClient.from('sessao_diarios').select('id,sessao_id,titulo,conteudo,imagens,atualizado_em,sessoes_campanha(numero,nome,encerrada_em)').eq('campanha_id',obterCampanhaIdAtual()).eq('user_id',window.usuarioAtualId).order('atualizado_em',{ascending:false}).limit(30);
-  if(error){painel.style.display='block';box.innerHTML=`<div class="estado-galeria">${escaparHTML(mensagemAmigavelDiario(error,'carregar seus registros'))}</div>`;return;}
+  if(error){painel.style.display='block';box.innerHTML=`<div class="diario-erro"><p>${escaparHTML(mensagemAmigavelDiario(error,'carregar seus registros'))}</p><button type="button" class="btn-secundario" onclick="carregarHistoricoDiarioPessoal()">Tentar de novo</button></div>`;return;}
   painel.style.display='block';
   box.innerHTML=data?.length?data.map(x=>`<article class="diario-registro"><h4> ${escaparHTML(x.titulo||'Registro')}</h4><div class="diario-registro-meta">Sessão ${Number(x.sessoes_campanha?.numero)||'—'} · ${escaparHTML(x.sessoes_campanha?.nome||'')} · ${x.atualizado_em?new Date(x.atualizado_em).toLocaleString('pt-BR'):''}</div><div class="diario-registro-conteudo">${escaparHTML(x.conteudo||'')}</div><div class="diario-registro-imagens" data-diario-id="${x.id}"></div></article>`).join(''):'<div class="estado-galeria">Você ainda não possui registros de diário nesta campanha.</div>';
   for(const x of data||[]){
@@ -3128,7 +3128,7 @@ function mudarAba(nomeAba, evento) {
   /* Trocar de tela comeca no topo em qualquer largura: scroll da
      tela anterior nao vaza para a proxima. */
   const aoTopo = () => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     document.documentElement.scrollTop = 0;
     if (document.body) document.body.scrollTop = 0;
     if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
@@ -3138,11 +3138,14 @@ function mudarAba(nomeAba, evento) {
   };
   aoTopo();
   requestAnimationFrame(aoTopo);
-  setTimeout(aoTopo, 60);
+  setTimeout(aoTopo, 60); setTimeout(()=>{ if(MAMUS_STATE.ui.currentTab===nomeAba) aoTopo(); }, 350);
+  document.querySelector('.abas-navegacao')?.scrollTo?.({top:0});
   MAMUS_STATE.ui.currentTab = nomeAba;
   atualizarNavegacaoMobile();
+  window.mamusNavAtualizarAtivos?.(nomeAba);
   try { localStorage.setItem('cronicas_camelot_aba', nomeAba); } catch (err) {}
 
+  if (nomeAba === 'inicio' || nomeAba === 'campanhas') { window.carregarAgenda?.(); }
   if (nomeAba === 'inicio') { renderizarCentralCampanha(); carregarResumoCentralCampanha(); }
   if (nomeAba === 'comunidade') { window.MAMUS_SOCIAL?.load?.(); }
   if (nomeAba === 'grupo' && typeof carregarFichasDoGrupo === 'function') carregarFichasDoGrupo();
@@ -3489,9 +3492,14 @@ function renderizarGaleria(imagens) {
   const grid = document.getElementById('galeria-grid');
   if (!grid) return;
 
+  const vistos = new Set();
+  const semDuplicata = (imagens||[]).filter(img => {
+    const chave = String(img.url||'') + '|' + String(img.nome||'').trim().toLowerCase();
+    if (vistos.has(chave)) return false; vistos.add(chave); return true;
+  });
   const filtradas = pastaGaleriaAtual === 'Todas'
-    ? imagens
-    : imagens.filter(img => String(img.pasta || img.categoria || 'Geral') === pastaGaleriaAtual);
+    ? semDuplicata
+    : semDuplicata.filter(img => String(img.pasta || img.categoria || 'Geral') === pastaGaleriaAtual);
 
   if (!filtradas.length) {
     grid.innerHTML = `<div class="estado-galeria">${pastaGaleriaAtual === 'Todas' ? 'Nenhuma imagem na biblioteca.' : 'Esta pasta está vazia.'}</div>`;
@@ -3898,3 +3906,11 @@ window.fecharDetalheBestiario = fecharDetalheBestiario;
 window.criarTokenDoBestiario = criarTokenDoBestiario;
 
 window.carregarGuiasRPG=carregarGuiasRPG; window.abrirLeitorGuia=abrirLeitorGuia; window.fecharLeitorGuia=fecharLeitorGuia;
+
+function filtrarCampanhasBusca(termo){
+  const q=(termo||'').trim().toLowerCase();
+  document.querySelectorAll('#lista-campanhas .card-campanha').forEach(card=>{
+    card.style.display = !q || card.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+window.filtrarCampanhasBusca = filtrarCampanhasBusca;

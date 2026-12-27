@@ -1,0 +1,27 @@
+/* QA estrutural design-v12: auditoria live v11. */
+const fs=require('fs');const assert=require('assert');
+const html=fs.readFileSync('index.html','utf8');
+const css=fs.readFileSync('style.css','utf8');
+const app=fs.readFileSync('app.js','utf8');
+const nav=fs.readFileSync('js/nav/nav.js','utf8');
+const vida=fs.readFileSync('js/vida/vida.js','utf8');
+const v12=css.slice(css.indexOf('Estrutural (design-v12)'));
+assert(html.includes('design-v12')&&html.includes('nav-v10')&&html.includes('cofre-v16'),'assets v12');
+assert(v12.includes('max-width:1360px')&&v12.includes('overflow-x:clip'),'largura desktop');
+assert(v12.includes('grid-template-columns:minmax(0,1.35fr)'),'central sem overflow');
+assert(v12.includes('.nav-grupo button.atual{background:transparent'),'um ativo visual');
+assert(v12.includes('#topo-geral{position:sticky!important'),'header sticky');
+assert(v12.includes('sidebar-recolhida #nav-mais{position:fixed'),'flyout recolhido');
+assert(v12.includes('#container-mapa{max-height:none'),'mapa um scroller');
+assert(!/#[0-9a-f]{6}/i.test(v12),'sem cor fixa nova v12');
+assert(nav.includes('inicio: null')&&nav.includes('mamusNavAtualizarAtivos'),'central sem Jogar ativo');
+assert(app.includes('mamusNavAtualizarAtivos?.(nomeAba)'),'nav atualiza em chamada interna');
+assert(app.includes('Em andamento')&&!app.includes("status-campanha\">Ativa"),'status nao confunde selecao');
+assert(app.includes('Master global'),'papel master global');
+assert(app.includes('filtrarCampanhasBusca')&&html.includes('busca-campanhas'),'busca campanhas');
+assert(app.includes('carregarAgenda?.()'),'agenda recarrega ao navegar');
+assert(vida.includes('MAMUS_STATE?.campaign?.current?.id'),'agenda fallback estado');
+assert(app.includes('semDuplicata'),'galeria sem duplicata');
+assert(app.includes('Tentar de novo'),'diario retry');
+assert(html.includes('aviso-sem-campanha'),'sem campanha explicado');
+console.log('qa-estrutural-v12 ok');

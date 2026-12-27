@@ -105,7 +105,7 @@
   async function carregarPosts(){
     const c=sb(), el=document.getElementById('posts-lista'); if(!c||!el) return;
     let q=c.from('posts_campanha').select('id,titulo,texto,criado_em,campanha_id,autor_id').order('criado_em',{ascending:false}).limit(20);
-    if(document.getElementById('posts-so-seguindo')?.checked){ const uid=await me(); const {data:seg}=await c.from('seguidores').select('seguido_id').eq('seguidor_id',uid); const ids=(seg||[]).map(x=>x.seguido_id); if(!ids.length){ el.innerHTML='<p class="texto-vazio">Você ainda não segue ninguém. Abra o perfil de um mestre e toque em Seguir.</p>'; return; } q=q.in('autor_id',ids); }
+    if(document.getElementById('posts-so-seguindo')?.checked){ const uid=await me(); const {data:seg}=await c.from('seguidores').select('seguido_id').eq('seguidor_id',uid); const ids=(seg||[]).map(x=>x.seguido_id); if(!ids.length){ el.innerHTML='<p class="texto-vazio">Você ainda não segue ninguém. Abra o perfil de um mestre e clique em Seguir.</p>'; return; } q=q.in('autor_id',ids); }
     const {data,error}=await q;
     if(error||!data?.length){ el.innerHTML='<p class="texto-vazio">Nenhum post ainda. Mestres: contem o que rolou na sessão!</p>'; return; }
     el.innerHTML=data.map(p=>`
@@ -162,8 +162,8 @@
   /* ---------- Agenda + presença ---------- */
   async function carregarAgenda(){
     const c=sb(), el=document.getElementById('agenda-lista'); if(!c||!el) return;
-    const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null);
-    if(!campanhaId){ el.innerHTML='<p class="texto-vazio">Selecione uma campanha para ver a agenda.</p>'; return; }
+    const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null) || window.MAMUS_STATE?.campaign?.current?.id || null;
+    if(!campanhaId){ el.innerHTML='<p class="texto-vazio">Escolha uma campanha para ver a agenda dela.</p>'; return; }
     const uid=await me();
     const {data,error}=await c.from('sessoes_agendadas').select('id,titulo,quando').eq('campanha_id',campanhaId).gte('quando',new Date(Date.now()-864e5).toISOString()).order('quando').limit(5);
     if(error||!data?.length){ el.innerHTML='<p class="texto-vazio">Nenhuma sessão agendada. Mestre: marque a próxima!</p>'; return; }

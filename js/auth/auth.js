@@ -155,7 +155,7 @@
   async function fazerCadastro(){
     const supabase = client(); if (!supabase) return alert('Supabase não inicializado.');
     garantirCamposLogin();
-    if (authModoAtual !== 'cadastro') { mamusAuthModo('cadastro'); erroAuth('Preencha nick, e-mail real e senha. Depois toque em Criar Conta.', 'auth-nick'); return; }
+    if (authModoAtual !== 'cadastro') { mamusAuthModo('cadastro'); erroAuth('Preencha nick, e-mail real e senha. Depois clique em Criar Conta.', 'auth-nick'); return; }
     erroAuth('');
     const nick = document.getElementById('auth-nick')?.value?.trim();
     const email = document.getElementById('auth-email')?.value?.trim().toLowerCase();

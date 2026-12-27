@@ -4384,3 +4384,160 @@ body.carregando-campanhas .central-hero-acoes button{opacity:.62}
   box-shadow:inset 3px 0 0 var(--ds-accent)}
 #btn-nav-mais.ativo{background:transparent;box-shadow:none}
 .galeria-mostrar-todos{margin-top:8px;min-height:40px}
+
+/* ============================================================
+   Estrutural (design-v12) — auditoria live v11.
+   Um ativo, sem overflow, largura que usa o desktop, tooltip
+   visivel, primario unico (acento), estado explicado.
+   Sem cor fixa nova: variaveis do tema sistema/campanha.
+   ============================================================ */
+html{overflow-x:clip;color-scheme:dark}
+body{overflow-x:clip}
+*,*::before,*::after{box-sizing:border-box}
+.painel,.card-secao,.central-painel-card,.central-personagem-card,
+.central-mestre-card,.central-sistema-card,.central-sessao-card,
+.comunidade-card,.card-campanha{min-width:0;max-width:100%}
+
+/* Largura: usa o desktop, recolher a sidebar expande de verdade. */
+#conteudo-aplicacao main,#contexto-campanha,.comunidade-grid,.painel-central,.topo-mesa{
+  width:min(1360px,100%);max-width:1360px}
+#conteudo-aplicacao{min-width:0}
+
+/* Header fica; contexto da campanha acompanha logo abaixo. */
+@media(min-width:901px){
+  .topo-mesa{position:sticky;top:0;z-index:60;background:var(--ds-bg)}
+  #contexto-campanha{position:sticky;top:64px;z-index:55;background:var(--ds-bg)}
+}
+
+/* Overflow Central: grade nunca estoura, KPI quebra, botao encolhe. */
+.central-dashboard-principal{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr)}
+.central-grid-inferior{grid-template-columns:minmax(0,1.35fr) minmax(0,.8fr)}
+.central-kpis{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.central-kpi,.central-personagem-metrica,.central-mestre-metrica{min-width:0}
+.central-card-titulo{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+.central-card-titulo>*{min-width:0}
+.eyebrow-galeria{margin-right:10px}
+.central-hero{grid-template-columns:minmax(0,1fr) auto}
+.central-hero-texto{max-width:72ch}
+.central-hero .estado-vazio-losango{position:static}
+#status-galeria,.social-contador,.diario-status{white-space:normal;overflow-wrap:anywhere;text-align:right}
+@media(max-width:980px){.central-dashboard-principal,.central-grid-inferior{grid-template-columns:minmax(0,1fr)}}
+
+/* Nav: UM ativo (principal). Atual secundario = acento, sem preenchimento. */
+.nav-item-principal.ativo,.mobile-nav-item.ativo{
+  background:var(--ds-primary-soft);color:var(--ds-text);
+  box-shadow:inset 3px 0 0 var(--ds-accent)}
+.abas-navegacao .nav-grupo button.atual,.abas-navegacao .nav-grupo button.ativo{
+  background:transparent;color:var(--ds-accent);box-shadow:inset 3px 0 0 var(--ds-accent)}
+#btn-nav-mais.atual,#btn-nav-mais.aberto{background:transparent;color:var(--ds-accent);box-shadow:none}
+.abas-navegacao{scrollbar-width:thin}
+#nav-principal{position:sticky;top:0;background:inherit;z-index:2;padding-bottom:8px}
+
+/* Tooltip visivel no recolhido e nos icones do topo. */
+@media(min-width:901px){
+  #app-shell.sidebar-recolhida .abas-navegacao button[data-rotulo]{position:relative}
+  #app-shell.sidebar-recolhida .abas-navegacao button[data-rotulo]:hover::after,
+  #app-shell.sidebar-recolhida .abas-navegacao button[data-rotulo]:focus-visible::after{
+    content:attr(data-rotulo);position:absolute;left:calc(100% + 10px);top:50%;
+    transform:translateY(-50%);z-index:80;white-space:nowrap;
+    background:var(--ds-surface);color:var(--ds-text);
+    border:1px solid var(--ds-border-strong);border-radius:2px;
+    padding:6px 10px;font-size:.82rem;font-weight:700;pointer-events:none}
+}
+.btn-notificacoes,.btn-recolher-sidebar{min-width:44px;min-height:44px}
+
+/* Primario unico: acento da identidade; tema da campanha fica na nav/veu. */
+.btn-ficha-principal,.btn-primario,.btn-acao,.btn-nova-campanha,
+.cofre-nova-grande,.btn-selecionar-campanha,.btn-publicar-galeria,
+.onboarding-btn.btn-ficha-principal{
+  background:color-mix(in srgb,var(--ds-accent) 78%,var(--ds-bg));
+  color:var(--ds-bg);border:1px solid transparent}
+.btn-ficha-principal:hover,.btn-primario:hover,.btn-acao:hover,
+.btn-nova-campanha:hover,.cofre-nova-grande:hover,
+.btn-selecionar-campanha:hover,.btn-publicar-galeria:hover{
+  background:color-mix(in srgb,var(--ds-accent) 90%,var(--ds-bg));color:var(--ds-bg)}
+.card-campanha.ativa .btn-selecionar-campanha{background:transparent;color:var(--ds-accent)}
+.btn-encerrar-campanha{background:transparent;color:var(--ds-text);border:1px solid var(--ds-border)}
+.card-campanha .btn-secundario{color:var(--ds-text)}
+input[type="range"]{accent-color:var(--ds-accent)}
+input,select,textarea{color-scheme:dark}
+input[type="datetime-local"],input[type="date"],input[type="time"]{
+  background:color-mix(in srgb,var(--ds-surface) 88%,var(--ds-bg));color:var(--ds-text)}
+
+/* Toast nunca atras da sidebar; retry clicavel. */
+#toast-container{left:auto;right:20px;bottom:20px;max-width:min(420px,calc(100vw - 40px));
+  z-index:9999;pointer-events:none}
+#toast-container .toast{pointer-events:auto;max-width:100%;overflow-wrap:anywhere}
+.toast .toast-retry{margin-left:10px;min-height:44px;padding:8px 12px;
+  border:1px solid var(--ds-accent);border-radius:2px;color:var(--ds-accent);background:transparent;font-weight:800}
+@media(min-width:901px){#toast-container{right:24px}}
+
+/* Sem campanha: motivo visivel, hub some, tema explicado no contexto. */
+body.sem-campanha-ativa #campanha-hub{display:none!important}
+.aviso-sem-campanha{display:none}
+body.sem-campanha-ativa .aviso-sem-campanha{display:block;
+  border-block:1px solid var(--ds-border);padding:14px 0;margin:0 0 20px;color:var(--ds-muted)}
+body.sem-campanha-ativa .aviso-sem-campanha strong{color:var(--ds-text)}
+
+/* Mapa: titulo sem corte, instrucao larga, ferramenta com rotulo, sem scroll preso. */
+#aba-mapa h2,#aba-mapa .titulo-mapa{padding-left:4px;overflow:visible}
+.mapa-instrucoes,.tts-instrucoes,#aba-mapa .texto-vazio{max-width:none}
+#tts-mapa-wrap{max-width:100%}
+#tts-canvas{overscroll-behavior:contain;touch-action:pan-y}
+.vtt-wrapper img,.mapa-imagem-fundo{background:var(--ds-sunken);object-fit:contain}
+.tts-ferramentas button{min-width:44px;min-height:44px}
+.tts-ferramentas button small{display:block;font-size:.68rem;color:var(--ds-muted)}
+.estado-travado{color:var(--ds-muted);font-weight:700}
+
+/* Campanha: acoes juntas, busca, contraste. */
+.card-campanha-acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-start}
+.busca-campanhas{max-width:420px;margin:0 0 18px}
+.status-campanha{color:var(--ds-muted)}
+
+/* Notas: so a aba ativa sublinha. */
+.cofre-abas button{border-bottom:2px solid transparent;text-decoration:none}
+.cofre-abas button.ativo{border-bottom:2px solid var(--ds-accent);
+  background:transparent;color:var(--ds-text);font-weight:800}
+
+/* Galeria: pasta ativa clara, retrato sem corte de cabeca, arquivo legivel. */
+.pasta-galeria.ativa{background:var(--ds-accent-soft);border-color:var(--ds-accent);
+  color:var(--ds-text);font-weight:800;box-shadow:inset 0 -2px 0 var(--ds-accent)}
+.galeria-item img,.galeria-item-abrir img{border-radius:2px;object-position:top center}
+.galeria-item{border-bottom:1px solid var(--ds-linha);padding-bottom:14px}
+input[type="file"]{color:var(--ds-muted)}
+
+/* Perfil: grade equilibrada, resets explicado, placeholder inteiro. */
+.comunidade-grid{grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr)}
+#perfil-hub .nav-hub-nota{color:var(--ds-muted);max-width:62ch}
+.social-filtros input,.social-filtros select{min-width:0}
+@media(max-width:900px){.comunidade-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Sistemas em grade, fichas com meta e apagar discreto. */
+#lista-sistemas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:0 40px}
+.ficha-grupo-meta{color:var(--ds-muted);font-size:.88rem;overflow-wrap:anywhere}
+.ficha-grupo-linha .btn-perigo,.ficha-grupo-linha .btn-apagar-ficha{
+  background:transparent;border:1px solid var(--ds-border);color:var(--ds-muted)}
+.diario-erro{display:grid;gap:12px;justify-items:start;padding:24px 0;
+  border-block:1px solid var(--ds-linha);color:var(--ds-muted)}
+
+/* v12 nav/scroll: um ativo visual, sticky real, flyout recolhido, mapa um scroller. */
+.abas-navegacao .nav-grupo button.atual{background:transparent;color:var(--ds-text);box-shadow:none;font-weight:800}
+#btn-nav-mais.aberto,#btn-nav-mais.atual{background:transparent;box-shadow:none;color:inherit}
+html,body{overflow-x:clip!important;overflow-y:visible!important}
+body{overflow-anchor:none}
+#topo-geral{position:sticky!important;top:0;z-index:1200}
+@media(max-width:760px){body.mapa-mobile{overflow:hidden!important}}
+#container-mapa{max-height:none;overflow:visible}
+#container-mapa .vtt-mapa-img{width:100%;height:auto;max-height:none}
+@media(min-width:901px){
+  .sidebar-navegacao .abas-navegacao{display:flex;flex-direction:column;overflow:hidden!important}
+  #nav-principal{flex:none}
+  #nav-mais{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+  #app-shell.sidebar-recolhida .sidebar-navegacao{overflow:visible;z-index:1300}
+  #app-shell.sidebar-recolhida .abas-navegacao{overflow:visible!important}
+  #app-shell.sidebar-recolhida #nav-mais{position:fixed;left:76px;top:0;bottom:0;width:224px;z-index:1299;
+    overflow-y:auto;background:var(--ds-surface);border-right:1px solid var(--ds-linha);padding:16px 10px}
+  #app-shell.sidebar-recolhida #nav-mais button{justify-content:flex-start;gap:10px;padding:9px 11px}
+  #app-shell.sidebar-recolhida #nav-mais button span:nth-child(2){display:inline}
+  #app-shell.sidebar-recolhida .nav-grupo button::after{display:none}
+}

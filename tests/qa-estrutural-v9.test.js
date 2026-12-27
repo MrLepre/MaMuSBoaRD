@@ -1,4 +1,4 @@
-/* QA estrutural design-v11: estado unico, nav sem duplicar, gates. */
+/* QA estrutural design-v12: estado unico, nav sem duplicar, gates. */
 const fs=require('fs');const assert=require('assert');
 const html=fs.readFileSync('index.html','utf8');
 const css=fs.readFileSync('style.css','utf8');
@@ -11,8 +11,8 @@ const social=fs.readFileSync('js/social/social.js','utf8');
 const cofre=fs.readFileSync('js/notas/cofre.js','utf8');
 const tts=fs.readFileSync('js/tts/tts.js','utf8');
 const sw=fs.readFileSync('service-worker.js','utf8');
-assert(html.includes('style.css?v=design-v11')&&html.includes('app.js?v=design-v11'),'design-v11 servido');
-assert(sw.includes('mamus-cache-v78'),'cache v77');
+assert(html.includes('style.css?v=design-v12')&&html.includes('app.js?v=design-v12'),'design-v12 servido');
+assert(sw.includes('mamus-cache-v79'),'cache v77');
 assert(!html.includes("<span>Central</span>")&&!html.includes('<span>Mapa Tático</span>')&&!html.includes('<span>Chat & Galeria</span>')&&!html.includes('<span>Minhas Notas</span>'),'Mais sem duplicados principais');
 assert(html.includes('data-requer-campanha')&&html.includes('data-requer-mestre-campanha'),'gates declarativos no HTML');
 assert(app.includes('ABAS_REQUEREM_CAMPANHA')&&app.includes('destinoGate')&&app.includes("classList.toggle('atual'"),'gate de aba e atual');
@@ -24,6 +24,6 @@ assert(social.includes('MASTER GLOBAL')&&social.includes('buscaRealizada')&&soci
 assert(cofre.includes('Selecione uma campanha')&&cofre.includes('data-requer-campanha'),'notas/galeria gate');
 assert(tts.includes('fonteVazia')&&tts.includes('data-requer-campanha'),'canvas escala e toolbar gate');
 const v9=css.slice(css.indexOf('Estrutural (design-v9)'));
-assert(v9.includes('max-width:1180px')&&v9.includes('::file-selector-button')&&v9.includes('-webkit-autofill'),'medida/file/autofill');
-assert(!/#[0-9a-f]{6}/i.test(v9),'sem cor fixa nova no design-v11');
+assert(v9.includes('max-width:1360px')&&v9.includes('::file-selector-button')&&v9.includes('-webkit-autofill'),'medida/file/autofill');
+assert(!/#[0-9a-f]{6}/i.test(v9),'sem cor fixa nova no design-v12');
 console.log('qa-estrutural-v9 ok');

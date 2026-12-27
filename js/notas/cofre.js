@@ -59,7 +59,7 @@
       else { fecharLista(); html.push(`<p>${inline(linha)}</p>`); }
     }
     fecharLista();
-    return html.join('\n') || '<p class="texto-vazio">Nota vazia ainda. Toque em  Voltar a escrever.</p>';
+    return html.join('\n') || '<p class="texto-vazio">Nota vazia ainda. Clique em  Voltar a escrever.</p>';
   }
   function montarGrafo(notas){
     const porTitulo=new Map();
@@ -616,8 +616,8 @@
       el.innerHTML=`<div class="cofre-vazio">
  <p><strong>Suas notas ficam aqui.</strong> É fácil:</p>
  <ol>
- <li>Toque em <strong>+ Nova nota</strong> e escreva.</li>
- <li>Dentro da nota, toque em <strong> Ligar com outra nota</strong> para conectar.</li>
+ <li>Clique em <strong>+ Nova nota</strong> e escreva.</li>
+ <li>Dentro da nota, clique em <strong> Ligar com outra nota</strong> para conectar.</li>
  <li>Depois ache tudo na <strong>busca</strong> ou no <strong>mapa das notas</strong>.</li>
  </ol>
  <button type="button" class="btn-ficha-principal cofre-exemplo-btn" data-cofre-exemplo="1"> Criar um exemplo pra ver como fica</button>
@@ -1340,7 +1340,7 @@
     const cx=largura/2+grafo.ox, cy=altura/2+grafo.oy, e=grafo.escala;
     if(!grafo.nos.length){
       ctx.fillStyle=corTexto; ctx.font='15px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('Nenhuma nota ainda. Volte e toque em ＋ Nova nota.',cx,cy);
+      ctx.fillText('Nenhuma nota ainda. Volte e clique em ＋ Nova nota.',cx,cy);
       return;
     }
     const foco=grafo.hoverId||mapaSelecionada;

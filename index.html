@@ -15,7 +15,7 @@
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
- <link rel="stylesheet" href="style.css?v=design-v11">
+ <link rel="stylesheet" href="style.css?v=design-v12">
  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -52,7 +52,7 @@
  </div>
  <div id="status-usuario" style="display: none; align-items: center; gap: 10px;">
  <span class="status-usuario-texto"><strong id="user-nick-display"></strong></span><span id="badge-master-global" class="badge-master-global" style="display:none;">MASTER</span>
- <button type="button" id="btn-notificacoes" class="btn-notificacoes" onclick="mudarAba('comunidade')" aria-label="Novidades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15L6 16z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg><span id="notif-badge" class="notif-badge" style="display:none;">0</span></button> <button onclick="fazerLogout()" class="btn-perigo btn-sair">Sair</button>
+ <button type="button" id="btn-notificacoes" class="btn-notificacoes" onclick="mudarAba('comunidade')" aria-label="Novidades" title="Novidades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15L6 16z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg><span id="notif-badge" class="notif-badge" style="display:none;">0</span></button> <button onclick="fazerLogout()" class="btn-perigo btn-sair">Sair</button>
  </div>
  </div>
  </header>
@@ -325,7 +325,7 @@
  </section>
  <section class="card-secao comunidade-card comunidade-mensagens-card">
  <div class="comunidade-card-titulo"><div><span class="eyebrow-galeria">MENSAGENS</span><h3>Conversas</h3></div><span id="dm-nao-lidas" class="social-badge" style="display:none;">0</span></div>
- <div id="dm-lista" class="social-lista"><p class="texto-vazio">Nenhuma conversa ainda. Abra o perfil de um jogador e toque em Mensagem.</p></div>
+ <div id="dm-lista" class="social-lista"><p class="texto-vazio">Nenhuma conversa ainda. Abra o perfil de um jogador e clique em Mensagem.</p></div>
  <div id="dm-conversa" style="display:none;">
  <div class="dm-conversa-topo"><strong id="dm-titulo">Conversa</strong><button type="button" class="btn-secundario btn-social" onclick="fecharConversaDireta()">Voltar</button></div>
  <div id="dm-thread" class="chat-lista dm-thread"></div>
@@ -337,7 +337,7 @@
  </section>
  <section class="card-secao comunidade-card comunidade-mesas-card">
  <div class="comunidade-card-titulo"><div><span class="eyebrow-galeria">EXPLORAR</span><h3>Mesas procurando jogadores</h3></div><button type="button" class="btn-secundario" onclick="carregarDescobertaSocial()">Atualizar</button></div>
- <div class="social-filtros"><input id="social-filtro-mesas" type="search" maxlength="80" placeholder="Buscar mesa ou sistema" oninput="filtrarMesasSocial()"><select id="social-filtro-vagas" onchange="filtrarMesasSocial()"><option value="todas">Todas as mesas</option><option value="vagas">Com vagas</option></select></div>
+ <div class="social-filtros"><input id="social-filtro-mesas" type="search" maxlength="80" placeholder="Buscar mesa" oninput="filtrarMesasSocial()"><select id="social-filtro-vagas" onchange="filtrarMesasSocial()"><option value="todas">Todas as mesas</option><option value="vagas">Com vagas</option></select></div>
  <div id="social-mesas-lista" class="social-mesas-lista"><p class="texto-vazio">Carregando mesas...</p></div>
  </section>
 
@@ -363,7 +363,7 @@
  <div id="perfil-publico-conteudo"><p class="texto-vazio">Carregando perfil...</p></div>
  </section>
  </div>
- <section id="aba-campanhas" class="painel">
+ <section id="aba-campanhas" class="painel"><p class="aviso-sem-campanha"><strong>Nenhuma campanha selecionada.</strong> Notas, Galeria e Mapa ficam desabilitados até você entrar numa campanha abaixo. A cor do site volta ao tema da campanha ao entrar.</p>
  <div class="cabecalho-campanhas">
  <div>
  <span class="eyebrow-galeria">Távola de Campanhas</span>
@@ -392,7 +392,7 @@
  </div>
 
  <div id="aviso-campanha-encerrada" class="aviso-campanha-encerrada" style="display:none;"></div>
- <div id="lista-campanhas" class="lista-campanhas">
+ <input class="busca-campanhas" type="search" placeholder="Buscar campanha" aria-label="Buscar campanha" oninput="filtrarCampanhasBusca(this.value)"><div id="lista-campanhas" class="lista-campanhas">
  <div class="estado-galeria">Carregando campanhas…</div>
  </div>
  </section>
@@ -914,8 +914,8 @@
  <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
  <script src="js/chat/chat.js?v=fase1-chat-v2"></script>
 <script src="js/tts/tts.js?v=tts-v38"></script>
- <script src="app.js?v=design-v11"></script>
- <script>/* SW design-v11: update forcado + reload unico seguro quando um
+ <script src="app.js?v=design-v12"></script>
+ <script>/* SW design-v12: update forcado + reload unico seguro quando um
    worker novo assume uma pagina ja controlada (usuario antigo sem
    Ctrl+Shift+R). Primeira instalacao nao recarrega. */
 if("serviceWorker" in navigator){
@@ -923,8 +923,8 @@ if("serviceWorker" in navigator){
   var recarregouSW=false;
   navigator.serviceWorker.addEventListener("controllerchange",function(){
     if(!tinhaControlador||recarregouSW)return;
-    try{ if(sessionStorage.getItem("mamus_sw_reload_v11"))return;
-      sessionStorage.setItem("mamus_sw_reload_v11","1"); }catch(e){}
+    try{ if(sessionStorage.getItem("mamus_sw_reload_v12"))return;
+      sessionStorage.setItem("mamus_sw_reload_v12","1"); }catch(e){}
     recarregouSW=true; location.reload();
   });
   window.addEventListener("load",function(){
@@ -943,9 +943,9 @@ if("serviceWorker" in navigator){
   });
 }</script>
 <script src="js/vida/vida.js?v=vida-v7"></script>
-<script src="js/notas/cofre.js?v=cofre-v15"></script>
+<script src="js/notas/cofre.js?v=cofre-v16"></script>
 <script src="js/onboarding/onboarding.js?v=onboarding-v3"></script>
-<script src="js/nav/nav.js?v=nav-v9"></script>
+<script src="js/nav/nav.js?v=nav-v10"></script>
 <script src="js/mapa-mobile/mapa-mobile.js?v=mapa-mobile-v4"></script>
 </body>
 </html>

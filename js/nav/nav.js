@@ -16,7 +16,7 @@
 
   /* Aba -> item principal que acende. Secundária acende o Mais. */
   var ABA_PRINCIPAL = {
-    mapa: 'jogar', inicio: 'jogar',
+    mapa: 'jogar', inicio: null,
     campanhas: 'campanha', grupo: 'campanha', sessoes: 'campanha',
     notas: 'notas', diario: 'notas',
     galeria: 'galeria',
@@ -27,7 +27,7 @@
     return temCampanha ? 'mapa' : 'inicio';
   }
   function principalDaAba(aba) {
-    return ABA_PRINCIPAL[aba] || 'mais';
+    return Object.prototype.hasOwnProperty.call(ABA_PRINCIPAL, aba) ? ABA_PRINCIPAL[aba] : 'mais';
   }
 
   var ICONES = {
@@ -255,7 +255,7 @@
     hub.id = 'perfil-hub';
     hub.className = 'card-secao nav-hub';
     hub.innerHTML =
-      '<div class="nav-hub-acoes">' +
+      '<p class="nav-hub-nota">Resets de senha: pedidos de jogadores aguardando sua aprovação (só master global).</p><div class="nav-hub-acoes">' +
       '<span id="perfil-resets-slot"></span>' +
       '</div>';
     var cabecalho = painel.querySelector('.comunidade-cabecalho');
@@ -352,6 +352,7 @@
     else iniciar();
   }
 
+  global.mamusNavAtualizarAtivos = atualizarAtivos;
   global.mamusNavIrPrincipal = irPrincipal;
   global.mamusNavAlternarMais = alternarMais;
   global.mamusAbrirChat = function () {
