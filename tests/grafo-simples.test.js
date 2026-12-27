@@ -66,7 +66,7 @@ assert.ok(cofre.includes('MAPA_MAX_VIZINHAS=24'), 'nota mostra no máximo 24 viz
 
 // Versão nova servida e CSS do botão/legenda/selecionada
 assert.ok(index.includes('cofre.js?v=cofre-v10'), 'cofre-v10 no index');
-assert.ok(index.includes('style.css?v=onboarding-v1'), 'css novo no index');
+assert.ok(index.includes('style.css?v=onboarding-v2'), 'css novo no index');
 for (const classe of ['.cofre-mapa-topo', '.cofre-mapa-legenda', '.cofre-mapa-selecionada', '.cofre-mapa-resultado']) {
   assert.ok(css.includes(classe), 'css: ' + classe);
 }

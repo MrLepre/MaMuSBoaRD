@@ -25,7 +25,12 @@
     return { tipo: 'sem-campanha' };
   }
 
-  var api = { parseConvite: parseConvite, linkConvite: linkConvite, estadoOnboarding: estadoOnboarding };
+  // Tabletop é opcional: o passo fecha jogando no site OU com Tabletop conectado.
+  function escolhaFeita(modo, mesaConectada) {
+    return modo === 'site' || !!mesaConectada;
+  }
+
+  var api = { parseConvite: parseConvite, linkConvite: linkConvite, estadoOnboarding: estadoOnboarding, escolhaFeita: escolhaFeita };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   global.MAMUS_ONBOARDING = api;
 
@@ -136,18 +141,42 @@
       '</form>';
   }
 
+  function modoJogo(campanhaId) {
+    try { return localStorage.getItem('mamus_modo_jogo_' + campanhaId) || ''; } catch (e) { return ''; }
+  }
+  function guardarModoJogo(campanhaId, modo) {
+    try { localStorage.setItem('mamus_modo_jogo_' + campanhaId, modo); } catch (e) {}
+  }
+
   function checklistMestre(d) {
     var mesa = statusMesa();
+    var modo = modoJogo(d.atual.id);
     var convidou = false;
     try { convidou = localStorage.getItem('mamus_convidou_' + d.atual.id) === '1'; } catch (e) {}
     function passo(ok, titulo, acao) {
       return '<li class="' + (ok ? 'feito' : 'pendente') + '"><span aria-hidden="true">' + (ok ? '✓' : '○') + '</span>' +
         '<div><strong>' + titulo + '</strong>' + (acao || '') + '</div></li>';
     }
+    var escolha;
+    if (mesa.ok) {
+      escolha = passo(true, 'Tabletop conectado');
+    } else if (modo === 'site') {
+      escolha = passo(true, 'Jogando no site',
+        '<span>Mapa e tokens direto aqui, sem Tabletop.</span>' +
+        '<button type="button" class="btn-secundario onboarding-btn" onclick="mamusOnboardingConectar()">Usar Tabletop mesmo assim</button>');
+    } else if (modo === 'tabletop') {
+      escolha = passo(false, 'Conectar o Tabletop',
+        '<button type="button" class="btn-ficha-principal onboarding-btn" onclick="mamusOnboardingConectar()">Conectar Tabletop</button>' +
+        '<button type="button" class="btn-secundario onboarding-btn" onclick="mamusOnboardingJogarNoSite()">Jogar no site mesmo assim</button>');
+    } else {
+      escolha = passo(false, 'Escolher como jogar',
+        '<span>Tabletop é opcional. A mesa funciona inteira no site.</span>' +
+        '<button type="button" class="btn-ficha-principal onboarding-btn" onclick="mamusOnboardingJogarNoSite()">Jogar no site</button>' +
+        '<button type="button" class="btn-secundario onboarding-btn" onclick="mamusOnboardingConectar()">Conectar Tabletop</button>');
+    }
     return '<ol class="onboarding-checklist">' +
       passo(true, 'Campanha criada') +
-      passo(mesa.ok, mesa.ok ? 'Tabletop conectado' : 'Conectar o Tabletop',
-        mesa.ok ? '' : '<button type="button" class="btn-ficha-principal onboarding-btn" onclick="mamusOnboardingConectar()">Conectar Tabletop</button>') +
+      escolha +
       passo(convidou, convidou ? 'Convite copiado' : 'Convidar os jogadores',
         '<button type="button" class="btn-secundario onboarding-btn" onclick="mamusOnboardingCopiarConvite(this)">Copiar link de convite</button>') +
       '</ol>';
@@ -166,7 +195,7 @@
       temCampanhaMembro: !!d.membro
     });
     var assinatura = [estado.tipo, d.atual && d.atual.id, d.pendente && d.pendente.id,
-      statusMesa().texto, conviteErro].join('|');
+      statusMesa().texto, d.atual ? modoJogo(d.atual.id) : '', conviteErro].join('|');
     if (assinatura === ultimaAssinatura) return;
     ultimaAssinatura = assinatura;
 
@@ -178,10 +207,10 @@
       html = '<p class="onboarding-eyebrow">RPG de mesa online</p>' +
         '<h2>' + (estado.tipo === 'anon-convite'
           ? 'Você foi convidado para uma mesa.'
-          : 'Tabletop no PC. Player no celular.') + '</h2>' +
+          : 'Jogue RPG pelo celular. Tabletop se quiser.') + '</h2>' +
         '<p class="onboarding-frase">' + (estado.tipo === 'anon-convite'
           ? 'Crie sua conta ou entre. A gente te leva direto para a campanha do convite.'
-          : 'O mestre joga no Tabletop Simulator. Quem não tem Tabletop acompanha o mapa e move o token pelo celular.') + '</p>' +
+          : 'Mapa e tokens direto no site, sem instalar nada. Se o mestre usa Tabletop Simulator, conecta e todo mundo acompanha pelo celular.') + '</p>' +
         botoesAuth() +
         '<p class="onboarding-nota">Conta nova pede e-mail real. Conta antiga entra pelo nick.</p>';
     } else if (estado.tipo === 'sem-campanha') {
@@ -202,11 +231,11 @@
         campoConvite();
     } else if (estado.tipo === 'player') {
       html = '<h2>' + esc(d.atual.nome) + '</h2>' +
-        '<p class="onboarding-frase">' + esc(statusMesa().texto) + '. Arraste seu token, pingue onde importa.</p>' +
+        '<p class="onboarding-frase">Arraste seu token, pingue onde importa.</p>' +
         '<div class="onboarding-acoes"><button type="button" class="btn-ficha-principal onboarding-btn" onclick="mamusOnboardingContinuar()">Continuar jogando</button></div>';
     } else if (estado.tipo === 'mestre') {
       html = '<h2>' + esc(d.atual.nome) + '</h2>' +
-        '<p class="onboarding-frase">Três passos e a mesa está pronta para os jogadores.</p>' +
+        '<p class="onboarding-frase">Sua mesa já funciona no site. Tabletop só se você quiser.</p>' +
         checklistMestre(d) +
         '<div class="onboarding-acoes"><button type="button" class="btn-ficha-principal onboarding-btn" onclick="mamusOnboardingContinuar()">Abrir o mapa</button></div>';
     }
@@ -254,7 +283,19 @@
     setTimeout(dicaPrimeiroMapa, 250);
   };
 
+  global.mamusOnboardingJogarNoSite = function () {
+    var d = dados();
+    if (d.atual) guardarModoJogo(d.atual.id, 'site');
+    ultimaAssinatura = '';
+    renderizar();
+    if (global.mudarAba) global.mudarAba('mapa');
+    setTimeout(dicaPrimeiroMapa, 250);
+  };
+
   global.mamusOnboardingConectar = function () {
+    var d = dados();
+    if (d.atual) guardarModoJogo(d.atual.id, 'tabletop');
+    ultimaAssinatura = '';
     if (global.mudarAba) global.mudarAba('mapa');
     setTimeout(function () {
       var passos = document.getElementById('tts-conectar-passos');
