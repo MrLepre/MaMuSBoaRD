@@ -59,21 +59,21 @@ assert.ok(!index.includes('id="aba-luvas"'), 'sem aba do guia');
 assert.ok(!fs.existsSync(path.join(raiz, 'js/guia-luvas/guia-luvas.js')), 'arquivo do guia apagado');
 assert.ok(!index.includes('btn-aba-luvas') && !index.includes('abrirNotasPublicasLuvas()'), 'sem botão Luvas & Dragões no menu (Marcelo mandou tirar)');
 assert.ok(!app.includes("aba:'luvas'"), 'sem Luvas no menu mobile');
-assert.ok(index.includes('cofre.js?v=cofre-v8'), 'cofre-v8');
+assert.ok(index.includes('cofre.js?v=cofre-v9'), 'cofre-v9');
 assert.ok(app.includes("nomeAba === 'luvas'") && app.includes('abrirNotasPublicasLuvas'),
   "mudarAba('luvas') antigo cai nas notas públicas");
 assert.ok(!app.includes('MAMUS_GUIA_LUVAS'), 'app sem guia');
 assert.ok(!sw.includes('guia-luvas'), 'service worker sem guia');
-assert.ok(sw.includes('mamus-cache-v53'), 'cache renovado');
+assert.ok(sw.includes('mamus-cache-v54'), 'cache renovado');
 
 // Cofre: filtros, 3 níveis, pública sem login, player não edita pública
 for (const trecho of ['data-cofre-nivel="todas"', 'data-cofre-nivel="publicas"', 'data-cofre-nivel="minhas"',
-  '🌍 Pública — todo mundo pode ler', '👥 Campanha', '🔒 Só eu',
+  '🌍 Pública desta campanha', '👥 Campanha', '🔒 Só eu',
   "eq('publica',true)", 'abrirNotasPublicas', '#luvas', 'chave_publica']) {
   assert.ok(cofre.includes(trecho), 'cofre tem: ' + trecho);
 }
 assert.ok(cofre.includes("nivel==='publica'&&ehMaster()"), 'só master marca pública no front');
-assert.ok(cofre.includes('Player/visitante lê nota pública'), 'não-dono abre lendo');
+assert.ok(cofre.includes('Membro lê nota pública/compartilhada desta campanha'), 'não-dono abre lendo');
 assert.ok(css.includes('.cofre-niveis') && css.includes('.cofre-visibilidade'), 'css dos filtros/visibilidade');
 assert.ok(!css.includes('.guia-mapa'), 'css do guia removido');
 

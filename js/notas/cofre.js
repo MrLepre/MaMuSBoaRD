@@ -1,9 +1,9 @@
 /* MaMuSBoaRD — Cofre de notas simples: ligar notas, assuntos e mapa.
-   Tabela notas_pessoais com 3 níveis claros:
-   🔒 Só eu (dono) · 👥 Campanha (membros leem) · 🌍 Pública (todo
-   mundo lê, inclusive visitante; só o master global publica/edita).
-   O conteúdo público de Luvas & Dragões vive aqui como notas públicas,
-   sem guia separado. Sem HTML cru: tudo é escapado antes. */
+   Notas são individuais por campanha: trocar de campanha troca o
+   cofre inteiro. 3 níveis claros dentro da campanha ativa:
+   🔒 Só eu (dono) · 👥 Campanha (membros leem) · 🌍 Pública da
+   campanha (membros atuais e futuros dela leem; visitante e player
+   de outra campanha não). Sem HTML cru: tudo é escapado antes. */
 (function(){
   'use strict';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -336,7 +336,10 @@
   let limiteLista=300;
   const ehMaster=()=>typeof ehMestreGlobal==='function'&&ehMestreGlobal();
   const nivelDe=n=>n.publica?'publica':(n.compartilhada?'campanha':'privada');
-  const NIVEL_LABEL={publica:'🌍 Pública — todo mundo pode ler',campanha:'👥 Campanha — quem está na campanha pode ler',privada:'🔒 Só eu'};
+  const NIVEL_LABEL={publica:'🌍 Pública da campanha — quem está nesta campanha pode ler',campanha:'👥 Campanha — quem está nesta campanha pode ler',privada:'🔒 Só eu'};
+  let campanhaCarregadaId=null;
+  const campanhaAtualId=()=>(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null)||null;
+  const campanhaAtualNome=()=>window.MAMUS_STATE?.campaign?.current?.nome||'esta campanha';
   const CAT_ORDEM=['🚀 Comece aqui','🎲 Sistema','🏰 Reinos e lugares','🧬 Raças e povos','🧤 Luvas e joias','📖 Bestiário','🗺️ Mapa'];
   let tela='lista'; // lista | nota | mapa
   let lendo=false;
@@ -364,7 +367,7 @@
     sec.dataset.cofre='1';
     sec.innerHTML=`
       <h2>📝 Notas</h2>
-      <p class="texto-vazio">Notas públicas de Luvas &amp; Dragões para todo mundo, mais as suas notas. Ligue uma nota na outra e ache tudo depois.</p>
+      <p class="texto-vazio" id="cofre-subtitulo">Notas desta campanha. Ligue uma nota na outra e ache tudo depois.</p>
       <button type="button" class="cofre-mapa-topo" id="cofre-ver-mapa">🗺️ Ver mapa das notas</button>
       <div id="cofre-tela-lista">
         <div class="cofre-niveis" role="group" aria-label="Quais notas mostrar">
@@ -506,9 +509,29 @@
     const c=sb(); const lista=document.getElementById('cofre-lista');
     if(!c){ lista.innerHTML='<p class="texto-vazio">Sem conexão com o banco.</p>'; return; }
     const {data:u}=await c.auth.getUser(); uid=u?.user?.id||null;
-    const campanhaId=uid?((typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null)||localStorage.getItem('cronicas_camelot_campanha')):null;
-    // Busca TODAS as notas (paginando), sem teto que esconda nota antiga:
-    // públicas + todas as minhas (qualquer campanha/privada) + compartilhadas da campanha ativa.
+    const campanhaId=uid?campanhaAtualId():null;
+    const subtitulo=document.getElementById('cofre-subtitulo');
+    if(subtitulo) subtitulo.textContent=campanhaId
+      ? `Notas de ${campanhaAtualNome()} — só desta campanha. Ligue uma nota na outra e ache tudo depois.`
+      : 'Escolha uma campanha para ver as notas dela. Cada campanha tem o seu cofre.';
+    // Trocar de campanha troca o cofre inteiro: limpa lista, busca,
+    // assunto, nota aberta e mapa antes de carregar a nova.
+    if(campanhaCarregadaId!==campanhaId){
+      campanhaCarregadaId=campanhaId;
+      notas=[]; abertaId=null; filtroAssunto=''; limiteLista=300;
+      mapaAssunto=''; mapaNotaId=null; mapaSelecionada=null; grafo.assinatura='';
+      imagensNotaCache.clear(); galeriaCache=[]; galeriaBusca=''; galeriaPasta='Todas';
+      const busca=document.getElementById('cofre-busca'); if(busca) busca.value='';
+      const buscaMapa=document.getElementById('cofre-mapa-busca'); if(buscaMapa) buscaMapa.value='';
+      mostrarTela('lista');
+    }
+    if(!uid||!campanhaId){
+      notas=[]; atualizarContagens(); renderAssuntos();
+      lista.innerHTML='<div class="cofre-vazio"><p><strong>Escolha uma campanha primeiro.</strong></p><p>As notas são de cada campanha: as de uma não aparecem na outra.</p></div>';
+      return;
+    }
+    // Só notas da campanha ativa, paginando sem teto: públicas dela,
+    // minhas nela e compartilhadas dela. Nada de outra campanha.
     const buscarTudo=async(montar)=>{
       const todas=[]; const passo=500;
       for(let de=0;;de+=passo){
@@ -519,17 +542,16 @@
       }
     };
     const [publicas, minhas, comp] = await Promise.all([
-      buscarTudo(()=>c.from('notas_pessoais').select('*').eq('publica',true).order('titulo',{ascending:true}).order('id',{ascending:true})),
-      uid
-        ? buscarTudo(()=>c.from('notas_pessoais').select('*').eq('dono_id',uid).order('atualizado_em',{ascending:false}).order('id',{ascending:true}))
-        : Promise.resolve({data:[]}),
-      uid&&campanhaId
-        ? buscarTudo(()=>c.from('notas_pessoais').select('*').eq('campanha_id',campanhaId).eq('compartilhada',true).neq('dono_id',uid).order('atualizado_em',{ascending:false}).order('id',{ascending:true}))
-        : Promise.resolve({data:[]})
+      buscarTudo(()=>c.from('notas_pessoais').select('*').eq('campanha_id',campanhaId).eq('publica',true).order('titulo',{ascending:true}).order('id',{ascending:true})),
+      buscarTudo(()=>c.from('notas_pessoais').select('*').eq('campanha_id',campanhaId).eq('dono_id',uid).order('atualizado_em',{ascending:false}).order('id',{ascending:true})),
+      buscarTudo(()=>c.from('notas_pessoais').select('*').eq('campanha_id',campanhaId).eq('compartilhada',true).neq('dono_id',uid).order('atualizado_em',{ascending:false}).order('id',{ascending:true}))
     ]);
-    if(publicas.error&&(minhas.error||!uid)){ lista.innerHTML='<p class="texto-vazio">Não foi possível carregar as notas.</p>'; return; }
+    if(campanhaCarregadaId!==campanhaId) return; // trocou no meio
+    if(publicas.error&&minhas.error){ lista.innerHTML='<p class="texto-vazio">Não foi possível carregar as notas.</p>'; return; }
     const porId=new Map();
-    [...(publicas.data||[]), ...(minhas.data||[]), ...((comp&&comp.data)||[])].forEach(n=>porId.set(n.id,n));
+    [...(publicas.data||[]), ...(minhas.data||[]), ...((comp&&comp.data)||[])]
+      .filter(n=>n.campanha_id===campanhaId)
+      .forEach(n=>porId.set(n.id,n));
     notas=[...porId.values()];
     if(abertaId && !notaAberta()) abertaId=null;
     renderAssuntos(); renderLista();
@@ -613,7 +635,7 @@
       el.innerHTML='<p class="texto-vazio">Nada com esse nome. Apague a busca ou crie uma nota nova.</p>';
       return;
     }
-    const cabecalho={0:'🔒 Minhas notas',1:'👥 Compartilhadas da campanha',2:'🌍 Públicas — todo mundo lê'};
+    const cabecalho={0:'🔒 Minhas notas',1:'👥 Compartilhadas da campanha',2:'🌍 Públicas desta campanha'};
     let grupoAtual=-1;
     // Cofre inteiro na tela de uma vez pesa no celular: mostra em
     // blocos, contagem e busca continuam valendo para todas.
@@ -662,9 +684,9 @@
         <label><input type="radio" name="cofre-nivel" value="campanha" ${nivelDe(n)==='campanha'?'checked':''}>
           <span><strong>👥 Campanha</strong><br><small>Quem está na campanha ativa pode ler. Só você edita.</small></span></label>
         ${ehMaster()?`<label><input type="radio" name="cofre-nivel" value="publica" ${nivelDe(n)==='publica'?'checked':''}>
-          <span><strong>🌍 Pública — todo mundo pode ler</strong><br><small>Player atual, futuro e visitante. Só você edita.</small></span></label>`:''}
+          <span><strong>🌍 Pública desta campanha</strong><br><small>Quem está nesta campanha, agora ou depois, pode ler. Outra campanha não vê. Só você edita.</small></span></label>`:''}
       </fieldset>`
-      :`<p class="texto-vazio">${n.publica?'🌍 Nota pública — todo mundo pode ler. Só o master edita.':'👥 Nota da campanha. Você pode ler, só quem criou edita.'}</p>`}
+      :`<p class="texto-vazio">${n.publica?'🌍 Nota pública desta campanha. Só quem criou edita.':'👥 Nota da campanha. Você pode ler, só quem criou edita.'}</p>`}
       <details class="cofre-mais">
         <summary>Mais opções</summary>
         <div class="cofre-meta">
@@ -813,26 +835,29 @@
     if(titulo===n.titulo&&conteudo===n.conteudo&&tipo===n.tipo&&comp===!!n.compartilhada&&publica===!!n.publica){
       status.textContent='✅ Salvo'; return;
     }
-    const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null)||localStorage.getItem('cronicas_camelot_campanha');
+    const campanhaId=n.campanha_id||campanhaAtualId();
+    if(!campanhaId){ status.textContent='⚠️ Escolha uma campanha primeiro.'; return; }
     salvando=true; status.textContent='Salvando…';
     const {error}=await c.from('notas_pessoais')
-      .update({titulo,conteudo,tipo,compartilhada:comp,publica,campanha_id:comp?campanhaId:null,atualizado_em:new Date().toISOString()})
-      .eq('id',n.id).eq('dono_id',uid);
+      .update({titulo,conteudo,tipo,compartilhada:comp,publica,campanha_id:campanhaId,atualizado_em:new Date().toISOString()})
+      .eq('id',n.id).eq('dono_id',uid).eq('campanha_id',campanhaId);
     salvando=false;
     if(error){ status.textContent='⚠️ Não salvou. Confira a internet e escreva de novo.'; return; }
-    Object.assign(n,{titulo,conteudo,tipo,compartilhada:comp,publica,campanha_id:comp?campanhaId:null,atualizado_em:new Date().toISOString()});
+    Object.assign(n,{titulo,conteudo,tipo,compartilhada:comp,publica,campanha_id:campanhaId,atualizado_em:new Date().toISOString()});
     status.textContent='✅ Salvo '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
     renderCitam();
     if(pendente){ pendente=false; salvarAberta(); }
   }
   async function criarNota(modelo){
-    const c=sb(); if(!c||!uid){ await carregar(); if(!uid){ alert('Faça login para criar sua nota. As notas públicas você já pode ler sem login.'); return; } }
+    const c=sb(); if(!c||!uid){ await carregar(); if(!uid){ alert('Faça login e escolha uma campanha para criar sua nota.'); return; } }
     const nome=(modelo?.titulo||'Nova nota').trim();
     if(modelo?.criarSeNaoExistir!==false && modelo?.texto==='' && resolver(nome) && nome!=='Nova nota'){
       abrirNota(resolver(nome).id); return;
     }
+    const campanhaId=campanhaAtualId();
+    if(!campanhaId){ alert('Escolha uma campanha primeiro: a nota nasce na campanha ativa.'); return; }
     const {data,error}=await c.from('notas_pessoais')
-      .insert({dono_id:uid,titulo:nome.slice(0,120),conteudo:modelo?.texto||'',tipo:modelo?.tipo||'ideia'})
+      .insert({dono_id:uid,campanha_id:campanhaId,titulo:nome.slice(0,120),conteudo:modelo?.texto||'',tipo:modelo?.tipo||'ideia'})
       .select('*').single();
     if(error){ alert('Não foi possível criar a nota. Confira a internet e tente de novo.'); return; }
     notas.unshift(data); abertaId=data.id;
@@ -842,9 +867,11 @@
   }
   async function criarExemplo(){
     const c=sb(); if(!c||!uid){ await carregar(); if(!uid) return; }
+    const campanhaId=campanhaAtualId();
+    if(!campanhaId){ alert('Escolha uma campanha primeiro: a nota nasce na campanha ativa.'); return; }
     const {data,error}=await c.from('notas_pessoais').insert([
-      {dono_id:uid,titulo:'Exemplo: Taverna do Javali',conteudo:'O que é: taverna barulhenta perto do porto.\n\nQuem fica lá: [[Exemplo: Mira, a taverneira]]\n\n#exemplo',tipo:'lugar'},
-      {dono_id:uid,titulo:'Exemplo: Mira, a taverneira',conteudo:'Quem é: dona da [[Exemplo: Taverna do Javali]].\n\nSegredo: sabe quem roubou o sino da igreja.\n\n#exemplo',tipo:'npc'}
+      {dono_id:uid,campanha_id:campanhaId,titulo:'Exemplo: Taverna do Javali',conteudo:'O que é: taverna barulhenta perto do porto.\n\nQuem fica lá: [[Exemplo: Mira, a taverneira]]\n\n#exemplo',tipo:'lugar'},
+      {dono_id:uid,campanha_id:campanhaId,titulo:'Exemplo: Mira, a taverneira',conteudo:'Quem é: dona da [[Exemplo: Taverna do Javali]].\n\nSegredo: sabe quem roubou o sino da igreja.\n\n#exemplo',tipo:'npc'}
     ]).select('*');
     if(error){ alert('Não foi possível criar o exemplo. Confira a internet e tente de novo.'); return; }
     notas=[...(data||[]),...notas];
@@ -858,7 +885,7 @@
     abertaId=id;
     mostrarTela('nota');
     if(alvo.dono_id===uid){ renderEditor(); return; }
-    // Player/visitante lê nota pública ou da campanha; não edita.
+    // Membro lê nota pública/compartilhada desta campanha; não edita.
     lendo=true;
     document.getElementById('cofre-editor').style.display='none';
     document.getElementById('cofre-leitura').style.display='';
@@ -886,6 +913,8 @@
     if(!arquivosEscolhidos.length) return;
     if(!uid){ await carregar(); }
     if(!uid){ previaImportacao('<p class="texto-vazio">⚠️ Faça login primeiro: as notas importadas ficam 🔒 só suas, na sua conta.</p>'); return; }
+    const campanhaId=campanhaAtualId();
+    if(!campanhaId){ previaImportacao('<p class="texto-vazio">⚠️ Escolha uma campanha primeiro: as notas importadas entram só nela.</p>'); return; }
     previaImportacao('<p class="texto-vazio">Lendo suas notas…</p>');
     try{
       let arquivos=[], ignoradasLeitura=0;
@@ -906,7 +935,7 @@
         previaImportacao('<p class="texto-vazio">⚠️ Não achei nenhuma nota (.md) aí. Confira se escolheu a pasta do cofre certa.</p>');
         return;
       }
-      importacaoPendente={prontas:plano.prontas, restantes:plano.prontas};
+      importacaoPendente={prontas:plano.prontas, restantes:plano.prontas, campanhaId};
       previaImportacao(`
         <p>Encontrei <strong>${plano.prontas.length} notas</strong>:
         <strong>${plano.novas} novas</strong>${plano.atualizar?`, <strong>${plano.atualizar} já estavam aqui</strong> (vão ser atualizadas, sem duplicar)`:''}${plano.ignoradas?`, ${plano.ignoradas} arquivos ignorados (não são nota)`:''}.</p>
@@ -930,6 +959,7 @@
     while(importacaoPendente.restantes.length){
       const lote=importacaoPendente.restantes.slice(0,LOTE).map(n=>({
         dono_id:uid,
+        campanha_id:importacaoPendente.campanhaId,
         chave_importacao:n.chave_importacao,
         titulo:n.titulo,
         conteudo:n.conteudo,
@@ -938,7 +968,7 @@
         atualizado_em:new Date().toISOString()
       }));
       const {error}=await c.from('notas_pessoais')
-        .upsert(lote,{onConflict:'dono_id,chave_importacao'});
+        .upsert(lote,{onConflict:'dono_id,campanha_id,chave_importacao'});
       if(error){
         previaImportacao(`
           <p>⚠️ Parou no meio: <strong>${feitas} de ${total}</strong> notas já entraram e estão salvas.
@@ -984,7 +1014,7 @@
     const escolhidos=[...(fileList||[])]; if(!escolhidos.length) return;
     if(!uid) await carregar();
     if(!uid){ previaImportacao('<p class="texto-vazio">⚠️ Faça login primeiro: imagem de nota privada fica só sua.</p>'); return; }
-    const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null)||localStorage.getItem('cronicas_camelot_campanha');
+    const campanhaId=campanhaAtualId();
     if(!campanhaId){ previaImportacao('<p class="texto-vazio">⚠️ Selecione a campanha primeiro: as imagens entram na galeria dela.</p>'); return; }
     previaImportacao('<p class="texto-vazio">Lendo as imagens do cofre…</p>');
     try{
@@ -999,7 +1029,7 @@
       const c=sb();
       const {data:existentes,error}=await c.from('galeria_imagens')
         .select('id,chave_importacao,storage_path,bucket,nome')
-        .eq('dono_id',uid).not('chave_importacao','is',null);
+        .eq('dono_id',uid).eq('campanha_id',campanhaId).not('chave_importacao','is',null);
       if(error) throw error;
       const chaves=new Set((existentes||[]).map(x=>x.chave_importacao));
       const plano=planejarImagens(arquivos,notas.filter(n=>n.dono_id===uid),chaves);
@@ -1016,7 +1046,7 @@
         ${plano.faltando?`<p class="texto-vazio">⚠️ ${plano.faltando} imagem(ns) citadas nas notas não estão no cofre: ${esc(plano.faltam.join(', '))}</p>`:''}
         ${plano.ambiguas?`<p class="texto-vazio">⚠️ ${plano.ambiguas} referência(s) com mesmo nome em pastas diferentes ficaram de fora para não misturar.</p>`:''}
         ${plano.grandes?`<p class="texto-vazio">⚠️ ${plano.grandes} imagem(ns) acima de 12 MB ficam de fora.</p>`:''}
-        <p class="texto-vazio">Vão para a galeria da campanha, álbum <strong>Imagens das notas</strong>. Quem vê segue a nota: privada só você, campanha os membros, pública todo mundo.</p>
+        <p class="texto-vazio">Vão para a galeria da campanha, álbum <strong>Imagens das notas</strong>. Quem vê segue a nota: privada só você, campanha os membros, pública quem está nesta campanha.</p>
         <button type="button" class="btn-ficha-principal cofre-nova-grande" id="cofre-imagens-confirmar">🖼️ Importar ${plano.imagens.length} imagens</button>`);
       document.getElementById('cofre-imagens-confirmar')?.addEventListener('click',executarImagens);
     }catch(e){
@@ -1039,7 +1069,7 @@
             const ext=(img.nome.split('.').pop()||'png').toLowerCase();
             if(ext==='svg'){ blob=await svgSeguro(blob); if(!blob) throw new Error('svg inseguro'); }
             const hash=await hashBlob(blob);
-            const storagePath=`${uid}/${hash}.${ext==='jpeg'?'jpg':ext}`;
+            const storagePath=`${uid}/${campanhaId}/${hash}.${ext==='jpeg'?'jpg':ext}`;
             const up=await c.storage.from('notas-imagens').upload(storagePath,blob,
               {cacheControl:'3600',upsert:true,contentType:IMG_MIME[ext]||blob.type||'image/png'});
             if(up.error) throw up.error;
@@ -1408,10 +1438,10 @@
   async function carregarGaleria(){
     const grid=document.getElementById('galeria-grid'); if(!grid) return;
     const c=sb(); if(!c){ grid.innerHTML='<div class="estado-galeria">Sem conexão com o banco.</div>'; return; }
-    const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null)||localStorage.getItem('cronicas_camelot_campanha');
+    const campanhaId=campanhaAtualId();
     if(!uid){ const {data:u}=await c.auth.getUser(); uid=u?.user?.id||null; }
-    let q=c.from('galeria_imagens').select('*').order('criado_em',{ascending:false}).limit(600);
-    if(campanhaId) q=q.eq('campanha_id',campanhaId);
+    if(!campanhaId){ galeriaCache=[]; grid.innerHTML='<div class="estado-galeria">Escolha uma campanha para ver a galeria dela.</div>'; return; }
+    let q=c.from('galeria_imagens').select('*').eq('campanha_id',campanhaId).order('criado_em',{ascending:false}).limit(600);
     const {data,error}=await q;
     if(error){ grid.innerHTML='<div class="estado-galeria">Não foi possível carregar a galeria.</div>'; return; }
     galeriaCache=data||[];
@@ -1425,7 +1455,7 @@
       const r=await c.from('galeria_nota_links').select('imagem_id,nota_id').in('imagem_id',ids);
       links=r.data||[];
     }
-    if(!notas.length) await carregar();
+    if(campanhaCarregadaId!==campanhaId) await carregar();
     const notaPorId=new Map(notas.map(n=>[n.id,n]));
     galeriaCache.forEach(g=>{ g._notas=links.filter(l=>l.imagem_id===g.id)
       .map(l=>notaPorId.get(l.nota_id)).filter(Boolean); });
@@ -1468,8 +1498,8 @@
   window.carregarGaleria=carregarGaleria;
   window.filtrarGaleriaPasta=p=>{ galeriaPasta=p; renderGaleria(); };
 
-  /* Atalho Luvas & Dragões e link antigo #luvas: caem nas notas
-     públicas do Cofre. Não existe mais guia separado. */
+  /* Link antigo #luvas: cai nas notas públicas da campanha ativa.
+     Se a campanha ativa não é Luvas & Dragões, não mostra nada dela. */
   async function abrirNotasPublicas(slug){
     montarUI();
     if(typeof window.mudarAba==='function') window.mudarAba('notas');
