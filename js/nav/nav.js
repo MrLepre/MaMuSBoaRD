@@ -116,7 +116,7 @@
     var caixaMais = document.getElementById('nav-mais');
     if (caixaMais && !caixaMais.hidden && principal !== 'mais') alternarMais(false);
     /* Mais aberto não é uma segunda tela ativa: só aria-expanded. */
-    if (mais) { mais.classList.remove('ativo'); mais.classList.toggle('atual', principal === 'mais'); }
+    if (mais) { mais.classList.remove('ativo'); mais.classList.toggle('atual', principal === 'mais' && aba !== 'inicio'); }
   }
 
   function alternarMais(abrir) {
@@ -160,14 +160,15 @@
     mais.id = 'nav-mais';
     mais.hidden = true;
     nav.querySelectorAll(':scope > .nav-grupo').forEach(function (grupo) { mais.appendChild(grupo); });
-    nav.appendChild(mais);
+    document.body.appendChild(mais); /* flyout fora da sidebar: overflow dela prendia os subitens */
     trocarEmojisDoMais(nav);
 
     principal.querySelectorAll('[data-nav-principal]').forEach(function (btn) {
       btn.addEventListener('click', function () { irPrincipal(btn.dataset.navPrincipal); });
     });
     var btnMais = document.getElementById('btn-nav-mais');
-    btnMais.addEventListener('click', function () { alternarMais(); });
+    btnMais.addEventListener('click', function (e) { e.stopPropagation(); alternarMais(); var c=document.getElementById('nav-mais'); if(c&&!c.hidden)c.scrollTop=0; });
+    document.addEventListener('click', function(e){ var c=document.getElementById('nav-mais'); if(c&&!c.hidden&&!c.contains(e.target)) alternarMais(false); });
     /* Teclado: Enter/Espaço já são nativos do button; Esc fecha e devolve o foco. */
     nav.addEventListener('keydown', function (evento) {
       if (evento.key !== 'Escape') return;

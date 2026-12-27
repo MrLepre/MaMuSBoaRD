@@ -202,10 +202,12 @@ function capturarTituloOriginal(el) {
 function aplicarTituloGate(el, liberado, motivo) {
   capturarTituloOriginal(el);
   if (liberado) {
+    el.removeAttribute('data-tooltip');
     if (el.dataset.tituloOriginal) el.setAttribute('title', el.dataset.tituloOriginal);
     else el.removeAttribute('title');
   } else {
     el.setAttribute('title', motivo);
+    el.setAttribute('data-tooltip', motivo);
   }
 }
 function requisitoGate(el, estado) {
@@ -300,9 +302,10 @@ function aplicarEstadoCampanhaUI() {
       : estado.logado;
     btn.disabled = !liberado;
     btn.setAttribute('aria-disabled', liberado ? 'false' : 'true');
-    if (liberado) btn.removeAttribute('title');
-    else btn.title = estado.carregando ? 'Carregando suas campanhas…'
+    if (liberado) { btn.removeAttribute('title'); btn.removeAttribute('data-tooltip'); }
+    else { btn.title = estado.carregando ? 'Carregando suas campanhas…'
       : (id === 'notas' || id === 'galeria' ? 'Selecione uma campanha primeiro' : 'Faça login primeiro');
+      btn.setAttribute('data-tooltip', btn.title); }
   });
 
   atualizarInterfacePapelCampanha(); window.carregarAgenda?.();

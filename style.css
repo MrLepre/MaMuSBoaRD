@@ -4651,3 +4651,62 @@ body{overflow-anchor:none}
 #nav-mais .nav-grupo button span{overflow-wrap:normal}
 .painel>.card-secao>h3::before,.painel>.central-painel-card .central-card-titulo h3::before{content:none}
 .onboarding-checklist li{grid-template-columns:32px minmax(0,1fr)}
+
+/* ============================================================
+   design-v16 — auditoria live v15. Sem cor fixa nova, sem
+   box-in-box: so variaveis do tema sistema/campanha.
+   ============================================================ */
+/* Fundo ocupa a tela inteira mesmo em tela curta. */
+html,body{min-height:100dvh;background:var(--ds-bg)}
+#app-shell,#conteudo-aplicacao{min-height:100dvh;background:var(--ds-bg)}
+#conteudo-aplicacao{display:flex;flex-direction:column}
+#conteudo-aplicacao main{flex:1 0 auto;width:min(1440px,100%)}
+/* Mais: flyout no body, visivel, rolagem indicada, um ativo so. */
+@media(min-width:901px){
+  #nav-mais{position:fixed;left:232px;top:64px;bottom:0;width:280px;z-index:1250;
+    overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+    scrollbar-width:thin;scrollbar-color:var(--ds-border-strong) transparent;
+    background:var(--ds-surface);border-right:1px solid var(--ds-linha);
+    padding:16px 12px 28px;box-shadow:18px 0 40px color-mix(in srgb,#000 38%,transparent)}
+  #nav-mais::-webkit-scrollbar{width:8px}
+  #nav-mais::-webkit-scrollbar-thumb{background:var(--ds-border-strong);border-radius:4px}
+  #app-shell.sidebar-recolhida ~ #nav-mais,body:has(#app-shell.sidebar-recolhida) #nav-mais{left:76px}
+  #nav-mais[hidden]{display:none}
+}
+#btn-nav-mais.aberto:not(.atual){background:transparent;color:inherit;box-shadow:none}
+.nav-item-principal,.abas-navegacao button,#nav-mais button{transition:none}
+/* Tooltip generico (sino, desabilitados com data-tooltip). */
+[data-tooltip]{position:relative}
+[data-tooltip]:hover::after,[data-tooltip]:focus-visible::after{
+  content:attr(data-tooltip);position:absolute;top:calc(100% + 8px);left:50%;
+  transform:translateX(-50%);z-index:1500;white-space:nowrap;pointer-events:none;
+  background:var(--ds-surface);color:var(--ds-text);border:1px solid var(--ds-border-strong);
+  border-radius:2px;padding:6px 10px;font-size:.82rem;font-weight:700}
+button:disabled[data-tooltip]{pointer-events:auto;cursor:not-allowed}
+/* Skeleton de lista (fichas/galeria): forma sem caixa dentro de caixa. */
+.skeleton-lista{display:grid;gap:18px;padding:8px 0}
+.skeleton-lista span{display:block;height:22px;border-radius:2px;
+  background:linear-gradient(90deg,var(--ds-sunken),var(--ds-primary-soft),var(--ds-sunken));
+  background-size:200% 100%;animation:mamus-skeleton 1.2s linear infinite}
+.skeleton-lista span:nth-child(2){width:82%}.skeleton-lista span:nth-child(3){width:64%}
+@keyframes mamus-skeleton{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.skeleton-lista span{animation:none}}
+/* Cortes na direita: contador/badge/arquivo quebram dentro. */
+.galeria-contagem,.social-badge,.status-campanha,.central-badge{max-width:100%;
+  white-space:normal;overflow-wrap:anywhere}
+input[type="file"]{max-width:100%;min-width:0;overflow-wrap:anywhere}
+.painel,.card-secao,.central-painel-card{min-width:0;overflow-wrap:anywhere}
+/* Hero usa a largura, sem metade morta. */
+.central-hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:end}
+@media(max-width:900px){.central-hero{grid-template-columns:minmax(0,1fr)}}
+/* Header alinhado ao conteudo com sidebar recolhida. */
+@media(min-width:901px){
+  body:has(#app-shell.sidebar-recolhida) #topo-geral{margin-left:76px}
+  #topo-geral .topo-mesa{width:min(1440px,100%);margin-inline:auto}
+}
+/* Toast nunca sobre botao do card: canto inferior direito, contido. */
+#toast-container{left:auto;right:20px;bottom:20px;max-width:min(400px,calc(100vw - 40px));z-index:1600}
+@media(max-width:900px){#toast-container{left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom))}}
+/* Aviso sem campanha com presenca, sem virar caixa dentro de caixa. */
+.aviso-sem-campanha{border-left:3px solid var(--ds-accent);padding:12px 16px;
+  background:var(--ds-primary-soft);color:var(--ds-text)}

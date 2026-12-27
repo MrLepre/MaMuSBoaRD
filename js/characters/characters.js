@@ -297,7 +297,7 @@ async function carregarFichasDoGrupo() {
   }
   if (!supabase()) return falhar();
   lista.setAttribute('aria-busy', 'true');
-  lista.innerHTML = '<p class="texto-vazio" aria-live="polite">Carregando fichas do grupo…</p>';
+  lista.innerHTML = '<div class="skeleton-lista" aria-live="polite" aria-label="Carregando fichas do grupo"><span></span><span></span><span></span></div>';
   const comTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('tempo esgotado')), ms))]);
   let meuUserId = global.usuarioAtualId || null;
   let data, error;
@@ -307,7 +307,7 @@ async function carregarFichasDoGrupo() {
       meuUserId = session?.user?.id || null;
     }
     ({ data, error } = await comTimeout(
-      supabase().from('fichas').select('*').eq('campanha_id', campanhaId), 10000));
+      supabase().from('fichas').select('*').eq('campanha_id', campanhaId), 8000));
   } catch (e) { return falhar(); }
   if (seq !== __grupoCargaSeq || obterCampanhaIdAtual() !== campanhaId) return;
   lista.removeAttribute('aria-busy');
