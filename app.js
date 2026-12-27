@@ -13,6 +13,11 @@ let abasCarregadas = { mapa: false, galeria: false };
 let centralResumoCache = { campanhaId: null, atualizadoEm: 0, dados: null };
 let pastaGaleriaAtual = 'Todas';
 let dadosGaleriaAtual = [];
+/* A galeria apresentada e a do Cofre (busca/pastas/notas). Ele sincroniza
+   aqui a lista carregada para upload/status nao divergirem nem a imagem
+   recem-enviada ser tratada como "nao apareceu" e apagada. */
+window.__mamusSyncGaleria = lista => { dadosGaleriaAtual = Array.isArray(lista) ? lista : []; };
+window.__mamusDadosGaleria = () => dadosGaleriaAtual;
 let imagemMestreAberta = false;
 
 // Constantes de configuração declaradas antes de qualquer callback/evento.
@@ -178,14 +183,15 @@ function estadoCampanha() {
   return {
     fase, logado, carregando, campanha, sistema: MAMUS_STATE.system.current || null,
     temCampanha: !!campanha, acessiveis, pendentes,
-    mestre: ehMestreDaCampanhaAtual(), mestreGlobal: ehMestreGlobal()
+    mestre: ehMestreDaCampanhaAtual(), mestreCampanha: ehMestreDaCampanhaAtual(), mestreGlobal: ehMestreGlobal()
   };
 }
 
 const MOTIVOS_GATE = new Set([
   'Selecione uma campanha primeiro','Faça login primeiro',
   'Só o mestre desta campanha','Só o master global',
-  'Carregando suas campanhas…'
+  'Carregando suas campanhas…',
+  'Entre e escolha uma campanha para abrir mais opções'
 ]);
 function capturarTituloOriginal(el) {
   if (el.dataset.tituloOriginalCapturado) return;
@@ -231,6 +237,25 @@ function motivoGateDoControle(el, estado) {
   }
   return '';
 }
+/* Varredura global (design-v11): QUALQUER elemento com title de gate
+   que esteja liberado (sem disabled e sem requisito pendente nele ou
+   num ancestral) perde o tooltip na hora. Title vazio tambem sai.
+   Roda no gate, no observer de atributos, periodicamente e no foco. */
+function limparTitulosGatePresos(estado) {
+  const st = estado || estadoCampanha();
+  let limpos = 0;
+  document.querySelectorAll('[title]').forEach(el => {
+    const titulo = el.getAttribute('title');
+    if (titulo === '') { el.removeAttribute('title'); limpos++; return; }
+    if (!MOTIVOS_GATE.has(titulo)) return;
+    if (el.disabled) return;
+    if (motivoGateDoControle(el, st)) return;
+    aplicarTituloGate(el, true, '');
+    if (el.getAttribute('aria-disabled') === 'true') el.setAttribute('aria-disabled', 'false');
+    limpos++;
+  });
+  return limpos;
+}
 let aplicandoGate = false;
 function aplicarEstadoCampanhaUI() {
   if (aplicandoGate) return estadoCampanha();
@@ -265,11 +290,8 @@ function aplicarEstadoCampanhaUI() {
     controle.setAttribute('aria-disabled', motivo ? 'true' : 'false');
     aplicarTituloGate(controle, !motivo, motivo);
   });
-  // Varredura final: nenhum título de gate pode ficar num controle liberado.
-  document.querySelectorAll('button[title],input[title],select[title],textarea[title]').forEach(el => {
-    if (!MOTIVOS_GATE.has(el.getAttribute('title'))) return;
-    if (!motivoGateDoControle(el, estado) && !el.disabled) aplicarTituloGate(el, true, '');
-  });
+  // Varredura final global: nenhum título de gate fica em elemento liberado.
+  limparTitulosGatePresos(estado);
 
   document.querySelectorAll('[data-nav-principal]').forEach(btn => {
     const id = btn.dataset.navPrincipal;
@@ -299,14 +321,31 @@ function agendarGate() {
 }
 if (typeof MutationObserver === 'function' && document.body) {
   new MutationObserver(muts => {
-    for (const m of muts) for (const n of m.addedNodes) {
-      if (n.nodeType === 1 && (n.matches?.('[data-requer-campanha],[data-requer-login],[data-requer-mestre-campanha],[data-requer-mestre-global]') ||
-          n.querySelector?.('[data-requer-campanha],[data-requer-login],[data-requer-mestre-campanha],[data-requer-mestre-global]'))) {
-        agendarGate(); return;
+    for (const m of muts) {
+      if (m.type === 'attributes') {
+        // Alguem (modulo antigo) gravou tooltip de gate / mexeu em
+        // disabled: se o elemento esta liberado, a varredura limpa.
+        const el = m.target;
+        if (el && el.nodeType === 1 && !el.disabled &&
+            MOTIVOS_GATE.has(el.getAttribute && el.getAttribute('title'))) { agendarGate(); return; }
+        continue;
+      }
+      for (const n of m.addedNodes) {
+        if (n.nodeType === 1 && (n.matches?.('[data-requer-campanha],[data-requer-login],[data-requer-mestre-campanha],[data-requer-mestre-global],[title]') ||
+            n.querySelector?.('[data-requer-campanha],[data-requer-login],[data-requer-mestre-campanha],[data-requer-mestre-global],[title]'))) {
+          agendarGate(); return;
+        }
       }
     }
-  }).observe(document.body, { childList: true, subtree: true });
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['title', 'disabled'] });
+  /* Rede de seguranca: varredura periodica leve + ao voltar o foco.
+     So limpa tooltip preso; nunca desabilita nada por conta propria. */
+  setInterval(() => { if (!document.hidden) limparTitulosGatePresos(); }, 1500);
+  window.addEventListener('focus', () => limparTitulosGatePresos());
+  window.addEventListener('pageshow', () => limparTitulosGatePresos());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) limparTitulosGatePresos(); });
 }
+window.limparTitulosGatePresos = limparTitulosGatePresos;
 window.estadoCampanha = estadoCampanha;
 window.aplicarEstadoCampanhaUI = aplicarEstadoCampanhaUI;
 
@@ -324,6 +363,7 @@ window.MAMUS_AUTH_HOOKS = {
     window.sincronizarMesaAoVivo?.();
     carregarFichaDoUsuario(user.id);
     if (MAMUS_STATE.ui.currentTab === 'comunidade') await window.MAMUS_SOCIAL?.load?.();
+    if (MAMUS_STATE.ui.currentTab === 'sistemas') await window.MAMUS_SYSTEMS?.load?.();
   },
   onUserSignedOut: async () => {
     MAMUS_STATE.character.current = null;
@@ -831,6 +871,25 @@ function textoSobreTema(fundo){
   return contrasteEscuro>contrasteClaro?'#17130d':'#ffffff';
 }
 
+/* Doma cor viva do tema: teto de saturacao/luminosidade preservando o
+   matiz. Azul eletrico (legado/World Trigger) continua azul, sem
+   gritar nas superficies grandes. Cor ja sobria passa intacta. */
+function domarCorTema(hex) {
+  const m = String(hex || '').match(/^#([0-9a-f]{6})$/i);
+  if (!m) return hex;
+  let [r,g,b] = [0,2,4].map(i => parseInt(m[1].slice(i,i+2),16)/255);
+  const max=Math.max(r,g,b), min=Math.min(r,g,b), l=(max+min)/2, d=max-min;
+  if (!d) return hex;
+  let sat = l>0.5 ? d/(2-max-min) : d/(max+min);
+  let hue;
+  if (max===r) hue=((g-b)/d)%6; else if (max===g) hue=(b-r)/d+2; else hue=(r-g)/d+4;
+  hue*=60; if (hue<0) hue+=360;
+  const satDomada=Math.min(sat,0.58), lDomada=Math.min(Math.max(l,0.34),0.52);
+  if (satDomada===sat && lDomada===l) return hex;
+  const c=(1-Math.abs(2*lDomada-1))*satDomada, x=c*(1-Math.abs((hue/60)%2-1)), mm=lDomada-c/2;
+  const rgb = hue<60?[c,x,0]:hue<120?[x,c,0]:hue<180?[0,c,x]:hue<240?[0,x,c]:hue<300?[x,0,c]:[c,0,x];
+  return '#'+rgb.map(v=>Math.round((v+mm)*255).toString(16).padStart(2,'0')).join('');
+}
 function aplicarTemaMesa() {
   const root = document.documentElement;
   const body = document.body;
@@ -861,8 +920,8 @@ function aplicarTemaMesa() {
   }
 
   const valida = v => /^#[0-9a-f]{6}$/i.test(String(v || ''));
-  const primaria = valida(tema.corPrimaria) ? tema.corPrimaria : '#c5a059';
-  const secundaria = valida(tema.corSecundaria) ? tema.corSecundaria : primaria;
+  const primaria = domarCorTema(valida(tema.corPrimaria) ? tema.corPrimaria : '#c5a059');
+  const secundaria = domarCorTema(valida(tema.corSecundaria) ? tema.corSecundaria : primaria);
   const fundo = valida(tema.corFundo) ? tema.corFundo : '#090a0f';
   const tipo = String(MAMUS_STATE.system.current?.configuracao?.tipo || '').toLowerCase();
   const painel = valida(tema.corPainel) ? tema.corPainel : '#151821';
@@ -2169,6 +2228,25 @@ async function novoTrabalhoNoctavell(){
 }
 
 // --- SESSÕES E DIÁRIO ---
+/* Traduz erro de banco/RPC para frase de jogador. Detalhe tecnico fica
+   no console; nada de "execute o SQL" nem message crua na tela. */
+function mensagemAmigavelDiario(error, acao = 'carregar o diário') {
+  const bruto = String(error?.message || error || '');
+  const codigo = String(error?.code || '');
+  console.warn(`[Diário] falha ao ${acao}:`, error);
+  if (/jwt|token|session|not authenticated|401/i.test(bruto) || codigo === 'PGRST301')
+    return 'Sua sessão expirou. Entre de novo para continuar o diário.';
+  if (/row-level security|permission denied|42501/i.test(bruto) || codigo === '42501')
+    return 'Você não tem permissão para isso nesta campanha. Fale com o mestre da mesa.';
+  if (/does not exist|relation|schema cache|PGRST20[45]|42P01/i.test(bruto) || codigo === '42P01')
+    return 'O diário ainda não está ativado nesta mesa. Avise o mestre para ativar as sessões.';
+  if (/duplicate|unique|23505/i.test(bruto) || codigo === '23505')
+    return 'Este registro já existe. Recarregue o diário e tente de novo.';
+  if (/fetch|network|timeout|tempo esgotado/i.test(bruto))
+    return 'Sem conexão agora. Seu texto continua na tela; tente salvar de novo em instantes.';
+  return `Não foi possível ${acao} agora. Tente de novo em instantes.`;
+}
+window.mensagemAmigavelDiario = mensagemAmigavelDiario;
 function sessaoEhEditavel(){
   return Boolean(MAMUS_STATE.session.current?.status === 'aberta' && MAMUS_STATE.campaign.current?.status !== 'encerrada');
 }
@@ -2210,7 +2288,7 @@ async function iniciarSessao(){
   const numero=(Number(ultima?.numero)||0)+1;
   const {data:{session}}=await supabaseClient.auth.getSession();
   const {data,error}=await supabaseClient.from('sessoes_campanha').insert({campanha_id:obterCampanhaIdAtual(),numero,nome:nome.trim().slice(0,120)||`Sessão ${numero}`,status:'aberta',iniciada_em:new Date().toISOString(),iniciada_por:session?.user?.id}).select('*').single();
-  if(error) return mostrarPopup('Não foi possível iniciar a sessão: '+error.message);
+  if(error) return mostrarPopup(mensagemAmigavelDiario(error, 'iniciar a sessão'));
   MAMUS_STATE.session.current=data; centralAdicionarAtividade('◆', `Sessão ${numero} iniciada`, data.nome || ''); tocarSom('success'); vibrarPadrao([30,40,30]);
   atualizarStatusSessaoUI(); renderizarControleSessaoMestre(); atualizarEditorDiarioUI();
   if(MAMUS_STATE.ui.currentTab==='sessoes') carregarSessoesCampanha();
@@ -2222,7 +2300,7 @@ async function encerrarSessao(){
   if(!ehMestreDaCampanhaAtual() || !supabaseClient || !MAMUS_STATE.session.current?.id) return;
   if(!confirm(`Encerrar a Sessão ${MAMUS_STATE.session.current.numero}?\n\nAs rolagens e diários já salvos permanecerão no histórico.`)) return;
   const {data,error}=await supabaseClient.from('sessoes_campanha').update({status:'encerrada',encerrada_em:new Date().toISOString()}).eq('id',MAMUS_STATE.session.current.id).eq('campanha_id',obterCampanhaIdAtual()).select('*').single();
-  if(error) return mostrarPopup('Não foi possível encerrar a sessão: '+error.message);
+  if(error) return mostrarPopup(mensagemAmigavelDiario(error, 'encerrar a sessão'));
   const {count:rolagens}=await supabaseClient.from('sessao_rolagens').select('id',{count:'exact',head:true}).eq('sessao_id',data.id);
   const {count:diarios}=await supabaseClient.from('sessao_diarios').select('id',{count:'exact',head:true}).eq('sessao_id',data.id);
   const {data:final}=await supabaseClient.from('sessoes_campanha').update({total_rolagens:rolagens||0,total_diarios:diarios||0}).eq('id',data.id).select('*').single();
@@ -2247,7 +2325,7 @@ async function carregarSessoesCampanha(){
   if(!ehMestreDaCampanhaAtual()){lista.innerHTML='<p>Apenas o Mestre possui o controle completo das sessões.</p>';return;}
   if(!obterCampanhaIdAtual()){lista.innerHTML='<div class="estado-galeria">Selecione uma campanha.</div>';return;}
   const {data,error}=await supabaseClient.from('sessoes_campanha').select('*').eq('campanha_id',obterCampanhaIdAtual()).order('numero',{ascending:false});
-  if(error){lista.innerHTML='<div class="estado-galeria">Execute o SQL das sessões no Supabase para ativar este módulo.</div>';return;}
+  if(error){lista.innerHTML=`<div class="estado-galeria">${escaparHTML(mensagemAmigavelDiario(error,'carregar as sessões'))} <button type="button" class="btn-secundario" onclick="carregarSessoesCampanha()">Tentar de novo</button></div>`;return;}
   sessoesCampanha=data||[];
   renderizarControleSessaoMestre(); atualizarStatusSessaoUI();
   lista.innerHTML=sessoesCampanha.length?sessoesCampanha.map(x=>`<article class="card-campanha"><div class="card-campanha-conteudo"><span class="card-campanha-icone">${x.status==='aberta'?'':''}</span><div><h3>Sessão ${Number(x.numero)||0} ${x.status==='aberta'?'<span class="status-campanha"> Aberta</span>':'<span class="status-campanha encerrada"> Encerrada</span>'}</h3><p>${escaparHTML(x.nome||`Sessão ${x.numero}`)}</p><span class="card-campanha-meta">Início: ${x.iniciada_em?new Date(x.iniciada_em).toLocaleString('pt-BR'):'—'} · ${x.encerrada_em?'Fim: '+new Date(x.encerrada_em).toLocaleString('pt-BR'):'Em andamento'}</span></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn-selecionar-campanha" onclick="abrirDetalhesSessao('${x.id}')"> Ver registros</button>${x.status==='aberta'&&MAMUS_STATE.session.current?.id===x.id?'<button type="button" class="btn-encerrar-campanha" onclick="encerrarSessao()"> Encerrar</button>':''}</div></article>`).join(''):'<div class="estado-galeria">Nenhuma sessão registrada nesta campanha.</div>';
@@ -2274,7 +2352,7 @@ async function carregarDiarioAtual(){
   if(!MAMUS_STATE.session.current) await carregarSessaoAtual();
   if(!MAMUS_STATE.session.current){ atualizarEditorDiarioUI(); carregarHistoricoDiarioPessoal(); return; }
   const {data,error}=await supabaseClient.from('sessao_diarios').select('*').eq('sessao_id',MAMUS_STATE.session.current.id).eq('user_id',window.usuarioAtualId).maybeSingle();
-  if(error){ console.warn('Diário indisponível:',error); mostrarPopup('Execute o SQL das sessões para ativar o diário.'); return; }
+  if(error){ mostrarPopup(mensagemAmigavelDiario(error)); return; }
   diarioAtual=data||null; diarioImagens=Array.isArray(data?.imagens)?data.imagens:[];
   const titulo=document.getElementById('diario-titulo'), conteudo=document.getElementById('diario-conteudo');
   if(titulo) titulo.value=data?.titulo||''; if(conteudo) conteudo.value=data?.conteudo||'';
@@ -2289,7 +2367,7 @@ async function salvarDiarioAtual(mostrarFeedback=true){
   const {data:{session}}=await supabaseClient.auth.getSession();
   const payload={sessao_id:MAMUS_STATE.session.current.id,campanha_id:obterCampanhaIdAtual(),user_id:session?.user?.id,autor_nick:nomeUsuarioAtual(),titulo:titulo.slice(0,120),conteudo:conteudo.slice(0,30000),imagens:diarioImagens,atualizado_em:new Date().toISOString()};
   const {data,error}=await supabaseClient.from('sessao_diarios').upsert(payload,{onConflict:'sessao_id,user_id'}).select('*').single();
-  if(error) return mostrarPopup('Não foi possível salvar o diário: '+error.message);
+  if(error) return mostrarPopup(mensagemAmigavelDiario(error, 'salvar o diário'));
   diarioAtual=data;
   const ultima=document.getElementById('diario-ultima-salvacao'); if(ultima) ultima.textContent=`Salvo em ${new Date(data.atualizado_em).toLocaleString('pt-BR')}`;
   if(mostrarFeedback){ tocarSom('success'); mostrarPopup('Diário salvo na sessão.'); }
@@ -2337,7 +2415,7 @@ async function carregarHistoricoDiarioPessoal(){
   const box=document.getElementById('lista-diario-historico'), painel=document.getElementById('diario-historico-pessoal'); if(!box||!painel) return;
   if(!supabaseClient||!obterCampanhaIdAtual()||!window.usuarioAtualId){painel.style.display='none';return;}
   const {data,error}=await supabaseClient.from('sessao_diarios').select('id,sessao_id,titulo,conteudo,imagens,atualizado_em,sessoes_campanha(numero,nome,encerrada_em)').eq('campanha_id',obterCampanhaIdAtual()).eq('user_id',window.usuarioAtualId).order('atualizado_em',{ascending:false}).limit(30);
-  if(error){painel.style.display='none';return;}
+  if(error){painel.style.display='block';box.innerHTML=`<div class="estado-galeria">${escaparHTML(mensagemAmigavelDiario(error,'carregar seus registros'))}</div>`;return;}
   painel.style.display='block';
   box.innerHTML=data?.length?data.map(x=>`<article class="diario-registro"><h4> ${escaparHTML(x.titulo||'Registro')}</h4><div class="diario-registro-meta">Sessão ${Number(x.sessoes_campanha?.numero)||'—'} · ${escaparHTML(x.sessoes_campanha?.nome||'')} · ${x.atualizado_em?new Date(x.atualizado_em).toLocaleString('pt-BR'):''}</div><div class="diario-registro-conteudo">${escaparHTML(x.conteudo||'')}</div><div class="diario-registro-imagens" data-diario-id="${x.id}"></div></article>`).join(''):'<div class="estado-galeria">Você ainda não possui registros de diário nesta campanha.</div>';
   for(const x of data||[]){
@@ -2436,8 +2514,12 @@ function aplicarEstadoSidebar(recolhida, persistir = true) {
   botao.textContent = usarRecolhida ? '›' : '‹';
 
   sidebar.querySelectorAll('.abas-navegacao button').forEach(btn => {
-    const label = btn.querySelector('span:nth-child(2)')?.textContent?.trim();
-    if (label && usarRecolhida) btn.title = label;
+    const label = btn.dataset.rotulo || btn.querySelector('span:nth-child(2)')?.textContent?.trim();
+    if (label && usarRecolhida) { btn.dataset.tituloSidebar = label; btn.title = label; btn.setAttribute('aria-label', label); }
+    else if (btn.dataset.tituloSidebar) {
+      if (btn.getAttribute('title') === btn.dataset.tituloSidebar) btn.removeAttribute('title');
+      delete btn.dataset.tituloSidebar;
+    }
   });
 
   if (persistir) {
@@ -2503,15 +2585,15 @@ function atualizarGruposNavegacao() {
        mantinha offsetParent null para sempre — o Mais abria vazio. */
     const visivel = botoes.some(btn => {
       const st = getComputedStyle(btn);
-      return st.display !== 'none' && st.visibility !== 'hidden' && !btn.disabled;
+      return st.display !== 'none' && st.visibility !== 'hidden';
     });
     grupo.classList.toggle('grupo-vazio', !visivel);
   });
   const maisBtn=typeof document.getElementById==='function'?document.getElementById('btn-nav-mais'):null;
   if(maisBtn){
-    const algum=[...document.querySelectorAll('.nav-grupo:not(.grupo-vazio) button')].some(btn=>!btn.disabled&&getComputedStyle(btn).display!=='none');
+    const algum=[...document.querySelectorAll('.nav-grupo:not(.grupo-vazio) button')].some(btn=>getComputedStyle(btn).display!=='none');
     maisBtn.disabled=!algum;
-    maisBtn.title=algum?'':'Entre e escolha uma campanha para abrir mais opções';
+    if(algum) maisBtn.removeAttribute('title'); else maisBtn.title='Entre e escolha uma campanha para abrir mais opções';
     maisBtn.classList.toggle('gate-desabilitado',!algum);
   }
 }
@@ -2617,7 +2699,7 @@ function atualizarAcoesCentral() {
   document.querySelectorAll('#aba-inicio [data-requer-campanha], #aba-inicio [data-requer-mestre-campanha]').forEach(btn=>{
     if(btn.hasAttribute('data-requer-mestre-campanha')) return;
     btn.disabled=!temCampanha;
-    btn.title=temCampanha?'':'Selecione uma campanha primeiro';
+    aplicarTituloGate(btn, temCampanha, 'Selecione uma campanha primeiro');
     btn.classList.toggle('gate-desabilitado',!temCampanha);
   });
   const regras=[
@@ -2626,7 +2708,7 @@ function atualizarAcoesCentral() {
     ['button[onclick*="jornais"]',jornalDisponivel,'Disponível apenas em campanhas de Éter & Brasas']
   ];
   regras.forEach(([sel,ok,titulo])=>document.querySelectorAll('#aba-inicio '+sel).forEach(btn=>{
-    btn.disabled=!ok; btn.title=ok?'':titulo; btn.classList.toggle('gate-desabilitado',!ok); btn.style.opacity='';
+    btn.disabled=!ok; if(ok) btn.removeAttribute('title'); else btn.title=titulo; btn.classList.toggle('gate-desabilitado',!ok); btn.style.opacity='';
   }));
   if(typeof aplicarEstadoCampanhaUI==='function') aplicarEstadoCampanhaUI();
 }
@@ -2753,12 +2835,19 @@ function centralAtividadeStorageKey() {
   return `mamusboard_atividade_${obterCampanhaIdAtual() || 'sem-campanha'}`;
 }
 
+function semEmojiAtividade(valor) {
+  return String(valor ?? '')
+    .replace(/[\p{Extended_Pictographic}\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D]/gu, '')
+    .replace(/\s{2,}/g, ' ').trim();
+}
 function carregarAtividadesCentral() {
   centralAtividades = [];
   if (!MAMUS_STATE.campaign.current) return;
   try {
     const salvo = JSON.parse(localStorage.getItem(centralAtividadeStorageKey()) || '[]');
-    if (Array.isArray(salvo)) centralAtividades = salvo.slice(0, centralAtividadesMaximas);
+    if (Array.isArray(salvo)) centralAtividades = salvo.slice(0, centralAtividadesMaximas)
+      .map(a => ({ ...a, icone: '', texto: semEmojiAtividade(a?.texto), meta: semEmojiAtividade(a?.meta) }))
+      .filter(a => a.texto);
   } catch (err) {}
 }
 
@@ -2769,7 +2858,7 @@ function salvarAtividadesCentral() {
 
 function centralAdicionarAtividade(icone, texto, meta = '') {
   if (!MAMUS_STATE.campaign.current || !texto) return;
-  const item = { id: `${Date.now()}_${Math.random().toString(16).slice(2)}`, icone: icone || '•', texto: String(texto).slice(0, 240), meta: String(meta || '').slice(0, 80), quando: new Date().toISOString() };
+  const item = { id: `${Date.now()}_${Math.random().toString(16).slice(2)}`, icone: '', texto: semEmojiAtividade(texto).slice(0, 240), meta: semEmojiAtividade(meta).slice(0, 80), quando: new Date().toISOString() };
   centralAtividades.unshift(item);
   centralAtividades = centralAtividades.slice(0, centralAtividadesMaximas);
   salvarAtividadesCentral();
@@ -2802,7 +2891,7 @@ function renderizarAtividadesCentral() {
   box.innerHTML = centralAtividades.slice(0, 10).map(a => `
  <div class="central-atividade-item">
  <span class="central-atividade-icone" aria-hidden="true"></span>
- <div class="central-atividade-texto">${escaparHTML(a.texto)}${a.meta ? ` <strong>· ${escaparHTML(a.meta)}</strong>` : ''}</div>
+ <div class="central-atividade-texto">${escaparHTML(semEmojiAtividade(a.texto))}${semEmojiAtividade(a.meta) ? ` <strong>· ${escaparHTML(semEmojiAtividade(a.meta))}</strong>` : ''}</div>
  <span class="central-atividade-tempo">${escaparHTML(centralTempoRelativo(a.quando))}</span>
  </div>
   `).join('');
@@ -3006,11 +3095,11 @@ function mudarAba(nomeAba, evento) {
   }
   if (nomeAba === 'luvas') { mudarAba('notas', evento); window.abrirNotasPublicasLuvas?.(); return; }
   if (!abasValidas.includes(nomeAba)) return;
-  const estadoGate=typeof estadoCampanha==='function'?estadoCampanha():{logado:usuarioAutenticado(),campanha:MAMUS_STATE.campaign.current,mestreCampanha:ehMestreDaCampanhaAtual()};
+  const estadoGate=typeof estadoCampanha==='function'?estadoCampanha():{logado:usuarioAutenticado(),campanha:MAMUS_STATE.campaign.current,mestre:ehMestreDaCampanhaAtual()};
   let destinoGate=null, avisoGate='';
   if(ABAS_REQUEREM_LOGIN.has(nomeAba)&&!estadoGate.logado){destinoGate='inicio';avisoGate='Entre ou crie sua conta primeiro.';}
   else if(ABAS_REQUEREM_CAMPANHA.has(nomeAba)&&!estadoGate.campanha){destinoGate=estadoGate.logado?'campanhas':'inicio';avisoGate='Escolha uma campanha primeiro.';}
-  else if(nomeAba==='sessoes'&&!estadoGate.mestreCampanha){destinoGate='campanhas';avisoGate='Sessões são gerenciadas pelo mestre da campanha.';}
+  else if(nomeAba==='sessoes'&&!estadoGate.mestre){destinoGate='campanhas';avisoGate='Sessões são gerenciadas pelo mestre da campanha.';}
   else if(['economia','jornais','calendario'].includes(nomeAba)&&!(typeof sistemaEhEterBrasas==='function'&&sistemaEhEterBrasas())){destinoGate='campanhas';avisoGate='Este módulo pertence a campanhas de Éter & Brasas.';}
   else if(nomeAba==='noctavell'&&MAMUS_STATE.system.current?.configuracao?.tipo!=='noctavell'){destinoGate='campanhas';avisoGate='Este módulo pertence a campanhas Noctavell.';}
   else if(nomeAba==='bestiario'&&!(MAMUS_STATE.system.current&&tipoSistemaComBestiario(MAMUS_STATE.system.current))){destinoGate='campanhas';avisoGate='Este sistema não tem bestiário.';}
@@ -3042,7 +3131,8 @@ function mudarAba(nomeAba, evento) {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     document.documentElement.scrollTop = 0;
     if (document.body) document.body.scrollTop = 0;
-    document.getElementById('conteudo-aplicacao')?.scrollTo?.({ top: 0, behavior: 'auto' });
+    if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
+    document.getElementById('conteudo-aplicacao')?.scrollTo?.({ top: 0, left: 0, behavior: 'auto' });
     document.querySelector('#conteudo-aplicacao main')?.scrollTo?.({ top: 0, behavior: 'auto' });
     abaAlvo?.scrollTo?.({ top: 0, behavior: 'auto' });
   };
@@ -3352,7 +3442,13 @@ async function carregarGaleria(forcar = false) {
     return;
   }
 
-  dadosGaleriaAtual = await prepararUrlsGaleria(data);
+  const vistos = new Set();
+  const unicos = (data || []).filter(img => {
+    const chave = String(img.id || img.storage_path || img.url || '');
+    if (!chave || vistos.has(chave)) return false;
+    vistos.add(chave); return true;
+  });
+  dadosGaleriaAtual = await prepararUrlsGaleria(unicos);
   renderizarPastasGaleria(dadosGaleriaAtual);
   renderizarGaleria(dadosGaleriaAtual);
   if (status) status.textContent = `${dadosGaleriaAtual.length} recurso${dadosGaleriaAtual.length === 1 ? '' : 's'}`;
@@ -3595,11 +3691,11 @@ function navegarMobile(nomeAba) {
 function renderizarMenuMobileMais() {
   const grid = document.getElementById('mobile-more-grid');
   if (!grid) return;
-  const estado=typeof estadoCampanha==='function'?estadoCampanha():{logado:usuarioAutenticado(),campanha:MAMUS_STATE.campaign.current,mestreCampanha:ehMestreDaCampanhaAtual()};
+  const estado=typeof estadoCampanha==='function'?estadoCampanha():{logado:usuarioAutenticado(),campanha:MAMUS_STATE.campaign.current,mestre:ehMestreDaCampanhaAtual()};
   const disponivel=item=>{
     if(item.aba==='sistemas') return estado.logado;
     if(!estado.campanha) return false;
-    if(item.aba==='sessoes') return estado.mestreCampanha;
+    if(item.aba==='sessoes') return estado.mestre;
     if(['economia','jornais','calendario'].includes(item.aba)) return typeof sistemaEhEterBrasas==='function'&&sistemaEhEterBrasas();
     if(item.aba==='noctavell') return MAMUS_STATE.system.current?.configuracao?.tipo==='noctavell';
     if(item.aba==='bestiario') return !!(MAMUS_STATE.system.current&&tipoSistemaComBestiario(MAMUS_STATE.system.current));

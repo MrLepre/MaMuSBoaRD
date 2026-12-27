@@ -83,7 +83,7 @@
   function sincronizarBarra() {
     document.querySelectorAll('#mapa-mobile-barra [data-mapa-mobile]').forEach(function (botao) {
       botao.disabled=!campanhaId();
-      botao.title=campanhaId()?'':'Selecione uma campanha primeiro';
+      if(campanhaId()) botao.removeAttribute('title'); else botao.title='Selecione uma campanha primeiro';
       var acao = botao.dataset.mapaMobile;
       if (acao === 'notas' || acao === 'mais') {
         var aberta = folhaAberta === acao;

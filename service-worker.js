@@ -1,22 +1,38 @@
-const CACHE_NAME = 'mamus-cache-v77';
-const SHELL = ['./','./index.html','./style.css','./app.js','./manifest.json','./js/core/state.js','./js/core/bootstrap.js','./js/core/supabase.js','./js/realtime.js','./js/auth/auth.js','./js/campaigns/campaigns.js','./js/systems/systems.js','./js/characters/characters.js','./js/tabletop/tabletop.js','./js/systems-modules/registry.js','./js/systems-modules/world-trigger.js','./js/social/social.js','./js/notas/cofre.js','./js/onboarding/onboarding.js','./js/nav/nav.js','./js/mapa-mobile/mapa-mobile.js'];
+/* MaMuSBoaRD service worker - design-v11.
+   Network-first de verdade: toda requisicao same-origin GET vai a rede
+   com cache:'no-cache' (revalida, nunca serve index/app velhos do HTTP
+   cache). Cache e so fallback offline. skipWaiting + clients.claim +
+   mensagem SKIP_WAITING: usuario antigo recebe a versao nova sem
+   Ctrl+Shift+R. */
+const CACHE_NAME = 'mamus-cache-v78';
+const VERSAO = 'design-v11';
+const SHELL = ['./','./index.html?v='+VERSAO,'./style.css?v='+VERSAO,'./app.js?v='+VERSAO,'./manifest.json','./js/core/state.js','./js/core/bootstrap.js','./js/core/supabase.js','./js/realtime.js','./js/auth/auth.js','./js/campaigns/campaigns.js','./js/systems/systems.js','./js/characters/characters.js','./js/tabletop/tabletop.js','./js/systems-modules/registry.js','./js/systems-modules/world-trigger.js','./js/social/social.js','./js/notas/cofre.js','./js/onboarding/onboarding.js','./js/nav/nav.js','./js/mapa-mobile/mapa-mobile.js'];
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await Promise.allSettled(SHELL.map(u => cache.add(new Request(u, {cache:'no-cache'}))));
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-
-  // Network-first: evita que uma versão antiga do index/app/css fique presa
-  // no celular após um novo deploy. Se estiver offline, cai para o cache.
-  event.respondWith(fetch(req).then(resp => {
-    const copy = resp.clone();
-    caches.open(CACHE_NAME).then(cache => cache.put(req, copy)).catch(() => {});
+  event.respondWith(fetch(req, {cache:'no-cache'}).then(resp => {
+    if (resp && resp.ok) {
+      const copy = resp.clone();
+      caches.open(CACHE_NAME).then(cache => cache.put(req, copy)).catch(() => {});
+    }
     return resp;
-  }).catch(() => caches.match(req).then(cached => cached || caches.match('./index.html'))));
+  }).catch(() => caches.match(req, {ignoreSearch:true})
+    .then(cached => cached || caches.match('./index.html', {ignoreSearch:true}))));
 });

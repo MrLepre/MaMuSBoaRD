@@ -1,4 +1,4 @@
-/* QA estrutural design-v10: gate sem titulo preso, desselecionar,
+/* QA estrutural design-v11: gate sem titulo preso, desselecionar,
    um ativo, container unico, botao contido, vazio desenhado. */
 const fs=require('fs');const assert=require('assert');
 const html=fs.readFileSync('index.html','utf8');
@@ -9,7 +9,7 @@ const camp=fs.readFileSync('js/campaigns/campaigns.js','utf8');
 const social=fs.readFileSync('js/social/social.js','utf8');
 const cofre=fs.readFileSync('js/notas/cofre.js','utf8');
 const tts=fs.readFileSync('js/tts/tts.js','utf8');
-assert(html.includes('design-v10')&&html.includes('nav-v8')&&html.includes('cofre-v14'),'versoes v10');
+assert(html.includes('design-v11')&&html.includes('nav-v9')&&html.includes('cofre-v15'),'versoes v10');
 assert(app.includes('MOTIVOS_GATE')&&app.includes('capturarTituloOriginal')&&app.includes('motivoGateDoControle'),'gate fonte unica');
 assert(app.includes('MutationObserver')&&app.includes('agendarGate'),'gate conteudo dinamico');
 assert(app.includes('function desselecionarCampanha')&&app.includes('mamus_sem_campanha_explicito'),'desselecionar explicito');
@@ -26,7 +26,7 @@ const v10=css.slice(css.indexOf('Estrutural (design-v10)'));
 assert(v10.includes('#conteudo-aplicacao main,#contexto-campanha'),'container unico');
 assert(v10.includes('max-width:min(360px,100%)'),'primario contido');
 assert(v10.includes('button{background:transparent'),'generico nao primario');
-assert(!/#[0-9a-f]{6}/i.test(v10),'sem cor fixa nova no design-v10');
+assert(!/#[0-9a-f]{6}/i.test(v10),'sem cor fixa nova no design-v11');
 console.log('qa-estrutural-v10 ok');
 
 /* Comportamento: titulo de gate nao sobrevive a liberacao,

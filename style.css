@@ -4328,3 +4328,59 @@ input[type="range"]{accent-color:var(--ds-accent)}
   background:color-mix(in srgb,var(--ds-surface) 88%,var(--ds-bg));color:var(--ds-text)}
 body.carregando-campanhas .central-hero-acoes button{opacity:.62}
 @media(prefers-reduced-motion:reduce){.estado-vazio-losango{transition:none}}
+
+/* ============================================================
+   Estrutural (design-v11) — auditoria v10/cache.
+   Container unico 1180 (inclusive topo/comunidade), sair da
+   campanha visivel, truncamento sem ellipsis, cor do tema
+   domada nas superficies grandes. Sem cor fixa nova e sem
+   caixa dentro de caixa: so variaveis do tema sistema/campanha.
+   ============================================================ */
+#conteudo-aplicacao main,#contexto-campanha,.comunidade-grid,.painel-central{
+  width:min(1180px,100%);max-width:1180px;margin-inline:auto;box-sizing:border-box}
+.topo-mesa{width:min(1180px,100%);max-width:1180px;margin-inline:auto;box-sizing:border-box}
+
+/* Sair da campanha: visivel de verdade, nao link apagado. */
+#contexto-campanha .btn-contexto-sair{
+  flex:none;min-height:44px;padding:9px 16px;font-weight:800;
+  color:var(--ds-text);background:var(--ds-primary-soft);
+  border:1px solid var(--ds-border-strong);border-radius:2px;text-decoration:none}
+#contexto-campanha .btn-contexto-sair:hover,#contexto-campanha .btn-contexto-sair:focus-visible{
+  border-color:var(--ds-accent);color:var(--ds-text)}
+.nav-hub-sair{border-color:var(--ds-border-strong)!important;font-weight:800}
+@media(max-width:640px){
+  #contexto-campanha{gap:8px}
+  #contexto-campanha .btn-contexto-sair,#contexto-campanha .btn-contexto-trocar{flex:1 1 auto}
+}
+
+/* Truncamento: nome/status/selo inteiros, quebrando linha. */
+.central-kpi strong,.central-kpi em,.central-personagem-metrica strong,
+.central-sistema-widget-corpo strong,.central-sistema-widget-corpo small,
+.social-user-row strong,.social-user-row small,.cofre-item strong,.cofre-item small,
+.galeria-item figcaption strong,.info-imagem-galeria strong,
+.card-campanha h3,.card-campanha p,.card-campanha-meta,
+#campanha-ativa-nome,.contexto-campanha-sistema,.status-usuario-texto,
+.central-atividade-texto,.diario-imagem-nome,.ficha-grupo-linha strong,
+.abas-navegacao button span,.nav-item-principal span,.mobile-nav-item small{
+  white-space:normal;overflow:visible;text-overflow:clip;
+  overflow-wrap:anywhere;min-width:0;max-width:100%}
+#status-usuario .status-usuario-texto{max-width:none}
+.central-atividade-item{grid-template-columns:14px minmax(0,1fr) auto}
+
+/* Azul vivo so se o tema pedir, e domado: primario vira tinta
+   sobre a superficie, nao bloco eletrico. */
+.btn-ficha-principal,.btn-primario,.btn-acao,.btn-nova-campanha,
+.cofre-nova-grande,.btn-selecionar-campanha,.btn-publicar-galeria{
+  background:color-mix(in srgb,var(--ds-primary) 58%,var(--ds-bg))}
+.btn-ficha-principal:hover,.btn-primario:hover,.btn-acao:hover,
+.btn-nova-campanha:hover,.cofre-nova-grande:hover,
+.btn-selecionar-campanha:hover,.btn-publicar-galeria:hover{
+  background:color-mix(in srgb,var(--ds-primary) 68%,var(--ds-bg))}
+::selection{background:color-mix(in srgb,var(--ds-primary) 55%,var(--ds-bg));color:var(--ds-text)}
+
+/* Nav: um ativo so; Mais aberto/atual nao e segundo ativo. */
+.abas-navegacao .nav-grupo button.ativo{background:transparent;box-shadow:none}
+.abas-navegacao .nav-grupo button.atual{color:var(--ds-accent);
+  box-shadow:inset 3px 0 0 var(--ds-accent)}
+#btn-nav-mais.ativo{background:transparent;box-shadow:none}
+.galeria-mostrar-todos{margin-top:8px;min-height:40px}

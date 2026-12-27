@@ -277,33 +277,41 @@ function abrirFichaAtualCompleta() {
 
 
 // --- FICHAS DO GRUPO ---
+let __grupoCargaSeq = 0;
 async function carregarFichasDoGrupo() {
-  if (!supabase()) return;
   const lista = document.getElementById('lista-fichas-grupo');
   if (!lista) return;
-  lista.innerHTML = '<p style="color: var(--ds-muted);">Carregando fichas dos cavaleiros...</p>';
-
-  const { data: { session } } = await supabase().auth.getSession();
-  const meuUserId = session?.user?.id || null;
+  const seq = ++__grupoCargaSeq;
   const campanhaId = obterCampanhaIdAtual();
+  const falhar = () => {
+    if (seq !== __grupoCargaSeq) return;
+    lista.removeAttribute('aria-busy');
+    lista.innerHTML = '<p class="texto-vazio" role="alert">Não consegui carregar as fichas agora (demorou ou a conexão caiu). <button type="button" class="btn-secundario" onclick="carregarFichasDoGrupo()">Tentar de novo</button></p>';
+  };
   if (!campanhaId) {
-    lista.innerHTML = '<p style="color: var(--ds-muted);">Faça login e selecione uma campanha para ver as fichas do grupo.</p>';
+    lista.removeAttribute('aria-busy');
+    lista.innerHTML = '<p class="texto-vazio">Selecione uma campanha para ver as fichas do grupo.</p>';
     return;
   }
-
+  if (!supabase()) return falhar();
+  lista.setAttribute('aria-busy', 'true');
+  lista.innerHTML = '<p class="texto-vazio" aria-live="polite">Carregando fichas do grupo…</p>';
+  const comTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('tempo esgotado')), ms))]);
+  let meuUserId = global.usuarioAtualId || null;
   let data, error;
   try {
-    ({ data, error } = await Promise.race([
-      supabase().from('fichas').select('*').eq('campanha_id', campanhaId),
-      new Promise((_,rej)=>setTimeout(()=>rej(new Error('tempo esgotado')),8000))
-    ]));
-  } catch(e) {
-    lista.innerHTML='<p class="texto-vazio">Não consegui carregar as fichas agora. <button type="button" class="btn-secundario" onclick="carregarFichasDoGrupo()">Tentar de novo</button></p>';
-    return;
-  }
-
-  if (error || !data || data.length === 0) {
-    lista.innerHTML = '<p style="color: var(--ds-muted);">Nenhuma ficha encontrada no grupo.</p>';
+    if (!meuUserId) {
+      const { data: { session } } = await comTimeout(supabase().auth.getSession(), 5000);
+      meuUserId = session?.user?.id || null;
+    }
+    ({ data, error } = await comTimeout(
+      supabase().from('fichas').select('*').eq('campanha_id', campanhaId), 10000));
+  } catch (e) { return falhar(); }
+  if (seq !== __grupoCargaSeq || obterCampanhaIdAtual() !== campanhaId) return;
+  lista.removeAttribute('aria-busy');
+  if (error) { console.error('[Grupo] fichas:', error); return falhar(); }
+  if (!data || data.length === 0) {
+    lista.innerHTML = '<p class="texto-vazio">Nenhuma ficha encontrada no grupo ainda.</p>';
     return;
   }
 

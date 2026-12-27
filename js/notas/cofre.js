@@ -1461,12 +1461,26 @@
     }
     let q=c.from('galeria_imagens').select('*').eq('campanha_id',campanhaId).order('criado_em',{ascending:false}).limit(600);
     const {data,error}=await q;
-    if(error){ grid.innerHTML='<div class="estado-galeria">Não foi possível carregar a galeria.</div>'; return; }
-    galeriaCache=data||[];
-    await Promise.all(galeriaCache.filter(g=>g.bucket==='notas-imagens'&&g.storage_path).slice(0,120).map(async g=>{
-      const s=await c.storage.from('notas-imagens').createSignedUrl(g.storage_path,3600);
+    if(error){ grid.innerHTML='<div class="estado-galeria" role="alert">Não foi possível carregar a galeria agora. <button type="button" class="btn-secundario" onclick="carregarGaleria(true)">Tentar de novo</button></div>'; return; }
+    /* Sem duplicata de apresentacao: mesmo id/storage_path aparece uma vez.
+       Oculta (publico=false, sem nota ligada) so o mestre ve. */
+    const mestreGal=typeof window.ehMestreDaCampanhaAtual==='function'&&window.ehMestreDaCampanhaAtual();
+    const vistosGal=new Set();
+    galeriaCache=(data||[]).filter(g=>{
+      const chave=String(g.id||g.storage_path||g.url||'');
+      if(!chave||vistosGal.has(chave)) return false;
+      vistosGal.add(chave);
+      if(!mestreGal && g.publico===false && !g.chave_importacao) return false;
+      return true;
+    });
+    /* URL assinada para os dois buckets privados: sem isso a imagem
+       oculta/nota caia em "Imagem indisponivel" com URL vencida. */
+    await Promise.all(galeriaCache.filter(g=>g.storage_path&&(g.bucket==='notas-imagens'||g.bucket==='galeria-privada'||g.publico===false)).slice(0,240).map(async g=>{
+      const bucket=g.bucket||'galeria-privada';
+      const s=await c.storage.from(bucket).createSignedUrl(g.storage_path,3600);
       g._url=s.data?.signedUrl||'';
     }));
+    window.__mamusSyncGaleria?.(galeriaCache);
     const ids=galeriaCache.map(g=>g.id);
     let links=[];
     if(ids.length){
@@ -1543,14 +1557,20 @@
       const url=g._url||g.url||'';
       const nivel=g.chave_importacao?((g._notas||[]).some(n=>n.publica)?'Pública':(g._notas||[]).some(n=>n.compartilhada)?'Campanha':'Só você'):(g.publico?'Jogadores':'Oculta');
       return `<figure class="galeria-item${galeriaDestaque===g.id?' galeria-destaque':''}" data-galeria-imagem="${esc(g.id)}">
-        ${url?`<button type="button" class="galeria-item-abrir" data-galeria-ampliar="${esc(g.id)}" aria-label="Ampliar ${esc(g.nome||'imagem')}"><img src="${esc(url)}" alt="${esc(g.nome||'Imagem da campanha')}" loading="lazy" onerror="this.outerHTML='<span class=&quot;galeria-sem-previa&quot;>Imagem indisponível</span>'"></button>`:'<span class="galeria-sem-previa">Imagem indisponível</span>'}
+        ${url?`<button type="button" class="galeria-item-abrir" data-galeria-ampliar="${esc(g.id)}" aria-label="Ampliar ${esc(g.nome||'imagem')}"><img src="${esc(url)}" alt="${esc(g.nome||'Imagem da campanha')}" loading="lazy" onerror="var b=this.closest('button');this.outerHTML='<span class=&quot;galeria-sem-previa&quot;>Imagem indisponível</span>';if(b){b.disabled=true;b.removeAttribute('data-galeria-ampliar');}"></button>`:'<span class="galeria-sem-previa">Imagem indisponível</span>'}
  <figcaption><strong>${esc(g.nome||'Imagem da campanha')}</strong><br><small>${esc(g.pasta||'Geral')} · ${nivel}</small>
         ${(g._notas||[]).length?`<br><small>Aparece em:</small> ${g._notas.map(n=>`<button type="button" class="cofre-chip" data-galeria-nota="${esc(n.id)}">${esc(n.titulo)}</button>`).join(' ')}`:''}
+        ${(url&&typeof window.ehMestreDaCampanhaAtual==='function'&&window.ehMestreDaCampanhaAtual())?`<br><button type="button" class="btn-secundario galeria-mostrar-todos" data-galeria-mostrar="${esc(g.id)}">Mostrar para todos</button>`:''}
  </figcaption></figure>`;
     }).join('');
     grid.querySelectorAll('[data-galeria-nota]').forEach(b=>b.addEventListener('click',()=>{
       if(typeof window.mudarAba==='function') window.mudarAba('notas');
       abrirNota(b.dataset.galeriaNota);
+    }));
+    grid.querySelectorAll('[data-galeria-mostrar]').forEach(b=>b.addEventListener('click',()=>{
+      const g=galeriaCache.find(x=>String(x.id)===String(b.dataset.galeriaMostrar));
+      if(g&&typeof window.mostrarImagemParaTodos==='function')
+        window.mostrarImagemParaTodos({url:g._url||g.url,nome:g.nome||'Imagem da campanha',pasta:g.pasta||'Geral'});
     }));
     grid.querySelectorAll('[data-galeria-ampliar]').forEach(b=>b.addEventListener('click',()=>{
       const g=galeriaCache.find(x=>String(x.id)===String(b.dataset.galeriaAmpliar));

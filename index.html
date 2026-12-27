@@ -15,7 +15,7 @@
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
- <link rel="stylesheet" href="style.css?v=design-v10">
+ <link rel="stylesheet" href="style.css?v=design-v11">
  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -25,8 +25,8 @@
  <script src="js/realtime.js?v=tts-ping-v1"></script>
  <script src="js/auth/auth.js?v=onboarding-v3"></script>
  <script src="js/campaigns/campaigns.js?v=campaigns-v3"></script>
- <script src="js/social/social.js?v=social-v4"></script>
- <script src="js/systems/systems.js?v=marco5-systems-v1"></script>
+ <script src="js/social/social.js?v=social-v5"></script>
+ <script src="js/systems/systems.js?v=marco5-systems-v2"></script>
 </head>
 <body>
  <!-- Cabeçalho global da aplicação -->
@@ -282,7 +282,7 @@
 
  <div id="comunidade-conteudo" class="comunidade-grid">
  <section class="card-secao comunidade-card comunidade-perfil-card">
- <div class="comunidade-card-titulo"><div><span class="eyebrow-galeria">SEU PERFIL</span><h3 id="social-perfil-nome">Carregando...</h3></div><span id="social-perfil-status" class="social-badge">JOGADOR</span></div>
+ <div class="comunidade-card-titulo"><div><span class="eyebrow-galeria">SEU PERFIL</span><h3 id="social-perfil-nome">Carregando...</h3></div><span id="social-perfil-status" class="social-badge" aria-live="polite">Carregando…</span></div>
  <div class="social-perfil-topo">
  <img id="social-avatar" class="social-avatar" alt="Foto do perfil" style="display:none;">
  <div id="social-avatar-fallback" class="social-avatar social-avatar-fallback" aria-hidden="true">?</div>
@@ -308,7 +308,7 @@
  </section>
 
  <section class="card-secao comunidade-card">
- <div class="comunidade-card-titulo"><div><span class="eyebrow-galeria">AMIGOS</span><h3>Minha rede</h3></div><span id="social-amigos-count" class="social-badge">0</span></div>
+ <div class="comunidade-card-titulo"><div><span class="eyebrow-galeria">AMIGOS</span><h3>Minha rede</h3></div><span id="social-amigos-count" class="social-badge" aria-live="polite">…</span></div>
  <div class="social-search-row"><input id="social-busca-usuario" type="search" maxlength="60" placeholder="Nome ou @username" aria-label="Buscar por nome ou username"><button type="button" class="btn-secundario" onclick="buscarUsuariosSocial()">Buscar</button></div>
  <div class="social-filtros-busca">
  <select id="social-filtro-papel" onchange="buscarUsuariosSocial()"><option value="">Todos os papéis</option><option value="jogador">Só jogadores</option><option value="mestre">Só mestres</option><option value="ambos">Mestre e jogador</option></select>
@@ -316,7 +316,7 @@
  </div>
  <h4 class="social-subtitulo">Resultados da busca</h4><div id="social-resultados-busca" class="social-lista"><p class="texto-vazio">Procure jogadores para adicionar à sua rede.</p></div>
  <div id="social-solicitacoes" class="social-sublista"></div>
- <h4 class="social-subtitulo">Amigos</h4><div id="social-amigos" class="social-lista"><p class="texto-vazio">Você ainda não adicionou amigos.</p></div>
+ <h4 class="social-subtitulo">Amigos</h4><div id="social-amigos" class="social-lista"><p class="texto-vazio" aria-live="polite">Carregando sua rede…</p></div>
  </section>
 
  <section class="card-secao comunidade-card comunidade-posts-card"> <div class="comunidade-card-titulo"><div><span class="eyebrow-galeria">HISTÓRIAS</span><h3>Posts das campanhas</h3></div></div> <label><input type="checkbox" id="posts-so-seguindo" onchange="carregarPosts()"> Só de quem eu sigo</label><div id="posts-lista"><p class="texto-vazio">Carregando posts...</p></div> <div class="post-form" data-requer-campanha> <input id="post-titulo" maxlength="140" placeholder="Título do post" aria-label="Título do post"> <textarea id="post-texto" rows="3" maxlength="5000" placeholder="O que rolou na sessão?"></textarea> <button type="button" class="btn-ficha-principal" onclick="publicarPost()">Publicar no mural</button></div></section> <section class="card-secao comunidade-card comunidade-novidades-card">
@@ -393,7 +393,7 @@
 
  <div id="aviso-campanha-encerrada" class="aviso-campanha-encerrada" style="display:none;"></div>
  <div id="lista-campanhas" class="lista-campanhas">
- <div class="estado-galeria">Faça login para carregar campanhas.</div>
+ <div class="estado-galeria">Carregando campanhas…</div>
  </div>
  </section>
 
@@ -472,7 +472,7 @@
  </div>
  </div>
  </div>
- <div id="lista-sistemas" class="lista-campanhas"><div class="estado-galeria">Faça login para carregar os sistemas.</div></div>
+ <div id="lista-sistemas" class="lista-campanhas" aria-live="polite"><div class="estado-galeria">Carregando sistemas…</div></div>
  </section>
 
  <section id="aba-noctavell" class="painel">
@@ -908,18 +908,44 @@
  <div id="toast-container"></div>
 
 
- <script src="js/characters/characters.js?v=marco6-characters-v1"></script>
+ <script src="js/characters/characters.js?v=marco6-characters-v2"></script>
  <script src="js/tabletop/tabletop.js?v=tela-cheia-v2"></script>
  <script src="js/systems-modules/registry.js?v=marco8-modules-v1"></script>
  <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
  <script src="js/chat/chat.js?v=fase1-chat-v2"></script>
 <script src="js/tts/tts.js?v=tts-v38"></script>
- <script src="app.js?v=design-v10"></script>
- <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
+ <script src="app.js?v=design-v11"></script>
+ <script>/* SW design-v11: update forcado + reload unico seguro quando um
+   worker novo assume uma pagina ja controlada (usuario antigo sem
+   Ctrl+Shift+R). Primeira instalacao nao recarrega. */
+if("serviceWorker" in navigator){
+  var tinhaControlador=!!navigator.serviceWorker.controller;
+  var recarregouSW=false;
+  navigator.serviceWorker.addEventListener("controllerchange",function(){
+    if(!tinhaControlador||recarregouSW)return;
+    try{ if(sessionStorage.getItem("mamus_sw_reload_v11"))return;
+      sessionStorage.setItem("mamus_sw_reload_v11","1"); }catch(e){}
+    recarregouSW=true; location.reload();
+  });
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("./service-worker.js",{updateViaCache:"none"})
+      .then(function(reg){
+        var promover=function(w){ if(w) w.postMessage({type:"SKIP_WAITING"}); };
+        promover(reg.waiting);
+        reg.addEventListener("updatefound",function(){
+          var novo=reg.installing;
+          if(novo) novo.addEventListener("statechange",function(){
+            if(novo.state==="installed"&&navigator.serviceWorker.controller) promover(novo);
+          });
+        });
+        return reg.update();
+      }).catch(function(){});
+  });
+}</script>
 <script src="js/vida/vida.js?v=vida-v7"></script>
-<script src="js/notas/cofre.js?v=cofre-v14"></script>
+<script src="js/notas/cofre.js?v=cofre-v15"></script>
 <script src="js/onboarding/onboarding.js?v=onboarding-v3"></script>
-<script src="js/nav/nav.js?v=nav-v8"></script>
-<script src="js/mapa-mobile/mapa-mobile.js?v=mapa-mobile-v3"></script>
+<script src="js/nav/nav.js?v=nav-v9"></script>
+<script src="js/mapa-mobile/mapa-mobile.js?v=mapa-mobile-v4"></script>
 </body>
 </html>

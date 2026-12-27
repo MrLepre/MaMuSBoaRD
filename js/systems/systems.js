@@ -6,16 +6,32 @@
 (function (global) {
   'use strict';
 
+  let cargaEmCurso = null;
   const API = {
-    async load() {
+    load() {
+      if (cargaEmCurso) return cargaEmCurso;
+      cargaEmCurso = this._load().finally(() => { cargaEmCurso = null; });
+      return cargaEmCurso;
+    },
+    async _load() {
       const sb = global.MAMUS_SUPABASE;
-      if (!sb) return [];
-
       const lista = document.getElementById('lista-sistemas');
       if (!lista) return [];
-
+      const logado = !!(global.usuarioAtualId || global.MAMUS_STATE?.auth?.user || global.usuarioAutenticado?.());
+      if (!logado) {
+        lista.innerHTML = '<div class="estado-galeria">Faça login para carregar os sistemas.</div>';
+        return [];
+      }
+      if (!sb) {
+        lista.innerHTML = '<div class="estado-galeria">Sem conexão com o banco agora. <button type="button" class="btn-secundario" onclick="carregarSistemas()">Tentar de novo</button></div>';
+        return [];
+      }
+      lista.setAttribute('aria-busy', 'true');
+      if (!lista.querySelector('.card-sistema'))
+        lista.innerHTML = '<div class="estado-galeria" aria-live="polite">Carregando sistemas…</div>';
+      const comTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('tempo esgotado')), ms))]);
       const user = global.MAMUS_STATE?.auth?.user;
-      if (user && global.usuarioAutenticado?.()) {
+      if (user || logado) {
         const ensure = [
           'garantirSistemaElarion',
           'garantirSistemaEterBrasas',
@@ -24,21 +40,28 @@
           'garantirSistemaOlimpia',
           'garantirSistemaSobreviventes'
         ];
-        for (const nome of ensure) {
-          if (typeof global[nome] === 'function') await global[nome]();
-        }
+        /* Garantias em paralelo com teto: uma lenta nao trava a lista. */
+        await Promise.allSettled(ensure
+          .filter((nome) => typeof global[nome] === 'function')
+          .map((nome) => comTimeout(Promise.resolve().then(() => global[nome]()), 5000)));
       }
 
-      const { data, error } = await sb.from('sistemas')
-        .select('id,nome,descricao,configuracao,criado_por,created_at')
-        .order('created_at', { ascending: true });
-
+      let data, error;
+      try {
+        ({ data, error } = await comTimeout(sb.from('sistemas')
+          .select('id,nome,descricao,configuracao,criado_por,created_at')
+          .order('created_at', { ascending: true }), 10000));
+      } catch (e) { error = e; }
+      lista.removeAttribute('aria-busy');
       if (error) {
-        lista.innerHTML = '<div class="estado-galeria">Não foi possível carregar os sistemas.</div>';
+        lista.innerHTML = '<div class="estado-galeria">Não foi possível carregar os sistemas agora. <button type="button" class="btn-secundario" onclick="carregarSistemas()">Tentar de novo</button></div>';
         console.error('Erro ao carregar sistemas:', error);
         return [];
       }
-
+      if (!(data || []).length) {
+        lista.innerHTML = '<div class="estado-galeria">Nenhum sistema cadastrado ainda. Crie o primeiro acima.</div>';
+        return [];
+      }
       render(data || []);
       return data || [];
     },

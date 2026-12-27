@@ -71,7 +71,7 @@
       else { img.removeAttribute('src'); img.style.display='none'; fb.style.display='flex'; }
     }
     const status=document.getElementById('social-perfil-status');
-    if(status) status.textContent=global.ehMestreGlobal?.()?'MASTER GLOBAL':(PAPEL_LABEL[p?.papel]||'JOGADOR');
+    if(status) status.textContent=global.ehMestreGlobal?.()?'MASTER GLOBAL':(PAPEL_LABEL[p?.papel]||'PERFIL');
     if(fb) fb.textContent=String(p?.display_name||p?.username||'?').trim().charAt(0).toUpperCase()||'?';
     const selosEl=document.getElementById('social-perfil-selos');
     if(selosEl) selosEl.innerHTML=selosPerfil(p,false).map(x=>`<span class="social-badge">${esc(x)}</span>`).join('');
@@ -167,7 +167,7 @@
     ensureSocialState();
     const sb=client(), user=await currentUser(), id=user?.id||uid(); if(!sb||!id) return;
     const {data:rels,error}=await sb.from('amizades').select('id,user_a,user_b,created_at').or(`user_a.eq.${id},user_b.eq.${id}`);
-    if(error){console.error('[Social] amizades:',error);state.social.friends=[];renderFriends();const c=document.getElementById('social-amigos-count');if(c)c.textContent='0';const el=document.getElementById('social-amigos');if(el)el.innerHTML='<p class="texto-vazio">Não foi possível carregar sua rede agora.</p>';return;}
+    if(error){console.error('[Social] amizades:',error);const c=document.getElementById('social-amigos-count');if(c)c.textContent='—';const el=document.getElementById('social-amigos');if(el)el.innerHTML='<p class="texto-vazio" role="alert">Não foi possível carregar sua rede agora.</p>';return;}
     const ids=(rels||[]).map(r=>r.user_a===id?r.user_b:r.user_a);
     let profiles=[];
     if(ids.length){ const r=await sb.from('perfis').select('id,username,display_name,bio,avatar_url,papel,cidade,sistemas_joga,sistemas_mestra,disponibilidade,procurando_mesa,procurando_jogadores').in('id',ids); if(!r.error) profiles=r.data||[]; }
@@ -461,6 +461,8 @@
       social.loading=false;
       return;
     }
+    const statusEl=document.getElementById('social-perfil-status');
+    if(statusEl && !(social.profile)) statusEl.textContent=global.ehMestreGlobal?.()?'MASTER GLOBAL':'Carregando…';
     const amigosEl=document.getElementById('social-amigos'), contador=document.getElementById('social-amigos-count');
     if(amigosEl && !(social.friends||[]).length) amigosEl.innerHTML='<p class="texto-vazio" aria-live="polite">Carregando sua rede…</p>';
     if(contador && !(social.friends||[]).length) contador.textContent='…';
