@@ -15,7 +15,7 @@
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
- <link rel="stylesheet" href="style.css?v=design-v17">
+ <link rel="stylesheet" href="style.css?v=design-v18">
  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -871,7 +871,7 @@
  <div class="modal-ficha-grupo-conteudo">
  <div style="background: var(--ds-surface); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--ds-accent);">
  <h2 id="modal-titulo-personagem" style="color: var(--ds-accent); font-size: 1.2rem; margin: 0;">Ficha do Cavaleiro</h2>
- <button onclick="fecharModalFichaGrupo()" style="background: var(--ds-primary); color: #fff; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-weight: bold;">Fechar</button>
+ <button type="button" class="btn-fechar-modal" onclick="fecharModalFichaGrupo()">Fechar</button>
  </div>
  <div id="modal-conteudo-ficha" class="modal-ficha-grupo-body"></div>
  </div>
@@ -914,8 +914,8 @@
  <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
  <script src="js/chat/chat.js?v=fase1-chat-v2"></script>
 <script src="js/tts/tts.js?v=tts-v38"></script>
- <script src="app.js?v=design-v17"></script>
- <script>/* SW design-v17: update forcado + reload unico seguro quando um
+ <script src="app.js?v=design-v18"></script>
+ <script>/* SW design-v18: update forcado + reload unico seguro quando um
    worker novo assume uma pagina ja controlada (usuario antigo sem
    Ctrl+Shift+R). Primeira instalacao nao recarrega. */
 if("serviceWorker" in navigator){

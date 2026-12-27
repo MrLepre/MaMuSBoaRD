@@ -4765,3 +4765,59 @@ input[type="file"]::file-selector-button{background:var(--ds-primary-soft);color
 .cofre-niveis .cofre-nivel-btn{border-bottom:3px solid transparent}
 .cofre-niveis .cofre-nivel-btn.ativo{background:var(--ds-primary-soft);color:var(--ds-text);
  border-bottom-color:var(--ds-accent);font-weight:800}
+
+/* design-v18: neutraliza tema-sistema !important antigo. Uma superficie:
+   canvas; secao = divisor. Sem cor fixa nova. */
+body.tema-sistema .painel,body.tema-sistema .card-secao,body.tema-sistema .card-campanha,
+body.tema-sistema .card-sistema,body.tema-sistema .central-painel-card,
+body.tema-sistema .central-personagem-card,body.tema-sistema .central-mestre-card,
+body.tema-sistema .central-sistema-card,body.tema-sistema .central-sessao-card,
+body.tema-sistema .comunidade-card,body.tema-sistema .vitrine-card,
+body.tema-sistema .builder-bloco,body.tema-sistema .card-galeria-mestre{
+ background:transparent!important;border:none;border-bottom:1px solid var(--ds-linha);
+ border-radius:0;box-shadow:none;padding:var(--ds-s5) 0}
+.central-atividade-item{background:transparent;border:none;border-bottom:1px solid var(--ds-linha);border-radius:0}
+body.tema-sistema input,body.tema-sistema select,body.tema-sistema textarea,
+.form-sistema input,.form-sistema textarea,.form-nova-campanha input,
+.campo-galeria input,.campo-galeria select,.builder-linha input,.builder-linha select,
+.preview-grid input,.preview-grid textarea{
+ background:color-mix(in srgb,var(--ds-surface) 88%,var(--ds-bg))!important;
+ color:var(--ds-text)!important;border:1px solid var(--ds-border)}
+.painel-central,.comunidade-grid{width:100%;max-width:none}
+.comunidade-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,48px)}
+.cabecalho-campanhas,.cabecalho-galeria,.comunidade-cabecalho{flex-wrap:wrap}
+.cabecalho-campanhas>*{min-width:0;flex:1 1 260px}
+.cabecalho-campanhas>.btn-nova-campanha{flex:none}
+.badge-legado,.social-badge,.central-system-badge,.central-session-badge{
+ white-space:nowrap;flex:none;overflow-wrap:normal;word-break:normal}
+.card-sistema-topo>div:first-child{min-width:0;flex:1}
+.builder-chips,.cofre-tags,.cofre-modelos,.galeria-pastas,.social-selos{
+ display:flex;flex-wrap:wrap;gap:8px}
+.builder-chip,.cofre-chip,.pasta-galeria{flex:none;margin:0;white-space:normal}
+.cofre-backlinks .cofre-chip{margin:0 6px 6px 0}
+.campo-galeria{min-width:0}
+.campo-galeria input[type="file"]{width:100%;min-width:0;max-width:100%;overflow:hidden}
+@media(max-width:640px){.campo-galeria input[type="file"]::file-selector-button{display:block;width:100%;margin:0 0 8px}}
+body.sem-campanha-ativa .aviso-sem-campanha{padding:14px 18px;margin:0 0 20px;
+ border-left:3px solid var(--ds-accent);background:var(--ds-primary-soft);color:var(--ds-text)}
+.painel ul,.painel ol{padding-left:1.4em}
+.painel li::marker{color:var(--ds-accent)}
+.onboarding-checklist{padding-left:0}
+#btn-notificacoes:hover,.btn-fechar-modal:hover,.modal-perfil-fechar:hover,
+.btn-fechar-imagem-mestre:hover,.galeria-lightbox-fechar:hover{
+ background:var(--ds-primary-soft);color:var(--ds-text);border-color:var(--ds-border-strong)}
+.btn-fechar-modal{background:transparent!important;color:var(--ds-text);
+ border:1px solid var(--ds-border);min-width:44px;min-height:44px}
+.modal-ficha-completa-conteudo,.modal-ficha-grupo-conteudo,.modal-ficha-grupo-body,
+.bestiario-modal-conteudo,.modal-perfil-card,.galeria-lightbox-caixa,
+.tts-galeria-token-caixa,.mobile-more-sheet,.imagem-mestre-palco{
+ scrollbar-width:thin;scrollbar-color:var(--ds-border-strong) transparent;
+ scrollbar-gutter:stable;overscroll-behavior:contain}
+.modal-ficha-completa-conteudo::-webkit-scrollbar,.modal-ficha-grupo-body::-webkit-scrollbar,
+.bestiario-modal-conteudo::-webkit-scrollbar,.modal-perfil-card::-webkit-scrollbar,
+.galeria-lightbox-caixa::-webkit-scrollbar,.tts-galeria-token-caixa::-webkit-scrollbar,
+.mobile-more-sheet::-webkit-scrollbar{width:8px}
+.modal-ficha-completa-conteudo::-webkit-scrollbar-thumb,.modal-ficha-grupo-body::-webkit-scrollbar-thumb,
+.bestiario-modal-conteudo::-webkit-scrollbar-thumb,.modal-perfil-card::-webkit-scrollbar-thumb,
+.galeria-lightbox-caixa::-webkit-scrollbar-thumb,.tts-galeria-token-caixa::-webkit-scrollbar-thumb,
+.mobile-more-sheet::-webkit-scrollbar-thumb{background:var(--ds-border-strong);border-radius:4px}
