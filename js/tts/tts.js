@@ -1722,6 +1722,11 @@
   async function prepararUrlMapaMesa(img) {
     const sb = cliente(), id = campanhaId();
     const fundo = ultimoEstado?.fundo;
+    const idadeEstado = ultimoEstado?.atualizado_em
+      ? Date.now() - new Date(ultimoEstado.atualizado_em).getTime() : Infinity;
+    if (!(idadeEstado < 15000)) {
+      throw new Error('Tabletop desconectado: não vou trocar usando o tamanho velho do centro, porque isso deforma o mapa. Gere um código novo, cole no Lua novo, dê Save & Play, aguarde ficar Ao vivo e tente de novo.');
+    }
     const larguraMesa = Number(fundo?.largura), alturaMesa = Number(fundo?.altura);
     if (!(larguraMesa > 0) || !(alturaMesa > 0)) {
       throw new Error('A mesa ainda não sincronizou o tamanho do centro. Abra o Mapa ao vivo, aguarde ficar Ao vivo e tente trocar de novo.');

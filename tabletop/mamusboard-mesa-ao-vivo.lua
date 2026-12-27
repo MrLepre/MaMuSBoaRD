@@ -703,6 +703,32 @@ local function trocarMapaTabletop(d, concluirTroca)
   end
   pcall(function() objeto.locked = true end)
   restaurarTransformacao()
+  -- reload() deleta e renasce: a referencia devolvida pode morrer de
+  -- novo durante o carregamento. Em vez de declarar que sumiu,
+  -- readquire o tabuleiro renascido pelo guid, pela imagem nova ou
+  -- pela posicao oficial do centro.
+  local guidAntes = objeto.guid
+  local function readquirirTabuleiro()
+    local okVivo, destruido = pcall(function() return objeto.isDestroyed() end)
+    if objeto ~= nil and not (okVivo and destruido) then return objeto end
+    local porGuid = getObjectFromGUID(guidAntes)
+    if porGuid ~= nil then objeto = porGuid; fundoObjeto = objeto; fundoGuid = objeto.guid; return objeto end
+    local melhor, melhorDist = nil, 999
+    for _, candidato in ipairs(getAllObjects()) do
+      if imagemDoObjeto(candidato) == url then
+        local pos = candidato.getPosition()
+        local dist = math.abs(pos.x - posAntes.x) + math.abs(pos.z - posAntes.z)
+        if dist < melhorDist then melhor, melhorDist = candidato, dist end
+      end
+    end
+    if melhor ~= nil and melhorDist < 5 then
+      objeto = melhor; fundoObjeto = objeto; fundoGuid = objeto.guid
+      pcall(function() objeto.locked = true end)
+      restaurarTransformacao()
+      return objeto
+    end
+    return nil
+  end
   local concluido = false
   local function finalizar(carregou, motivo)
     if concluido then return end
@@ -714,6 +740,11 @@ local function trocarMapaTabletop(d, concluirTroca)
     -- Quem garante cobrir o centro sem deformar e o recorte do site
     -- na proporcao do tabuleiro; aqui a escala fica uniforme/intacta.
     Wait.time(function()
+      if readquirirTabuleiro() == nil then
+        print("[MaMuSBoaRD] Mapa nao confirmou carregamento: tabuleiro nao reapareceu apos reload")
+        concluirTroca(false, "o tabuleiro nao reapareceu apos recarregar o mapa")
+        return
+      end
       restaurarTransformacao()
       local largDepois, _, altDepois = tamanhoDoObjeto(objeto)
       local escalaFinal = objeto.getScale()
@@ -743,19 +774,17 @@ local function trocarMapaTabletop(d, concluirTroca)
   Wait.time(function()
     Wait.condition(
       function()
-        local okVivo, destruido = pcall(function() return objeto.isDestroyed() end)
-        if objeto == nil or (okVivo and destruido) then
-          finalizar(false, "o tabuleiro sumiu ao recarregar o mapa")
+        if readquirirTabuleiro() == nil then
+          finalizar(false, "o tabuleiro nao reapareceu apos recarregar o mapa")
         else
           finalizar(true)
         end
       end,
       function()
-        if objeto == nil then return true end
-        local okVivo, destruido = pcall(function() return objeto.isDestroyed() end)
-        if okVivo and destruido then return true end
-        return objeto.loading_custom ~= true and objeto.spawning ~= true
-          and imagemDoObjeto(objeto) == url
+        local atual = readquirirTabuleiro()
+        if atual == nil then return false end
+        return atual.loading_custom ~= true and atual.spawning ~= true
+          and imagemDoObjeto(atual) == url
       end,
       25,
       function()
