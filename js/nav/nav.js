@@ -179,6 +179,10 @@
       '<button type="button" class="nav-mais-fechar" aria-label="Fechar menu Mais">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
     mais.insertBefore(cabecalho, mais.firstChild);
+    var avisoMais = document.createElement('p');
+    avisoMais.className = 'nav-mais-aviso';
+    avisoMais.textContent = 'Sem campanha ativa: Fichas, Diário e os módulos da mesa liberam ao entrar numa campanha.';
+    cabecalho.after(avisoMais);
     cabecalho.querySelector('.nav-mais-fechar').addEventListener('click', function () {
       alternarMais(false);
       var b = document.getElementById('btn-nav-mais'); if (b) b.focus();
