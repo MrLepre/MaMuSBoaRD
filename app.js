@@ -305,7 +305,7 @@ function aplicarEstadoCampanhaUI() {
       : (id === 'notas' || id === 'galeria' ? 'Selecione uma campanha primeiro' : 'Faça login primeiro');
   });
 
-  atualizarInterfacePapelCampanha();
+  atualizarInterfacePapelCampanha(); window.carregarAgenda?.();
   atualizarVisibilidadeAcoesRapidas();
   if (typeof atualizarGruposNavegacao === 'function') atualizarGruposNavegacao();
   return estado;

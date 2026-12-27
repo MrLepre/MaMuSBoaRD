@@ -166,7 +166,8 @@
     if(!campanhaId){ el.innerHTML='<p class="texto-vazio">Escolha uma campanha para ver a agenda dela.</p>'; return; }
     const uid=await me();
     const {data,error}=await c.from('sessoes_agendadas').select('id,titulo,quando').eq('campanha_id',campanhaId).gte('quando',new Date(Date.now()-864e5).toISOString()).order('quando').limit(5);
-    if(error||!data?.length){ el.innerHTML='<p class="texto-vazio">Nenhuma sessão agendada. Mestre: marque a próxima!</p>'; return; }
+    if(error){ el.innerHTML='<p class="texto-vazio">Não foi possível carregar a agenda. <button type="button" class="btn-secundario" onclick="carregarAgenda()">Tentar de novo</button></p>'; return; }
+    if(!data?.length){ el.innerHTML='<p class="texto-vazio">Nenhuma sessão agendada. Mestre: marque a próxima!</p>'; return; }
     const ids=data.map(x=>x.id);
     const {data:pres}=await c.from('presencas').select('sessao_id,usuario_id,vou').in('sessao_id',ids);
     el.innerHTML=data.map(x=>{

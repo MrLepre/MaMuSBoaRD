@@ -79,7 +79,7 @@
       'social-username':p?.username||'',
       'social-display-name':p?.display_name||'',
       'social-bio-input':p?.bio||'',
-      'social-papel':p?.papel||'jogador',
+      'social-papel':global.ehMestreGlobal?.()?'ambos':(p?.papel||'jogador'),
       'social-cidade':p?.cidade||'',
       'social-sistemas-joga':(p?.sistemas_joga||[]).join(', '),
       'social-sistemas-mestra':(p?.sistemas_mestra||[]).join(', '),
@@ -123,7 +123,7 @@
     const bio=String(document.getElementById('social-bio-input')?.value||'').trim();
     if(!/^[a-z0-9_]{3,32}$/.test(username)) return toast('Username: use 3–32 caracteres, letras, números ou _.');
     if(!display_name) return toast('Informe um nome de exibição.');
-    const papel=document.getElementById('social-papel')?.value||'jogador';
+    const papel=global.ehMestreGlobal?.()?'ambos':(document.getElementById('social-papel')?.value||'jogador');
     const cidade=String(document.getElementById('social-cidade')?.value||'').trim();
     const disponibilidade=String(document.getElementById('social-disponibilidade')?.value||'').trim();
     const payload={

@@ -4541,3 +4541,20 @@ body{overflow-anchor:none}
   #app-shell.sidebar-recolhida #nav-mais button span:nth-child(2){display:inline}
   #app-shell.sidebar-recolhida .nav-grupo button::after{display:none}
 }
+
+/* v12 refinamentos: grade mestre, cofre nivel, galeria form, perfil hub, sistemas. */
+.central-mestre-resumo,.central-mestre-acoes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.central-dashboard-principal>*,.central-grid-inferior>*,.central-sistema-widgets>*{min-width:0}
+@media(max-width:1280px){.central-dashboard-principal{grid-template-columns:minmax(0,1fr)}}
+.cofre-nivel-btn{border-bottom:2px solid transparent;color:var(--ds-muted)}
+.cofre-nivel-btn.ativo{border-bottom-color:var(--ds-accent);color:var(--ds-text);font-weight:800}
+.cofre-chip{border:1px solid transparent}
+.cofre-chip.ativo{border-color:var(--ds-border-strong);text-decoration:none}
+.form-galeria-mestre{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+.campo-galeria input[type=file]{white-space:normal}
+.galeria-item-abrir img{object-fit:contain;background:var(--ds-sunken)}
+#perfil-hub:has(#btn-pedidos-reset[style*="display: none"]){display:none}
+.btn-sistema-acao{min-height:44px;background:transparent;color:var(--ds-text);border:1px solid var(--ds-border);border-radius:2px}
+.card-campanha{grid-template-columns:minmax(0,1fr) auto}
+.card-campanha.ativa{margin-left:0}
+#tts-status,#tts-dica-arrasto,#tts-ferramentas-dica{max-width:none}
