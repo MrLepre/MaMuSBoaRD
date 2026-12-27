@@ -24,10 +24,10 @@
   }
   async function carregarPedidosComoMestre(){
     const supabase=db(), painel=document.getElementById('painel-pedidos-campanha'), lista=document.getElementById('lista-pedidos-campanha');
-    if(!window.ehMestreDaCampanhaAtual?.()||!supabase||!painel||!lista)return; painel.style.display='block';
+    if(!painel||!lista)return; if(!window.ehMestreDaCampanhaAtual?.()||!supabase){painel.style.display='none';return;} painel.style.display='block';
     const {data,error}=await supabase.from('campanha_pedidos').select('id,campanha_id,user_id,status,created_at,campanhas(nome)').eq('status','pendente').order('created_at',{ascending:true});
-    if(error){console.warn('Não foi possível carregar pedidos:',error);lista.innerHTML='<div class="estado-galeria">Execute o SQL de acesso por solicitação.</div>';return;}
-    if(!data?.length){lista.innerHTML='<div class="estado-galeria">Nenhum pedido pendente.</div>';return;}
+    if(error){console.warn('Não foi possível carregar pedidos:',error);lista.innerHTML='<div class="estado-galeria estado-vazio-desenhado"><span class="estado-vazio-losango" aria-hidden="true"></span><p>Não foi possível carregar os pedidos agora.</p></div>';return;}
+    if(!data?.length){lista.innerHTML='<div class="estado-galeria estado-vazio-desenhado"><span class="estado-vazio-losango" aria-hidden="true"></span><p>Nenhum pedido pendente. Quando alguém pedir para entrar numa campanha sua, o pedido aparece aqui.</p></div>';return;}
     lista.innerHTML=data.map(p=>{const camp=p.campanhas?.nome||'Campanha';const d=p.created_at?new Date(p.created_at).toLocaleString('pt-BR'):'';return `<article class="card-campanha"><div class="card-campanha-conteudo"><span class="card-campanha-icone"></span><div><h3>Pedido de entrada</h3><p>Jogador: <strong>${window.escaparHTML?.(p.user_id)||p.user_id}</strong></p><span class="card-campanha-meta"> ${window.escaparHTML?.(camp)||camp} · ${window.escaparHTML?.(d)||d}</span></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn-selecionar-campanha" onclick="resolverPedidoCampanha('${p.id}', true)"> Aceitar</button><button type="button" class="btn-secundario" onclick="resolverPedidoCampanha('${p.id}', false)"> Recusar</button></div></article>`}).join('');
   }
   async function resolverPedidoCampanha(pedidoId,aceitar){ const supabase=db(); if(!window.ehMestreDaCampanhaAtual?.()||!supabase)return; const {error}=await supabase.rpc('resolver_pedido_campanha',{p_pedido:pedidoId,p_aceitar:aceitar}); if(error){console.error(error);return window.mostrarPopup?.('Não foi possível resolver o pedido: '+error.message);} await carregarPedidosComoMestre(); window.mostrarPopup?.(aceitar?'Jogador aceito na campanha.':'Pedido recusado.'); }

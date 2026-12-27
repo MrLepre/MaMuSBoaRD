@@ -1462,7 +1462,7 @@
     if(!campanhaId){
       galeriaCache=[]; galeriaBusca=''; galeriaPasta='Todas';
       const status=document.getElementById('status-galeria'); if(status)status.textContent='Selecione uma campanha';
-      const pastas=document.getElementById('galeria-pastas'); if(pastas)pastas.innerHTML='<button type="button" class="pasta-galeria ativa" disabled>Todas</button><input id="galeria-busca" class="cofre-busca-grande" placeholder="Procurar imagem" aria-label="Procurar imagem" disabled>';
+      const pastas=document.getElementById('galeria-pastas'); if(pastas)pastas.innerHTML='<button type="button" class="pasta-galeria ativa" disabled>Todas</button><input id="galeria-busca" type="search" class="cofre-busca-grande" placeholder="Procurar imagem" aria-label="Procurar imagem" disabled>';
       grid.innerHTML='<div class="estado-galeria estado-vazio-desenhado"><span class="estado-vazio-losango" aria-hidden="true"></span><p>Escolha uma campanha para ver a galeria dela.</p><button type="button" class="btn-ficha-principal" onclick="mudarAba(\'campanhas\')">Escolher campanha</button></div>';
       window.aplicarEstadoCampanhaUI?.();
       return;
@@ -1506,16 +1506,25 @@
     grid.removeAttribute?.('aria-busy');
     renderGaleria();
   }
+  function atualizarContadorGaleria(mostrando){
+    const status=document.getElementById('status-galeria'); if(!status) return;
+    if(!campanhaAtualId()){ status.textContent='Selecione uma campanha'; return; }
+    const total=galeriaCache.length;
+    if(!total){ status.textContent='Nenhuma imagem nesta campanha'; return; }
+    const filtrando=typeof mostrando==='number'&&mostrando!==total;
+    status.textContent=filtrando
+      ? mostrando+' de '+total+(total===1?' imagem':' imagens')
+      : total+(total===1?' imagem nesta campanha':' imagens nesta campanha');
+  }
   function renderGaleria(){
     const grid=document.getElementById('galeria-grid'); if(!grid) return;
-    const status=document.getElementById('status-galeria');
-    if(status) status.textContent=campanhaAtualId()?(galeriaCache.length?galeriaCache.length+' imagem(ns) nesta campanha':'Nenhuma imagem nesta campanha'):'Selecione uma campanha';
+    atualizarContadorGaleria();
     const pastasEl=document.getElementById('galeria-pastas');
     const pastas=['Todas',...new Set(galeriaCache.map(g=>g.pasta||'Geral'))];
     if(pastasEl){
       pastasEl.innerHTML=pastas.map(p=>
         `<button type="button" class="pasta-galeria${galeriaPasta===p?' ativa':''}" data-galeria-pasta="${esc(p)}" ${galeriaCache.length?'':'disabled'}>${esc(p)}</button>`).join('')
-        +`<input id="galeria-busca" class="cofre-busca-grande" placeholder="Procurar imagem" value="${esc(galeriaBusca)}" aria-label="Procurar imagem" ${galeriaCache.length?'':'disabled'}>`;
+        +`<input id="galeria-busca" type="search" class="cofre-busca-grande" placeholder="Procurar imagem" value="${esc(galeriaBusca)}" aria-label="Procurar imagem" ${galeriaCache.length?'':'disabled'}>`;
       pastasEl.querySelectorAll('[data-galeria-pasta]').forEach(b=>b.addEventListener('click',()=>{ galeriaPasta=b.dataset.galeriaPasta; renderGaleria(); }));
       pastasEl.querySelector('#galeria-busca')?.addEventListener('input',ev=>{ galeriaBusca=ev.target.value; renderGaleriaGrid(); });
     }
@@ -1538,9 +1547,10 @@
     caixa.setAttribute('role','dialog'); caixa.setAttribute('aria-modal','true');
     caixa.setAttribute('aria-label',nome);
     caixa.innerHTML=`<figure class="galeria-lightbox-caixa">
+ <figcaption class="galeria-lightbox-nome"><strong>${esc(nome)}</strong><small>${esc(g.pasta||'Geral')}</small></figcaption>
  <button type="button" class="galeria-lightbox-fechar" data-lightbox-fechar aria-label="Fechar imagem ampliada">✕ Fechar</button>
  <img src="${esc(url)}" alt="${esc(nome)}">
- <figcaption><strong>${esc(nome)}</strong><br><small>${esc(g.pasta||'Geral')}</small>
+ <figcaption class="galeria-lightbox-notas">
       ${(g._notas||[]).length?`<br><small>Aparece em:</small> ${g._notas.map(n=>`<button type="button" class="cofre-chip" data-lightbox-nota="${esc(n.id)}">${esc(n.titulo)}</button>`).join(' ')}`:''}
  </figcaption></figure>`;
     caixa.addEventListener('click',ev=>{
@@ -1562,6 +1572,7 @@
     const lista=galeriaCache.filter(g=>
       (galeriaPasta==='Todas'||(g.pasta||'Geral')===galeriaPasta)
       &&(!busca||norm(g.nome||'').includes(busca)||(g._notas||[]).some(n=>norm(n.titulo).includes(busca))));
+    atualizarContadorGaleria(lista.length);
     if(!lista.length){ const mestre=typeof window.ehMestreDaCampanhaAtual==='function'&&window.ehMestreDaCampanhaAtual();
       grid.innerHTML='<div class="estado-galeria estado-vazio-desenhado"><span class="estado-vazio-losango" aria-hidden="true"></span><p>'+(galeriaCache.length?'Nenhuma imagem encontrada com essa busca ou pasta.':(mestre?'Nenhuma imagem aqui ainda. Envie a primeira imagem ou importe das notas.':'Nenhuma imagem aqui ainda. O mestre ainda não publicou imagens nesta campanha.'))+'</p>'+(galeriaCache.length?'<button type="button" class="btn-secundario" data-galeria-limpar>Limpar busca e pasta</button>':'')+'</div>';
       grid.querySelector('[data-galeria-limpar]')?.addEventListener('click',()=>{ galeriaBusca=''; galeriaPasta='Todas'; renderGaleria(); });

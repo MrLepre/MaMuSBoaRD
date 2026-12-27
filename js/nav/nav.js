@@ -100,12 +100,12 @@
     var principal = principalDaAba(aba);
     document.querySelectorAll('[data-nav-principal]').forEach(function (btn) {
       var ativo = btn.dataset.navPrincipal === principal;
-      /* Central nao e Jogar: na Central o Jogar so marca a secao
-         (barra dourada), sem o bloco de tela ativa. */
-      var soSecao = ativo && aba === 'inicio';
-      btn.classList.toggle('ativo', ativo && !soSecao);
-      btn.classList.toggle('atual', soSecao);
-      if (ativo && !soSecao) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
+      /* Um ativo so: na Central quem reflete a tela e o logo;
+         Jogar fica neutro (Central nao e a tela Jogar/mapa). */
+      var naCentral = aba === 'inicio';
+      btn.classList.toggle('ativo', ativo && !naCentral);
+      btn.classList.remove('atual');
+      if (ativo && !naCentral) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
     });
     document.querySelectorAll('.abas-navegacao .nav-grupo button, .mobile-nav-item[data-mobile-aba]').forEach(function(b){ b.classList.remove('ativo'); });
     document.querySelectorAll('#nav-mais button').forEach(function(b){

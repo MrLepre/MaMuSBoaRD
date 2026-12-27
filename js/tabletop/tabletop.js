@@ -118,7 +118,7 @@ function exibirMapaNaTela(url) {
   if (ehMestreDaCampanhaAtual()) {
     zoomControlHTML = `
  <div class="mapa-controle-slider"><span>Zoom:</span><input type="range" min="50" max="300" value="${MAMUS_STATE.tabletop.zoom}" oninput="alterarZoomMaster(this.value)" aria-label="Zoom do mapa">
- <span id="zoom-label" style="color: var(--ds-accent);">${MAMUS_STATE.tabletop.zoom}%</span>
+ <span id="zoom-label" class="mapa-slider-valor">${MAMUS_STATE.tabletop.zoom}%</span>
  </div>
  <button id="btn-cadeado-vtt" onclick="alternarMovimentoMapa()" style="background: ${MAMUS_STATE.tabletop.movementUnlocked ? 'var(--ds-accent)' : 'var(--ds-border)'}; color: #fff; border: 1px solid #4a3d24; padding: 0.3rem 0.5rem; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">
         ${MAMUS_STATE.tabletop.movementUnlocked ? 'Desbloqueado' : 'Travado'}
@@ -128,7 +128,7 @@ function exibirMapaNaTela(url) {
     zoomControlHTML = `
  <div style="display: flex; align-items: center; gap: 6px; color: #fff; font-size: 0.85rem;">
  <span>Zoom:</span>
- <span id="zoom-label" style="color: var(--ds-accent);">${MAMUS_STATE.tabletop.zoom}%</span>
+ <span id="zoom-label" class="mapa-slider-valor">${MAMUS_STATE.tabletop.zoom}%</span>
  </div>
     `;
   }
@@ -137,13 +137,13 @@ function exibirMapaNaTela(url) {
 
   container.innerHTML = `
  <div class="mapa-toolbar-vtt">
- <button onclick="alternarGridVTT()" style="padding: 6px 10px; font-size: 0.85rem;"> Grelha</button>
- <button onclick="abrirModalConfigToken()" style="padding: 6px 10px; font-size: 0.85rem;"> Meu Token</button>
+ <button type="button" class="btn-secundario mapa-toolbar-btn" onclick="alternarGridVTT()">Grelha</button>
+ <button type="button" class="btn-secundario mapa-toolbar-btn" onclick="abrirModalConfigToken()">Meu Token</button>
 
       ${zoomControlHTML}
 
  <div class="mapa-controle-slider"><span>Grid:</span><input type="range" min="20" max="80" value="${MAMUS_STATE.tabletop.gridSize}" oninput="ajustarGridTamanhoVTT(this.value)" aria-label="Tamanho da grade">
- <span id="grid-size-label" style="color: var(--ds-accent);">${MAMUS_STATE.tabletop.gridSize}px</span>
+ <span id="grid-size-label" class="mapa-slider-valor">${MAMUS_STATE.tabletop.gridSize}px</span>
  </div>
  </div>
     ${worldTriggerAtivo() ? '<div id="wt-mesa-painel-host">' + renderizarPainelWorldTrigger() + '</div>' : ''}

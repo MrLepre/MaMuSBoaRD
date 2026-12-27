@@ -5809,3 +5809,177 @@ select:not([multiple]){appearance:none;-webkit-appearance:none;padding-right:52p
   width:fit-content;max-width:100%;color:transparent;font-size:0}
 .campo-galeria{align-items:start}
 input[type="file"]::file-selector-button{margin-right:0}
+
+/* ============================================================
+   design-v28 — auditoria live v27. Tema da campanha nao apaga
+   container/chevron/slider; um ativo so; largura util inteira.
+   So variaveis do sistema/campanha; sem cor fixa nova.
+   ============================================================ */
+/* Nav: Central so no logo; Jogar neutro na Central. Mais aberto
+   neutro: subitem atual e o unico ativo visivel (Sistemas/Diario). */
+.nav-item-principal.atual,.mobile-nav-item.atual{
+  background:transparent;color:var(--ds-muted);box-shadow:none}
+.logo-mamusboard.atual{box-shadow:inset 0 -3px 0 var(--ds-accent)}
+.logo-mamusboard.atual .logo-texto{color:var(--ds-accent)}
+#btn-nav-mais.aberto,#btn-nav-mais.aberto:hover,#btn-nav-mais.aberto:focus-visible{
+  background:transparent!important;color:var(--ds-muted);box-shadow:none!important}
+#btn-nav-mais.aberto .nav-icone{color:var(--ds-muted)}
+#nav-mais button.atual{background:var(--ds-primary-soft);color:var(--ds-text);
+  box-shadow:inset 3px 0 0 var(--ds-accent)}
+/* Cartoes no tema da campanha: container uma vez, fundo e borda
+   do tema (a camada tema-sistema antiga apagava os dois). */
+body.tema-sistema .card-secao,body.tema-sistema .comunidade-card,
+body.tema-sistema .vitrine-card,body.tema-sistema .central-personagem-card,
+body.tema-sistema .central-mestre-card,body.tema-sistema .central-sistema-card,
+body.tema-sistema .central-sessao-card,body.tema-sistema .central-painel-card,
+body.tema-sistema .card-campanha,body.tema-sistema .card-sistema,
+body.tema-sistema .galeria-item,body.tema-sistema .diario-registro,
+body.tema-sistema .ficha-grupo-linha,body.tema-sistema .social-mesa,
+body.tema-sistema .cofre-item,body.tema-sistema .builder-bloco,
+body.tema-sistema .card-galeria-mestre{
+  background:var(--ds-container)!important;
+  border:1px solid var(--ds-linha)!important;
+  border-radius:var(--ds-container-raio);box-shadow:none;
+  padding:clamp(18px,2.2vw,28px)}
+body.tema-sistema .central-personagem-card,body.tema-sistema .central-mestre-card,
+body.tema-sistema .central-sistema-card,body.tema-sistema .central-sessao-card,
+body.tema-sistema .central-painel-card{
+  border-top:3px solid var(--ds-accent)!important}
+/* Dentro do container nada de outra caixa. */
+body.tema-sistema .card-secao .card-secao,
+body.tema-sistema .comunidade-card .card-secao,
+body.tema-sistema .central-painel-card .central-painel-card,
+body.tema-sistema #diario-historico-pessoal{
+  background:transparent!important;border:none!important;
+  border-radius:0;padding:0}
+.galeria-item .galeria-item-abrir{border:none;border-radius:6px}
+.central-mestre-resumo>div,.central-sistema-widget{
+  background:transparent;border:1px solid var(--ds-linha)}
+/* Vazio desenhado: container quando solto; regua quando dentro
+   de um container (sem caixa dentro de caixa). */
+.painel .estado-galeria,.painel .cofre-vazio{
+  background:var(--ds-container);border:1px solid var(--ds-linha);
+  border-left:3px solid var(--ds-accent);border-radius:var(--ds-container-raio);
+  padding:clamp(20px,2.4vw,32px);color:var(--ds-muted);text-align:left}
+.card-secao .estado-galeria,.comunidade-card .estado-galeria,
+.central-painel-card .estado-galeria,#diario-historico-pessoal .estado-galeria{
+  background:transparent;border:none;border-left:3px solid var(--ds-accent);
+  border-radius:0;padding:16px 0 16px 18px}
+.estado-vazio-desenhado{display:grid;justify-items:start;gap:12px}
+.estado-vazio-desenhado p{margin:0;max-width:62ch;color:var(--ds-muted)}
+.estado-vazio-losango{width:14px;height:14px;transform:rotate(45deg);
+  background:var(--ds-accent);border-radius:2px}
+.lista-campanhas>.estado-galeria,#galeria-grid>.estado-galeria,
+#lista-sistemas>.estado-galeria{grid-column:1/-1;width:100%}
+/* Jogar: canvas na largura util, toolbar sem corte do valor. */
+#aba-mapa .tts-card,#container-mapa,#tts-mapa-wrap,
+#tts-mapa-wrap.mapa-vazio,#vtt-canvas{width:100%;max-width:none;margin-inline:0}
+#tts-canvas,#tts-mapa-wrap.mapa-vazio #tts-canvas{
+  display:block;width:100%;max-width:none;height:auto;aspect-ratio:900/560}
+.mapa-toolbar-vtt{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;
+  width:100%;box-sizing:border-box;padding:6px 0 12px}
+.mapa-toolbar-btn{flex:none;min-height:44px;white-space:nowrap}
+.mapa-controle-slider{display:flex;align-items:center;gap:10px;
+  flex:1 1 240px;min-width:0}
+.mapa-controle-slider>span:first-child{flex:none;color:var(--ds-muted);font-weight:700}
+.mapa-controle-slider input[type="range"]{flex:1 1 auto;min-width:0;width:auto}
+.mapa-slider-valor{flex:none;min-width:44px;text-align:right;
+  color:var(--ds-accent);font-weight:800;white-space:nowrap}
+/* Slider/arquivo/checkbox no tema: sem caixa nativa em volta. */
+body.tema-sistema input[type="range"],body.tema-sistema input[type="file"],
+body.tema-sistema input[type="checkbox"],body.tema-sistema input[type="radio"]{
+  background:transparent!important;border:none!important;box-shadow:none!important}
+body.tema-sistema input[type="range"]{appearance:none;-webkit-appearance:none;
+  height:44px;min-height:44px;padding:0;cursor:pointer}
+input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:999px;
+  background:color-mix(in srgb,var(--ds-accent) 45%,var(--ds-sunken))}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
+  width:22px;height:22px;margin-top:-8px;border-radius:50%;
+  background:var(--ds-accent);border:2px solid var(--ds-bg)}
+input[type="range"]::-moz-range-track{height:6px;border-radius:999px;
+  background:color-mix(in srgb,var(--ds-accent) 45%,var(--ds-sunken))}
+input[type="range"]::-moz-range-progress{height:6px;border-radius:999px;
+  background:var(--ds-accent)}
+input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;
+  background:var(--ds-accent);border:2px solid var(--ds-bg)}
+/* Select com chevron no tema da campanha; arquivo uma borda so. */
+body.tema-sistema select:not([multiple]),select:not([multiple]){
+  appearance:none;-webkit-appearance:none;padding-right:52px;
+  background-color:var(--ds-sunken)!important;
+  background-image:linear-gradient(45deg,transparent 48%,var(--ds-accent) 48%,var(--ds-accent) 62%,transparent 62%),
+  linear-gradient(135deg,var(--ds-accent) 38%,var(--ds-accent) 52%,transparent 52%)!important;
+  background-position:calc(100% - 24px) 54%,calc(100% - 15px) 54%!important;
+  background-size:9px 9px!important;background-repeat:no-repeat!important;
+  border:1px solid var(--ds-border);border-radius:6px;color:var(--ds-text)}
+body.tema-sistema input[type="file"],input[type="file"]{
+  width:fit-content;max-width:100%;min-height:48px;padding:0;
+  color:transparent!important;font-size:0!important}
+input[type="file"]::file-selector-button{min-height:48px;margin:0;
+  padding:10px 16px;background:var(--ds-primary-soft);color:var(--ds-text);
+  border:1px solid var(--ds-border-strong);border-radius:6px;
+  font-size:.95rem;font-weight:700;cursor:pointer}
+input[type="file"]::file-selector-button:hover{border-color:var(--ds-accent)}
+.campo-galeria input[type="file"],.social-form input[type="file"]{
+  width:fit-content;max-width:100%}
+/* Diario: pilula do tamanho do texto, cartao e skeleton na
+   largura inteira da grade. */
+#aba-diario .cabecalho-campanhas{align-items:flex-start}
+#status-diario-sessao{flex:none;width:fit-content;max-width:100%;
+  align-self:flex-start;white-space:normal}
+#lista-diario-historico{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;width:100%}
+#lista-diario-historico>.skeleton-linhas{grid-column:1/-1;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:100%}
+#lista-diario-historico>.skeleton-linhas span{height:auto;min-height:132px}
+#lista-diario-historico>.diario-registro:only-child{grid-column:1/-1}
+#lista-diario-historico>.diario-registro:only-child .diario-registro-conteudo{
+  max-width:72ch}
+@media(max-width:900px){
+  #lista-diario-historico,#lista-diario-historico>.skeleton-linhas{
+    grid-template-columns:minmax(0,1fr)}}
+/* Galeria: contador legivel, busca larga, lightbox com nome
+   no topo e sempre visivel. */
+#status-galeria{flex:none;align-self:flex-start;text-align:right;
+  color:var(--ds-text);font-weight:800;white-space:nowrap}
+.galeria-pastas{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}
+.galeria-pastas .pasta-galeria{flex:none}
+#galeria-busca{flex:1 1 260px;min-width:min(260px,100%);width:auto;
+  min-height:48px;margin:0}
+.galeria-lightbox{background:color-mix(in srgb,var(--ds-bg) 88%,transparent)}
+.galeria-lightbox-caixa{width:min(1040px,100%);max-height:94vh;overflow:auto;
+  background:var(--ds-container);color:var(--ds-text);
+  border:1px solid var(--ds-border-strong);border-radius:var(--ds-container-raio);
+  padding:16px;display:grid;gap:12px;box-sizing:border-box}
+.galeria-lightbox-nome{display:grid;gap:2px;min-width:0;padding-right:120px}
+.galeria-lightbox-nome strong{font-size:1.15rem;line-height:1.3;
+  overflow-wrap:anywhere;word-break:normal}
+.galeria-lightbox-nome small{color:var(--ds-muted);overflow-wrap:anywhere}
+.galeria-lightbox-caixa img{width:100%;max-height:calc(94vh - 190px);
+  object-fit:contain;display:block;border-radius:6px;background:var(--ds-sunken)}
+.galeria-lightbox-fechar{justify-self:end;margin-top:-52px;min-height:48px;
+  padding:10px 18px;background:var(--ds-primary-soft);color:var(--ds-text);
+  border:1px solid var(--ds-border-strong)!important;border-radius:6px;
+  font-weight:800;cursor:pointer}
+.galeria-lightbox-notas:empty{display:none}
+.galeria-lightbox-notas{color:var(--ds-muted);overflow-wrap:anywhere}
+@media(max-width:640px){
+  .galeria-lightbox-nome{padding-right:0}
+  .galeria-lightbox-fechar{margin-top:0;justify-self:stretch}
+  #status-galeria{text-align:left;white-space:normal}}
+/* Sem campanha: Pedidos nao aparece; tema base explicado. */
+body.sem-campanha-ativa #painel-pedidos-campanha{display:none!important}
+#painel-pedidos-campanha{width:100%;max-width:none}
+#lista-pedidos-campanha{width:100%;display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#lista-pedidos-campanha>.estado-galeria{grid-column:1/-1}
+@media(max-width:900px){#lista-pedidos-campanha{grid-template-columns:minmax(0,1fr)}}
+/* Container vazio nao aparece; Central marcada no logo. */
+.card-secao:empty,.vitrine-card:empty,.comunidade-card:empty,
+#vitrine:empty,#primeiros-passos:empty{display:none!important}
+.logo-mamusboard.atual{border-bottom:3px solid var(--ds-accent)!important;
+  box-shadow:inset 0 -3px 0 var(--ds-accent)!important}
+.barra-pastas-galeria{display:flex;flex-wrap:wrap;gap:12px;align-items:end;width:100%}
+.barra-pastas-galeria>div:first-child{flex:1 1 420px;min-width:0}
+.barra-pastas-galeria>.btn-atualizar-galeria{flex:none}
+.galeria-item figcaption strong{display:block;-webkit-line-clamp:none;
+  overflow:visible;overflow-wrap:anywhere;min-height:0}

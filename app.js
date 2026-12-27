@@ -273,6 +273,7 @@ function aplicarEstadoCampanhaUI() {
     body.dataset.faseCampanha = estado.fase;
   }
   document.getElementById('aba-inicio')?.classList.toggle('sem-campanha', !estado.temCampanha);
+  if (!estado.temCampanha) { const pp=document.getElementById('painel-pedidos-campanha'); if (pp) pp.style.display='none'; }
   document.getElementById('aba-inicio')?.classList.toggle('com-campanha-ativa', estado.temCampanha);
 
   document.querySelectorAll('[data-requer-campanha],[data-requer-login],[data-requer-mestre-campanha],[data-requer-mestre-global]').forEach(el => {
@@ -1160,7 +1161,7 @@ function renderizarListaCampanhas() {
   const lista = document.getElementById('lista-campanhas');
   if (!lista) return;
   if (!MAMUS_STATE.campaign.available.length) {
-    lista.innerHTML = '<div class="estado-galeria">Nenhuma campanha disponível.</div>';
+    lista.innerHTML = '<div class="estado-galeria estado-vazio-desenhado"><span class="estado-vazio-losango" aria-hidden="true"></span><p>Nenhuma campanha disponível ainda. Crie a primeira campanha ou peça convite ao mestre.</p></div>';
     return;
   }
 
