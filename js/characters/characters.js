@@ -27,7 +27,7 @@ function importarArquivoJSON(event) {
       MAMUS_STATE.character.saveStatus = 'nao_salva';
       renderizarFichaNaTela(MAMUS_STATE.character.current);
       renderizarCentralCampanha();
-      mostrarPopup('📄 Ficha JSON lida com sucesso! Clique em "Salvar na Nuvem".');
+      mostrarPopup('Ficha JSON lida com sucesso! Clique em "Salvar na Nuvem".');
     } catch (err) {
       alert('Arquivo JSON inválido.');
     }
@@ -68,7 +68,7 @@ async function salvarFichaNoSupabase(userIdDestino = null) {
 
   if (consultaExistente.error) {
     console.error('Erro ao localizar ficha antes de salvar:', consultaExistente.error);
-    mostrarPopup('❌ Não foi possível localizar sua ficha: ' + consultaExistente.error.message);
+    mostrarPopup('Não foi possível localizar sua ficha: ' + consultaExistente.error.message);
     return;
   }
 
@@ -108,25 +108,25 @@ async function salvarFichaNoSupabase(userIdDestino = null) {
      */
     if (resultado.error && /duplicate key|unique constraint|violates unique/i.test(resultado.error.message || '')) {
       console.error('Constraint UNIQUE legada detectada em fichas:', resultado.error);
-      mostrarPopup('❌ O Supabase ainda possui uma regra UNIQUE antiga em fichas. Execute o SQL de correção de fichas no projeto e tente novamente.');
+      mostrarPopup('O Supabase ainda possui uma regra UNIQUE antiga em fichas. Execute o SQL de correção de fichas no projeto e tente novamente.');
       return;
     }
   }
 
   if (resultado.error) {
     console.error('Erro ao salvar ficha:', resultado.error);
-    mostrarPopup('❌ Erro ao salvar: ' + resultado.error.message);
+    mostrarPopup('Erro ao salvar: ' + resultado.error.message);
     return;
   }
 
   MAMUS_STATE.character.lastSavedAt = agora;
   MAMUS_STATE.character.saveStatus = 'salva';
-  centralAdicionarAtividade('👤', `${nomeChar} atualizou a ficha`, ehEdicaoMestre ? 'Mestre' : 'Meu personagem');
+  centralAdicionarAtividade('◆', `${nomeChar} atualizou a ficha`, ehEdicaoMestre ? 'Mestre' : 'Meu personagem');
   renderizarCentralCampanha();
   mostrarPopup(
     ehEdicaoMestre
-      ? '👑 Ficha do jogador atualizada pelo Mestre!'
-      : '💾 Ficha salva na nuvem com sucesso!'
+      ? 'Ficha do jogador atualizada pelo Mestre!'
+      : 'Ficha salva na nuvem com sucesso!'
   );
 }
 
@@ -176,16 +176,16 @@ function renderizarFichaNaTela(dados) {
     ? `<p><strong>Classe:</strong> ${escaparHTML(dados?.classe || '-')} &nbsp;|&nbsp; <strong>Raça:</strong> ${escaparHTML(dados?.raca || '-')} &nbsp;|&nbsp; <strong>Reino:</strong> ${escaparHTML(dados?.reino || '-')}</p>`
     : `<p><strong>Tipo Humano:</strong> ${escaparHTML(dados?.tipo_humano || dados?.raca || '-')} &nbsp;|&nbsp; <strong>Antecedente:</strong> ${escaparHTML(dados?.antecedente || '-')}</p>`;
   container.innerHTML = `
-    <div style="background:linear-gradient(135deg,#10141f,#161b2c);padding:1rem;border-radius:6px;border:1px solid #d4af37;">
-      <h3 style="color:#f3d075;font-family:Cinzel,serif;">${escaparHTML(nome)}</h3>
-      <p><strong>Nível:</strong> ${escaparHTML(nivel)} &nbsp;|&nbsp; <strong>XP:</strong> ${escaparHTML(xp)}</p>
+ <div style="background:linear-gradient(135deg,var(--ds-bg),var(--ds-surface));padding:1rem;border-radius:6px;border:1px solid var(--ds-accent);">
+ <h3 style="color:var(--ds-accent);font-family:Cinzel,serif;">${escaparHTML(nome)}</h3>
+ <p><strong>Nível:</strong> ${escaparHTML(nivel)} &nbsp;|&nbsp; <strong>XP:</strong> ${escaparHTML(xp)}</p>
       ${resumoContexto}
-      <p style="color:#a8a8b3;">Ficha carregada. Abra a ficha completa para visualizar todos os campos e detalhes.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-        <button onclick="abrirFichaAtualCompleta()">📖 Abrir Ficha Completa</button>
-        <button onclick="abrirEditorFichaAtual()" style="background:#315d36;color:#dfffe3;border:1px solid #7fd88b;">✏️ Editar Ficha</button>
-      </div>
-    </div>`;
+ <p style="color:var(--ds-muted);">Ficha carregada. Abra a ficha completa para visualizar todos os campos e detalhes.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+ <button onclick="abrirFichaAtualCompleta()"> Abrir Ficha Completa</button>
+ <button onclick="abrirEditorFichaAtual()" style="background:var(--ds-raised);color:var(--ds-text);border:1px solid var(--ds-accent);"> Editar Ficha</button>
+ </div>
+ </div>`;
 }
 
 function ehFichaLegadaAtual() {
@@ -196,8 +196,8 @@ function abrirCriadorFicha() {
   const modal = document.getElementById('modal-criador-ficha');
   const iframe = document.getElementById('iframe-criador-ficha');
   if (!modal || !iframe) return;
-  if (!MAMUS_STATE.campaign.current) return mostrarPopup('❌ Selecione uma campanha antes de criar a ficha.');
-  if (!MAMUS_STATE.system.current) return mostrarPopup('❌ Esta campanha está sem um sistema RPG vinculado.');
+  if (!MAMUS_STATE.campaign.current) return mostrarPopup('Selecione uma campanha antes de criar a ficha.');
+  if (!MAMUS_STATE.system.current) return mostrarPopup('Esta campanha está sem um sistema RPG vinculado.');
   if (ehFichaLegadaAtual()) {
     iframe.src = 'ficha-editor.html?modo=criacao&t=' + Date.now();
   } else {
@@ -205,12 +205,12 @@ function abrirCriadorFicha() {
     abrirFichaGenericaNoIframe(iframe, arquivo + '?modo=criacao&sistema=' + encodeURIComponent(MAMUS_STATE.system.current.id) + '&t=' + Date.now(), MAMUS_STATE.system.current, null, 'criacao');
   }
   const titulo = document.querySelector('#modal-criador-ficha .modal-ficha-cabecalho h2');
-  if (titulo) titulo.textContent = `⚔️ Criar Nova Ficha — ${MAMUS_STATE.system.current?.nome || 'Sistema RPG'}`;
+  if (titulo) titulo.textContent = `Criar Nova Ficha — ${MAMUS_STATE.system.current?.nome || 'Sistema RPG'}`;
   modal.style.display = 'flex';
 }
 
 function abrirEditorFichaAtual() {
-  if (!MAMUS_STATE.character.current) return mostrarPopup('❌ Nenhuma ficha carregada para editar.');
+  if (!MAMUS_STATE.character.current) return mostrarPopup('Nenhuma ficha carregada para editar.');
   const modal = document.getElementById('modal-criador-ficha');
   const iframe = document.getElementById('iframe-criador-ficha');
   if (!modal || !iframe) return;
@@ -227,7 +227,7 @@ function abrirEditorFichaAtual() {
 }
 
 function abrirEditorFicha(dados, userId = null) {
-  if (!dados) return mostrarPopup('❌ Dados da ficha não encontrados.');
+  if (!dados) return mostrarPopup('Dados da ficha não encontrados.');
   const modal = document.getElementById('modal-criador-ficha');
   const iframe = document.getElementById('iframe-criador-ficha');
   if (!modal || !iframe) return;
@@ -267,7 +267,7 @@ function abrirFichaCompletaNoIframe(dados) {
 }
 
 function abrirFichaAtualCompleta() {
-  if (!MAMUS_STATE.character.current) return mostrarPopup('❌ Nenhuma ficha carregada.');
+  if (!MAMUS_STATE.character.current) return mostrarPopup('Nenhuma ficha carregada.');
   const tituloElem = document.getElementById('modal-titulo-personagem');
   if (tituloElem) tituloElem.innerText = MAMUS_STATE.character.current.nome || MAMUS_STATE.character.current.personagem_nome || 'Ficha do Cavaleiro';
   abrirFichaCompletaNoIframe(MAMUS_STATE.character.current);
@@ -281,13 +281,13 @@ async function carregarFichasDoGrupo() {
   if (!supabase()) return;
   const lista = document.getElementById('lista-fichas-grupo');
   if (!lista) return;
-  lista.innerHTML = '<p style="color: #a8a8b3;">Carregando fichas dos cavaleiros...</p>';
+  lista.innerHTML = '<p style="color: var(--ds-muted);">Carregando fichas dos cavaleiros...</p>';
 
   const { data: { session } } = await supabase().auth.getSession();
   const meuUserId = session?.user?.id || null;
   const campanhaId = obterCampanhaIdAtual();
   if (!campanhaId) {
-    lista.innerHTML = '<p style="color: #a8a8b3;">Faça login e selecione uma campanha para ver as fichas do grupo.</p>';
+    lista.innerHTML = '<p style="color: var(--ds-muted);">Faça login e selecione uma campanha para ver as fichas do grupo.</p>';
     return;
   }
 
@@ -303,7 +303,7 @@ async function carregarFichasDoGrupo() {
   }
 
   if (error || !data || data.length === 0) {
-    lista.innerHTML = '<p style="color: #a8a8b3;">Nenhuma ficha encontrada no grupo.</p>';
+    lista.innerHTML = '<p style="color: var(--ds-muted);">Nenhuma ficha encontrada no grupo.</p>';
     return;
   }
 
@@ -330,7 +330,7 @@ async function carregarFichasDoGrupo() {
 
     if ((meuUserId && item.user_id === meuUserId) || ehMestreDaCampanhaAtual()) {
       const botaoEditar = document.createElement('button');
-      botaoEditar.innerText = ehMestreDaCampanhaAtual() && item.user_id !== meuUserId ? '👑 Editar como Mestre' : '✏️ Editar';
+      botaoEditar.innerText = ehMestreDaCampanhaAtual() && item.user_id !== meuUserId ? 'Editar como Mestre' : 'Editar';
       botaoEditar.className='btn-secundario';
       botaoEditar.onclick = () => {
         abrirEditorFicha(item.dados_ficha, item.user_id);
@@ -340,7 +340,7 @@ async function carregarFichasDoGrupo() {
 
     if (ehMestreDaCampanhaAtual()) {
       const botaoExcluir = document.createElement('button');
-      botaoExcluir.innerText = '🗑️ Apagar';
+      botaoExcluir.innerText = 'Apagar';
       botaoExcluir.className='btn-perigo';
       botaoExcluir.onclick = () => excluirFichaDoGrupo(item.id, nomeCavaleiro);
       acoesDiv.appendChild(botaoExcluir);
@@ -353,10 +353,10 @@ async function carregarFichasDoGrupo() {
 }
 
 async function excluirFichaDoGrupo(fichaId, nomePersonagem = 'esta ficha') {
-  if (!ehMestreDaCampanhaAtual() || !supabase()) return mostrarPopup('❌ Apenas o Mestre pode apagar fichas.');
-  if (!fichaId) return mostrarPopup('❌ ID da ficha não encontrado.');
+  if (!ehMestreDaCampanhaAtual() || !supabase()) return mostrarPopup('Apenas o Mestre pode apagar fichas.');
+  if (!fichaId) return mostrarPopup('ID da ficha não encontrado.');
   const campanhaId = obterCampanhaIdAtual();
-  if (!campanhaId) return mostrarPopup('❌ Selecione uma campanha antes de apagar a ficha.');
+  if (!campanhaId) return mostrarPopup('Selecione uma campanha antes de apagar a ficha.');
   if (!confirm(`Apagar a ficha de "${String(nomePersonagem).replace(/"/g, '\"')}" desta campanha?\n\nOs dados da ficha serão removidos da nuvem.`)) return;
 
   const { error } = await supabase()
@@ -367,7 +367,7 @@ async function excluirFichaDoGrupo(fichaId, nomePersonagem = 'esta ficha') {
 
   if (error) {
     console.error('Erro ao apagar ficha:', error);
-    return mostrarPopup('❌ Não foi possível apagar a ficha: ' + error.message);
+    return mostrarPopup('Não foi possível apagar a ficha: ' + error.message);
   }
 
   if (MAMUS_STATE.character.current && (MAMUS_STATE.character.current.nome === nomePersonagem || MAMUS_STATE.character.current.personagem_nome === nomePersonagem)) {
@@ -377,7 +377,7 @@ async function excluirFichaDoGrupo(fichaId, nomePersonagem = 'esta ficha') {
   }
 
   tocarSom('success');
-  mostrarPopup('🗑️ Ficha apagada da campanha.');
+  mostrarPopup('Ficha apagada da campanha.');
   await carregarFichasDoGrupo();
   if (typeof carregarFichaDoUsuario === 'function') {
     const session = (await supabase().auth.getSession()).data.session;
@@ -386,7 +386,7 @@ async function excluirFichaDoGrupo(fichaId, nomePersonagem = 'esta ficha') {
 }
 
 function abrirFichaGrupo(dados) {
-  if (!dados) return mostrarPopup('❌ Dados da ficha não encontrados.');
+  if (!dados) return mostrarPopup('Dados da ficha não encontrados.');
   const tituloElem = document.getElementById('modal-titulo-personagem');
   if (tituloElem) tituloElem.innerText = dados.nome || dados.personagem_nome || 'Ficha do Cavaleiro';
   abrirFichaCompletaNoIframe(dados);
@@ -451,7 +451,7 @@ function fecharModalFichaGrupo() {
     fecharCriadorFicha();
 
     const nome = event.data.dados.nome || event.data.dados.personagem_nome || 'Personagem';
-    global.mostrarPopup(foiEdicao ? `💾 Ficha de ${nome} atualizada!` : `⚔️ Ficha de ${nome} criada na mesa!`);
+    global.mostrarPopup(foiEdicao ? `Ficha de ${nome} atualizada!` : `Ficha de ${nome} criada na mesa!`);
 
     const client = supabase();
     if (client) {

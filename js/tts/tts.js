@@ -245,9 +245,12 @@
     if (!lista.length && !fundoOk) {
       const estiloVazio = getComputedStyle(document.documentElement);
       ctx.fillStyle = estiloVazio.getPropertyValue('--cam-muted').trim() || 'rgba(255,255,255,.55)';
-      ctx.font = '16px sans-serif';
+      const fonteVazia=Math.max(22,Math.min(44,Math.round(W*0.028)));
+      ctx.font = fonteVazia+'px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Nenhum objeto recebido ainda.', W / 2, H / 2);
+      ctx.textBaseline = 'middle';
+      const mensagemVazia=campanhaId()?'Nenhum objeto recebido ainda.':'Selecione uma campanha para abrir o mapa.';
+      ctx.fillText(mensagemVazia, W / 2, H / 2, Math.max(240,W*0.86));
       return;
     }
     // Com tabuleiro detectado, a "camera" e exatamente o centro da mesa:
@@ -360,7 +363,7 @@
     }
     const estilo = getComputedStyle(document.documentElement);
     const corToken = estilo.getPropertyValue('--cam-primary').trim() || '#7a1f1f';
-    const corBorda = estilo.getPropertyValue('--cam-gold').trim() || '#c5a059';
+    const corBorda = estilo.getPropertyValue('--cam-gold').trim() || 'var(--ds-accent)';
     const corTexto = estilo.getPropertyValue('--cam-text').trim() || '#f3e9d2';
     // Tokens: imagem limpa do personagem (vtt_tokens.imagem_url, casada
     // pelo nome) tem prioridade. A textura do modelo 3D do Tabletop e
@@ -650,7 +653,7 @@
     const texto = `${rotuloModo} · ${fmt(metros)} m`
       + (modo !== 'linha' ? ` · ${dentro.length} dentro` : '');
     const estilo = getComputedStyle(document.documentElement);
-    const corBorda = estilo.getPropertyValue('--cam-gold').trim() || '#d4af37';
+    const corBorda = estilo.getPropertyValue('--cam-gold').trim() || 'var(--ds-accent)';
     const rgbPrimaria = estilo.getPropertyValue('--cam-primary-rgb').trim() || '194,31,50';
     const rgbDourado = estilo.getPropertyValue('--cam-gold-rgb').trim() || '212,175,55';
     const raioPx = Math.hypot(x2 - x1, y2 - y1);
@@ -734,14 +737,14 @@
       });
       if (error) throw error;
       areaPendente = { id: data, expira: Date.now() + 7000 };
-      statusArea('⏳ Área enviada — aguardando aparecer no Tabletop…');
+      statusArea('Área enviada — aguardando aparecer no Tabletop…');
     } catch (e) {
       areaPendente = null;
       const rpcAusente = e.code === 'PGRST202' || e.code === '42883'
         || /tts_definir_area/.test(String(e.message || ''));
       statusArea(rpcAusente
-        ? '⚠️ Área só no site por enquanto: a parte do banco ainda não foi ativada. Avise o mestre.'
-        : '❌ Não consegui enviar a área ao Tabletop: ' + e.message);
+        ? 'Área só no site por enquanto: a parte do banco ainda não foi ativada. Avise o mestre.'
+        : 'Não consegui enviar a área ao Tabletop: ' + e.message);
     }
   }
   async function limparAreaCompartilhada() {
@@ -761,8 +764,8 @@
       const rpcAusente = e.code === 'PGRST202' || e.code === '42883'
         || /tts_limpar_area/.test(String(e.message || ''));
       statusArea(rpcAusente
-        ? '⚠️ Área limpa no site; a parte do banco ainda não foi ativada para limpar no Tabletop.'
-        : '❌ Limpei no site, mas não consegui limpar no Tabletop: ' + e.message);
+        ? 'Área limpa no site; a parte do banco ainda não foi ativada para limpar no Tabletop.'
+        : 'Limpei no site, mas não consegui limpar no Tabletop: ' + e.message);
     }
   }
   // Eco do Tabletop: fundo.area e a area ativa confirmada pelo Lua.
@@ -777,14 +780,14 @@
       };
       if (areaPendente && areaRemota.id === areaPendente.id) {
         areaPendente = null;
-        statusArea('✅ Área ativa no site e no Tabletop.');
+        statusArea('Área ativa no site e no Tabletop.');
       }
     } else {
       areaRemota = null;
     }
     if (areaPendente && Date.now() > areaPendente.expira) {
       areaPendente = null;
-      statusArea('⚠️ A área não voltou do Tabletop. Confira se ele está aberto com o script Lua atualizado da ponte; desenhe de novo depois de atualizar.');
+      statusArea('A área não voltou do Tabletop. Confira se ele está aberto com o script Lua atualizado da ponte; desenhe de novo depois de atualizar.');
     }
   }
   function agendarAnimacaoPing() {
@@ -828,7 +831,7 @@
   function statusSemCampanha() {
     const tentativa = global.__mamusCampanhaSemAcesso;
     if (tentativa?.nome) {
-      return `🔒 Você tentou entrar em “${tentativa.nome}”, mas ainda não é membro dela. A mesa ao vivo só aparece depois que o mestre aprovar sua entrada e você selecionar essa campanha.`;
+      return `Você tentou entrar em “${tentativa.nome}”, mas ainda não é membro dela. A mesa ao vivo só aparece depois que o mestre aprovar sua entrada e você selecionar essa campanha.`;
     }
     return 'Selecione uma campanha para ver a mesa ao vivo. Ela carrega automaticamente aqui.';
   }
@@ -838,9 +841,16 @@
     if (painelMestre) painelMestre.style.display = mestre ? 'block' : 'none';
     const dicaArrasto = document.getElementById('tts-dica-arrasto');
     if (dicaArrasto) {
-      dicaArrasto.style.display = '';
+      dicaArrasto.style.display = campanhaId() ? '' : 'none';
       dicaArrasto.textContent = 'Arraste qualquer token visível para mover a miniatura no Tabletop. Arraste o fundo para mover a visão.';
     }
+    document.querySelectorAll('#tts-ferramentas button, #tts-regua-modos button').forEach(botao=>{
+      botao.disabled=!campanhaId();
+      botao.title=campanhaId()?(botao.dataset.tituloOriginal||botao.title||''):'Selecione uma campanha primeiro';
+      botao.classList.toggle('gate-desabilitado',!campanhaId());
+    });
+    const dicaFerramentas=document.getElementById('tts-ferramentas-dica');
+    if(dicaFerramentas) dicaFerramentas.style.display=campanhaId()?'':'none';
     if (!mestre || (luaPronto && luaPronto.campanhaId !== campanhaId())) {
       luaPronto = null;
       const copiar = document.getElementById('tts-copiar-lua');
@@ -857,17 +867,17 @@
     if (!el || !ehMestre()) return;
     const info = conexaoInfo;
     const sinal = info.ultimoSinal
-      ? ` Último sinal há ${formatarTempoDecorrido(Math.max(0, Math.round((Date.now() - info.ultimoSinal) / 1000)))}.`
+      ? `Último sinal há ${formatarTempoDecorrido(Math.max(0, Math.round((Date.now() - info.ultimoSinal) / 1000)))}.`
       : '';
     if (info.estado === 'conectado') {
       const versao = info.versaoLua === VERSAO_LUA_ATUAL
-        ? ' Arquivo do Tabletop atualizado.'
-        : ' ⚠️ Arquivo do Tabletop antigo: a mesa continua funcionando, mas atualize pelo passo 1 quando puder (isso gera código novo).';
-      el.textContent = `✅ Conectado · ${info.objetos} objeto(s) no mapa.${sinal}${versao}`;
+        ? 'Arquivo do Tabletop atualizado.'
+        : 'Arquivo do Tabletop antigo: a mesa continua funcionando, mas atualize pelo passo 1 quando puder (isso gera código novo).';
+      el.textContent = `Conectado · ${info.objetos} objeto(s) no mapa.${sinal}${versao}`;
     } else if (info.estado === 'aguardando') {
-      el.textContent = '⏳ Aguardando o Tabletop publicar. Confira: arquivo colado no Global e Save & Play apertado. Se o console do Tabletop disser “código de conexão inválido”, o arquivo lá está com código velho: gere um novo no passo 1 e cole o arquivo inteiro de novo.';
+      el.textContent = 'Aguardando o Tabletop publicar. Confira: arquivo colado no Global e Save & Play apertado. Se o console do Tabletop disser “código de conexão inválido”, o arquivo lá está com código velho: gere um novo no passo 1 e cole o arquivo inteiro de novo.';
     } else if (info.estado === 'desconectado') {
-      el.textContent = `🔌 Desconectado.${sinal} A imagem do mapa é a última recebida. Causas comuns: Tabletop fechado, arquivo antigo ou código inválido. Abra “Conectar Tabletop” e siga os 3 passos; gerar código novo invalida o anterior.`;
+      el.textContent = `Desconectado.${sinal} A imagem do mapa é a última recebida. Causas comuns: Tabletop fechado, arquivo antigo ou código inválido. Abra “Conectar Tabletop” e siga os 3 passos; gerar código novo invalida o anterior.`;
     } else {
       el.textContent = 'Confira o estado da conexão. Abrir isto não gera código nem derruba a mesa atual.';
     }
@@ -882,7 +892,7 @@
   async function testarConexaoTabletop() {
     if (!ehMestre()) return;
     const el = document.getElementById('tts-conexao-status');
-    if (el) el.textContent = '🩺 Testando… buscando o último sinal do Tabletop.';
+    if (el) el.textContent = 'Testando… buscando o último sinal do Tabletop.';
     await atualizarMesaAoVivo(true);
     renderizarStatusConexao();
   }
@@ -971,7 +981,7 @@
       if (!aindaValida()) return;
       if (error) {
         console.warn('[TTS] erro ao carregar mesa ao vivo:', error);
-        definirStatusMesa('⚠️ Não foi possível carregar a mesa ao vivo agora. Verifique sua conexão; vou tentar de novo automaticamente. Se persistir, avise o mestre.');
+        definirStatusMesa('Não foi possível carregar a mesa ao vivo agora. Verifique sua conexão; vou tentar de novo automaticamente. Se persistir, avise o mestre.');
         return;
       }
       if (!data) {
@@ -986,8 +996,8 @@
           const pedidoPendente = typeof global.obterPedidoCampanha === 'function'
             ? global.obterPedidoCampanha(id) : null;
           definirStatusMesa(prefixoCampanha() + (pedidoPendente
-            ? '⏳ Seu pedido de entrada nesta campanha está pendente. A mesa ao vivo só aparece depois que o mestre aprovar e você selecionar a campanha de novo.'
-            : '🔒 Sua conta ainda não é membro desta campanha. Peça ao mestre para aprovar/adicionar você; depois selecione a campanha de novo.'));
+            ? 'Seu pedido de entrada nesta campanha está pendente. A mesa ao vivo só aparece depois que o mestre aprovar e você selecionar a campanha de novo.'
+            : 'Sua conta ainda não é membro desta campanha. Peça ao mestre para aprovar/adicionar você; depois selecione a campanha de novo.'));
         } else if (membro === true) {
           definirStatusMesa(prefixoCampanha() + (ehMestre()
             ? 'Aguardando a primeira publicação do Tabletop. Confira se o Lua está com o CAMPANHA_ID e o CODIGO atuais e dê Save & Play; assim que publicar, a mesa aparece aqui automaticamente.'
@@ -1052,16 +1062,16 @@
       renderizarStatusConexao();
       if (segundos < 15) {
         const objetosTexto = noMapa ? `${noMapa} objeto(s) no mapa` : 'nenhum objeto visível no centro do mapa';
-        definirStatusMesa(`${prefixoCampanha()}🔴 Ao vivo · atualizado há ${segundos}s · ${objetosTexto}${data.fundo && data.fundo.nevoa && data.fundo.nevoa.length ? ' · 🌫️ fog of war' : ''}`);
+        definirStatusMesa(`${prefixoCampanha()} Ao vivo · atualizado há ${segundos}s · ${objetosTexto}${data.fundo && data.fundo.nevoa && data.fundo.nevoa.length ? ' ·  fog of war' : ''}`);
       } else {
         definirStatusMesa(prefixoCampanha() + (ehMestre()
-          ? `🔌 Tabletop desconectado há ${formatarTempoDecorrido(segundos)} — esta imagem é a última recebida. Se o console mostrar “Código de conexão inválido”, gere um código novo abaixo, cole CAMPANHA_ID e CODIGO no Lua e dê Save & Play. Reconecta sozinho quando o código estiver certo.`
-          : `🔌 Tabletop desconectado há ${formatarTempoDecorrido(segundos)} — esta imagem é a última recebida. Avise o mestre; esta tela atualiza sozinha quando voltar.`));
+          ? `Tabletop desconectado há ${formatarTempoDecorrido(segundos)} — esta imagem é a última recebida. Se o console mostrar “Código de conexão inválido”, gere um código novo abaixo, cole CAMPANHA_ID e CODIGO no Lua e dê Save & Play. Reconecta sozinho quando o código estiver certo.`
+          : `Tabletop desconectado há ${formatarTempoDecorrido(segundos)} — esta imagem é a última recebida. Avise o mestre; esta tela atualiza sozinha quando voltar.`));
       }
     } catch (e) {
       if (!aindaValida()) return;
       console.warn('[TTS] erro ao carregar mesa ao vivo:', e);
-      definirStatusMesa('⚠️ Não foi possível carregar a mesa ao vivo agora. Verifique sua conexão; vou tentar de novo automaticamente. Se persistir, avise o mestre.');
+      definirStatusMesa('Não foi possível carregar a mesa ao vivo agora. Verifique sua conexão; vou tentar de novo automaticamente. Se persistir, avise o mestre.');
     }
   }
   function pararMesaAoVivo() {
@@ -1077,7 +1087,10 @@
   }
   function ligarMesaAoVivo() {
     ligarArrasto();
+    montarBarraFerramentas();
     atualizarPainelMestre();
+    global.aplicarEstadoCampanhaUI?.();
+    if(!campanhaId()){ desenhar([]); definirStatusMesa(statusSemCampanha()); }
     const id = campanhaId();
     // Id nulo transitorio (auth/aba trocando) nao e troca de campanha:
     // mantem visao, selecao e campanha monitorada ate o id voltar.
@@ -1131,7 +1144,7 @@
     if (!global.confirm('Gerar código novo invalida o anterior na hora. O Tabletop só volta depois de colar o arquivo novo inteiro no Global e dar Save & Play. Continuar?')) return;
     saida.textContent = 'Gerando código e preparando o arquivo pronto…';
     const { data, error } = await sb.rpc('tts_gerar_codigo', { p_campanha: id });
-    if (error) { saida.textContent = '❌ Não consegui gerar o código. Tente de novo; se continuar, me avise.'; return; }
+    if (error) { saida.textContent = 'Não consegui gerar o código. Tente de novo; se continuar, me avise.'; return; }
     try {
       const resposta = await fetch('tabletop/mamusboard-mesa-ao-vivo.lua', { cache: 'no-store' });
       if (!resposta.ok) throw new Error('lua-http-' + resposta.status);
@@ -1151,10 +1164,10 @@
       if (baixar) baixar.disabled = false;
       conexaoInfo = { estado: 'aguardando', ultimoSinal: conexaoInfo.ultimoSinal, objetos: conexaoInfo.objetos, versaoLua: conexaoInfo.versaoLua };
       renderizarStatusConexao();
-      saida.textContent = '✅ Arquivo pronto, já preenchido. Agora copie ou baixe no passo 2 e cole inteiro no Tabletop. Não compartilhe esse arquivo: ele tem o código desta campanha.';
+      saida.textContent = 'Arquivo pronto, já preenchido. Agora copie ou baixe no passo 2 e cole inteiro no Tabletop. Não compartilhe esse arquivo: ele tem o código desta campanha.';
     } catch (e) {
       luaPronto = null;
-      saida.innerHTML = '⚠️ O código foi gerado, mas não consegui montar o arquivo automático. Cole estas duas linhas no começo do Lua atual:<br>' +
+      saida.innerHTML = 'O código foi gerado, mas não consegui montar o arquivo automático. Cole estas duas linhas no começo do Lua atual:<br>' +
         `<code>CAMPANHA_ID = "${esc(id)}"</code><br><code>CODIGO = "${esc(data)}"</code>`;
     }
   }
@@ -1166,7 +1179,7 @@
     }
     try {
       await navigator.clipboard.writeText(luaPronto.texto);
-      if (saida) saida.textContent = '✅ Lua inteiro copiado. No Tabletop: Modding → Scripting → Global → apague o antigo → cole → Save & Play.';
+      if (saida) saida.textContent = 'Lua inteiro copiado. No Tabletop: Modding → Scripting → Global → apague o antigo → cole → Save & Play.';
     } catch (e) {
       const area = document.createElement('textarea');
       area.value = luaPronto.texto;
@@ -1176,8 +1189,8 @@
       try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
       area.remove();
       if (saida) saida.textContent = ok
-        ? '✅ Lua inteiro copiado. Cole no Global do Tabletop e dê Save & Play.'
-        : '❌ O navegador bloqueou copiar. Use “Baixar arquivo .lua”.';
+        ? 'Lua inteiro copiado. Cole no Global do Tabletop e dê Save & Play.'
+        : 'O navegador bloqueou copiar. Use “Baixar arquivo .lua”.';
     }
   }
   function baixarLuaTabletop() {
@@ -1191,7 +1204,7 @@
     a.href = url; a.download = 'mamusboard-mesa-ao-vivo.lua';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    if (saida) saida.textContent = '✅ Arquivo baixado, já preenchido. Abra, copie tudo e cole no Global do Tabletop. Não compartilhe: tem o código da campanha.';
+    if (saida) saida.textContent = 'Arquivo baixado, já preenchido. Abra, copie tudo e cole no Global do Tabletop. Não compartilhe: tem o código da campanha.';
   }
   async function enfileirarComandoTts(tipo, dados) {
     const sb = cliente(), id = campanhaId();
@@ -1232,9 +1245,9 @@
     if (!nome) { if (saida) saida.textContent = 'Dê um nome ao token.'; return; }
     try {
       await enfileirarComandoTts('spawn_token', { nome, imagem: imagem || '', x: 0, z: 0, escala: 1 });
-      if (saida) saida.textContent = `⏳ Token "${nome}" na fila — aparece no Tabletop em ~1s com a mesa ligada.`;
+      if (saida) saida.textContent = `Token "${nome}" na fila — aparece no Tabletop em ~1s com a mesa ligada.`;
     } catch (e) {
-      if (saida) saida.textContent = '❌ ' + e.message;
+      if (saida) saida.textContent = ' ' + e.message;
     }
   }
 
@@ -1254,7 +1267,7 @@
     el.innerHTML = data.map(r => {
       const hora = new Date(r.criado_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
       const onde = r.origem === 'tabletop' ? 'Tabletop' : 'MaMuSBoaRD';
-      return `<div class="tts-rolagem"><span>🎲 <strong>${esc(r.nick)}</strong> · ${esc(r.descricao)} <small>(${onde} · ${hora})</small></span><strong>${esc(r.resultado)}</strong></div>`;
+      return `<div class="tts-rolagem"><span> <strong>${esc(r.nick)}</strong> · ${esc(r.descricao)} <small>(${onde} · ${hora})</small></span><strong>${esc(r.resultado)}</strong></div>`;
     }).join('');
   }
 
@@ -1269,7 +1282,7 @@
       });
       await sb.from('tts_comandos').insert({
         campanha_id: id, tipo: 'anunciar',
-        dados: { texto: `🎲 ${resultado}` }
+        dados: { texto: ` ${resultado}` }
       });
       carregarRolagensTts();
     } catch (e) { console.warn('[TTS] rolagem não compartilhada:', e); }
@@ -1466,6 +1479,7 @@
     barra.className = 'tts-ferramentas';
     barra.setAttribute('role', 'toolbar');
     barra.setAttribute('aria-label', 'Ferramentas do mapa ao vivo');
+    barra.setAttribute('data-requer-campanha','');
     barra.innerHTML =
       '<button type="button" data-tts-ferramenta="mover" aria-pressed="false" title="Mover mapa (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3m3-3 3 3M12 21l-3-3m3 3 3-3M3 12l3-3m-3 3 3 3M21 12l-3-3m3 3-3 3"/></svg><span>Mover</span></button>' +
       '<button type="button" data-tts-ferramenta="ping" aria-pressed="false" title="Ping para a campanha (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/></svg><span>Ping</span></button>' +
@@ -1474,16 +1488,17 @@
       '<button type="button" data-tts-acao="zoom-menos" aria-label="Diminuir zoom" title="Diminuir zoom">−</button>' +
       '<span id="tts-zoom-rotulo" aria-live="polite">100%</span>' +
       '<button type="button" data-tts-acao="zoom-mais" aria-label="Aumentar zoom" title="Aumentar zoom">+</button>' +
-      '<button type="button" data-tts-acao="centralizar" aria-label="Centralizar mapa" title="Centralizar (0)">⌂</button>';
+      '<button type="button" data-tts-acao="centralizar" aria-label="Centralizar mapa" title="Centralizar (0)"></button>';
     wrap.appendChild(barra);
     const modos = document.createElement('div');
     modos.id = 'tts-regua-modos';
     modos.className = 'tts-regua-modos';
     modos.setAttribute('role', 'toolbar');
     modos.setAttribute('aria-label', 'Modos da régua e área de efeito');
+    modos.setAttribute('data-requer-campanha','');
     modos.style.display = 'none';
     modos.innerHTML =
-      '<button type="button" data-tts-modo-regua="linha" aria-pressed="true" title="Linha de distância (1)">↔<span>Linha</span></button>' +
+      '<button type="button" data-tts-modo-regua="linha" aria-pressed="true" title="Linha de distância (1)"><span>Linha</span></button>' +
       '<button type="button" data-tts-modo-regua="circulo" aria-pressed="false" title="Círculo (2)">◎<span>Círculo</span></button>' +
       '<button type="button" data-tts-modo-regua="cone" aria-pressed="false" title="Cone (3)">◢<span>Cone</span></button>' +
       '<button type="button" data-tts-modo-regua="faixa" aria-pressed="false" title="Linha de área, 1 casa de largura (4)">▬<span>Área</span></button>' +
@@ -1533,7 +1548,7 @@
     const sb = cliente();
     const status = document.getElementById('tts-area-status');
     if (!sb || !mundo) {
-      if (status) status.textContent = '⚠️ Ping não foi ao Tabletop: mesa ainda não carregou.';
+      if (status) status.textContent = 'Ping não foi ao Tabletop: mesa ainda não carregou.';
       return;
     }
     if (status) status.textContent = 'Enviando ping ao Tabletop…';
@@ -1544,13 +1559,13 @@
     }).then(({ error }) => {
       if (error) {
         console.warn('[TTS] ping nao foi ao Tabletop:', error.message);
-        if (status) status.textContent = '⚠️ Ping não foi ao Tabletop: ' + error.message;
+        if (status) status.textContent = 'Ping não foi ao Tabletop: ' + error.message;
       } else if (status) {
         status.textContent = 'Ping enviado, aguardando Tabletop…';
       }
     }).catch(e => {
       console.warn('[TTS] ping nao foi ao Tabletop:', e);
-      if (status) status.textContent = '⚠️ Ping não foi ao Tabletop: ' + (e?.message || e);
+      if (status) status.textContent = 'Ping não foi ao Tabletop: ' + (e?.message || e);
     });
   }
   function pontoRegua(local, evento) {
@@ -1742,11 +1757,11 @@
         || document.getElementById('tts-status');
       try {
         await moverTokenTts(guid, pend.x, pend.z);
-        if (status) status.textContent = `⏳ Movendo "${nome}" no Tabletop…`;
+        if (status) status.textContent = `Movendo "${nome}" no Tabletop…`;
       } catch (e) {
         posicoesPendentes.delete(guid);
         redesenhar();
-        if (status) status.textContent = '❌ Não consegui mover: ' + e.message;
+        if (status) status.textContent = 'Não consegui mover: ' + e.message;
       }
     };
     canvas.addEventListener('pointerup', soltar);
@@ -1780,7 +1795,7 @@
   async function abrirGaleriaMapaTts() {
     const sb = cliente(), id = campanhaId();
     const status = document.getElementById('tts-mapa-status');
-    if (!ehMestre()) { if (status) status.textContent = '❌ Só o mestre troca o mapa da mesa.'; return; }
+    if (!ehMestre()) { if (status) status.textContent = 'Só o mestre troca o mapa da mesa.'; return; }
     if (!sb || !id) { if (status) status.textContent = 'Selecione uma campanha primeiro.'; return; }
     fecharGaleriaMapaTts();
     const wrap = document.getElementById('tts-mapa-wrap');
@@ -1794,11 +1809,11 @@
       '<p class="texto-vazio">Escolha o mapa. Ele cobre o centro do Tabletop no mesmo tamanho de agora, sem deformar.</p>' +
       '<div class="tts-galeria-token-pastas" role="tablist" aria-label="De onde vem o mapa">' +
       '<button type="button" class="btn-secundario ativo" data-mapa-aba="galeria" onclick="abaMapaTts(\'galeria\')">Galeria</button>' +
-      '<button type="button" class="btn-secundario" data-mapa-aba="pc" onclick="abaMapaTts(\'pc\')">📁 Do meu PC</button>' +
-      '<button type="button" class="btn-secundario" data-mapa-aba="url" onclick="abaMapaTts(\'url\')">🔗 Por URL</button></div>' +
+      '<button type="button" class="btn-secundario" data-mapa-aba="pc" onclick="abaMapaTts(\'pc\')"> Do meu PC</button>' +
+      '<button type="button" class="btn-secundario" data-mapa-aba="url" onclick="abaMapaTts(\'url\')"> Por URL</button></div>' +
       '<div id="tts-mapa-aba-galeria">' +
       '<div id="tts-mapas-fixos-acao"></div>' +
-      '<input id="tts-galeria-mapa-busca" type="search" placeholder="🔎 Procurar mapa pelo nome…" aria-label="Procurar mapa">' +
+      '<input id="tts-galeria-mapa-busca" type="search" placeholder="Procurar mapa pelo nome…" aria-label="Procurar mapa">' +
       '<div id="tts-galeria-mapa-pastas" class="tts-galeria-token-pastas"></div>' +
       '<div id="tts-galeria-mapa-grade" class="tts-galeria-mapa-grade"><p>Carregando galeria…</p></div></div>' +
       '<div id="tts-mapa-aba-pc" hidden>' +
@@ -1818,14 +1833,14 @@
       .eq('campanha_id', id).order('criado_em', { ascending: false }).limit(600);
     const grade = document.getElementById('tts-galeria-mapa-grade');
     if (!grade) return;
-    if (error) { grade.innerHTML = '<p>❌ Não consegui carregar a galeria desta campanha.</p>'; return; }
+    if (error) { grade.innerHTML = '<p> Não consegui carregar a galeria desta campanha.</p>'; return; }
     galeriaMapaCache = data || [];
     await Promise.all(galeriaMapaCache.slice(0, 160).map(async img => { img._url = await urlImagemGaleria(img); }));
     galeriaMapaCache = galeriaMapaCache.filter(img => img._url);
     const acao = document.getElementById('tts-mapas-fixos-acao');
     const fixos = galeriaMapaCache.filter(i => i.pasta === 'Mapas fixos');
     if (acao && nomeCampanhaAtual() === 'Luvas & Dragões' && fixos.length < 8) {
-      acao.innerHTML = '<button type="button" class="btn-primario" onclick="guardarMapasFixosLuvasTts()">🗺️ Guardar os 8 mapas fixos nesta galeria</button>' +
+      acao.innerHTML = '<button type="button" class="btn-primario" onclick="guardarMapasFixosLuvasTts()"> Guardar os 8 mapas fixos nesta galeria</button>' +
         '<p class="texto-vazio">Vila dos Caçadores e os 7 reinos, cada um com nome, no álbum Mapas fixos. Só nesta campanha, sem duplicar.</p>';
     }
     const pastas = ['Todas', ...new Set(galeriaMapaCache.map(i => i.pasta || 'Geral'))];
@@ -1842,7 +1857,7 @@
         '<button type="button" class="tts-galeria-mapa-item" data-imagem-id="' + esc(img.id) + '">' +
         '<img src="' + esc(img._url) + '" alt="" loading="lazy">' +
         '<small>' + esc(img.nome || 'Imagem da campanha') + '</small>' +
-        '<small>' + esc(img.pasta || 'Geral') + (imagemGaleriaPrivada(img) ? ' · 🔒 privada' : '') + '</small></button>').join('')
+        '<small>' + esc(img.pasta || 'Geral') + (imagemGaleriaPrivada(img) ? ' ·  privada' : '') + '</small></button>').join('')
         : '<p>Nenhuma imagem aqui. Envie pela galeria desta campanha primeiro.</p>';
       grade.querySelectorAll('[data-imagem-id]').forEach(b => b.addEventListener('click', () => {
         const img = galeriaMapaCache.find(i => String(i.id) === b.dataset.imagemId);
@@ -1865,8 +1880,8 @@
       '<div class="tts-galeria-mapa-previa"><img src="' + esc(img._url) + '" alt="">' +
       '<div><strong>' + esc(img.nome || 'Imagem da campanha') + '</strong>' +
       '<p>Vai cobrir o centro do Tabletop no mesmo tamanho de agora. Se o formato for diferente, recorto o centro da imagem sem deformar.</p>' +
-      (imagemGaleriaPrivada(img) ? '<p>🔒 Imagem privada: uma cópia fica visível para quem vê a mesa nesta campanha. A original continua privada.</p>' : '') +
-      '<button type="button" class="btn-primario" onclick="usarMapaGaleriaTts()">✅ Usar este mapa na mesa</button></div></div>';
+      (imagemGaleriaPrivada(img) ? '<p> Imagem privada: uma cópia fica visível para quem vê a mesa nesta campanha. A original continua privada.</p>' : '') +
+      '<button type="button" class="btn-primario" onclick="usarMapaGaleriaTts()"> Usar este mapa na mesa</button></div></div>';
     box.scrollIntoView({ block: 'nearest' });
   }
   function recorteCentralMapa(larguraImg, alturaImg, larguraMesa, alturaMesa) {
@@ -1955,7 +1970,7 @@
     const status = document.getElementById('tts-mapa-status');
     if (!ehMestre() || !img || !sb || !id) return;
     try {
-      if (status) status.textContent = '⏳ Preparando o mapa no tamanho do centro da mesa…';
+      if (status) status.textContent = 'Preparando o mapa no tamanho do centro da mesa…';
       const url = await prepararUrlMapaMesa(img);
       const { data: comandoId, error } = await sb.rpc('tts_trocar_mapa', {
         p_campanha: id, p_imagem_id: img.id, p_url: url,
@@ -1963,12 +1978,12 @@
       });
       if (error) throw error;
       fecharGaleriaMapaTts();
-      if (status) status.textContent = `⏳ “${img.nome || 'Mapa'}” enviado, aguardando o Tabletop trocar o centro da mesa…`;
+      if (status) status.textContent = ` “${img.nome || 'Mapa'}” enviado, aguardando o Tabletop trocar o centro da mesa…`;
       vigiarTrocaMapa(comandoId, img.nome || 'Mapa', url);
     } catch (e) {
       const box = document.getElementById('tts-galeria-mapa-confirmar');
-      if (box) box.insertAdjacentHTML('beforeend', '<p>❌ ' + esc(mensagemErroMapa(e)) + '</p>');
-      if (status) status.textContent = '❌ ' + mensagemErroMapa(e);
+      if (box) box.insertAdjacentHTML('beforeend', '<p> ' + esc(mensagemErroMapa(e)) + '</p>');
+      if (status) status.textContent = ' ' + mensagemErroMapa(e);
     }
   }
   function vigiarTrocaMapa(comandoId, nome, url) {
@@ -1983,14 +1998,14 @@
       if (!error && data?.status === 'executado') {
         clearInterval(vigiaTrocaMapa); vigiaTrocaMapa = null;
         if (ultimoEstado?.fundo) { ultimoEstado.fundo.url = url; redesenhar(); }
-        if (status) status.textContent = `✅ Mapa trocado no Tabletop: “${nome}”, cobrindo o centro no mesmo tamanho.`;
+        if (status) status.textContent = `Mapa trocado no Tabletop: “${nome}”, cobrindo o centro no mesmo tamanho.`;
         atualizarMesaAoVivo(true);
       } else if (!error && data?.status === 'erro') {
         clearInterval(vigiaTrocaMapa); vigiaTrocaMapa = null;
-        if (status) status.textContent = '❌ O Tabletop não trocou o mapa: ' + (data.resultado || 'erro desconhecido');
+        if (status) status.textContent = 'O Tabletop não trocou o mapa: ' + (data.resultado || 'erro desconhecido');
       } else if (tentativas >= 20) {
         clearInterval(vigiaTrocaMapa); vigiaTrocaMapa = null;
-        if (status) status.textContent = '⏳ Mapa enviado, mas o Tabletop ainda não confirmou. Confira se a mesa está ligada com o Lua novo; o site atualiza sozinho quando ele trocar.';
+        if (status) status.textContent = 'Mapa enviado, mas o Tabletop ainda não confirmou. Confira se a mesa está ligada com o Lua novo; o site atualiza sozinho quando ele trocar.';
       }
     }, 1000);
   }
@@ -1999,7 +2014,7 @@
     const acao = document.getElementById('tts-mapas-fixos-acao');
     if (!ehMestre() || !sb || !id || nomeCampanhaAtual() !== 'Luvas & Dragões') return;
     try {
-      if (acao) acao.innerHTML = '<p>⏳ Carregando os 8 mapas fixos…</p>';
+      if (acao) acao.innerHTML = '<p> Carregando os 8 mapas fixos…</p>';
       if (!global.MAMUS_MAPAS_FIXOS_LUVAS || global.MAMUS_MAPAS_FIXOS_LUVAS.length < 8) {
         global.MAMUS_MAPAS_FIXOS_LUVAS = [];
         for (let parte = 1; parte <= 4; parte++) {
@@ -2023,7 +2038,7 @@
       let guardados = 0, jaEstavam = 0;
       for (const mapa of global.MAMUS_MAPAS_FIXOS_LUVAS) {
         if (chaves.has(mapa.chave) || nomes.has(normalizarNome(mapa.nome))) { jaEstavam++; continue; }
-        if (acao) acao.innerHTML = `<p>⏳ Guardando ${esc(mapa.nome)}…</p>`;
+        if (acao) acao.innerHTML = `<p> Guardando ${esc(mapa.nome)}…</p>`;
         const binario = atob(mapa.base64);
         const bytes = new Uint8Array(binario.length);
         for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
@@ -2042,10 +2057,10 @@
         if (erroIns) throw erroIns;
         guardados++;
       }
-      if (acao) acao.innerHTML = `<p>✅ Mapas fixos na galeria de Luvas &amp; Dragões: ${guardados} guardado(s) agora, ${jaEstavam} já estava(m). Álbum <strong>Mapas fixos</strong>.</p>`;
+      if (acao) acao.innerHTML = `<p> Mapas fixos na galeria de Luvas &amp; Dragões: ${guardados} guardado(s) agora, ${jaEstavam} já estava(m). Álbum <strong>Mapas fixos</strong>.</p>`;
       await abrirGaleriaMapaTts();
     } catch (e) {
-      if (acao) acao.innerHTML = '<p>❌ ' + esc(mensagemErroMapa(e)) + '</p>';
+      if (acao) acao.innerHTML = '<p> ' + esc(mensagemErroMapa(e)) + '</p>';
     }
   }
 
@@ -2122,12 +2137,12 @@
   }
   async function guardarEUsarMapa(guardar, statusEl) {
     if (!ehMestre()) throw new Error('Só o mestre troca o mapa da mesa.');
-    if (statusEl) statusEl.innerHTML = '<p>⏳ Guardando na galeria desta campanha…</p>';
+    if (statusEl) statusEl.innerHTML = '<p> Guardando na galeria desta campanha…</p>';
     const { img, jaEstava } = await guardar();
     galeriaMapaEscolhida = img;
     if (statusEl) statusEl.innerHTML = '<p>' + (jaEstava
-      ? '✅ Este mapa já estava na galeria, sem duplicar. Usando na mesa…'
-      : '✅ Guardado no álbum Mapas. Usando na mesa…') + '</p>';
+      ? 'Este mapa já estava na galeria, sem duplicar. Usando na mesa…'
+      : 'Guardado no álbum Mapas. Usando na mesa…') + '</p>';
     await usarMapaGaleriaTts();
   }
   function previaMapaPcTts(input) {
@@ -2137,10 +2152,10 @@
     if (!box || !arquivo) return;
     const tipos = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
     if (!tipos.includes(arquivo.type)) {
-      box.innerHTML = '<p>❌ Este arquivo não é imagem PNG, JPG, WEBP ou GIF.</p>'; return;
+      box.innerHTML = '<p> Este arquivo não é imagem PNG, JPG, WEBP ou GIF.</p>'; return;
     }
     if (arquivo.size > 12 * 1024 * 1024) {
-      box.innerHTML = '<p>❌ Imagem maior que 12 MB. Escolha uma menor.</p>'; return;
+      box.innerHTML = '<p> Imagem maior que 12 MB. Escolha uma menor.</p>'; return;
     }
     mapaPcArquivo = arquivo;
     const nomeEl = document.getElementById('tts-mapa-pc-nome');
@@ -2150,8 +2165,8 @@
     const url = URL.createObjectURL(arquivo);
     box.innerHTML = '<div class="tts-galeria-mapa-previa"><img src="' + esc(url) + '" alt="">' +
       '<div><p>Vai para o álbum Mapas desta campanha e cobre o centro da mesa sem deformar.' +
-      (arquivo.type === 'image/gif' ? ' GIF entra como imagem parada.' : '') + '</p>' +
-      '<button type="button" class="btn-primario" onclick="usarMapaPcTts()">✅ Guardar e usar este mapa</button>' +
+      (arquivo.type === 'image/gif' ? 'GIF entra como imagem parada.' : '') + '</p>' +
+      '<button type="button" class="btn-primario" onclick="usarMapaPcTts()"> Guardar e usar este mapa</button>' +
       '<div id="tts-mapa-pc-status"></div></div></div>';
   }
   async function usarMapaPcTts() {
@@ -2168,7 +2183,7 @@
         return guardarMapaNaGaleria({ nome, chave, blob });
       }, box);
     } catch (e) {
-      if (box) box.innerHTML = '<p>❌ ' + esc(mensagemErroMapa(e)) + '</p>';
+      if (box) box.innerHTML = '<p> ' + esc(mensagemErroMapa(e)) + '</p>';
     }
   }
   function previaMapaUrlTts() {
@@ -2181,12 +2196,12 @@
       if (!link) { box.innerHTML = ''; return; }
       let url;
       try { url = new URL(link); } catch (_) {
-        box.innerHTML = '<p>❌ Este link não parece um endereço válido.</p>'; return;
+        box.innerHTML = '<p> Este link não parece um endereço válido.</p>'; return;
       }
       if (!/^https?:$/.test(url.protocol)) {
-        box.innerHTML = '<p>❌ Só aceito link http ou https de imagem.</p>'; return;
+        box.innerHTML = '<p> Só aceito link http ou https de imagem.</p>'; return;
       }
-      box.innerHTML = '<p>⏳ Conferindo se o link é uma imagem…</p>';
+      box.innerHTML = '<p> Conferindo se o link é uma imagem…</p>';
       try {
         await carregarImagemMapa(link, true);
         mapaUrlAtual = { link, cors: true };
@@ -2199,12 +2214,12 @@
             recorteCentralMapa(elSemCors.naturalWidth, elSemCors.naturalHeight,
               larguraMesa, alturaMesa).inteiro;
           if (!mesmaProporcao) {
-            box.innerHTML = '<p>❌ O site desta imagem bloqueia o recorte e o formato dela é diferente do centro da mesa. Para não esticar, baixe a imagem e use a aba 📁 Do meu PC.</p>';
+            box.innerHTML = '<p> O site desta imagem bloqueia o recorte e o formato dela é diferente do centro da mesa. Para não esticar, baixe a imagem e use a aba  Do meu PC.</p>';
             return;
           }
           mapaUrlAtual = { link, cors: false };
         } catch (_) {
-          box.innerHTML = '<p>❌ Não consegui abrir imagem neste link. Confira se é o link direto da imagem, não da página.</p>';
+          box.innerHTML = '<p> Não consegui abrir imagem neste link. Confira se é o link direto da imagem, não da página.</p>';
           return;
         }
       }
@@ -2218,7 +2233,7 @@
         '<div><p>Vai para o álbum Mapas desta campanha e cobre o centro da mesa' +
         (mapaUrlAtual.cors ? ' sem deformar.' :
           ' sem deformar.') + '</p>' +
-        '<button type="button" class="btn-primario" onclick="usarMapaUrlTts()">✅ Guardar e usar este mapa</button>' +
+        '<button type="button" class="btn-primario" onclick="usarMapaUrlTts()"> Guardar e usar este mapa</button>' +
         '<div id="tts-mapa-url-status"></div></div></div>';
     }, 500);
   }
@@ -2238,7 +2253,7 @@
         return guardarMapaNaGaleria({ nome, chave, urlExterna: link });
       }, box);
     } catch (e) {
-      if (box) box.innerHTML = '<p>❌ ' + esc(mensagemErroMapa(e)) + '</p>';
+      if (box) box.innerHTML = '<p> ' + esc(mensagemErroMapa(e)) + '</p>';
     }
   }
 
@@ -2300,7 +2315,7 @@
       '<button type="button" class="btn-primario" onclick="abrirGaleriaTokenTts()">Escolher imagem da galeria</button>' +
       '<input id="tts-imagem-token-arquivo" type="file" accept="image/*">' +
       '<button type="button" class="btn-secundario" onclick="salvarImagemTokenTts()">Salvar imagem do token</button>' +
-      '<button type="button" class="btn-secundario" onclick="removerImagemTokenTts()">↩️ Voltar à imagem automática</button>' +
+      '<button type="button" class="btn-secundario" onclick="removerImagemTokenTts()"> Voltar à imagem automática</button>' +
       '<p id="tts-imagem-token-status"></p>';
     painel.appendChild(div);
     // Painel remontado nao pode apagar a selecao que continua valendo.
@@ -2309,7 +2324,7 @@
   async function salvarImagemTokenTts() {
     const sb = cliente(), id = campanhaId();
     const status = document.getElementById('tts-imagem-token-status');
-    if (!ehMestre()) { if (status) status.textContent = '❌ Só o mestre muda a imagem dos tokens.'; return; }
+    if (!ehMestre()) { if (status) status.textContent = 'Só o mestre muda a imagem dos tokens.'; return; }
     if (!tokenSelecionado) { if (status) status.textContent = 'Clique num token do mapa primeiro.'; return; }
     if (!sb || !id) return;
     let url = document.getElementById('tts-imagem-token-url')?.value.trim() || '';
@@ -2318,7 +2333,7 @@
       if (arquivo) {
         if (!arquivo.type.startsWith('image/')) throw new Error('O arquivo precisa ser uma imagem.');
         if (arquivo.size > 8 * 1024 * 1024) throw new Error('Imagem de no máximo 8 MB.');
-        if (status) status.textContent = '⏳ Enviando imagem…';
+        if (status) status.textContent = 'Enviando imagem…';
         const ext = (arquivo.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
         const caminho = `${id}/tts-token-${tokenSelecionado.guid}-${Date.now()}.${ext}`;
         const { error: erroUp } = await sb.storage.from('galeria')
@@ -2342,9 +2357,9 @@
       const campoUrl = document.getElementById('tts-imagem-token-url');
       if (campoUrl) campoUrl.value = url;
       redesenhar();
-      if (status) status.textContent = `✅ Imagem de "${tokenSelecionado.nome}" salva — vale já e nas próximas sessões.`;
+      if (status) status.textContent = `Imagem de "${tokenSelecionado.nome}" salva — vale já e nas próximas sessões.`;
     } catch (e) {
-      if (status) status.textContent = '❌ ' + e.message;
+      if (status) status.textContent = ' ' + e.message;
     }
   }
   async function removerImagemTokenTts() {
@@ -2356,7 +2371,7 @@
     }
     const { error } = await sb.from('vtt_tokens').delete()
       .eq('campanha_id', id).eq('id', 'tts-guid:' + tokenSelecionado.guid);
-    if (error) { if (status) status.textContent = '❌ ' + error.message; return; }
+    if (error) { if (status) status.textContent = ' ' + error.message; return; }
     delete imagensPorGuid[tokenSelecionado.guid];
     ultimaBuscaImagens = Date.now();
     const campoUrl = document.getElementById('tts-imagem-token-url');
@@ -2390,7 +2405,7 @@
   async function abrirGaleriaTokenTts() {
     const sb = cliente(), id = campanhaId();
     const status = document.getElementById('tts-imagem-token-status');
-    if (!ehMestre()) { if (status) status.textContent = '❌ Só o mestre muda a imagem dos tokens.'; return; }
+    if (!ehMestre()) { if (status) status.textContent = 'Só o mestre muda a imagem dos tokens.'; return; }
     if (!tokenSelecionado) { if (status) status.textContent = 'Clique num token do mapa primeiro.'; return; }
     if (!sb || !id) return;
     fecharGaleriaTokenTts();
@@ -2402,7 +2417,7 @@
       '<div class="tts-galeria-token-caixa" role="dialog" aria-label="Escolher imagem da galeria">' +
       '<div class="tts-galeria-token-topo"><strong>Imagem para “' + esc(tokenSelecionado.nome) + '”</strong>' +
       '<button type="button" class="btn-secundario" onclick="fecharGaleriaTokenTts()">✕ Voltar</button></div>' +
-      '<input id="tts-galeria-token-busca" type="search" placeholder="🔎 Procurar imagem pelo nome…" aria-label="Procurar imagem">' +
+      '<input id="tts-galeria-token-busca" type="search" placeholder="Procurar imagem pelo nome…" aria-label="Procurar imagem">' +
       '<div id="tts-galeria-token-pastas" class="tts-galeria-token-pastas"></div>' +
       '<div id="tts-galeria-token-grade" class="tts-galeria-token-grade"><p>Carregando galeria…</p></div>' +
       '<div id="tts-galeria-token-confirmar"></div></div>';
@@ -2412,7 +2427,7 @@
       .eq('campanha_id', id).order('criado_em', { ascending: false }).limit(600);
     const grade = document.getElementById('tts-galeria-token-grade');
     if (!grade) return;
-    if (error) { grade.innerHTML = '<p>❌ Não consegui carregar a galeria.</p>'; return; }
+    if (error) { grade.innerHTML = '<p> Não consegui carregar a galeria.</p>'; return; }
     galeriaTokenCache = data || [];
     await Promise.all(galeriaTokenCache.slice(0, 160).map(async img => { img._url = await urlImagemGaleria(img); }));
     galeriaTokenCache = galeriaTokenCache.filter(img => img._url);
@@ -2430,7 +2445,7 @@
         '<button type="button" class="tts-galeria-token-item" data-imagem-id="' + esc(img.id) + '">' +
         '<span class="tts-galeria-token-redonda"><img src="' + esc(img._url) + '" alt="" loading="lazy"></span>' +
         '<small>' + esc(img.nome || 'Imagem da campanha') + '</small>' +
-        '<small>' + esc(img.pasta || 'Geral') + (imagemGaleriaPrivada(img) ? ' · 🔒 privada' : '') + '</small></button>').join('')
+        '<small>' + esc(img.pasta || 'Geral') + (imagemGaleriaPrivada(img) ? ' ·  privada' : '') + '</small></button>').join('')
         : '<p>Nenhuma imagem aqui. Importe nas Notas ou envie pela galeria da campanha.</p>';
       grade.querySelectorAll('[data-imagem-id]').forEach(b => b.addEventListener('click', () => {
         const img = galeriaTokenCache.find(i => String(i.id) === b.dataset.imagemId);
@@ -2453,9 +2468,9 @@
       '<div class="tts-galeria-token-previa"><span class="tts-galeria-token-redonda grande"><img src="' + esc(img._url) + '" alt=""></span>' +
       '<div><strong>' + esc(img.nome || 'Imagem da campanha') + '</strong>' +
       (imagemGaleriaPrivada(img)
-        ? '<p>🔒 Esta imagem é privada. Ao usar no token, uma cópia fica visível para quem vê o token na campanha. A imagem original da nota continua privada.</p>'
+        ? '<p> Esta imagem é privada. Ao usar no token, uma cópia fica visível para quem vê o token na campanha. A imagem original da nota continua privada.</p>'
         : '<p>Assim ela fica no token, redonda.</p>') +
-      '<button type="button" class="btn-primario" onclick="usarImagemGaleriaTokenTts()">✅ Usar esta imagem</button></div></div>';
+      '<button type="button" class="btn-primario" onclick="usarImagemGaleriaTokenTts()"> Usar esta imagem</button></div></div>';
     box.scrollIntoView({ block: 'nearest' });
   }
   async function usarImagemGaleriaTokenTts() {
@@ -2490,10 +2505,10 @@
       if (campoUrl) campoUrl.value = url;
       fecharGaleriaTokenTts();
       redesenhar();
-      if (status) status.textContent = `✅ Imagem da galeria salva em "${tokenSelecionado.nome}" — vale já e nas próximas sessões.`;
+      if (status) status.textContent = `Imagem da galeria salva em "${tokenSelecionado.nome}" — vale já e nas próximas sessões.`;
     } catch (e) {
       const box = document.getElementById('tts-galeria-token-confirmar');
-      if (box) box.insertAdjacentHTML('beforeend', '<p>❌ ' + esc(e.message) + '</p>');
+      if (box) box.insertAdjacentHTML('beforeend', '<p> ' + esc(e.message) + '</p>');
     }
   }
   global.abrirGaleriaTokenTts = abrirGaleriaTokenTts;

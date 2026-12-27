@@ -177,7 +177,7 @@
       }
       return erroAuth('Não foi possível criar a conta agora. Confira os dados e tente de novo.');
     }
-    mamusAuthModo('login'); popup('✅ Conta criada! Agora entre usando seu e-mail e a senha.'); const campoLogin=document.getElementById('auth-nick'); if(campoLogin){campoLogin.value=email; document.getElementById('auth-senha')?.focus();}
+    mamusAuthModo('login'); popup('Conta criada! Agora entre usando seu e-mail e a senha.'); const campoLogin=document.getElementById('auth-nick'); if(campoLogin){campoLogin.value=email; document.getElementById('auth-senha')?.focus();}
   }
 
   async function fazerLogin(){
@@ -201,7 +201,7 @@
         ? 'E-mail ou senha incorretos. Confira e tente de novo.'
         : 'Nick ou senha incorretos. Conta nova entra pelo e-mail cadastrado.', 'auth-senha');
     }
-    popup('✅ Login realizado!');
+    popup('Login realizado!');
     window.MAMUS_AUTH_HOOKS?.onUserSignedIn?.(data.user);
   }
 
@@ -218,15 +218,15 @@
     const supabase = client(); if (!supabase) return alert('Supabase não inicializado.');
     const atual = document.getElementById('auth-nick')?.value?.trim() || '';
     const overlay = criarOverlay('mamus-pedido-reset', `
-      <h2>Esqueci minha senha</h2>
-      <p>Informe seu nick. O pedido vai para o master aprovar; não é enviado e-mail automático.</p>
-      <label for="reset-nick">Nick</label>
-      <input id="reset-nick" type="text" autocomplete="username" maxlength="80">
-      <p class="mamus-seguranca-erro" id="reset-erro" role="alert"></p>
-      <div class="mamus-seguranca-acoes">
-        <button type="button" class="btn-secundario" id="reset-cancelar">Cancelar</button>
-        <button type="button" class="btn-acao" id="reset-enviar">Pedir reset</button>
-      </div>`);
+ <h2>Esqueci minha senha</h2>
+ <p>Informe seu nick. O pedido vai para o master aprovar; não é enviado e-mail automático.</p>
+ <label for="reset-nick">Nick</label>
+ <input id="reset-nick" type="text" autocomplete="username" maxlength="80">
+ <p class="mamus-seguranca-erro" id="reset-erro" role="alert"></p>
+ <div class="mamus-seguranca-acoes">
+ <button type="button" class="btn-secundario" id="reset-cancelar">Cancelar</button>
+ <button type="button" class="btn-acao" id="reset-enviar">Pedir reset</button>
+ </div>`);
     const campo = overlay.querySelector('#reset-nick');
     campo.value = atual.includes('@') ? '' : atual;
     overlay.querySelector('#reset-cancelar').addEventListener('click', () => fecharOverlay('mamus-pedido-reset'));
@@ -241,7 +241,7 @@
       if (error) console.warn('Pedido de reset não confirmado:', error);
       fecharOverlay('mamus-pedido-reset');
       // Genérico de propósito, exista a conta ou não.
-      popup('✅ Se a conta existir, o pedido foi enviado ao master. Aguarde a senha temporária.');
+      popup('Se a conta existir, o pedido foi enviado ao master. Aguarde a senha temporária.');
     });
     campo.focus();
   }
@@ -275,20 +275,20 @@
   function abrirTrocaObrigatoria(user){
     if (document.getElementById('mamus-troca-senha')) return;
     const overlay = criarOverlay('mamus-troca-senha', `
-      <h2>Troque sua senha</h2>
-      <p>Por segurança, defina uma nova senha para continuar. Se você entrou com uma senha temporária, ela deixa de valer depois desta troca.</p>
-      <label for="nova-senha">Nova senha</label>
-      <div class="mamus-seguranca-linha">
-        <input id="nova-senha" type="password" autocomplete="new-password" minlength="8">
-        <button type="button" class="btn-secundario" id="mostrar-nova-senha" aria-label="Mostrar ou ocultar senha">Mostrar</button>
-      </div>
-      <label for="confirmar-nova-senha">Confirmar nova senha</label>
-      <input id="confirmar-nova-senha" type="password" autocomplete="new-password" minlength="8">
-      <p class="mamus-seguranca-erro" id="troca-senha-erro" role="alert"></p>
-      <div class="mamus-seguranca-acoes">
-        <button type="button" class="btn-perigo" id="troca-senha-sair">Sair da conta</button>
-        <button type="button" class="btn-acao" id="troca-senha-salvar">Salvar nova senha</button>
-      </div>`);
+ <h2>Troque sua senha</h2>
+ <p>Por segurança, defina uma nova senha para continuar. Se você entrou com uma senha temporária, ela deixa de valer depois desta troca.</p>
+ <label for="nova-senha">Nova senha</label>
+ <div class="mamus-seguranca-linha">
+ <input id="nova-senha" type="password" autocomplete="new-password" minlength="8">
+ <button type="button" class="btn-secundario" id="mostrar-nova-senha" aria-label="Mostrar ou ocultar senha">Mostrar</button>
+ </div>
+ <label for="confirmar-nova-senha">Confirmar nova senha</label>
+ <input id="confirmar-nova-senha" type="password" autocomplete="new-password" minlength="8">
+ <p class="mamus-seguranca-erro" id="troca-senha-erro" role="alert"></p>
+ <div class="mamus-seguranca-acoes">
+ <button type="button" class="btn-perigo" id="troca-senha-sair">Sair da conta</button>
+ <button type="button" class="btn-acao" id="troca-senha-salvar">Salvar nova senha</button>
+ </div>`);
     const nova = overlay.querySelector('#nova-senha');
     const confirmar = overlay.querySelector('#confirmar-nova-senha');
     const erro = overlay.querySelector('#troca-senha-erro');
@@ -318,7 +318,7 @@
         if (erroFlag) throw erroFlag;
         usuarioBloqueadoId = null;
         fecharOverlay('mamus-troca-senha');
-        popup('✅ Senha atualizada. Bom jogo!');
+        popup('Senha atualizada. Bom jogo!');
       } catch (falha) {
         console.warn('Troca obrigatória não concluída:', falha);
         erro.textContent = 'Não foi possível concluir agora. Sua sessão pode ter expirado; saia, entre de novo e tente outra vez.';
@@ -335,7 +335,7 @@
     botao.type = 'button';
     botao.id = 'btn-pedidos-reset';
     botao.className = 'btn-secundario';
-    botao.textContent = '🔑 Resets';
+    botao.textContent = 'Resets';
     botao.style.display = 'none';
     botao.addEventListener('click', abrirPedidosReset);
     status.insertBefore(botao, status.lastElementChild);
@@ -344,13 +344,13 @@
   async function abrirPedidosReset(){
     const supabase = client(); if (!supabase) return;
     const overlay = criarOverlay('mamus-pedidos-reset', `
-      <h2>Pedidos de reset</h2>
-      <p>Confira com o player antes de aprovar. A senha temporária aparece uma única vez.</p>
-      <div id="lista-pedidos-reset"><p>Carregando...</p></div>
-      <div class="mamus-seguranca-acoes">
-        <button type="button" class="btn-secundario" id="pedidos-reset-fechar">Fechar</button>
-        <button type="button" class="btn-acao" id="pedidos-reset-atualizar">Atualizar</button>
-      </div>`);
+ <h2>Pedidos de reset</h2>
+ <p>Confira com o player antes de aprovar. A senha temporária aparece uma única vez.</p>
+ <div id="lista-pedidos-reset"><p>Carregando...</p></div>
+ <div class="mamus-seguranca-acoes">
+ <button type="button" class="btn-secundario" id="pedidos-reset-fechar">Fechar</button>
+ <button type="button" class="btn-acao" id="pedidos-reset-atualizar">Atualizar</button>
+ </div>`);
     overlay.querySelector('#pedidos-reset-fechar').addEventListener('click', () => fecharOverlay('mamus-pedidos-reset'));
     overlay.querySelector('#pedidos-reset-atualizar').addEventListener('click', carregarPedidosReset);
     await carregarPedidosReset();
@@ -407,23 +407,23 @@
     });
     if (error || !data?.senha_temporaria) {
       console.warn('Aprovação de reset falhou:', error);
-      popup('❌ Não foi possível aprovar o reset agora.');
+      popup('Não foi possível aprovar o reset agora.');
       botao.disabled = false;
       return;
     }
     const overlay = criarOverlay('mamus-senha-temporaria', `
-      <h2>Senha temporária</h2>
-      <p>Repasse ao player por um canal privado. Ela aparece só agora e ele será obrigado a trocar no acesso.</p>
-      <output class="mamus-senha-temporaria" id="senha-temporaria-valor"></output>
-      <div class="mamus-seguranca-acoes">
-        <button type="button" class="btn-secundario" id="senha-temporaria-copiar">Copiar</button>
-        <button type="button" class="btn-acao" id="senha-temporaria-fechar">Já repassei</button>
-      </div>`);
+ <h2>Senha temporária</h2>
+ <p>Repasse ao player por um canal privado. Ela aparece só agora e ele será obrigado a trocar no acesso.</p>
+ <output class="mamus-senha-temporaria" id="senha-temporaria-valor"></output>
+ <div class="mamus-seguranca-acoes">
+ <button type="button" class="btn-secundario" id="senha-temporaria-copiar">Copiar</button>
+ <button type="button" class="btn-acao" id="senha-temporaria-fechar">Já repassei</button>
+ </div>`);
     overlay.querySelector('#senha-temporaria-valor').textContent = data.senha_temporaria;
     overlay.querySelector('#senha-temporaria-copiar').addEventListener('click', async (evento) => {
       try {
         await navigator.clipboard.writeText(data.senha_temporaria);
-        evento.currentTarget.textContent = '✅ Copiada';
+        evento.currentTarget.textContent = 'Copiada';
       } catch {
         popup('Não foi possível copiar automaticamente. Selecione a senha manualmente.');
       }
@@ -440,7 +440,7 @@
     const { error } = await supabase.rpc('recusar_reset_senha', { p_pedido_id: pedidoId });
     if (error) {
       console.warn('Recusa de reset falhou:', error);
-      popup('❌ Não foi possível recusar o pedido agora.');
+      popup('Não foi possível recusar o pedido agora.');
       botao.disabled = false;
       return;
     }

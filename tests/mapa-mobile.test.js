@@ -47,7 +47,7 @@ assert.ok(js.includes('mapa-mobile-visao-site'), 'VTT normal é visão válida')
 assert.ok(tts.includes("classList.contains('mapa-mobile')"), 'canvas ajusta no mapa mobile');
 
 /* Publicação: script no index e cache novo. */
-assert.ok(index.includes('js/mapa-mobile/mapa-mobile.js?v=mapa-mobile-v2'), 'script publicado');
-assert.ok(sw.includes('mamus-cache-v75'), 'cache v75');
+assert.ok(index.includes('js/mapa-mobile/mapa-mobile.js?v=mapa-mobile-v3'), 'script publicado');
+assert.ok(sw.includes('mamus-cache-v76'), 'cache v75');
 
 console.log('mapa-mobile: OK');

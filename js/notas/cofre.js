@@ -1,7 +1,7 @@
 /* MaMuSBoaRD — Cofre de notas simples: ligar notas, assuntos e mapa.
    Notas são individuais por campanha: trocar de campanha troca o
    cofre inteiro. 3 níveis claros dentro da campanha ativa:
-   🔒 Só eu (dono) · 👥 Campanha (membros leem) · 🌍 Pública da
+    Só eu (dono) ·  Campanha (membros leem) ·  Pública da
    campanha (membros atuais e futuros dela leem; visitante e player
    de outra campanha não). Sem HTML cru: tudo é escapado antes. */
 (function(){
@@ -9,7 +9,7 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const norm = s => String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const sb = () => window.MAMUS_SUPABASE || null;
-  const TIPO_LABEL={ideia:'💡 Ideia',npc:'🧑 NPC',lugar:'📍 Lugar',item:'🎒 Item',sessao:'🎬 Sessão',campanha:'🏰 Campanha'};
+  const TIPO_LABEL={ideia:'Ideia',npc:'NPC',lugar:'Lugar',item:'Item',sessao:'Sessão',campanha:'Campanha'};
   const TIPO_ORDEM=['npc','lugar','item','sessao','campanha','ideia'];
 
   /* ---------- parsing puro (testável) ---------- */
@@ -59,7 +59,7 @@
       else { fecharLista(); html.push(`<p>${inline(linha)}</p>`); }
     }
     fecharLista();
-    return html.join('\n') || '<p class="texto-vazio">Nota vazia ainda. Toque em ✏️ Voltar a escrever.</p>';
+    return html.join('\n') || '<p class="texto-vazio">Nota vazia ainda. Toque em  Voltar a escrever.</p>';
   }
   function montarGrafo(notas){
     const porTitulo=new Map();
@@ -87,11 +87,11 @@
   // Assunto = pasta de cima do Obsidian, com nome que leigo entende.
   // Pública é um assunto só: "Públicas".
   const ASSUNTO_CONHECIDO=[
-    [/bestiario/,'📖 Bestiário'],[/personage|npc/,'🧑 Personagens'],
-    [/mundo|lore|locais|reino|cidade/,'🌍 Mundo e lugares'],
-    [/sistema|regra|classe/,'🎲 Sistema'],[/sessao|sessoes/,'🎬 Sessões'],
-    [/item|itens|equipamento/,'🎒 Itens'],[/campanha/,'🏰 Campanha'],
-    [/joia|luva/,'🧤 Luvas e joias'],[/ideia/,'💡 Ideias']
+    [/bestiario/,'Bestiário'],[/personage|npc/,'Personagens'],
+    [/mundo|lore|locais|reino|cidade/,'Mundo e lugares'],
+    [/sistema|regra|classe/,'Sistema'],[/sessao|sessoes/,'Sessões'],
+    [/item|itens|equipamento/,'Itens'],[/campanha/,'Campanha'],
+    [/joia|luva/,'Luvas e joias'],[/ideia/,'Ideias']
   ];
   function assuntoDaNota(n){
     if(n&&n.publica) return {chave:'publicas',nome:'Públicas'};
@@ -101,7 +101,7 @@
     for(const [re,nome] of ASSUNTO_CONHECIDO) if(re.test(alvo)) return {chave:norm(nome),nome};
     if(limpo) return {chave:alvo,nome:limpo.charAt(0).toUpperCase()+limpo.slice(1)};
     const tipo=TIPO_LABEL[n&&n.tipo];
-    return tipo?{chave:'tipo-'+n.tipo,nome:tipo}:{chave:'outras',nome:'📄 Outras notas'};
+    return tipo?{chave:'tipo-'+n.tipo,nome:tipo}:{chave:'outras',nome:'Outras notas'};
   }
   function agruparAssuntos(lista){
     const mapa=new Map();
@@ -219,7 +219,7 @@
   const IMG_MIME={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml'};
   function extrairReferenciasImagem(texto){
     const refs=[]; const t=String(texto||'');
-    let m; const re1=/🖼️ \[imagem: ([^\]]+)\]/g;
+    let m; const re1=/(?: )?\[imagem: ([^\]]+)\]/g;
     while((m=re1.exec(t))) refs.push(m[1].trim());
     const re2=/!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g;
     while((m=re2.exec(t))) refs.push(m[1].trim());
@@ -336,7 +336,7 @@
   let limiteLista=300;
   const ehMaster=()=>typeof ehMestreGlobal==='function'&&ehMestreGlobal();
   const nivelDe=n=>n.publica?'publica':(n.compartilhada?'campanha':'privada');
-  const NIVEL_LABEL={publica:'🌍 Pública da campanha — quem está nesta campanha pode ler',campanha:'👥 Campanha — quem está nesta campanha pode ler',privada:'🔒 Só eu'};
+  const NIVEL_LABEL={publica:'Pública da campanha — quem está nesta campanha pode ler',campanha:'Campanha — quem está nesta campanha pode ler',privada:'Só eu'};
   let campanhaCarregadaId=null;
   const campanhaAtualId=()=>(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null)||null;
   const campanhaAtualNome=()=>window.MAMUS_STATE?.campaign?.current?.nome||'esta campanha';
@@ -366,80 +366,80 @@
     if(!sec||sec.dataset.cofre) return !!sec;
     sec.dataset.cofre='1';
     sec.innerHTML=`
-      <h2>Notas</h2>
-      <p class="texto-vazio" id="cofre-subtitulo">Notas desta campanha. Ligue uma nota na outra e ache tudo depois.</p>
-      <button type="button" class="cofre-mapa-topo" id="cofre-ver-mapa">Ver mapa das notas</button>
-      <div id="cofre-tela-lista">
-        <div class="cofre-niveis" role="group" aria-label="Quais notas mostrar">
-          <button type="button" class="cofre-nivel-btn ativo" data-cofre-nivel="todas">Todas</button>
-          <button type="button" class="cofre-nivel-btn" data-cofre-nivel="publicas">Públicas</button>
-          <button type="button" class="cofre-nivel-btn" data-cofre-nivel="minhas">Minhas</button>
-        </div>
-        <button type="button" class="cofre-nova-grande" id="cofre-nova">+ Nova nota</button>
-        <button type="button" class="btn-secundario cofre-importar-btn" id="cofre-importar-abrir" aria-expanded="false">Importar meu Obsidian</button>
-        <button type="button" class="btn-secundario cofre-importar-btn" id="cofre-imagens-abrir" aria-expanded="false">Importar imagens das notas</button>
-        <div id="cofre-importar" class="cofre-importar" style="display:none">
-          <p id="cofre-importar-intro-notas"><strong>Trazer todas as notas do seu Obsidian pra cá.</strong>
+ <h2>Notas</h2>
+ <p class="texto-vazio" id="cofre-subtitulo">Notas desta campanha. Ligue uma nota na outra e ache tudo depois.</p>
+ <button type="button" class="cofre-mapa-topo" id="cofre-ver-mapa" data-requer-campanha>Ver mapa das notas</button>
+ <div id="cofre-tela-lista">
+ <div class="cofre-niveis" role="group" aria-label="Quais notas mostrar">
+ <button type="button" class="cofre-nivel-btn ativo" data-cofre-nivel="todas" data-requer-campanha>Todas</button>
+ <button type="button" class="cofre-nivel-btn" data-cofre-nivel="publicas" data-requer-campanha>Públicas</button>
+ <button type="button" class="cofre-nivel-btn" data-cofre-nivel="minhas" data-requer-campanha>Minhas</button>
+ </div>
+ <button type="button" class="cofre-nova-grande" id="cofre-nova" data-requer-campanha>+ Nova nota</button>
+ <button type="button" class="btn-secundario cofre-importar-btn" id="cofre-importar-abrir" data-requer-campanha aria-expanded="false">Importar meu Obsidian</button>
+ <button type="button" class="btn-secundario cofre-importar-btn" id="cofre-imagens-abrir" data-requer-campanha aria-expanded="false">Importar imagens das notas</button>
+ <div id="cofre-importar" class="cofre-importar" style="display:none">
+ <p id="cofre-importar-intro-notas"><strong>Trazer todas as notas do seu Obsidian pra cá.</strong>
           Escolha a pasta do seu cofre (a pasta que guarda suas notas) ou um arquivo .zip dele.
-          Elas entram 🔒 só suas — ninguém mais vê.</p>
-          <p id="cofre-importar-intro-imagens" style="display:none"><strong>Trazer as imagens das suas notas.</strong>
+          Elas entram  só suas — ninguém mais vê.</p>
+ <p id="cofre-importar-intro-imagens" style="display:none"><strong>Trazer as imagens das suas notas.</strong>
           Escolha a mesma pasta do cofre ou o .zip. Elas vão para a galeria da campanha, no álbum
-          <strong>Imagens das notas</strong>, e aparecem dentro das notas. Imagem de nota privada continua só sua.</p>
-          <div class="cofre-importar-escolhas">
-            <button type="button" class="btn-ficha-principal cofre-acao-grande" id="cofre-importar-pasta">📁 Escolher a pasta do cofre</button>
-            <button type="button" class="btn-secundario cofre-acao-grande" id="cofre-importar-zip">🗜️ Escolher arquivo .zip</button>
-          </div>
-          <input type="file" id="cofre-importar-input-pasta" webkitdirectory multiple hidden>
-          <input type="file" id="cofre-importar-input-zip" accept=".zip,application/zip" hidden>
-          <div id="cofre-importar-previa" aria-live="polite"></div>
-        </div>
-        <div class="cofre-modelos" aria-label="Começar com um modelo">
-          <span>Ou comece com modelo:</span>
+ <strong>Imagens das notas</strong>, e aparecem dentro das notas. Imagem de nota privada continua só sua.</p>
+ <div class="cofre-importar-escolhas">
+ <button type="button" class="btn-ficha-principal cofre-acao-grande" id="cofre-importar-pasta"> Escolher a pasta do cofre</button>
+ <button type="button" class="btn-secundario cofre-acao-grande" id="cofre-importar-zip"> Escolher arquivo .zip</button>
+ </div>
+ <input type="file" id="cofre-importar-input-pasta" webkitdirectory multiple hidden>
+ <input type="file" id="cofre-importar-input-zip" accept=".zip,application/zip" hidden>
+ <div id="cofre-importar-previa" aria-live="polite"></div>
+ </div>
+ <div class="cofre-modelos" data-requer-campanha aria-label="Começar com um modelo">
+ <span>Ou comece com modelo:</span>
           ${Object.entries(MODELOS).filter(([k])=>k!=='branco').map(([k,m])=>`<button type="button" class="cofre-chip cofre-chip-grande" data-cofre-modelo="${k}">${m.rotulo}</button>`).join('')}
-        </div>
-        <input id="cofre-busca" class="cofre-busca-grande" placeholder="Procurar nota…" aria-label="Procurar nota">
-        <div id="cofre-assuntos" class="cofre-tags"></div>
-        <div id="cofre-lista" class="cofre-lista"><p class="texto-vazio">Carregando…</p></div>
-      </div>
-      <div id="cofre-tela-nota" style="display:none">
-        <div class="cofre-nota-topo">
-          <button type="button" class="btn-secundario cofre-voltar" id="cofre-voltar">← Todas as notas</button>
-          <span id="cofre-status" class="cofre-status" aria-live="polite"></span>
-        </div>
-        <div id="cofre-editor"></div>
-        <div id="cofre-leitura" style="display:none"></div>
-      </div>
-      <div id="cofre-tela-mapa" style="display:none">
-        <div class="cofre-nota-topo">
-          <button type="button" class="btn-secundario cofre-voltar" id="cofre-mapa-voltar">← Voltar</button>
-          <button type="button" class="btn-secundario cofre-voltar" id="cofre-voltar-mapa">Todas as notas</button>
-        </div>
-        <p class="cofre-mapa-explica"><strong>Toque num assunto para abrir. Toque numa nota para ler.</strong></p>
-        <input id="cofre-mapa-busca" class="cofre-busca-grande" placeholder="Procurar nota no mapa…" aria-label="Procurar nota no mapa">
-        <div id="cofre-mapa-resultados" class="cofre-mapa-resultados"></div>
-        <div class="cofre-mapa-modos" role="group" aria-label="Como ver o mapa">
-          <button type="button" class="cofre-nivel-btn" data-cofre-mapa-modo="assuntos">Ver só assuntos</button>
-          <button type="button" class="cofre-nivel-btn" data-cofre-mapa-modo="tudo">Ver tudo</button>
-        </div>
-        <div id="cofre-mapa-legenda" class="cofre-mapa-legenda" aria-label="Assuntos do mapa"></div>
-        <p class="texto-vazio" id="cofre-mapa-aviso" aria-live="polite"></p>
-        <div class="cofre-grafo-controles">
-          <button type="button" class="btn-secundario" data-cofre-zoom="-" aria-label="Diminuir mapa">−</button>
-          <button type="button" class="btn-secundario" data-cofre-zoom="+" aria-label="Aumentar mapa">＋</button>
-          <button type="button" class="btn-secundario" data-cofre-zoom="0">Centralizar</button>
-        </div>
-        <canvas id="cofre-grafo" height="580" aria-label="Mapa das notas"></canvas>
-        <div id="cofre-mapa-selecionada" class="cofre-mapa-selecionada" style="display:none"></div>
-      </div>
-      <div id="cofre-ligar" class="cofre-ligar" style="display:none" role="dialog" aria-label="Ligar com outra nota">
-        <div class="cofre-ligar-caixa">
-          <h3>🔗 Ligar com outra nota</h3>
-          <p class="texto-vazio">Escolha a nota. O link entra no seu texto onde o cursor estava.</p>
-          <input id="cofre-ligar-busca" class="cofre-busca-grande" placeholder="Procurar pelo nome…" aria-label="Procurar nota para ligar">
-          <div id="cofre-ligar-lista"></div>
-          <button type="button" class="btn-secundario cofre-voltar" id="cofre-ligar-fechar">Cancelar</button>
-        </div>
-      </div>`;
+ </div>
+ <input id="cofre-busca" class="cofre-busca-grande" data-requer-campanha placeholder="Procurar nota…" aria-label="Procurar nota">
+ <div id="cofre-assuntos" class="cofre-tags"></div>
+ <div id="cofre-lista" class="cofre-lista"><p class="texto-vazio">Carregando…</p></div>
+ </div>
+ <div id="cofre-tela-nota" style="display:none">
+ <div class="cofre-nota-topo">
+ <button type="button" class="btn-secundario cofre-voltar" id="cofre-voltar">← Todas as notas</button>
+ <span id="cofre-status" class="cofre-status" aria-live="polite"></span>
+ </div>
+ <div id="cofre-editor"></div>
+ <div id="cofre-leitura" style="display:none"></div>
+ </div>
+ <div id="cofre-tela-mapa" style="display:none">
+ <div class="cofre-nota-topo">
+ <button type="button" class="btn-secundario cofre-voltar" id="cofre-mapa-voltar">← Voltar</button>
+ <button type="button" class="btn-secundario cofre-voltar" id="cofre-voltar-mapa">Todas as notas</button>
+ </div>
+ <p class="cofre-mapa-explica"><strong>Toque num assunto para abrir. Toque numa nota para ler.</strong></p>
+ <input id="cofre-mapa-busca" class="cofre-busca-grande" placeholder="Procurar nota no mapa…" aria-label="Procurar nota no mapa">
+ <div id="cofre-mapa-resultados" class="cofre-mapa-resultados"></div>
+ <div class="cofre-mapa-modos" role="group" aria-label="Como ver o mapa">
+ <button type="button" class="cofre-nivel-btn" data-cofre-mapa-modo="assuntos">Ver só assuntos</button>
+ <button type="button" class="cofre-nivel-btn" data-cofre-mapa-modo="tudo">Ver tudo</button>
+ </div>
+ <div id="cofre-mapa-legenda" class="cofre-mapa-legenda" aria-label="Assuntos do mapa"></div>
+ <p class="texto-vazio" id="cofre-mapa-aviso" aria-live="polite"></p>
+ <div class="cofre-grafo-controles">
+ <button type="button" class="btn-secundario" data-cofre-zoom="-" aria-label="Diminuir mapa">−</button>
+ <button type="button" class="btn-secundario" data-cofre-zoom="+" aria-label="Aumentar mapa">＋</button>
+ <button type="button" class="btn-secundario" data-cofre-zoom="0">Centralizar</button>
+ </div>
+ <canvas id="cofre-grafo" height="580" aria-label="Mapa das notas"></canvas>
+ <div id="cofre-mapa-selecionada" class="cofre-mapa-selecionada" style="display:none"></div>
+ </div>
+ <div id="cofre-ligar" class="cofre-ligar" style="display:none" role="dialog" aria-label="Ligar com outra nota">
+ <div class="cofre-ligar-caixa">
+ <h3> Ligar com outra nota</h3>
+ <p class="texto-vazio">Escolha a nota. O link entra no seu texto onde o cursor estava.</p>
+ <input id="cofre-ligar-busca" class="cofre-busca-grande" placeholder="Procurar pelo nome…" aria-label="Procurar nota para ligar">
+ <div id="cofre-ligar-lista"></div>
+ <button type="button" class="btn-secundario cofre-voltar" id="cofre-ligar-fechar">Cancelar</button>
+ </div>
+ </div>`;
     sec.querySelector('#cofre-nova').addEventListener('click',()=>criarNota(MODELOS.branco));
     // Um importador de cada vez: abrir um fecha o outro (intro, modo e
     // previa do outro somem); clicar de novo no mesmo fecha o painel.
@@ -614,14 +614,14 @@
     const fixadas=pins();
     if(!notas.length && !busca && filtroNivel!=='publicas'){
       el.innerHTML=`<div class="cofre-vazio">
-        <p><strong>Suas notas ficam aqui.</strong> É fácil:</p>
-        <ol>
-          <li>Toque em <strong>+ Nova nota</strong> e escreva.</li>
-          <li>Dentro da nota, toque em <strong>🔗 Ligar com outra nota</strong> para conectar.</li>
-          <li>Depois ache tudo na <strong>busca</strong> ou no <strong>mapa das notas</strong>.</li>
-        </ol>
-        <button type="button" class="btn-ficha-principal cofre-exemplo-btn" data-cofre-exemplo="1">✨ Criar um exemplo pra ver como fica</button>
-      </div>`;
+ <p><strong>Suas notas ficam aqui.</strong> É fácil:</p>
+ <ol>
+ <li>Toque em <strong>+ Nova nota</strong> e escreva.</li>
+ <li>Dentro da nota, toque em <strong> Ligar com outra nota</strong> para conectar.</li>
+ <li>Depois ache tudo na <strong>busca</strong> ou no <strong>mapa das notas</strong>.</li>
+ </ol>
+ <button type="button" class="btn-ficha-principal cofre-exemplo-btn" data-cofre-exemplo="1"> Criar um exemplo pra ver como fica</button>
+ </div>`;
       return;
     }
     let lista=notas.filter(n=>{
@@ -658,10 +658,10 @@
         ?`<h3 class="cofre-grupo-titulo">${cabecalho[g]} (${lista.filter(x=>grupoDe(x)===g).length})</h3>`:'';
       grupoAtual=g;
       return cab+`
-      <button type="button" class="cofre-item" data-cofre-abrir="${esc(n.id)}">
-        <strong>${fixadas.has(n.id)?'📌 ':''}${esc(n.titulo)}</strong>
-        <small>${n.publica?'🌍 Pública'+(n.categoria?' · '+esc(n.categoria):'')+' · ':n.dono_id!==uid?'👥 Campanha · ':n.compartilhada?'👥 Campanha · ':'🔒 Só eu · '}${esc(previa(n)||'Sem texto ainda')}</small>
-      </button>`;
+ <button type="button" class="cofre-item" data-cofre-abrir="${esc(n.id)}">
+ <strong>${fixadas.has(n.id)?' ':''}${esc(n.titulo)}</strong>
+ <small>${n.publica?'Pública'+(n.categoria?' · '+esc(n.categoria):'')+' · ':n.dono_id!==uid?'Campanha · ':n.compartilhada?'Campanha · ':'Só eu · '}${esc(previa(n)||'Sem texto ainda')}</small>
+ </button>`;
     }).join('')
     +(totalLista>visiveis.length
       ?`<button type="button" class="btn-secundario cofre-mais-lista" data-cofre-mais-lista="1">Mostrar mais notas (${visiveis.length} de ${totalLista} na tela — ou ache na busca)</button>`
@@ -678,44 +678,44 @@
     document.getElementById('cofre-leitura').style.display='none';
     el.style.display='';
     el.innerHTML=`
-      <input id="cofre-titulo" maxlength="120" value="${esc(n.titulo)}" placeholder="Nome da nota" ${minha?'':'disabled'} aria-label="Nome da nota">
+ <input id="cofre-titulo" maxlength="120" value="${esc(n.titulo)}" placeholder="Nome da nota" ${minha?'':'disabled'} aria-label="Nome da nota">
       ${minha?`<div class="cofre-acoes">
-        <button type="button" class="btn-ficha-principal cofre-acao-grande" id="cofre-ligar-btn">🔗 Ligar com outra nota</button>
-        <button type="button" class="btn-secundario cofre-acao-grande" id="cofre-ler-btn">👀 Ver como fica</button>
-      </div>`:''}
-      <div class="cofre-texto-box">
-        <textarea id="cofre-conteudo" rows="12" maxlength="20000" ${minha?'':'disabled'}
+ <button type="button" class="btn-ficha-principal cofre-acao-grande" id="cofre-ligar-btn"> Ligar com outra nota</button>
+ <button type="button" class="btn-secundario cofre-acao-grande" id="cofre-ler-btn"> Ver como fica</button>
+ </div>`:''}
+ <div class="cofre-texto-box">
+ <textarea id="cofre-conteudo" rows="12" maxlength="20000" ${minha?'':'disabled'}
           placeholder="Escreva aqui do seu jeito. Não precisa formatar nada.">${esc(n.conteudo)}</textarea>
-        <div id="cofre-autocomplete" class="cofre-autocomplete" style="display:none"></div>
-      </div>
+ <div id="cofre-autocomplete" class="cofre-autocomplete" style="display:none"></div>
+ </div>
       ${minha?`<fieldset class="cofre-visibilidade">
-        <legend>Quem pode ler esta nota?</legend>
-        <label><input type="radio" name="cofre-nivel" value="privada" ${nivelDe(n)==='privada'?'checked':''}>
-          <span><strong>🔒 Só eu</strong><br><small>Ninguém mais vê.</small></span></label>
-        <label><input type="radio" name="cofre-nivel" value="campanha" ${nivelDe(n)==='campanha'?'checked':''}>
-          <span><strong>👥 Campanha</strong><br><small>Quem está na campanha ativa pode ler. Só você edita.</small></span></label>
+ <legend>Quem pode ler esta nota?</legend>
+ <label><input type="radio" name="cofre-nivel" value="privada" ${nivelDe(n)==='privada'?'checked':''}>
+ <span><strong> Só eu</strong><br><small>Ninguém mais vê.</small></span></label>
+ <label><input type="radio" name="cofre-nivel" value="campanha" ${nivelDe(n)==='campanha'?'checked':''}>
+ <span><strong> Campanha</strong><br><small>Quem está na campanha ativa pode ler. Só você edita.</small></span></label>
         ${ehMaster()?`<label><input type="radio" name="cofre-nivel" value="publica" ${nivelDe(n)==='publica'?'checked':''}>
-          <span><strong>🌍 Pública desta campanha</strong><br><small>Quem está nesta campanha, agora ou depois, pode ler. Outra campanha não vê. Só você edita.</small></span></label>`:''}
-      </fieldset>`
-      :`<p class="texto-vazio">${n.publica?'🌍 Nota pública desta campanha. Só quem criou edita.':'👥 Nota da campanha. Você pode ler, só quem criou edita.'}</p>`}
-      <details class="cofre-mais">
-        <summary>Mais opções</summary>
-        <div class="cofre-meta">
-          <label>O que é:
-            <select id="cofre-tipo" ${minha?'':'disabled'} aria-label="O que é esta nota">
+ <span><strong> Pública desta campanha</strong><br><small>Quem está nesta campanha, agora ou depois, pode ler. Outra campanha não vê. Só você edita.</small></span></label>`:''}
+ </fieldset>`
+      :`<p class="texto-vazio">${n.publica?'Nota pública desta campanha. Só quem criou edita.':'Nota da campanha. Você pode ler, só quem criou edita.'}</p>`}
+ <details class="cofre-mais">
+ <summary>Mais opções</summary>
+ <div class="cofre-meta">
+ <label>O que é:
+ <select id="cofre-tipo" ${minha?'':'disabled'} aria-label="O que é esta nota">
               ${TIPO_ORDEM.map(t=>`<option value="${t}"${n.tipo===t?' selected':''}>${TIPO_LABEL[t]}</option>`).join('')}
-            </select>
-          </label>
-          <button type="button" class="btn-secundario" id="cofre-pin">${fixada?'📌 Tirar do topo':'📌 Deixar no topo'}</button>
-          ${minha?'<button type="button" class="btn-secundario cofre-apagar" id="cofre-apagar">🗑️ Apagar nota</button>':''}
-        </div>
-        <p class="texto-vazio">Dica: escreva <strong>#assunto</strong> no texto para agrupar notas do mesmo assunto.</p>
-      </details>
-      <div id="cofre-citam"></div>`;
+ </select>
+ </label>
+ <button type="button" class="btn-secundario" id="cofre-pin">${fixada?'Tirar do topo':'Deixar no topo'}</button>
+          ${minha?'<button type="button" class="btn-secundario cofre-apagar" id="cofre-apagar"> Apagar nota</button>':''}
+ </div>
+ <p class="texto-vazio">Dica: escreva <strong>#assunto</strong> no texto para agrupar notas do mesmo assunto.</p>
+ </details>
+ <div id="cofre-citam"></div>`;
     const status=document.getElementById('cofre-status');
-    status.textContent=minha?'✅ Salvo sozinho, pode escrever':'';
+    status.textContent=minha?'Salvo sozinho, pode escrever':'';
     if(minha){
-      const agendar=()=>{ status.textContent='✏️ Escrevendo…'; clearTimeout(salvarTimer); salvarTimer=setTimeout(salvarAberta,1000); };
+      const agendar=()=>{ status.textContent='Escrevendo…'; clearTimeout(salvarTimer); salvarTimer=setTimeout(salvarAberta,1000); };
       el.querySelector('#cofre-titulo').addEventListener('input',agendar);
       const ta=el.querySelector('#cofre-conteudo');
       ta.addEventListener('input',()=>{ agendar(); autocomplete(ta); });
@@ -741,7 +741,7 @@
     if(!el||!n) return;
     const backs=backlinksDe(notas,n);
     if(!backs.length){ el.innerHTML=''; return; }
-    el.innerHTML=`<div class="cofre-backlinks"><h4>🔗 Notas que citam esta</h4>${
+    el.innerHTML=`<div class="cofre-backlinks"><h4> Notas que citam esta</h4>${
       backs.map(b=>`<button type="button" class="cofre-chip cofre-chip-grande" data-cofre-abrir="${esc(b.id)}">${esc(b.titulo)}</button>`).join(' ')}</div>`;
   }
   function renderLeitura(){
@@ -749,10 +749,10 @@
     if(!el||!n) return;
     const minha=n.dono_id===uid;
     el.innerHTML=`<article class="cofre-leitura-card">
-      <p class="cofre-nivel-rotulo">${esc(NIVEL_LABEL[nivelDe(n)])}${n.categoria?' · '+esc(n.categoria):''}</p>
-      <h3>${esc(n.titulo)}</h3><div id="cofre-leitura-corpo">${renderMarkdown(n.conteudo,resolver)}</div>
-      ${minha?'<button type="button" class="btn-ficha-principal cofre-acao-grande" id="cofre-voltar-editar">✏️ Voltar a escrever</button>':''}</article>
-      <div id="cofre-citam-leitura"></div>`;
+ <p class="cofre-nivel-rotulo">${esc(NIVEL_LABEL[nivelDe(n)])}${n.categoria?' · '+esc(n.categoria):''}</p>
+ <h3>${esc(n.titulo)}</h3><div id="cofre-leitura-corpo">${renderMarkdown(n.conteudo,resolver)}</div>
+      ${minha?'<button type="button" class="btn-ficha-principal cofre-acao-grande" id="cofre-voltar-editar"> Voltar a escrever</button>':''}</article>
+ <div id="cofre-citam-leitura"></div>`;
     el.querySelector('#cofre-voltar-editar')?.addEventListener('click',renderEditor);
     carregarImagensNota(n.id).then(imgs=>{
       const corpo=el.querySelector('#cofre-leitura-corpo'); if(!corpo||notaAberta()?.id!==n.id) return;
@@ -770,7 +770,7 @@
     });
     const backs=backlinksDe(notas,n);
     const citam=el.querySelector('#cofre-citam-leitura');
-    if(citam&&backs.length) citam.innerHTML=`<div class="cofre-backlinks"><h4>🔗 Notas que citam esta</h4>${
+    if(citam&&backs.length) citam.innerHTML=`<div class="cofre-backlinks"><h4> Notas que citam esta</h4>${
       backs.map(b=>`<button type="button" class="cofre-chip cofre-chip-grande" data-cofre-abrir="${esc(b.id)}">${esc(b.titulo)}</button>`).join(' ')}</div>`;
   }
 
@@ -812,7 +812,7 @@
     const busca=norm(m[1]);
     const opcoes=notas.filter(n=>n.id!==abertaId && (!busca||norm(n.titulo).includes(busca))).slice(0,6);
     if(!opcoes.length){ esconderAutocomplete(); return; }
-    box.innerHTML=opcoes.map(n=>`<button type="button" data-cofre-auto="${esc(n.titulo)}">🔗 ${esc(n.titulo)}</button>`).join('');
+    box.innerHTML=opcoes.map(n=>`<button type="button" data-cofre-auto="${esc(n.titulo)}"> ${esc(n.titulo)}</button>`).join('');
     box.style.display='';
     box.querySelectorAll('[data-cofre-auto]').forEach(b=>b.addEventListener('click',()=>{
       const pos=ta.selectionStart;
@@ -842,20 +842,20 @@
     const comp=nivel==='campanha';
     const publica=nivel==='publica'&&ehMaster();
     const status=document.getElementById('cofre-status');
-    if(!titulo){ status.textContent='⚠️ Dê um nome para a nota.'; return; }
+    if(!titulo){ status.textContent='Dê um nome para a nota.'; return; }
     if(titulo===n.titulo&&conteudo===n.conteudo&&tipo===n.tipo&&comp===!!n.compartilhada&&publica===!!n.publica){
-      status.textContent='✅ Salvo'; return;
+      status.textContent='Salvo'; return;
     }
     const campanhaId=n.campanha_id||campanhaAtualId();
-    if(!campanhaId){ status.textContent='⚠️ Escolha uma campanha primeiro.'; return; }
+    if(!campanhaId){ status.textContent='Escolha uma campanha primeiro.'; return; }
     salvando=true; status.textContent='Salvando…';
     const {error}=await c.from('notas_pessoais')
       .update({titulo,conteudo,tipo,compartilhada:comp,publica,campanha_id:campanhaId,atualizado_em:new Date().toISOString()})
       .eq('id',n.id).eq('dono_id',uid).eq('campanha_id',campanhaId);
     salvando=false;
-    if(error){ status.textContent='⚠️ Não salvou. Confira a internet e escreva de novo.'; return; }
+    if(error){ status.textContent='Não salvou. Confira a internet e escreva de novo.'; return; }
     Object.assign(n,{titulo,conteudo,tipo,compartilhada:comp,publica,campanha_id:campanhaId,atualizado_em:new Date().toISOString()});
-    status.textContent='✅ Salvo '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    status.textContent='Salvo '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
     renderCitam();
     if(pendente){ pendente=false; salvarAberta(); }
   }
@@ -923,9 +923,9 @@
     const arquivosEscolhidos=[...(fileList||[])];
     if(!arquivosEscolhidos.length) return;
     if(!uid){ await carregar(); }
-    if(!uid){ previaImportacao('<p class="texto-vazio">⚠️ Faça login primeiro: as notas importadas ficam 🔒 só suas, na sua conta.</p>'); return; }
+    if(!uid){ previaImportacao('<p class="texto-vazio"> Faça login primeiro: as notas importadas ficam  só suas, na sua conta.</p>'); return; }
     const campanhaId=campanhaAtualId();
-    if(!campanhaId){ previaImportacao('<p class="texto-vazio">⚠️ Escolha uma campanha primeiro: as notas importadas entram só nela.</p>'); return; }
+    if(!campanhaId){ previaImportacao('<p class="texto-vazio"> Escolha uma campanha primeiro: as notas importadas entram só nela.</p>'); return; }
     previaImportacao('<p class="texto-vazio">Lendo suas notas…</p>');
     try{
       let arquivos=[], ignoradasLeitura=0;
@@ -943,21 +943,21 @@
       const plano=planejarImportacao(arquivos,chaves);
       plano.ignoradas+=ignoradasLeitura;
       if(!plano.prontas.length){
-        previaImportacao('<p class="texto-vazio">⚠️ Não achei nenhuma nota (.md) aí. Confira se escolheu a pasta do cofre certa.</p>');
+        previaImportacao('<p class="texto-vazio"> Não achei nenhuma nota (.md) aí. Confira se escolheu a pasta do cofre certa.</p>');
         return;
       }
       importacaoPendente={prontas:plano.prontas, restantes:plano.prontas, campanhaId};
       previaImportacao(`
-        <p>Encontrei <strong>${plano.prontas.length} notas</strong>:
-        <strong>${plano.novas} novas</strong>${plano.atualizar?`, <strong>${plano.atualizar} já estavam aqui</strong> (vão ser atualizadas, sem duplicar)`:''}${plano.ignoradas?`, ${plano.ignoradas} arquivos ignorados (não são nota)`:''}.</p>
-        ${plano.imagens?`<p class="texto-vazio">🖼️ ${plano.imagens} imagens embutidas viram referência no texto por enquanto — a imagem em si não sobe nesta etapa.</p>`:''}
-        <p class="texto-vazio">Entram 🔒 só suas. Nota sua que já está no site e não está no cofre não é apagada.</p>
-        <button type="button" class="btn-ficha-principal cofre-nova-grande" id="cofre-importar-confirmar">📥 Importar ${plano.prontas.length} notas</button>`);
+ <p>Encontrei <strong>${plano.prontas.length} notas</strong>:
+ <strong>${plano.novas} novas</strong>${plano.atualizar?`, <strong>${plano.atualizar} já estavam aqui</strong> (vão ser atualizadas, sem duplicar)`:''}${plano.ignoradas?`, ${plano.ignoradas} arquivos ignorados (não são nota)`:''}.</p>
+        ${plano.imagens?`<p class="texto-vazio"> ${plano.imagens} imagens embutidas viram referência no texto por enquanto — a imagem em si não sobe nesta etapa.</p>`:''}
+ <p class="texto-vazio">Entram  só suas. Nota sua que já está no site e não está no cofre não é apagada.</p>
+ <button type="button" class="btn-ficha-principal cofre-nova-grande" id="cofre-importar-confirmar"> Importar ${plano.prontas.length} notas</button>`);
       document.getElementById('cofre-importar-confirmar')?.addEventListener('click',executarImportacao);
     }catch(e){
       previaImportacao(e&&e.message==='zip-sem-suporte'
-        ? '<p class="texto-vazio">⚠️ Este navegador não abre .zip aqui. Use o botão da pasta, ou tente no Chrome/Firefox atual.</p>'
-        : '<p class="texto-vazio">⚠️ Não consegui ler isso. Confira se é a pasta do cofre ou um .zip dele e tente de novo.</p>');
+        ? '<p class="texto-vazio"> Este navegador não abre .zip aqui. Use o botão da pasta, ou tente no Chrome/Firefox atual.</p>'
+        : '<p class="texto-vazio"> Não consegui ler isso. Confira se é a pasta do cofre ou um .zip dele e tente de novo.</p>');
     }
   }
   async function executarImportacao(){
@@ -982,9 +982,9 @@
         .upsert(lote,{onConflict:'dono_id,campanha_id,chave_importacao'});
       if(error){
         previaImportacao(`
-          <p>⚠️ Parou no meio: <strong>${feitas} de ${total}</strong> notas já entraram e estão salvas.
+ <p> Parou no meio: <strong>${feitas} de ${total}</strong> notas já entraram e estão salvas.
           Confira a internet e continue — não duplica.</p>
-          <button type="button" class="btn-ficha-principal cofre-nova-grande" id="cofre-importar-confirmar">▶️ Continuar importando (${importacaoPendente.restantes.length} faltam)</button>`);
+ <button type="button" class="btn-ficha-principal cofre-nova-grande" id="cofre-importar-confirmar">▶ Continuar importando (${importacaoPendente.restantes.length} faltam)</button>`);
         document.getElementById('cofre-importar-confirmar')?.addEventListener('click',executarImportacao);
         await carregar();
         return;
@@ -992,23 +992,23 @@
       importacaoPendente.restantes=importacaoPendente.restantes.slice(LOTE);
       feitas+=lote.length;
       previaImportacao(`
-        <p>Importando… <strong>${feitas} de ${total}</strong> notas.</p>
-        <div class="cofre-progresso" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${feitas}">
-          <div style="width:${Math.round(feitas/total*100)}%"></div>
-        </div>`);
+ <p>Importando… <strong>${feitas} de ${total}</strong> notas.</p>
+ <div class="cofre-progresso" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${feitas}">
+ <div style="width:${Math.round(feitas/total*100)}%"></div>
+ </div>`);
       // respira entre lotes para a tela não travar
       await new Promise(r=>setTimeout(r,0));
     }
     importacaoPendente=null;
     await carregar();
     filtrarNivel('minhas');
-    previaImportacao(`<p>✅ Pronto! <strong>${total} notas</strong> do seu Obsidian estão aqui, 🔒 só suas.
+    previaImportacao(`<p> Pronto! <strong>${total} notas</strong> do seu Obsidian estão aqui,  só suas.
       Ache qualquer uma na busca acima. Reimportar depois só atualiza, não duplica.</p>`);
   }
 
   /* ---------- importar imagens das notas -> galeria da campanha ---------- */
   let imagensPendentes=null;
-  const fmtMB=b=>b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB';
+  const fmtMB=b=>b>=1048576?(b/1048576).toFixed(1).replace('.',',')+'MB':Math.max(1,Math.round(b/1024))+'KB';
   async function hashBlob(blob){
     try{
       const buf=await blob.arrayBuffer();
@@ -1024,9 +1024,9 @@
   async function prepararImagens(fileList, origem){
     const escolhidos=[...(fileList||[])]; if(!escolhidos.length) return;
     if(!uid) await carregar();
-    if(!uid){ previaImportacao('<p class="texto-vazio">⚠️ Faça login primeiro: imagem de nota privada fica só sua.</p>'); return; }
+    if(!uid){ previaImportacao('<p class="texto-vazio"> Faça login primeiro: imagem de nota privada fica só sua.</p>'); return; }
     const campanhaId=campanhaAtualId();
-    if(!campanhaId){ previaImportacao('<p class="texto-vazio">⚠️ Selecione a campanha primeiro: as imagens entram na galeria dela.</p>'); return; }
+    if(!campanhaId){ previaImportacao('<p class="texto-vazio"> Selecione a campanha primeiro: as imagens entram na galeria dela.</p>'); return; }
     previaImportacao('<p class="texto-vazio">Lendo as imagens do cofre…</p>');
     try{
       let arquivos=[];
@@ -1049,19 +1049,19 @@
       arquivos.forEach((a,i)=>blobPorCaminho.set(caminhos[i],a.blob));
       plano.imagens.forEach(img=>{ img.blob=blobPorCaminho.get(img.caminho); });
       imagensPendentes={plano,restantes:plano.imagens,campanhaId,existentes:new Map((existentes||[]).map(x=>[x.chave_importacao,x])),feitas:0,falhas:[]};
-      if(!plano.imagens.length){ previaImportacao('<p class="texto-vazio">⚠️ Não achei imagem aí. Confira se escolheu a pasta do cofre certa.</p>'); return; }
+      if(!plano.imagens.length){ previaImportacao('<p class="texto-vazio"> Não achei imagem aí. Confira se escolheu a pasta do cofre certa.</p>'); return; }
       previaImportacao(`
-        <p>Encontrei <strong>${plano.imagens.length} imagens</strong> (${fmtMB(plano.tamanhoTotal)}):
-        <strong>${plano.novas} novas</strong>${plano.existentes?`, <strong>${plano.existentes} já estavam aqui</strong> (não duplica)`:''}.
-        <strong>${plano.usadas}</strong> são usadas em notas suas.</p>
-        ${plano.faltando?`<p class="texto-vazio">⚠️ ${plano.faltando} imagem(ns) citadas nas notas não estão no cofre: ${esc(plano.faltam.join(', '))}</p>`:''}
-        ${plano.ambiguas?`<p class="texto-vazio">⚠️ ${plano.ambiguas} referência(s) com mesmo nome em pastas diferentes ficaram de fora para não misturar.</p>`:''}
-        ${plano.grandes?`<p class="texto-vazio">⚠️ ${plano.grandes} imagem(ns) acima de 12 MB ficam de fora.</p>`:''}
-        <p class="texto-vazio">Vão para a galeria da campanha, álbum <strong>Imagens das notas</strong>. Quem vê segue a nota: privada só você, campanha os membros, pública quem está nesta campanha.</p>
-        <button type="button" class="btn-ficha-principal cofre-nova-grande" id="cofre-imagens-confirmar">🖼️ Importar ${plano.imagens.length} imagens</button>`);
+ <p>Encontrei <strong>${plano.imagens.length} imagens</strong> (${fmtMB(plano.tamanhoTotal)}):
+ <strong>${plano.novas} novas</strong>${plano.existentes?`, <strong>${plano.existentes} já estavam aqui</strong> (não duplica)`:''}.
+ <strong>${plano.usadas}</strong> são usadas em notas suas.</p>
+        ${plano.faltando?`<p class="texto-vazio"> ${plano.faltando} imagem(ns) citadas nas notas não estão no cofre: ${esc(plano.faltam.join(', '))}</p>`:''}
+        ${plano.ambiguas?`<p class="texto-vazio"> ${plano.ambiguas} referência(s) com mesmo nome em pastas diferentes ficaram de fora para não misturar.</p>`:''}
+        ${plano.grandes?`<p class="texto-vazio"> ${plano.grandes} imagem(ns) acima de 12 MB ficam de fora.</p>`:''}
+ <p class="texto-vazio">Vão para a galeria da campanha, álbum <strong>Imagens das notas</strong>. Quem vê segue a nota: privada só você, campanha os membros, pública quem está nesta campanha.</p>
+ <button type="button" class="btn-ficha-principal cofre-nova-grande" id="cofre-imagens-confirmar"> Importar ${plano.imagens.length} imagens</button>`);
       document.getElementById('cofre-imagens-confirmar')?.addEventListener('click',executarImagens);
     }catch(e){
-      previaImportacao('<p class="texto-vazio">⚠️ Não consegui ler as imagens. Confira a pasta/.zip e se o banco das imagens já foi ativado, e tente de novo.</p>');
+      previaImportacao('<p class="texto-vazio"> Não consegui ler as imagens. Confira a pasta/.zip e se o banco das imagens já foi ativado, e tente de novo.</p>');
     }
   }
   async function executarImagens(){
@@ -1102,14 +1102,14 @@
       }
       imagensPendentes.restantes=imagensPendentes.restantes.slice(LOTE);
       previaImportacao(`<p>Importando imagens… <strong>${imagensPendentes.feitas} de ${total}</strong>.</p>
-        <div class="cofre-progresso" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${imagensPendentes.feitas}">
-        <div style="width:${Math.round(imagensPendentes.feitas/total*100)}%"></div></div>`);
+ <div class="cofre-progresso" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${imagensPendentes.feitas}">
+ <div style="width:${Math.round(imagensPendentes.feitas/total*100)}%"></div></div>`);
       await new Promise(r=>setTimeout(r,0));
     }
     const falhas=imagensPendentes.falhas; imagensPendentes=null;
     imagensNotaCache.clear();
-    previaImportacao(`<p>✅ Pronto! <strong>${total-falhas.length} de ${total} imagens</strong> na galeria da campanha, álbum <strong>Imagens das notas</strong>, aparecendo dentro das notas.</p>
-      ${falhas.length?`<p class="texto-vazio">⚠️ ${falhas.length} não entraram: ${esc(falhas.slice(0,6).join(' · '))}. Importar de novo continua sem duplicar.</p>`:''}
+    previaImportacao(`<p> Pronto! <strong>${total-falhas.length} de ${total} imagens</strong> na galeria da campanha, álbum <strong>Imagens das notas</strong>, aparecendo dentro das notas.</p>
+      ${falhas.length?`<p class="texto-vazio"> ${falhas.length} não entraram: ${esc(falhas.slice(0,6).join(' · '))}. Importar de novo continua sem duplicar.</p>`:''}
       ${plano.faltando?`<p class="texto-vazio">${plano.faltando} imagem(ns) citadas não estavam no cofre.</p>`:''}`);
     if(tela==='nota') renderLeitura();
   }
@@ -1145,7 +1145,7 @@
   const MAPA_MAX_NOS=300;
   const MAPA_MAX_ASSUNTO=48;
   const MAPA_MAX_VIZINHAS=24;
-  const CORES_ASSUNTO=['#d4af37','#c21f32','#3fa7d6','#59c135','#b678e8','#e8873a','#3ad6c2','#e85d9e','#8bc34a','#f2e14c','#7a9e43','#d66a3a'];
+  const CORES_ASSUNTO=['var(--ds-accent)','#c21f32','#3fa7d6','#59c135','#b678e8','#e8873a','#3ad6c2','#e85d9e','#8bc34a','#f2e14c','#7a9e43','#d66a3a'];
   const corDoAssunto=chave=>{
     const grupos=agruparAssuntos(notas);
     const i=grupos.findIndex(g=>g.chave===chave);
@@ -1201,7 +1201,7 @@
       const ids=new Set(mostradas.map(n=>n.id));
       const posicoes=gradePosicoes(mostradas.length,190,130);
       nos=mostradas.map(n=>({id:n.id,tipoNo:'nota',notaId:n.id,titulo:n.titulo,
-        sub:n.publica?'🌍 Pública':'',cor:corDoAssunto(mapaAssunto),raio:26}));
+        sub:n.publica?'Pública':'',cor:corDoAssunto(mapaAssunto),raio:26}));
       mostradas.forEach((n,i)=>pos.set(n.id,{...posicoes[i],grau:grau.get(n.id)||0}));
       arestas=montarGrafo(mostradas).arestas.filter(a=>ids.has(a.de)&&ids.has(a.para));
       aviso=grupo
@@ -1218,7 +1218,7 @@
         nos=[{id:centro.id,tipoNo:'nota',notaId:centro.id,titulo:centro.titulo,
           sub:'nota escolhida',cor:'#c21f32',raio:40},
           ...vizinhas.map(n=>({id:n.id,tipoNo:'nota',notaId:n.id,titulo:n.titulo,
-            sub:n.publica?'🌍 Pública':'',cor:corDoAssunto(assuntoDaNota(n).chave),raio:26}))];
+            sub:n.publica?'Pública':'',cor:corDoAssunto(assuntoDaNota(n).chave),raio:26}))];
         pos.set(centro.id,{x:0,y:0,grau:grau.get(centro.id)||0});
         vizinhas.forEach((n,i)=>{
           const ang=(i/Math.max(1,vizinhas.length))*Math.PI*2-Math.PI/2;
@@ -1269,17 +1269,17 @@
     const achadas=notas.filter(n=>norm(n.titulo).includes(termo)).slice(0,8);
     caixa.innerHTML=achadas.length
       ? achadas.map(n=>`<button type="button" class="cofre-mapa-resultado" data-cofre-mapa-nota="${esc(n.id)}">
-          <span class="cofre-cor-ponto" style="background:${corDoAssunto(assuntoDaNota(n).chave)}"></span>
-          <strong>${esc(n.titulo)}</strong><small>${esc(assuntoDaNota(n).nome)}${n.publica?' · 🌍 Pública':''}</small>
-        </button>`).join('')
+ <span class="cofre-cor-ponto" style="background:${corDoAssunto(assuntoDaNota(n).chave)}"></span>
+ <strong>${esc(n.titulo)}</strong><small>${esc(assuntoDaNota(n).nome)}${n.publica?' ·  Pública':''}</small>
+ </button>`).join('')
       : '<p class="texto-vazio">Nenhuma nota com esse nome.</p>';
   }
   function renderLegendaMapa(){
     const el=document.getElementById('cofre-mapa-legenda'); if(!el) return;
     el.innerHTML=agruparAssuntos(notas).slice(0,14).map((g,i)=>
       `<button type="button" class="cofre-chip cofre-chip-grande${mapaModo==='assunto'&&mapaAssunto===g.chave?' ativo':''}" data-cofre-mapa-assunto="${esc(g.chave)}">
-        <span class="cofre-cor-ponto" style="background:${CORES_ASSUNTO[i%CORES_ASSUNTO.length]}"></span>${esc(g.nome)} <small>${g.notas.length}</small>
-      </button>`).join('');
+ <span class="cofre-cor-ponto" style="background:${CORES_ASSUNTO[i%CORES_ASSUNTO.length]}"></span>${esc(g.nome)} <small>${g.notas.length}</small>
+ </button>`).join('');
     document.querySelectorAll('[data-cofre-mapa-modo]').forEach(b=>
       b.classList.toggle('ativo',b.dataset.cofreMapaModo===mapaModo||(b.dataset.cofreMapaModo==='assuntos'&&mapaModo==='assunto')));
   }
@@ -1289,11 +1289,11 @@
     if(!n||mapaModo==='assuntos'){ el.style.display='none'; el.innerHTML=''; return; }
     el.style.display='';
     el.innerHTML=`<strong>${esc(n.titulo)}</strong>
-      <small>${esc(assuntoDaNota(n).nome)}${n.publica?' · 🌍 Pública — todo mundo lê':''}</small>
-      <div class="cofre-acoes">
-        <button type="button" class="btn-ficha-principal cofre-acao-grande" data-cofre-mapa-abrir="${esc(n.id)}">📖 Abrir nota</button>
-        <button type="button" class="btn-secundario cofre-acao-grande" data-cofre-mapa-ligadas="${esc(n.id)}">🔗 Ver notas ligadas</button>
-      </div>`;
+ <small>${esc(assuntoDaNota(n).nome)}${n.publica?' ·  Pública — todo mundo lê':''}</small>
+ <div class="cofre-acoes">
+ <button type="button" class="btn-ficha-principal cofre-acao-grande" data-cofre-mapa-abrir="${esc(n.id)}"> Abrir nota</button>
+ <button type="button" class="btn-secundario cofre-acao-grande" data-cofre-mapa-ligadas="${esc(n.id)}"> Ver notas ligadas</button>
+ </div>`;
   }
   function alturaMapa(largura){ return largura<640?460:580; }
   function ajustarGrafo(largura,altura){
@@ -1353,7 +1353,7 @@
     for(const a of grafo.arestas){
       const p=grafo.pos.get(a.de), q=grafo.pos.get(a.para); if(!p||!q) continue;
       const destaque=foco&&(a.de===foco||a.para===foco);
-      ctx.strokeStyle=destaque?'#d4af37':corBorda;
+      ctx.strokeStyle=destaque?'var(--ds-accent)':corBorda;
       ctx.globalAlpha=foco&&mapaModo==='tudo'?(destaque?0.95:0.12):(destaque?0.95:0.45);
       ctx.beginPath(); ctx.moveTo(cx+p.x*e,cy+p.y*e); ctx.lineTo(cx+q.x*e,cy+q.y*e); ctx.stroke();
     }
@@ -1368,7 +1368,7 @@
       const apagado=foco&&mapaModo==='tudo'&&n.id!==foco&&!vizinhos.has(n.id);
       ctx.globalAlpha=apagado?0.3:1;
       ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
-      ctx.fillStyle=n.cor||'#d4af37'; ctx.fill();
+      ctx.fillStyle=n.cor||'var(--ds-accent)'; ctx.fill();
       ctx.strokeStyle=n.id===foco?'#ffffff':corBorda;
       ctx.lineWidth=n.id===foco?3:1.2; ctx.stroke();
       // nome legível em tudo que está na tela; no "ver tudo", só hubs/foco
@@ -1448,10 +1448,17 @@
   }
   async function carregarGaleria(){
     const grid=document.getElementById('galeria-grid'); if(!grid) return;
-    const c=sb(); if(!c){ grid.innerHTML='<div class="estado-galeria">Sem conexão com o banco.</div>'; return; }
+    const c=sb(); if(!c){ const status=document.getElementById('status-galeria'); if(status)status.textContent=campanhaAtualId()?'Sem conexão com o banco':'Selecione uma campanha'; grid.innerHTML='<div class="estado-galeria">Sem conexão com o banco.</div>'; return; }
     const campanhaId=campanhaAtualId();
     if(!uid){ const {data:u}=await c.auth.getUser(); uid=u?.user?.id||null; }
-    if(!campanhaId){ galeriaCache=[]; grid.innerHTML='<div class="estado-galeria">Escolha uma campanha para ver a galeria dela.</div>'; return; }
+    if(!campanhaId){
+      galeriaCache=[]; galeriaBusca=''; galeriaPasta='Todas';
+      const status=document.getElementById('status-galeria'); if(status)status.textContent='Selecione uma campanha';
+      const pastas=document.getElementById('galeria-pastas'); if(pastas)pastas.innerHTML='<button type="button" class="pasta-galeria ativa" disabled>Todas</button><input id="galeria-busca" class="cofre-busca-grande" placeholder="Procurar imagem" aria-label="Procurar imagem" disabled>';
+      grid.innerHTML='<div class="estado-galeria"><p>Escolha uma campanha para ver a galeria dela.</p><button type="button" class="btn-ficha-principal" onclick="mudarAba(\'campanhas\')">Escolher campanha</button></div>';
+      window.aplicarEstadoCampanhaUI?.();
+      return;
+    }
     let q=c.from('galeria_imagens').select('*').eq('campanha_id',campanhaId).order('criado_em',{ascending:false}).limit(600);
     const {data,error}=await q;
     if(error){ grid.innerHTML='<div class="estado-galeria">Não foi possível carregar a galeria.</div>'; return; }
@@ -1474,12 +1481,14 @@
   }
   function renderGaleria(){
     const grid=document.getElementById('galeria-grid'); if(!grid) return;
+    const status=document.getElementById('status-galeria');
+    if(status) status.textContent=campanhaAtualId()?(galeriaCache.length?galeriaCache.length+' imagem(ns) nesta campanha':'Nenhuma imagem nesta campanha'):'Selecione uma campanha';
     const pastasEl=document.getElementById('galeria-pastas');
     const pastas=['Todas',...new Set(galeriaCache.map(g=>g.pasta||'Geral'))];
     if(pastasEl){
       pastasEl.innerHTML=pastas.map(p=>
-        `<button class="pasta-galeria${galeriaPasta===p?' ativa':''}" data-galeria-pasta="${esc(p)}">${p==='Imagens das notas'?'🖼️':'📁'} ${esc(p)}</button>`).join('')
-        +`<input id="galeria-busca" class="cofre-busca-grande" placeholder="Procurar imagem pelo nome…" value="${esc(galeriaBusca)}" aria-label="Procurar imagem">`;
+        `<button type="button" class="pasta-galeria${galeriaPasta===p?' ativa':''}" data-galeria-pasta="${esc(p)}" ${galeriaCache.length?'':'disabled'}>${esc(p)}</button>`).join('')
+        +`<input id="galeria-busca" class="cofre-busca-grande" placeholder="Procurar imagem" value="${esc(galeriaBusca)}" aria-label="Procurar imagem" ${galeriaCache.length?'':'disabled'}>`;
       pastasEl.querySelectorAll('[data-galeria-pasta]').forEach(b=>b.addEventListener('click',()=>{ galeriaPasta=b.dataset.galeriaPasta; renderGaleria(); }));
       pastasEl.querySelector('#galeria-busca')?.addEventListener('input',ev=>{ galeriaBusca=ev.target.value; renderGaleriaGrid(); });
     }
@@ -1502,11 +1511,11 @@
     caixa.setAttribute('role','dialog'); caixa.setAttribute('aria-modal','true');
     caixa.setAttribute('aria-label',nome);
     caixa.innerHTML=`<figure class="galeria-lightbox-caixa">
-      <button type="button" class="galeria-lightbox-fechar" data-lightbox-fechar aria-label="Fechar imagem ampliada">✕ Fechar</button>
-      <img src="${esc(url)}" alt="${esc(nome)}">
-      <figcaption><strong>${esc(nome)}</strong><br><small>${esc(g.pasta||'Geral')}</small>
+ <button type="button" class="galeria-lightbox-fechar" data-lightbox-fechar aria-label="Fechar imagem ampliada">✕ Fechar</button>
+ <img src="${esc(url)}" alt="${esc(nome)}">
+ <figcaption><strong>${esc(nome)}</strong><br><small>${esc(g.pasta||'Geral')}</small>
       ${(g._notas||[]).length?`<br><small>Aparece em:</small> ${g._notas.map(n=>`<button type="button" class="cofre-chip" data-lightbox-nota="${esc(n.id)}">${esc(n.titulo)}</button>`).join(' ')}`:''}
-      </figcaption></figure>`;
+ </figcaption></figure>`;
     caixa.addEventListener('click',ev=>{
       if(ev.target===caixa||ev.target.closest('[data-lightbox-fechar]')){ fecharLightboxGaleria(); return; }
       const nota=ev.target.closest('[data-lightbox-nota]');
@@ -1526,15 +1535,15 @@
     const lista=galeriaCache.filter(g=>
       (galeriaPasta==='Todas'||(g.pasta||'Geral')===galeriaPasta)
       &&(!busca||norm(g.nome||'').includes(busca)||(g._notas||[]).some(n=>norm(n.titulo).includes(busca))));
-    if(!lista.length){ grid.innerHTML='<div class="estado-galeria">Nenhuma imagem aqui ainda. Nas Notas, toque em Importar imagens das notas.</div>'; return; }
+    if(!lista.length){ const mestre=typeof window.ehMestreDaCampanhaAtual==='function'&&window.ehMestreDaCampanhaAtual(); grid.innerHTML='<div class="estado-galeria">'+(galeriaCache.length?'Nenhuma imagem encontrada com essa busca ou pasta.':(mestre?'Nenhuma imagem aqui ainda. Envie a primeira imagem ou importe das notas.':'Nenhuma imagem aqui ainda. O mestre ainda não publicou imagens nesta campanha.'))+'</div>'; return; }
     grid.innerHTML=lista.map(g=>{
       const url=g._url||g.url||'';
       const nivel=g.chave_importacao?((g._notas||[]).some(n=>n.publica)?'Pública':(g._notas||[]).some(n=>n.compartilhada)?'Campanha':'Só você'):(g.publico?'Jogadores':'Oculta');
       return `<figure class="galeria-item${galeriaDestaque===g.id?' galeria-destaque':''}" data-galeria-imagem="${esc(g.id)}">
         ${url?`<button type="button" class="galeria-item-abrir" data-galeria-ampliar="${esc(g.id)}" aria-label="Ampliar ${esc(g.nome||'imagem')}"><img src="${esc(url)}" alt="${esc(g.nome||'Imagem da campanha')}" loading="lazy" onerror="this.outerHTML='<span class=&quot;galeria-sem-previa&quot;>Imagem indisponível</span>'"></button>`:'<div class="estado-galeria">Sem prévia</div>'}
-        <figcaption><strong>${esc(g.nome||'Imagem da campanha')}</strong><br><small>${esc(g.pasta||'Geral')} · ${nivel}</small>
+ <figcaption><strong>${esc(g.nome||'Imagem da campanha')}</strong><br><small>${esc(g.pasta||'Geral')} · ${nivel}</small>
         ${(g._notas||[]).length?`<br><small>Aparece em:</small> ${g._notas.map(n=>`<button type="button" class="cofre-chip" data-galeria-nota="${esc(n.id)}">${esc(n.titulo)}</button>`).join(' ')}`:''}
-        </figcaption></figure>`;
+ </figcaption></figure>`;
     }).join('');
     grid.querySelectorAll('[data-galeria-nota]').forEach(b=>b.addEventListener('click',()=>{
       if(typeof window.mudarAba==='function') window.mudarAba('notas');
@@ -1569,7 +1578,7 @@
     return true;
   }
   window.abrirNotasPublicasLuvas=abrirNotasPublicas;
-  document.addEventListener('DOMContentLoaded',()=>{ montarUI(); abrirPorHashLuvas(); });
+  document.addEventListener('DOMContentLoaded',()=>{ montarUI(); window.aplicarEstadoCampanhaUI?.(); abrirPorHashLuvas(); });
   window.addEventListener('hashchange',abrirPorHashLuvas);
 
   // compatibilidade com chamadas antigas do site

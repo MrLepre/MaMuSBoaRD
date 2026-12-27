@@ -14,5 +14,5 @@ assert(app.includes("document.getElementById('conteudo-aplicacao')?.scrollTo"),'
 assert(app.includes('galeria-sem-previa')&&cofre.includes('galeria-sem-previa'),'galeria fallback imagem quebrada');
 assert(tts.includes('ajustarResolucaoCanvas')&&tts.includes('mapa-vazio'),'mapa nitido DPR e vazio curto');
 assert(v7.includes('repeat(auto-fit,minmax(min(320px,100%),1fr))'),'grid desktop comunidade');
-assert(html.includes('style.css?v=design-v8'),'v7 servido');
+assert(html.includes('style.css?v=design-v9'),'v7 servido');
 console.log('qa-live-v7 OK');

@@ -48,7 +48,7 @@
       if (!sb || !id) return null;
       const { data, error } = await sb.from('sistemas').select('*').eq('id', id).single();
       if (error || !data) {
-        global.mostrarPopup?.('❌ Sistema não encontrado.');
+        global.mostrarPopup?.('Sistema não encontrado.');
         return null;
       }
       if (global.MAMUS_STATE?.system) global.MAMUS_STATE.system.current = data;
@@ -63,7 +63,7 @@
 
       const userId = global.MAMUS_STATE?.auth?.user?.id || global.usuarioAtualId;
       if (data.criado_por !== userId && !global.ehMestreGlobal?.()) {
-        return global.mostrarPopup?.('❌ Você só pode editar sistemas que criou.');
+        return global.mostrarPopup?.('Você só pode editar sistemas que criou.');
       }
 
       const idEl = document.getElementById('sistema-editando-id');
@@ -72,7 +72,7 @@
       const descricao = document.getElementById('novo-sistema-descricao');
       const painel = document.getElementById('painel-novo-sistema');
       if (idEl) idEl.value = data.id;
-      if (title) title.textContent = '⚒️ Editar sistema';
+      if (title) title.textContent = 'Editar sistema';
       if (nome) nome.value = data.nome || '';
       if (descricao) descricao.value = data.descricao || '';
       global.iniciarBuilderSistema?.(data.configuracao || {});
@@ -81,9 +81,9 @@
       const primary = document.getElementById('sistema-cor-primaria');
       const fundo = document.getElementById('sistema-cor-fundo');
       const painelCor = document.getElementById('sistema-cor-painel');
-      if (primary) primary.value = tema.corPrimaria || '#c5a059';
+      if (primary) primary.value = tema.corPrimaria || 'var(--ds-accent)';
       if (fundo) fundo.value = tema.corFundo || '#080a0f';
-      if (painelCor) painelCor.value = tema.corPainel || '#151821';
+      if (painelCor) painelCor.value = tema.corPainel || 'var(--ds-surface)';
       if (painel) painel.style.display = 'block';
       nome?.focus();
     },
@@ -116,7 +116,7 @@
       }
 
       const titulo = document.querySelector('#modal-criador-ficha .modal-ficha-cabecalho h2');
-      if (titulo) titulo.textContent = `⚔️ Ficha — ${data.nome}`;
+      if (titulo) titulo.textContent = `Ficha — ${data.nome}`;
       modal.style.display = 'flex';
     }
   };
@@ -131,13 +131,13 @@
       const cfg = s.configuracao || {};
       card.className = 'card-sistema' + (cfg.tipo === 'legado' ? ' legado' : '');
       const modulos = {
-        world_trigger: ['🔋 Trion','👥 Squads','📡 Radar','👻 Stealth','🏆 Rank Wars'],
-        elarion: ['💎 Joias ilimitadas','🧤 Luvas','✨ Inspiração','❤️ Fadiga','🎲 2d10'],
-        eter_brasas: ['🎲 2d10','✨ Técnica Única','🏰 Reinos','🏛️ Guildas','📖 Bestiário','🗓️ Calendário'],
-        noctavell: ['🎲 Dado do Véu','📜 Pactos','👁️ Entidades','🧠 Sanidade','🔐 Nome Verdadeiro'],
-        olimpia_pangeia: ['🏛️ Pangeia','⚔️ Classes','✨ Passiva + 3 Habilidades + Ultimate','💎 Jóias','📈 XP dobrando'],
-        sobreviventes_fronteira: ['🧱 Grau de Linhagem','⚔️ Combate letal','🌀 Ciclos temporais','🌌 Órbitas','✨ Moldagem de Mana'],
-        noites_em_tokyo: ['🩸 Ghouls','🧬 Kagunes','🔬 RC / Kakuja','⚔️ CCG / Quinques','🌙 Fome / Sanidade']
+        world_trigger: ['Trion','Squads','Radar','Stealth','Rank Wars'],
+        elarion: ['Joias ilimitadas','Luvas','Inspiração','Fadiga',' 2d10'],
+        eter_brasas: [' 2d10','Técnica Única','Reinos','Guildas','Bestiário','Calendário'],
+        noctavell: ['Dado do Véu','Pactos','Entidades','Sanidade','Nome Verdadeiro'],
+        olimpia_pangeia: ['Pangeia','Classes','Passiva + 3 Habilidades + Ultimate','Jóias','XP dobrando'],
+        sobreviventes_fronteira: ['Grau de Linhagem','Combate letal','Ciclos temporais','Órbitas','Moldagem de Mana'],
+        noites_em_tokyo: ['Ghouls','Kagunes','RC / Kakuja','CCG / Quinques','Fome / Sanidade']
       }[cfg.tipo];
       const resumo = modulos?.join(' · ') || [
         `${(cfg.dados || []).length} dados`,
@@ -149,7 +149,7 @@
       const userId = global.MAMUS_STATE?.auth?.user?.id || global.usuarioAtualId;
       const podeEditar = s.criado_por === userId || global.ehMestreGlobal?.();
 
-      card.innerHTML = `<div class="card-sistema-topo"><div><h3>⚙️ ${safe(s.nome)}</h3><p>${safe(s.descricao || 'Sem descrição.')}</p><div class="card-sistema-meta">${safe(resumo)}</div></div>${cfg.tipo === 'legado' ? '<span class="badge-legado">LEGADO</span>' : ''}</div><div class="card-sistema-acoes"><button class="btn-sistema-acao" data-sistema-acao="ficha" data-id="${safe(s.id)}">📖 Abrir Ficha</button>${podeEditar ? `<button class="btn-sistema-acao" data-sistema-acao="editar" data-id="${safe(s.id)}">✏️ Editar</button>` : ''}</div>`;
+      card.innerHTML = `<div class="card-sistema-topo"><div><h3> ${safe(s.nome)}</h3><p>${safe(s.descricao || 'Sem descrição.')}</p><div class="card-sistema-meta">${safe(resumo)}</div></div>${cfg.tipo === 'legado' ? '<span class="badge-legado">LEGADO</span>' : ''}</div><div class="card-sistema-acoes"><button class="btn-sistema-acao" data-sistema-acao="ficha" data-id="${safe(s.id)}"> Abrir Ficha</button>${podeEditar ? `<button class="btn-sistema-acao" data-sistema-acao="editar" data-id="${safe(s.id)}"> Editar</button>` : ''}</div>`;
       lista.appendChild(card);
     });
 

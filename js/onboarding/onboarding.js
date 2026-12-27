@@ -21,6 +21,7 @@
     if (!d.logado) return { tipo: d.convite ? 'anon-convite' : 'anon' };
     if (d.campanhaAtual) return { tipo: d.mestre ? 'mestre' : 'player' };
     if (d.pedidoPendente) return { tipo: 'aguardando', campanha: d.pedidoPendente };
+    if ((d.quantidadeAcessiveis||0) > 1) return { tipo: 'escolher' };
     if (d.temCampanhaMembro) return { tipo: 'continuar' };
     return { tipo: 'sem-campanha' };
   }
@@ -78,9 +79,13 @@
     var pendente = pedidos.find(function (p) { return p.status === 'pendente'; });
     var membroIds = global.campanhasMembroIds instanceof Set ? global.campanhasMembroIds : new Set();
     var uid = global.usuarioAtualId || null;
-    var membro = campanhas.find(function (c) {
+    var acessiveis = campanhas.filter(function (c) {
       return membroIds.has(c.id) || c.mestre_id === uid || (global.ehMestreGlobal && global.ehMestreGlobal());
-    }) || null;
+    });
+    var salva = null;
+    try { salva = localStorage.getItem('cronicas_camelot_campanha'); } catch (e) {}
+    var membro = acessiveis.find(function (c) { return c.id === salva; }) ||
+      (acessiveis.length === 1 ? acessiveis[0] : null);
     return {
       logado: !!uid,
       uid: uid,
@@ -89,6 +94,7 @@
       pedidos: pedidos,
       pendente: pendente ? (campanhas.find(function (c) { return c.id === pendente.campanha_id; }) || { id: pendente.campanha_id, nome: 'sua campanha' }) : null,
       membro: membro,
+      acessiveis: acessiveis,
       mestre: !!(atual && global.ehMestreDaCampanhaAtual && global.ehMestreDaCampanhaAtual()),
       convite: conviteGuardado(),
       campanhasCarregadas: Array.isArray(global.pedidosCampanhaUsuario)
@@ -126,9 +132,7 @@
   }
 
   function botoesAuth() {
-    return '<div class="onboarding-acoes">' +
-      '<button type="button" class="btn-ficha-principal onboarding-btn" onclick="mamusOnboardingEntrar(\'cadastro\')">Criar conta grátis</button>' +
-      '<button type="button" class="btn-secundario onboarding-btn" onclick="mamusOnboardingEntrar(\'login\')">Já tenho conta</button></div>';
+    return '<p class="onboarding-nota">Use o formulário de entrada no topo desta página.</p>';
   }
 
   function campoConvite() {
@@ -192,15 +196,19 @@
       campanhaAtual: d.atual,
       mestre: d.mestre,
       pedidoPendente: d.pendente,
-      temCampanhaMembro: !!d.membro
+      temCampanhaMembro: !!d.membro,
+      quantidadeAcessiveis: d.acessiveis ? d.acessiveis.length : 0
     });
-    var assinatura = [estado.tipo, d.atual && d.atual.id, d.pendente && d.pendente.id,
+    var assinatura = [estado.tipo, d.logado, d.campanhasCarregadas,
+      d.acessiveis ? d.acessiveis.map(function(c){return c.id;}).join(',') : '',
+      d.membro && d.membro.id, d.atual && d.atual.id, d.pendente && d.pendente.id,
       statusMesa().texto, d.atual ? modoJogo(d.atual.id) : '', conviteErro].join('|');
     if (assinatura === ultimaAssinatura) return;
     ultimaAssinatura = assinatura;
 
-    esconderAvancado(estado.tipo === 'anon' || estado.tipo === 'anon-convite' ||
-      estado.tipo === 'sem-campanha' || estado.tipo === 'aguardando');
+    esconderAvancado(estado.tipo !== 'player' && estado.tipo !== 'mestre');
+    var inicioEl = document.getElementById('aba-inicio');
+    if (inicioEl) inicioEl.classList.toggle('com-campanha-ativa', estado.tipo === 'player' || estado.tipo === 'mestre');
 
     var html = '';
     if (estado.tipo === 'anon' || estado.tipo === 'anon-convite') {
@@ -224,6 +232,11 @@
         '<p class="onboarding-frase">Você pediu para entrar em <strong>' + esc(estado.campanha.nome || 'campanha') +
         '</strong>. Assim que o mestre aprovar, o mapa abre aqui. Pode fechar e voltar depois.</p>' +
         '<div class="onboarding-acoes"><button type="button" class="btn-secundario onboarding-btn" onclick="location.reload()">Ver se já aprovaram</button></div>';
+    } else if (estado.tipo === 'escolher') {
+      html = '<h2>Escolher campanha</h2>' +
+        '<p class="onboarding-frase">Você participa de mais de uma campanha. Escolha qual mesa abrir agora.</p>' +
+        '<div class="onboarding-acoes"><button type="button" class="btn-ficha-principal onboarding-btn" onclick="mudarAba(\'campanhas\')">Ver minhas campanhas</button></div>' +
+        campoConvite();
     } else if (estado.tipo === 'continuar') {
       html = '<h2>Continuar jogando</h2>' +
         '<p class="onboarding-frase">Sua campanha: <strong>' + esc(d.membro.nome) + '</strong></p>' +

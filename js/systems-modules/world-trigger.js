@@ -257,7 +257,7 @@ function alternarEdicaoMapaTaticoWT() {
   if (el) el.classList.toggle('ativo');
   const canvas=document.getElementById('vtt-canvas');
   if(canvas) canvas.dataset.taticaEditando=el?.classList.contains('ativo')?'true':'false';
-  mostrarPopup(el?.classList.contains('ativo') ? '🧱 Edição tática ativada: clique nas células do mapa.' : '🧱 Edição tática desativada.');
+  mostrarPopup(el?.classList.contains('ativo') ? 'Edição tática ativada: clique nas células do mapa.' : 'Edição tática desativada.');
 }
 
 function definirFerramentaMapaTaticoWT(tipo) {
@@ -292,7 +292,7 @@ function limparMapaTaticoWT() {
   if(!ehMestreDaCampanhaAtual()) return;
   worldTriggerEstado.mapaTatico={paredes:{},coberturas:{}};
   salvarEstadoWorldTrigger(); renderizarObstaculosMapaWT(); agendarRecalculoVisibilidadeWT(); transmitirMapaTaticoWT();
-  mostrarPopup('🧹 Geometria tática limpa.');
+  mostrarPopup('Geometria tática limpa.');
 }
 
 function renderizarObstaculosMapaWT() {
@@ -314,13 +314,13 @@ function renderizarObstaculosMapaWT() {
 function renderizarControlesMapaTaticoWT() {
   if(!ehMestreDaCampanhaAtual()) return '';
   return `<div id="wt-edicao-tatica" data-ferramenta="parede" class="wt-edicao-tatica">
-    <strong>🧱 Geometria tática</strong>
-    <button type="button" data-ferramenta="parede" class="ativo" onclick="definirFerramentaMapaTaticoWT('parede')">🧱 Parede</button>
-    <button type="button" data-ferramenta="cobertura" onclick="definirFerramentaMapaTaticoWT('cobertura')">🛡️ Cobertura</button>
-    <button type="button" data-ferramenta="apagar" onclick="definirFerramentaMapaTaticoWT('apagar')">🧽 Apagar</button>
-    <button type="button" onclick="limparMapaTaticoWT()">🗑️ Limpar</button>
-    <button type="button" onclick="alternarEdicaoMapaTaticoWT()">✏️ Editar</button>
-  </div>`;
+ <strong> Geometria tática</strong>
+ <button type="button" data-ferramenta="parede" class="ativo" onclick="definirFerramentaMapaTaticoWT('parede')"> Parede</button>
+ <button type="button" data-ferramenta="cobertura" onclick="definirFerramentaMapaTaticoWT('cobertura')"> Cobertura</button>
+ <button type="button" data-ferramenta="apagar" onclick="definirFerramentaMapaTaticoWT('apagar')"> Apagar</button>
+ <button type="button" onclick="limparMapaTaticoWT()"> Limpar</button>
+ <button type="button" onclick="alternarEdicaoMapaTaticoWT()"> Editar</button>
+ </div>`;
 }
 
 function obterRaioCampoVisaoWT() {
@@ -422,13 +422,13 @@ function atualizarRadarWorldTrigger() {
     const aliado = ehTokenDoMeuSquad(t);
     const escNome = escaparHTML(t.nome || 'Agente');
     const escSquad = escaparHTML(t.squad || 'Sem Squad');
-    const tipo = aliado ? '🟦 Aliado' : '🔴 Sinal inimigo';
+    const tipo = aliado ? 'Aliado' : 'Sinal inimigo';
     const scan = worldTriggerEstado.scans[t.id];
     const info = obterNivelInformacaoWT(t);
     const fov = !aliado && tokenEstaNoCampoDeVisaoComLoSWT(t);
-    const modo = aliado ? '👥 Aliado' : (info==='analisado' ? '🧠 Analysis' : info==='identificado' ? '👁️ Visão exata' : info==='aproximado' ? '📡 Posição aproximada' : info==='detectado' ? '📡 Detectado' : '❓ Desconhecido');
+    const modo = aliado ? 'Aliado' : (info==='analisado' ? 'Analysis' : info==='identificado' ? 'Visão exata' : info==='aproximado' ? 'Posição aproximada' : info==='detectado' ? 'Detectado' : 'Desconhecido');
     const detalhe = scan ? `Trion ${scan.trion ?? '?'} · ${scan.padrao || 'posição aproximada'}` : (fov ? 'Posição exata' : 'Posição aproximada · radar');
-    return `<div class="wt-radar-item"><strong>${tipo}</strong><span>${escNome} · ${escSquad}</span><small>${escaparHTML(detalhe)}${fov && alvoTemCoberturaWT(t) ? ' · 🛡️ cobertura' : ''}</small></div>`;
+    return `<div class="wt-radar-item"><strong>${tipo}</strong><span>${escNome} · ${escSquad}</span><small>${escaparHTML(detalhe)}${fov && alvoTemCoberturaWT(t) ? ' ·  cobertura' : ''}</small></div>`;
   }).join('');
 }
 
@@ -436,7 +436,7 @@ function renderizarFovWorldTrigger() {
   const camada = document.getElementById('vtt-fov-camada');
   if (!camada || !worldTriggerAtivo()) return;
   if (ehMestreDaCampanhaAtual()) {
-    camada.innerHTML = '<div class="wt-fov-mestre">👁️ Visão tática do Mestre</div>';
+    camada.innerHTML = '<div class="wt-fov-mestre"> Visão tática do Mestre</div>';
     return;
   }
   const raio = obterRaioCampoVisaoWT();
@@ -550,29 +550,29 @@ function obterDefinicaoTriggerWT(nome){
 }
 function renderizarTriggersAtivosNoMapa(){
   const triggers=worldTriggerEstado.triggersAtivos||[];
-  if(!triggers.length) return `<div class="wt-sem-triggers">⚠️ Nenhum Trigger equipado na ficha. Abra sua ficha e selecione seus Triggers.</div>`;
-  return `<div class="wt-triggers-mapa"><strong>⚔️ Triggers da sua ficha</strong><div class="wt-triggers-mapa-lista">${triggers.map(nome=>{
+  if(!triggers.length) return `<div class="wt-sem-triggers"> Nenhum Trigger equipado na ficha. Abra sua ficha e selecione seus Triggers.</div>`;
+  return `<div class="wt-triggers-mapa"><strong> Triggers da sua ficha</strong><div class="wt-triggers-mapa-lista">${triggers.map(nome=>{
     const t=obterDefinicaoTriggerWT(nome); const custo=t?.custo??t?.custoBase??'—';
     const n=escaparHTML(nome);
-    if(String(nome).toLowerCase()==='bagworm') return `<button type="button" class="wt-trigger-btn ${worldTriggerEstado.bagworm?'ativo':''}" onclick="alternarBagwormWorldTrigger()">👻 ${n}${worldTriggerEstado.bagworm?' · ATIVO':''}</button>`;
-    if(String(nome).toLowerCase()==='chameleon') return `<button type="button" class="wt-trigger-btn ${worldTriggerEstado.chameleon?'ativo':''}" onclick="alternarChameleonWorldTrigger()">🫥 ${n}${worldTriggerEstado.chameleon?' · ATIVO':''}</button>`;
-    return `<button type="button" class="wt-trigger-btn" onclick="usarTriggerWorldTrigger('${n}')">⚔️ ${n}<small>Custo ${escaparHTML(custo)}</small></button>`;
+    if(String(nome).toLowerCase()==='bagworm') return `<button type="button" class="wt-trigger-btn ${worldTriggerEstado.bagworm?'ativo':''}" onclick="alternarBagwormWorldTrigger()"> ${n}${worldTriggerEstado.bagworm?' · ATIVO':''}</button>`;
+    if(String(nome).toLowerCase()==='chameleon') return `<button type="button" class="wt-trigger-btn ${worldTriggerEstado.chameleon?'ativo':''}" onclick="alternarChameleonWorldTrigger()"> ${n}${worldTriggerEstado.chameleon?' · ATIVO':''}</button>`;
+    return `<button type="button" class="wt-trigger-btn" onclick="usarTriggerWorldTrigger('${n}')"> ${n}<small>Custo ${escaparHTML(custo)}</small></button>`;
   }).join('')}</div></div>`;
 }
 function usarTriggerWorldTrigger(nome){
   if(!worldTriggerAtivo()) return;
-  if(!(worldTriggerEstado.triggersAtivos||[]).some(x=>String(x).toLowerCase()===String(nome).toLowerCase())) return mostrarPopup('⚠️ Esse Trigger não está equipado na sua ficha.');
+  if(!(worldTriggerEstado.triggersAtivos||[]).some(x=>String(x).toLowerCase()===String(nome).toLowerCase())) return mostrarPopup('Esse Trigger não está equipado na sua ficha.');
   const t=obterDefinicaoTriggerWT(nome); const custo=t?.custo??t?.custoBase??'—';
-  mostrarPopup(`⚔️ ${nome} está equipado. Custo: ${custo}. A mecânica específica desse Trigger será aplicada pelo módulo de combate.`);
+  mostrarPopup(` ${nome} está equipado. Custo: ${custo}. A mecânica específica desse Trigger será aplicada pelo módulo de combate.`);
 }
 
 function renderizarSquadNPCsNoMapaWT(){
   const npcs=obterSquadNPCsWorldTrigger();
   if(!npcs.length) return '';
-  return `<div class="wt-squad-roster"><div class="wt-squad-roster-head"><strong>👥 Seu Squad — 3 NPCs</strong><small>Você controla os três agentes junto com o seu personagem.</small></div><div class="wt-squad-roster-grid">${npcs.map((n,i)=>{
+  return `<div class="wt-squad-roster"><div class="wt-squad-roster-head"><strong> Seu Squad — 3 NPCs</strong><small>Você controla os três agentes junto com o seu personagem.</small></div><div class="wt-squad-roster-grid">${npcs.map((n,i)=>{
     const bag=n.triggers_ativos.some(x=>x.toLowerCase()==='bagworm');
     const cham=n.triggers_ativos.some(x=>x.toLowerCase()==='chameleon');
-    return `<div class="wt-npc-card"><div><strong>${escaparHTML(n.nome||`NPC ${i+1}`)}</strong><small>${escaparHTML(n.funcao||'Função não definida')} · Trion ${escaparHTML(n.trion||'?')}</small></div><div class="wt-npc-actions">${bag?`<button type="button" class="${n.bagwormAtivo?'ativo':''}" onclick="alternarBagwormNPCWorldTrigger(${i})">👻 ${n.bagwormAtivo?'ON':'OFF'}</button>`:''}${cham?`<button type="button" class="${n.chameleonAtivo?'ativo':''}" onclick="alternarChameleonNPCWorldTrigger(${i})">🫥 ${n.chameleonAtivo?'ON':'OFF'}</button>`:''}<button type="button" onclick="usarTriggerNPCWorldTrigger(${i})">⚔️ Triggers</button></div></div>`;
+    return `<div class="wt-npc-card"><div><strong>${escaparHTML(n.nome||`NPC ${i+1}`)}</strong><small>${escaparHTML(n.funcao||'Função não definida')} · Trion ${escaparHTML(n.trion||'?')}</small></div><div class="wt-npc-actions">${bag?`<button type="button" class="${n.bagwormAtivo?'ativo':''}" onclick="alternarBagwormNPCWorldTrigger(${i})"> ${n.bagwormAtivo?'ON':'OFF'}</button>`:''}${cham?`<button type="button" class="${n.chameleonAtivo?'ativo':''}" onclick="alternarChameleonNPCWorldTrigger(${i})"> ${n.chameleonAtivo?'ON':'OFF'}</button>`:''}<button type="button" onclick="usarTriggerNPCWorldTrigger(${i})"> Triggers</button></div></div>`;
   }).join('')}</div></div>`;
 }
 function atualizarTokenNPCWorldTrigger(indice){
@@ -592,18 +592,18 @@ function atualizarTokenNPCWorldTrigger(indice){
 }
 function alternarBagwormNPCWorldTrigger(indice){
   const n=obterSquadNPCsWorldTrigger()[indice]; if(!n)return;
-  if(!n.triggers_ativos.some(x=>x.toLowerCase()==='bagworm'))return mostrarPopup('⚠️ Esse NPC não possui Bagworm equipado.');
-  n.bagwormAtivo=!n.bagwormAtivo; salvarEstadoWorldTrigger(); atualizarTokenNPCWorldTrigger(indice); renderizarPainelWTSeNecessario(); mostrarPopup(`👻 ${n.nome}: Bagworm ${n.bagwormAtivo?'ativado':'desativado'}.`);
+  if(!n.triggers_ativos.some(x=>x.toLowerCase()==='bagworm'))return mostrarPopup('Esse NPC não possui Bagworm equipado.');
+  n.bagwormAtivo=!n.bagwormAtivo; salvarEstadoWorldTrigger(); atualizarTokenNPCWorldTrigger(indice); renderizarPainelWTSeNecessario(); mostrarPopup(` ${n.nome}: Bagworm ${n.bagwormAtivo?'ativado':'desativado'}.`);
 }
 function alternarChameleonNPCWorldTrigger(indice){
   const n=obterSquadNPCsWorldTrigger()[indice]; if(!n)return;
-  if(!n.triggers_ativos.some(x=>x.toLowerCase()==='chameleon'))return mostrarPopup('⚠️ Esse NPC não possui Chameleon equipado.');
-  n.chameleonAtivo=!n.chameleonAtivo; salvarEstadoWorldTrigger(); atualizarTokenNPCWorldTrigger(indice); renderizarPainelWTSeNecessario(); mostrarPopup(`🫥 ${n.nome}: Chameleon ${n.chameleonAtivo?'ativado':'desativado'}.`);
+  if(!n.triggers_ativos.some(x=>x.toLowerCase()==='chameleon'))return mostrarPopup('Esse NPC não possui Chameleon equipado.');
+  n.chameleonAtivo=!n.chameleonAtivo; salvarEstadoWorldTrigger(); atualizarTokenNPCWorldTrigger(indice); renderizarPainelWTSeNecessario(); mostrarPopup(` ${n.nome}: Chameleon ${n.chameleonAtivo?'ativado':'desativado'}.`);
 }
 function usarTriggerNPCWorldTrigger(indice){
   const n=obterSquadNPCsWorldTrigger()[indice]; if(!n)return;
   const nomes=(n.triggers_ativos||[]).join(', ')||'nenhum';
-  mostrarPopup(`⚔️ ${n.nome}: ${nomes}`);
+  mostrarPopup(` ${n.nome}: ${nomes}`);
 }
 function normalizarIdTokenWT(valor){ return String(valor||'jogador').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'') || 'jogador'; }
 function obterPosicaoFormacaoNPCWT(indice, baseX, baseY){
@@ -628,22 +628,22 @@ function sincronizarTokensSquadWorldTrigger(baseX=10,baseY=10,tamanho=45){
 function renderizarPainelWorldTrigger() {
   if (!worldTriggerAtivo()) return '';
   return `
-    <div class="wt-mesa-painel" id="wt-mesa-painel">
-      <div class="wt-mesa-cabecalho">
-        <div><strong>🌐 World Trigger</strong><small>Campo tático</small></div>
-        <span id="wt-radar-contador">0 detectados</span>
-      </div>
-      <div class="wt-mesa-controles">
-        <label>Squad <input id="wt-meu-squad" type="text" maxlength="40" placeholder="Ex.: A-01" value="${escaparHTML(worldTriggerEstado.meuSquad || '')}"></label>
-        <button type="button" onclick="salvarSquadWorldTrigger()">💾 Squad</button>
-        <button type="button" onclick="scanWorldTrigger()">📡 Scan</button>
-        <button type="button" onclick="analysisWorldTrigger()">🔎 Analysis</button>
-        ${renderizarControlesMapaTaticoWT()}<label class="wt-fov-controle">👁️ FOV <input id="wt-fov-range" type="range" min="3" max="20" step="1" value="${worldTriggerEstado.campoVisaoCelulas || 8}" oninput="alterarCampoVisaoWorldTrigger(this.value)"> <span id="wt-fov-label">${worldTriggerEstado.campoVisaoCelulas || 8}c</span></label>
-      </div>
+ <div class="wt-mesa-painel" id="wt-mesa-painel">
+ <div class="wt-mesa-cabecalho">
+ <div><strong> World Trigger</strong><small>Campo tático</small></div>
+ <span id="wt-radar-contador">0 detectados</span>
+ </div>
+ <div class="wt-mesa-controles">
+ <label>Squad <input id="wt-meu-squad" type="text" maxlength="40" placeholder="Ex.: A-01" value="${escaparHTML(worldTriggerEstado.meuSquad || '')}"></label>
+ <button type="button" onclick="salvarSquadWorldTrigger()"> Squad</button>
+ <button type="button" onclick="scanWorldTrigger()"> Scan</button>
+ <button type="button" onclick="analysisWorldTrigger()"> Analysis</button>
+        ${renderizarControlesMapaTaticoWT()}<label class="wt-fov-controle"> FOV <input id="wt-fov-range" type="range" min="3" max="20" step="1" value="${worldTriggerEstado.campoVisaoCelulas || 8}" oninput="alterarCampoVisaoWorldTrigger(this.value)"> <span id="wt-fov-label">${worldTriggerEstado.campoVisaoCelulas || 8}c</span></label>
+ </div>
       ${renderizarTriggersAtivosNoMapa()}
       ${renderizarSquadNPCsNoMapaWT()}
-      <div class="wt-radar-lista" id="wt-radar-lista"><div class="wt-radar-vazio">Aguardando sinais...</div></div>
-    </div>`;
+ <div class="wt-radar-lista" id="wt-radar-lista"><div class="wt-radar-vazio">Aguardando sinais...</div></div>
+ </div>`;
 }
 
 function salvarSquadWorldTrigger() {
@@ -651,7 +651,7 @@ function salvarSquadWorldTrigger() {
   worldTriggerEstado.meuSquad = String(input?.value || '').trim();
   salvarEstadoWorldTrigger();
   atualizarVisibilidadeTodosTokensWT();
-  mostrarPopup(worldTriggerEstado.meuSquad ? `👥 Squad definido: ${worldTriggerEstado.meuSquad}` : '👥 Squad removido.');
+  mostrarPopup(worldTriggerEstado.meuSquad ? `Squad definido: ${worldTriggerEstado.meuSquad}` : 'Squad removido.');
 }
 
 function alterarCampoVisaoWorldTrigger(valor) {
@@ -665,22 +665,22 @@ function alterarCampoVisaoWorldTrigger(valor) {
 
 function alternarBagwormWorldTrigger() {
   if (!worldTriggerAtivo()) return;
-  if (!(worldTriggerEstado.triggersAtivos || []).some(x => String(x).toLowerCase() === 'bagworm')) return mostrarPopup('⚠️ Bagworm não está equipado na sua ficha.');
+  if (!(worldTriggerEstado.triggersAtivos || []).some(x => String(x).toLowerCase() === 'bagworm')) return mostrarPopup('Bagworm não está equipado na sua ficha.');
   worldTriggerEstado.bagworm = !worldTriggerEstado.bagworm;
   salvarEstadoWorldTrigger();
   atualizarEstadoTokenProprioWT();
   renderizarPainelWTSeNecessario();
-  mostrarPopup(worldTriggerEstado.bagworm ? '👻 Bagworm ativado: você saiu do radar.' : '👻 Bagworm desativado.');
+  mostrarPopup(worldTriggerEstado.bagworm ? 'Bagworm ativado: você saiu do radar.' : 'Bagworm desativado.');
 }
 
 function alternarChameleonWorldTrigger() {
   if (!worldTriggerAtivo()) return;
-  if (!(worldTriggerEstado.triggersAtivos || []).some(x => String(x).toLowerCase() === 'chameleon')) return mostrarPopup('⚠️ Chameleon não está equipado na sua ficha.');
+  if (!(worldTriggerEstado.triggersAtivos || []).some(x => String(x).toLowerCase() === 'chameleon')) return mostrarPopup('Chameleon não está equipado na sua ficha.');
   worldTriggerEstado.chameleon = !worldTriggerEstado.chameleon;
   salvarEstadoWorldTrigger();
   atualizarEstadoTokenProprioWT();
   renderizarPainelWTSeNecessario();
-  mostrarPopup(worldTriggerEstado.chameleon ? '🫥 Chameleon ativado: você ficou invisível.' : '🫥 Chameleon desativado.');
+  mostrarPopup(worldTriggerEstado.chameleon ? 'Chameleon ativado: você ficou invisível.' : 'Chameleon desativado.');
 }
 
 function atualizarEstadoTokenProprioWT() {
@@ -717,7 +717,7 @@ function registrarTokenNoRadarWT(id, nome, x, y, squad, bagworm, chameleon, trio
 function scanWorldTrigger() {
   if (!worldTriggerAtivo()) return;
   const candidatos = Object.values(worldTriggerEstado.tokens || {}).filter(t => !ehTokenDoMeuSquad(t));
-  if (!candidatos.length) return mostrarPopup('📡 Scan: nenhum inimigo detectável na mesa.');
+  if (!candidatos.length) return mostrarPopup('Scan: nenhum inimigo detectável na mesa.');
 
   // O Scan é a exceção que quebra o Chameleon e pode localizar um Bagworm
   // mesmo fora do campo de visão. A descoberta é local ao operador que fez o Scan.
@@ -726,20 +726,20 @@ function scanWorldTrigger() {
   worldTriggerEstado.scans[alvo.id] = { trion: alvo.trion ?? '?', padrao: 'posição aproximada', momento: Date.now() };
   salvarEstadoWorldTrigger();
   atualizarVisibilidadeTodosTokensWT();
-  mostrarPopup(`📡 Scan encontrou ${alvo.nome || 'um inimigo'} em posição aproximada.`);
+  mostrarPopup(`Scan encontrou ${alvo.nome || 'um inimigo'} em posição aproximada.`);
   tocarSom('ping');
 }
 
 function analysisWorldTrigger() {
   if (!worldTriggerAtivo()) return;
   const candidatos = Object.values(worldTriggerEstado.tokens || {}).filter(t => !ehTokenDoMeuSquad(t));
-  if (!candidatos.length) return mostrarPopup('🔎 Analysis: nenhum alvo disponível.');
+  if (!candidatos.length) return mostrarPopup('Analysis: nenhum alvo disponível.');
   const alvo = candidatos.find(t => worldTriggerEstado.scans[t.id]) || candidatos[0];
   const trion = alvo.trion ?? '?';
   worldTriggerEstado.scans[alvo.id] = { ...(worldTriggerEstado.scans[alvo.id] || {}), trion, padrao: 'combate identificado', analisado: true, momento: Date.now() };
   salvarEstadoWorldTrigger();
   atualizarVisibilidadeTodosTokensWT();
-  mostrarPopup(`🔎 Analysis: ${alvo.nome || 'alvo'} · Trion ${trion} · padrão de combate identificado.`);
+  mostrarPopup(`Analysis: ${alvo.nome || 'alvo'} · Trion ${trion} · padrão de combate identificado.`);
 }
 
 function renderizarPainelWTSeNecessario() {

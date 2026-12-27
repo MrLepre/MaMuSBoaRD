@@ -10,8 +10,8 @@ async function fazerUploadMapa() {
   if (!input.files || input.files.length === 0) return alert('Selecione uma imagem para o mapa!');
 
   const file = input.files[0];
-  if (!file.type.startsWith('image/')) return mostrarPopup('❌ O mapa precisa ser uma imagem.');
-  if (file.size > 12 * 1024 * 1024) return mostrarPopup('❌ O mapa deve ter no máximo 12 MB.');
+  if (!file.type.startsWith('image/')) return mostrarPopup('O mapa precisa ser uma imagem.');
+  if (file.size > 12 * 1024 * 1024) return mostrarPopup('O mapa deve ter no máximo 12 MB.');
   const extensao = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
   const campanhaId = obterCampanhaIdAtual();
   if (!campanhaId) return alert('Selecione uma campanha antes de publicar o mapa.');
@@ -37,7 +37,7 @@ async function fazerUploadMapa() {
   if (canalMesa) {
     canalMesa.send({ type: 'broadcast', event: 'novo_mapa', payload: { url: publicUrl, campanha_id: obterCampanhaIdAtual() } });
   }
-  mostrarPopup('🗺️ Mapa atualizado com sucesso!');
+  mostrarPopup('Mapa atualizado com sucesso!');
 }
 
 async function carregarMapaAtual() { 
@@ -61,10 +61,10 @@ async function carregarMapaAtual() {
     console.error('Erro ao carregar mapa da campanha:', error);
     if (container) {
       container.innerHTML = `
-        <div class="estado-galeria">
-          <strong>Não foi possível carregar o mapa.</strong><br>
-          <small>${escaparHTML(error.message || 'Erro desconhecido do Supabase.')}</small>
-        </div>`;
+ <div class="estado-galeria">
+ <strong>Não foi possível carregar o mapa.</strong><br>
+ <small>${escaparHTML(error.message || 'Erro desconhecido do Supabase.')}</small>
+ </div>`;
     }
     return;
   }
@@ -89,17 +89,17 @@ async function carregarMapaAtual() {
     if (!erroLegado && Array.isArray(legado) && legado.length === 1 && legado[0]?.url_mapa) {
       exibirMapaNaTela(legado[0].url_mapa);
       setTimeout(() => carregarTokensCampanha(true), 80);
-      if (ehMestreDaCampanhaAtual()) mostrarPopup('🗺️ Mapa legado carregado. Publique um novo mapa para vinculá-lo a esta campanha World Trigger.');
+      if (ehMestreDaCampanhaAtual()) mostrarPopup('Mapa legado carregado. Publique um novo mapa para vinculá-lo a esta campanha World Trigger.');
       return;
     }
   }
 
   if (container) {
     container.innerHTML = `
-      <div class="estado-galeria">
-        <strong>🗺️ Nenhum mapa publicado nesta campanha.</strong><br>
+ <div class="estado-galeria">
+ <strong> Nenhum mapa publicado nesta campanha.</strong><br>
         ${ehMestreDaCampanhaAtual() ? '<small>Use “Enviar Novo Mapa” no painel do Mestre para publicar o mapa desta campanha.</small>' : '<small>Aguarde o Mestre publicar o mapa da campanha.</small>'}
-      </div>`;
+ </div>`;
   }
 }
 
@@ -110,50 +110,50 @@ function exibirMapaNaTela(url) {
   let zoomControlHTML = '';
   if (ehMestreDaCampanhaAtual()) {
     zoomControlHTML = `
-      <div style="display: flex; align-items: center; gap: 6px; color: #fff; font-size: 0.85rem;">
-        <span>Zoom:</span>
-        <input type="range" min="50" max="300" value="${MAMUS_STATE.tabletop.zoom}" oninput="alterarZoomMaster(this.value)" style="width: 80px; cursor: pointer;">
-        <span id="zoom-label" style="color: #f3d075;">${MAMUS_STATE.tabletop.zoom}%</span>
-      </div>
-      <button id="btn-cadeado-vtt" onclick="alternarMovimentoMapa()" style="background: ${MAMUS_STATE.tabletop.movementUnlocked ? '#04d361' : '#29292e'}; color: #fff; border: 1px solid #4a3d24; padding: 0.3rem 0.5rem; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">
-        ${MAMUS_STATE.tabletop.movementUnlocked ? '🔓 Desbloqueado' : '🔒 Travado'}
-      </button>
+ <div style="display: flex; align-items: center; gap: 6px; color: #fff; font-size: 0.85rem;">
+ <span>Zoom:</span>
+ <input type="range" min="50" max="300" value="${MAMUS_STATE.tabletop.zoom}" oninput="alterarZoomMaster(this.value)" style="width: 80px; cursor: pointer;">
+ <span id="zoom-label" style="color: var(--ds-accent);">${MAMUS_STATE.tabletop.zoom}%</span>
+ </div>
+ <button id="btn-cadeado-vtt" onclick="alternarMovimentoMapa()" style="background: ${MAMUS_STATE.tabletop.movementUnlocked ? 'var(--ds-accent)' : 'var(--ds-border)'}; color: #fff; border: 1px solid #4a3d24; padding: 0.3rem 0.5rem; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">
+        ${MAMUS_STATE.tabletop.movementUnlocked ? 'Desbloqueado' : 'Travado'}
+ </button>
     `;
   } else {
     zoomControlHTML = `
-      <div style="display: flex; align-items: center; gap: 6px; color: #fff; font-size: 0.85rem;">
-        <span>Zoom:</span>
-        <span id="zoom-label" style="color: #f3d075;">${MAMUS_STATE.tabletop.zoom}%</span>
-      </div>
+ <div style="display: flex; align-items: center; gap: 6px; color: #fff; font-size: 0.85rem;">
+ <span>Zoom:</span>
+ <span id="zoom-label" style="color: var(--ds-accent);">${MAMUS_STATE.tabletop.zoom}%</span>
+ </div>
     `;
   }
 
   const alturaMapa = MAMUS_STATE.tabletop.immersive ? '80vh' : '55vh';
 
   container.innerHTML = `
-    <div style="margin-bottom: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: #18181b; padding: 8px; border-radius: 6px; border: 1px solid #29292e;">
-      <button onclick="alternarGridVTT()" style="padding: 6px 10px; font-size: 0.85rem;">🗺️ Grelha</button>
-      <button onclick="abrirModalConfigToken()" style="padding: 6px 10px; font-size: 0.85rem;">🛡️ Meu Token</button>
+ <div style="margin-bottom: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: var(--ds-surface); padding: 8px; border-radius: 6px; border: 1px solid var(--ds-border);">
+ <button onclick="alternarGridVTT()" style="padding: 6px 10px; font-size: 0.85rem;"> Grelha</button>
+ <button onclick="abrirModalConfigToken()" style="padding: 6px 10px; font-size: 0.85rem;"> Meu Token</button>
 
       ${zoomControlHTML}
 
-      <div style="display: flex; align-items: center; gap: 6px; color: #fff; font-size: 0.85rem;">
-        <span>Grid:</span>
-        <input type="range" min="20" max="80" value="${MAMUS_STATE.tabletop.gridSize}" oninput="ajustarGridTamanhoVTT(this.value)" style="width: 70px; cursor: pointer;">
-        <span id="grid-size-label" style="color: #f3d075;">${MAMUS_STATE.tabletop.gridSize}px</span>
-      </div>
-    </div>
+ <div style="display: flex; align-items: center; gap: 6px; color: #fff; font-size: 0.85rem;">
+ <span>Grid:</span>
+ <input type="range" min="20" max="80" value="${MAMUS_STATE.tabletop.gridSize}" oninput="ajustarGridTamanhoVTT(this.value)" style="width: 70px; cursor: pointer;">
+ <span id="grid-size-label" style="color: var(--ds-accent);">${MAMUS_STATE.tabletop.gridSize}px</span>
+ </div>
+ </div>
     ${worldTriggerAtivo() ? '<div id="wt-mesa-painel-host">' + renderizarPainelWorldTrigger() + '</div>' : ''}
     
-    <div id="vtt-canvas" class="vtt-wrapper" style="overflow: hidden; position: relative; width: 100%; height: ${alturaMapa}; border: 1px solid #29292e; border-radius: 6px; background: #0b0d12; display: flex; justify-content: center; align-items: center; touch-action: none; cursor: ${ehMestreDaCampanhaAtual() && MAMUS_STATE.tabletop.movementUnlocked ? 'grab' : 'crosshair'}; transition: height 0.3s ease;">
-      <div id="vtt-mapa-scaler" style="position: relative; width: 100%; transform: translate(${MAMUS_STATE.tabletop.panX}px, ${MAMUS_STATE.tabletop.panY}px) scale(${MAMUS_STATE.tabletop.zoom / 100}); transform-origin: center center; transition: transform 0.05s ease-out; display: flex; justify-content: center; align-items: center;">
-        <img src="${escaparHTML(url)}" class="vtt-mapa-img" alt="Mapa Tático" decoding="async" fetchpriority="high" onload="renderizarObstaculosMapaWT(); renderizarFovWorldTrigger();" style="width: 100%; display: block; height: auto; pointer-events: none;">
-        <div id="vtt-fov-camada" class="wt-fov-camada" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:2;"></div>
-        <div id="vtt-obstaculos-camada" class="wt-obstaculos-camada" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:3;"></div>
-        <div id="vtt-grid-camada" class="vtt-grid ${MAMUS_STATE.tabletop.gridAtivo ? 'ativo' : ''}" style="background-size: ${MAMUS_STATE.tabletop.gridSize}px ${MAMUS_STATE.tabletop.gridSize}px; position: absolute; top:0; left:0; width:100%; height:100%; pointer-events: none;"></div>
-        <div id="vtt-tokens-camada" style="position: absolute; top:0; left:0; width:100%; height:100%; pointer-events: none;"></div>
-      </div>
-    </div>
+ <div id="vtt-canvas" class="vtt-wrapper" style="overflow: hidden; position: relative; width: 100%; height: ${alturaMapa}; border: 1px solid var(--ds-border); border-radius: 6px; background: var(--ds-sunken); display: flex; justify-content: center; align-items: center; touch-action: none; cursor: ${ehMestreDaCampanhaAtual() && MAMUS_STATE.tabletop.movementUnlocked ? 'grab' : 'crosshair'}; transition: height 0.3s ease;">
+ <div id="vtt-mapa-scaler" style="position: relative; width: 100%; transform: translate(${MAMUS_STATE.tabletop.panX}px, ${MAMUS_STATE.tabletop.panY}px) scale(${MAMUS_STATE.tabletop.zoom / 100}); transform-origin: center center; transition: transform 0.05s ease-out; display: flex; justify-content: center; align-items: center;">
+ <img src="${escaparHTML(url)}" class="vtt-mapa-img" alt="Mapa Tático" decoding="async" fetchpriority="high" onload="renderizarObstaculosMapaWT(); renderizarFovWorldTrigger();" style="width: 100%; display: block; height: auto; pointer-events: none;">
+ <div id="vtt-fov-camada" class="wt-fov-camada" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:2;"></div>
+ <div id="vtt-obstaculos-camada" class="wt-obstaculos-camada" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:3;"></div>
+ <div id="vtt-grid-camada" class="vtt-grid ${MAMUS_STATE.tabletop.gridAtivo ? 'ativo' : ''}" style="background-size: ${MAMUS_STATE.tabletop.gridSize}px ${MAMUS_STATE.tabletop.gridSize}px; position: absolute; top:0; left:0; width:100%; height:100%; pointer-events: none;"></div>
+ <div id="vtt-tokens-camada" style="position: absolute; top:0; left:0; width:100%; height:100%; pointer-events: none;"></div>
+ </div>
+ </div>
   `;
 
   configurarPanMapa();
@@ -238,13 +238,13 @@ function alternarMovimentoMapa() {
   const canvas = document.getElementById('vtt-canvas');
   
   if (btn) {
-    btn.style.background = MAMUS_STATE.tabletop.movementUnlocked ? '#04d361' : '#29292e';
-    btn.innerText = MAMUS_STATE.tabletop.movementUnlocked ? '🔓 Desbloqueado' : '🔒 Travado';
+    btn.style.background = MAMUS_STATE.tabletop.movementUnlocked ? 'var(--ds-accent)' : 'var(--ds-border)';
+    btn.innerText = MAMUS_STATE.tabletop.movementUnlocked ? 'Desbloqueado' : 'Travado';
   }
   if (canvas) {
     canvas.style.cursor = MAMUS_STATE.tabletop.movementUnlocked ? 'grab' : 'crosshair';
   }
-  mostrarPopup(MAMUS_STATE.tabletop.movementUnlocked ? '🔓 Mapa destravado!' : '🔒 Mapa travado.');
+  mostrarPopup(MAMUS_STATE.tabletop.movementUnlocked ? 'Mapa destravado!' : 'Mapa travado.');
 }
 
 function alternarGridVTT() {
@@ -340,79 +340,79 @@ async function abrirModalConfigToken() {
     document.body.appendChild(modal);
   }
 
-  let imagensHtml = '<p style="color: #a8a8b3; font-size: 0.85rem;">Carregando galeria...</p>';
+  let imagensHtml = '<p style="color: var(--ds-muted); font-size: 0.85rem;">Carregando galeria...</p>';
   if (supabaseClient) {
     const { data } = await supabaseClient.from('galeria_imagens').select('*').eq('campanha_id', obterCampanhaIdAtual()).order('criado_em', { ascending: false });
     if (data && data.length > 0) {
       imagensHtml = `
-        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; max-height: 120px; overflow-y: auto; background: #0b0d12; padding: 6px; border-radius: 4px; border: 1px solid #29292e;">
+ <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; max-height: 120px; overflow-y: auto; background: var(--ds-sunken); padding: 6px; border-radius: 4px; border: 1px solid var(--ds-border);">
           ${data.map(img => `
-            <div class="opcao-img-token" data-storage-path="${escaparAtributoHTML(img.storage_path || '')}" data-publico="${img.publico ? 'true' : 'false'}" onclick="selecionarImgToken('${img.url}', this)" style="cursor: pointer; border: 2px solid transparent; border-radius: 4px; overflow: hidden; height: 45px;">
-              <img src="${img.url}" style="width: 100%; height: 100%; object-fit: cover;">
-            </div>
+ <div class="opcao-img-token" data-storage-path="${escaparAtributoHTML(img.storage_path || '')}" data-publico="${img.publico ? 'true' : 'false'}" onclick="selecionarImgToken('${img.url}', this)" style="cursor: pointer; border: 2px solid transparent; border-radius: 4px; overflow: hidden; height: 45px;">
+ <img src="${img.url}" style="width: 100%; height: 100%; object-fit: cover;">
+ </div>
           `).join('')}
-        </div>
+ </div>
       `;
     } else {
-      imagensHtml = '<p style="color: #a8a8b3; font-size: 0.85rem;">Nenhuma imagem na galeria.</p>';
+      imagensHtml = '<p style="color: var(--ds-muted); font-size: 0.85rem;">Nenhuma imagem na galeria.</p>';
     }
   }
 
   modal.innerHTML = `
-    <div style="background: #151821; border: 2px solid #8257e5; padding: 15px; border-radius: 8px; width: 100%; max-width: 380px; color: #fff; font-family: 'EB Garamond', serif; box-sizing: border-box;">
-      <h3 style="color: #f3d075; font-family: 'Cinzel', serif; margin-bottom: 10px; text-align: center; font-size: 1.2rem;">Configurar Meu Token</h3>
+ <div style="background: var(--ds-surface); border: 2px solid var(--ds-primary); padding: 15px; border-radius: 8px; width: 100%; max-width: 380px; color: #fff; font-family: 'EB Garamond', serif; box-sizing: border-box;">
+ <h3 style="color: var(--ds-accent); font-family: 'Cinzel', serif; margin-bottom: 10px; text-align: center; font-size: 1.2rem;">Configurar Meu Token</h3>
       
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
-        <div>
-          <label style="display: block; font-size: 0.8rem; color: #e6ca88; margin-bottom: 2px;">Tamanho:</label>
-          <select id="token-tamanho-select" style="width: 100%; padding: 6px; background: #0b0d12; color: #fff; border: 1px solid #4a3d24; border-radius: 4px; font-size: 0.85rem;">
-            <option value="35">Pequeno</option>
-            <option value="45" selected>Padrão</option>
-            <option value="65">Médio</option>
-            <option value="90">Gigante</option>
-          </select>
-        </div>
-        <div>
-          <label style="display: block; font-size: 0.8rem; color: #e6ca88; margin-bottom: 2px;">HP Máximo:</label>
-          <input type="number" id="token-hp-input" value="50" style="width: 100%; padding: 6px; background: #0b0d12; color: #fff; border: 1px solid #4a3d24; border-radius: 4px; font-size: 0.85rem; box-sizing: border-box;">
-        </div>
-      </div>
+ <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+ <div>
+ <label style="display: block; font-size: 0.8rem; color: #e6ca88; margin-bottom: 2px;">Tamanho:</label>
+ <select id="token-tamanho-select" style="width: 100%; padding: 6px; background: var(--ds-sunken); color: #fff; border: 1px solid #4a3d24; border-radius: 4px; font-size: 0.85rem;">
+ <option value="35">Pequeno</option>
+ <option value="45" selected>Padrão</option>
+ <option value="65">Médio</option>
+ <option value="90">Gigante</option>
+ </select>
+ </div>
+ <div>
+ <label style="display: block; font-size: 0.8rem; color: #e6ca88; margin-bottom: 2px;">HP Máximo:</label>
+ <input type="number" id="token-hp-input" value="50" style="width: 100%; padding: 6px; background: var(--ds-sunken); color: #fff; border: 1px solid #4a3d24; border-radius: 4px; font-size: 0.85rem; box-sizing: border-box;">
+ </div>
+ </div>
       ${worldTriggerAtivo() ? `<div style="display:grid; gap:7px; margin-bottom:10px; padding:9px; background:#08141e; border:1px solid #1e4f68; border-radius:5px;">
-        <strong style="color:#69d3ff; font-size:.9rem;">🌐 Configuração World Trigger</strong>
-        <label style="color:#e6ca88; font-size:.85rem;">Squad
-          <input id="wt-token-squad-input" type="text" maxlength="40" value="${escaparHTML(worldTriggerEstado.meuSquad || '')}" placeholder="Ex.: A-01" style="width:100%; margin-top:3px; padding:6px; background:#0b0d12; color:#fff; border:1px solid #4a3d24; border-radius:4px; box-sizing:border-box;">
-        </label>
-        <label style="display:flex;align-items:center;gap:7px;color:#e6ca88;font-size:.85rem;"><input id="wt-token-bagworm" type="checkbox" ${worldTriggerEstado.bagworm?'checked':''} ${!worldTriggerEstado.triggersAtivos.some(x=>String(x).toLowerCase()==='bagworm')?'disabled':''}> Bagworm — fora do radar</label>
-        <label style="display:flex;align-items:center;gap:7px;color:#e6ca88;font-size:.85rem;"><input id="wt-token-chameleon" type="checkbox" ${worldTriggerEstado.chameleon?'checked':''} ${!worldTriggerEstado.triggersAtivos.some(x=>String(x).toLowerCase()==='chameleon')?'disabled':''}> Chameleon — invisível</label>
-        <div style="padding:7px;background:#071018;border:1px solid #1e4f68;border-radius:4px;"><strong style="color:#69d3ff;font-size:.82rem;">⚔️ Triggers da ficha</strong><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;">${(worldTriggerEstado.triggersAtivos||[]).length ? worldTriggerEstado.triggersAtivos.map(x=>`<span style="padding:4px 6px;border:1px solid #2d91bd;border-radius:4px;color:#d7f3ff;font-size:.78rem;">${escaparHTML(x)}</span>`).join('') : '<span style="color:#ffca70;font-size:.78rem;">Nenhum Trigger selecionado na ficha.</span>'}</div></div>
-      </div>` : ''}
+ <strong style="color:#69d3ff; font-size:.9rem;"> Configuração World Trigger</strong>
+ <label style="color:#e6ca88; font-size:.85rem;">Squad
+ <input id="wt-token-squad-input" type="text" maxlength="40" value="${escaparHTML(worldTriggerEstado.meuSquad || '')}" placeholder="Ex.: A-01" style="width:100%; margin-top:3px; padding:6px; background:var(--ds-sunken); color:#fff; border:1px solid #4a3d24; border-radius:4px; box-sizing:border-box;">
+ </label>
+ <label style="display:flex;align-items:center;gap:7px;color:#e6ca88;font-size:.85rem;"><input id="wt-token-bagworm" type="checkbox" ${worldTriggerEstado.bagworm?'checked':''} ${!worldTriggerEstado.triggersAtivos.some(x=>String(x).toLowerCase()==='bagworm')?'disabled':''}> Bagworm — fora do radar</label>
+ <label style="display:flex;align-items:center;gap:7px;color:#e6ca88;font-size:.85rem;"><input id="wt-token-chameleon" type="checkbox" ${worldTriggerEstado.chameleon?'checked':''} ${!worldTriggerEstado.triggersAtivos.some(x=>String(x).toLowerCase()==='chameleon')?'disabled':''}> Chameleon — invisível</label>
+ <div style="padding:7px;background:#071018;border:1px solid #1e4f68;border-radius:4px;"><strong style="color:#69d3ff;font-size:.82rem;"> Triggers da ficha</strong><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;">${(worldTriggerEstado.triggersAtivos||[]).length ? worldTriggerEstado.triggersAtivos.map(x=>`<span style="padding:4px 6px;border:1px solid #2d91bd;border-radius:4px;color:#d7f3ff;font-size:.78rem;">${escaparHTML(x)}</span>`).join('') : '<span style="color:#ffca70;font-size:.78rem;">Nenhum Trigger selecionado na ficha.</span>'}</div></div>
+ </div>` : ''}
 
-      <div style="margin-bottom: 8px;">
-        <label style="display: block; font-size: 0.8rem; color: #e6ca88; margin-bottom: 2px;">Escolher Imagem:</label>
-        <input type="hidden" id="token-url-escolhida" value=">
-        <input type="hidden" id="token-imagem-storage-path" value=">
-        <input type="hidden" id="token-imagem-bucket" value=">
-        <input type="hidden" id="token-imagem-publico" value="true">
+ <div style="margin-bottom: 8px;">
+ <label style="display: block; font-size: 0.8rem; color: #e6ca88; margin-bottom: 2px;">Escolher Imagem:</label>
+ <input type="hidden" id="token-url-escolhida" value=">
+ <input type="hidden" id="token-imagem-storage-path" value=">
+ <input type="hidden" id="token-imagem-bucket" value=">
+ <input type="hidden" id="token-imagem-publico" value="true">
         ${imagensHtml}
-      </div>
+ </div>
 
-      <div style="margin-bottom: 12px;">
-        <label style="display: block; font-size: 0.8rem; color: #e6ca88; margin-bottom: 2px;">Ou Link Direto:</label>
-        <input type="text" id="token-url-input" placeholder="https://..." oninput="document.getElementById('token-url-escolhida').value=this.value; document.getElementById('token-imagem-storage-path').value=''; document.getElementById('token-imagem-bucket').value=''; document.getElementById('token-imagem-publico').value='true'" style="width: 100%; padding: 6px; background: #0b0d12; color: #fff; border: 1px solid #4a3d24; border-radius: 4px; font-size: 0.85rem; box-sizing: border-box;">
-      </div>
+ <div style="margin-bottom: 12px;">
+ <label style="display: block; font-size: 0.8rem; color: #e6ca88; margin-bottom: 2px;">Ou Link Direto:</label>
+ <input type="text" id="token-url-input" placeholder="https://..." oninput="document.getElementById('token-url-escolhida').value=this.value; document.getElementById('token-imagem-storage-path').value=''; document.getElementById('token-imagem-bucket').value=''; document.getElementById('token-imagem-publico').value='true'" style="width: 100%; padding: 6px; background: var(--ds-sunken); color: #fff; border: 1px solid #4a3d24; border-radius: 4px; font-size: 0.85rem; box-sizing: border-box;">
+ </div>
 
-      <div style="display: flex; gap: 8px; justify-content: flex-end;">
-        <button onclick="document.getElementById('modal-config-token').style.display='none'" style="background: #29292e; color: #fff; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">Cancelar</button>
-        <button onclick="confirmarCriacaoToken()" style="background: #8257e5; color: #fff; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.85rem;">Salvar</button>
-      </div>
-    </div>
+ <div style="display: flex; gap: 8px; justify-content: flex-end;">
+ <button onclick="document.getElementById('modal-config-token').style.display='none'" style="background: var(--ds-border); color: #fff; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">Cancelar</button>
+ <button onclick="confirmarCriacaoToken()" style="background: var(--ds-primary); color: #fff; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.85rem;">Salvar</button>
+ </div>
+ </div>
   `;
   modal.style.display = 'flex';
 }
 
 function selecionarImgToken(url, elem) {
   document.querySelectorAll('.opcao-img-token').forEach(el => el.style.border = '2px solid transparent');
-  elem.style.border = '2px solid #04d361';
+  elem.style.border = '2px solid var(--ds-accent)';
   document.getElementById('token-url-escolhida').value = url;
   const storagePath = elem.dataset.storagePath || '';
   const bucket = elem.dataset.publico === 'false' ? 'galeria-privada' : 'galeria';
@@ -465,7 +465,7 @@ async function executarAdicionarTokenMesa(tamanho = 45, imagem = '', hpMax = 50,
       payload: { id: tokenID, nome: userNick, x: 10, y: 10, tamanho, imagem: imagemMeta.storagePath ? '' : imagem, imagemStoragePath: imagemMeta.storagePath || '', imagemBucket: imagemMeta.bucket || '', imagemPublico: imagemMeta.publico !== false, hpAtual, hpMax, campanha_id: obterCampanhaIdAtual(), squad: worldTriggerEstado.meuSquad || '', bagworm: !!worldTriggerEstado.bagworm, chameleon: !!worldTriggerEstado.chameleon, triggers: [...worldTriggerEstado.triggersAtivos], ownerNick: userNick, ownerUserId: window.usuarioAtualId || '', tipo:'player' }
     });
   }
-  mostrarPopup('🛡️ Token posicionado na Távola!');
+  mostrarPopup('Token posicionado na Távola!');
 }
 
 
@@ -614,7 +614,7 @@ async function carregarTokensCampanha(forcar = false) {
     MAMUS_STATE.tabletop.tokensLoadedCampaignId = campanhaId;
   } catch (error) {
     console.error('Erro ao carregar tokens da campanha:', error);
-    mostrarPopup('❌ Não foi possível carregar os tokens desta campanha.');
+    mostrarPopup('Não foi possível carregar os tokens desta campanha.');
   } finally {
     carregandoTokensCampanhaId = null;
   }
@@ -667,7 +667,7 @@ function criarElementoToken(id, nome, x, y, tamanho = 45, imagem = '', hpAtual =
   token.style.transform = 'translate(-50%, -50%)';
   token.style.cursor = 'grab';
   token.style.boxShadow = '0 2px 6px rgba(0,0,0,0.6)';
-  token.style.border = '2px solid #f3d075';
+  token.style.border = '2px solid var(--ds-accent)';
   token.style.display = 'flex';
   token.style.alignItems = 'center';
   token.style.justifyContent = 'center';
@@ -686,7 +686,7 @@ function criarElementoToken(id, nome, x, y, tamanho = 45, imagem = '', hpAtual =
     token.innerText = '';
   } else {
     token.style.backgroundImage = 'none';
-    token.style.backgroundColor = '#202024';
+    token.style.backgroundColor = 'var(--ds-surface)';
     token.innerText = String(nome || '').substring(0, 3).toUpperCase();
   }
 
@@ -697,11 +697,11 @@ function criarElementoToken(id, nome, x, y, tamanho = 45, imagem = '', hpAtual =
   if (!hpTag) {
     hpTag = document.createElement('div');
     hpTag.className = 'vtt-token-hp';
-    hpTag.style.cssText = 'position: absolute; bottom: -16px; left: 50%; transform: translateX(-50%); background: #121214; border: 1px solid #4a3d24; color: #04d361; font-size: 0.6rem; padding: 1px 4px; border-radius: 4px; white-space: nowrap; pointer-events: none; font-family: sans-serif; font-weight: bold;';
+    hpTag.style.cssText = 'position: absolute; bottom: -16px; left: 50%; transform: translateX(-50%); background: var(--ds-sunken); border: 1px solid #4a3d24; color: var(--ds-accent); font-size: 0.6rem; padding: 1px 4px; border-radius: 4px; white-space: nowrap; pointer-events: none; font-family: sans-serif; font-weight: bold;';
     token.appendChild(hpTag);
   }
   hpTag.innerText = `${hpAtual}/${hpMax}`;
-  hpTag.style.color = hpAtual <= (hpMax * 0.25) ? '#ff5252' : (hpAtual <= (hpMax * 0.5) ? '#ffab40' : '#04d361');
+  hpTag.style.color = hpAtual <= (hpMax * 0.25) ? 'var(--ds-primary)' : (hpAtual <= (hpMax * 0.5) ? '#ffab40' : 'var(--ds-accent)');
   if (worldTriggerAtivo()) {
     registrarTokenNoRadarWT(id, nome, x, y, token.dataset.tokenSquad, token.dataset.tokenBagworm === 'true', token.dataset.tokenChameleon === 'true', token.dataset.tokenTrion || null, JSON.parse(token.dataset.tokenTriggers || '[]'));
     aplicarVisibilidadeTokenWT(token);
@@ -878,14 +878,14 @@ function ativarArrastoToken(token) {
         const hpTag = token.querySelector('.vtt-token-hp');
         if (hpTag) {
           hpTag.innerText = `${hpAtual}/${hpMax}`;
-          hpTag.style.color = hpAtual <= (hpMax * 0.25) ? '#ff5252' : (hpAtual <= (hpMax * 0.5) ? '#ffab40' : '#04d361');
+          hpTag.style.color = hpAtual <= (hpMax * 0.25) ? 'var(--ds-primary)' : (hpAtual <= (hpMax * 0.5) ? '#ffab40' : 'var(--ds-accent)');
         }
 
         const x = parseFloat(token.style.left) || 0;
         const y = parseFloat(token.style.top) || 0;
         transmitirMovimentoToken(token, x, y);
         agendarPersistenciaToken(token, true);
-        mostrarPopup(`❤️ HP de ${nome} atualizado: ${hpAtual}/${hpMax}`);
+        mostrarPopup(`HP de ${nome} atualizado: ${hpAtual}/${hpMax}`);
       }
     }
 
@@ -909,7 +909,7 @@ function alternarModoImersivoMapa() {
   } else if (alvoTelaCheia.requestFullscreen) {
     Promise.resolve(alvoTelaCheia.requestFullscreen({ navigationUI: 'hide' }))
       .catch(() => Promise.resolve(alvoTelaCheia.requestFullscreen()).catch(() => {
-        mostrarPopup('📐 Este navegador não liberou tela cheia; modo maximizado ativo.');
+        mostrarPopup('Este navegador não liberou tela cheia; modo maximizado ativo.');
       }));
   }
   MAMUS_STATE.tabletop.immersive = !MAMUS_STATE.tabletop.immersive;
@@ -923,20 +923,20 @@ function alternarModoImersivoMapa() {
     if (painelMestre) painelMestre.removeAttribute('open');
     if (canvas) canvas.style.height = '80vh';
     if (btn) {
-      btn.innerText = '🔙 Restaurar Interface';
-      btn.style.background = '#04d361';
-      btn.style.color = '#121214';
+      btn.innerText = 'Restaurar Interface';
+      btn.style.background = 'var(--ds-accent)';
+      btn.style.color = 'var(--ds-sunken)';
     }
-    mostrarPopup('🔍 Modo Imersivo: Interface recolhida!');
+    mostrarPopup('Modo Imersivo: Interface recolhida!');
   } else {
     if (topo) topo.style.display = 'block';
     if (canvas) canvas.style.height = '55vh';
     if (btn) {
-      btn.innerText = '⛶ Tela cheia';
-      btn.style.background = '#8257e5';
+      btn.innerText = 'Tela cheia';
+      btn.style.background = 'var(--ds-primary)';
       btn.style.color = '#fff';
     }
-    mostrarPopup('📐 Interface restaurada.');
+    mostrarPopup('Interface restaurada.');
   }
 }
 
@@ -951,9 +951,9 @@ function mostrarPopup(texto) {
   }
 
   const toast = document.createElement('div');
-  toast.style.cssText = 'background: #18181b; color: #fff; border: 1px solid #8257e5; padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; box-shadow: 0 4px 12px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 8px;';
+  toast.style.cssText = 'background: var(--ds-surface); color: #fff; border: 1px solid var(--ds-primary); padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; box-shadow: 0 4px 12px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 8px;';
   const icone = document.createElement('span');
-  icone.textContent = '⚔️';
+  icone.textContent = '';
   const mensagem = document.createElement('span');
   mensagem.textContent = texto;
   toast.append(icone, mensagem);

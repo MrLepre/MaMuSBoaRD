@@ -21,10 +21,10 @@ ok(tts.includes("eq('campanha_id', id)"), 'galeria escopada à campanha ativa');
 
 // Botão, prévia, confirmação e status honesto
 ok(tts.includes('Trocar mapa da mesa'), 'botão claro no Mapa ao vivo');
-ok(tts.includes('✅ Usar este mapa na mesa'), 'prévia com confirmação');
+ok(tts.includes('Usar este mapa na mesa'), 'prévia com confirmação');
 ok(tts.includes("sb.rpc('tts_trocar_mapa'"), 'comando vai pela RPC estreita');
 ok(tts.includes('aguardando o Tabletop trocar'), 'status aguardando confirmação');
-ok(tts.includes("data?.status === 'executado'") && tts.includes('✅ Mapa trocado no Tabletop'), 'sucesso só após Tabletop confirmar');
+ok(tts.includes("data?.status === 'executado'") && tts.includes('Mapa trocado no Tabletop'), 'sucesso só após Tabletop confirmar');
 ok(tts.includes('Só o mestre troca o mapa da mesa'), 'player não troca');
 
 // Recorte central sem deformar: mesma proporção vai inteira,
@@ -89,7 +89,7 @@ ok(lua.includes('Troca de mapa: centro %.2fx%.2f'),
 ok(lua.includes('mostrarPingTabletop') && lua.includes('desenharAreaTabletop') && lua.includes('apagarPlacasFogPincel()'), 'ping, área e limpeza do fog pincel preservados');
 ok(!lua.includes('MaMuSBoaRD-fog-pincel")\n  local objeto = spawnObject'), 'sem placa/moeda nova');
 ok(lua.includes('CAMPANHA_ID = "COLE-O-ID-DA-CAMPANHA"'), 'placeholders, sem código real');
-ok(idx.includes('tts.js?v=tts-v36'), 'versão nova servida');
+ok(idx.includes('tts.js?v=tts-v37'), 'versão nova servida');
 console.log(falhas ? `\n${falhas} falha(s)` : '\nTudo certo.');
 process.exit(falhas ? 1 : 0);
 

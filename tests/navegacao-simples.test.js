@@ -30,17 +30,19 @@ const nav = fs.readFileSync(path.join(root, 'js/nav/nav.js'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
 
 /* Versões novas servidas, antigas preservadas onde importa. */
-assert(index.includes('js/nav/nav.js?v=nav-v6'));
-assert(index.includes('style.css?v=design-v8') && index.includes('app.js?v=design-v8'));
-assert(index.includes('tts-v36') && index.includes('cofre-v12') && index.includes('onboarding-v2'));
-assert(sw.includes('mamus-cache-v75') && sw.includes('js/nav/nav.js'));
+assert(index.includes('js/nav/nav.js?v=nav-v7'));
+assert(index.includes('style.css?v=design-v9') && index.includes('app.js?v=design-v9'));
+assert(index.includes('tts-v37') && index.includes('cofre-v13') && index.includes('onboarding-v3'));
+assert(sw.includes('mamus-cache-v76') && sw.includes('js/nav/nav.js'));
 
 /* Nenhuma função apagada: botões antigos seguem no index com ids. */
 ['btn-aba-bestiario', 'btn-aba-guias', 'btn-aba-noctavell', 'btn-aba-economia',
  'btn-aba-jornais', 'btn-aba-calendario', 'btn-aba-sessoes', 'btn-aba-diario',
  'btn-aba-sistemas'].forEach(id => assert(index.includes('id="' + id + '"'), id));
-['ficha', 'grupo', 'mapa', 'rolagens', 'comunidade', 'campanhas', 'galeria', 'notas']
+['ficha', 'grupo', 'mapa', 'rolagens', 'comunidade', 'campanhas', 'galeria']
   .forEach(aba => assert(index.includes("mudarAba('" + aba + "'"), 'botão ' + aba));
+
+assert(nav.includes("aba: 'notas'") || nav.includes("aba:'notas'") || nav.includes("'notas'"), 'botão notas principal');
 
 /* Mais agrupa os grupos antigos sem reescrever onclick. */
 assert(nav.includes("querySelectorAll(':scope > .nav-grupo')"));

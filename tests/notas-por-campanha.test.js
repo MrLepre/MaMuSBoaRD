@@ -19,8 +19,8 @@ assert.ok(sql.includes('(dono_id, campanha_id, chave_importacao)') && sql.includ
 assert.ok(sql.trimEnd().endsWith('commit;'), 'sql termina em commit');
 
 const cofre = ler('js/notas/cofre.js'), index = ler('index.html'), sw = ler('service-worker.js');
-assert.ok(index.includes('cofre.js?v=cofre-v12'), 'cofre-v12');
-assert.ok(sw.includes('mamus-cache-v75'), 'cache renovado');
+assert.ok(index.includes('cofre.js?v=cofre-v13'), 'cofre-v13');
+assert.ok(sw.includes('mamus-cache-v76'), 'cache renovado');
 for (const trecho of [
   "eq('campanha_id',campanhaId).eq('publica',true)",
   "eq('campanha_id',campanhaId).eq('dono_id',uid)",

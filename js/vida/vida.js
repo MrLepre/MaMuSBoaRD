@@ -30,7 +30,7 @@
   }
 
   /* ---------- Notas pessoais (cofre simples) ---------- */
-  const TIPO_LABEL={ideia:'💡 Ideia',npc:'🧑 NPC',lugar:'📍 Lugar',item:'🎒 Item',sessao:'🎬 Sessão',campanha:'🏰 Campanha'};
+  const TIPO_LABEL={ideia:'Ideia',npc:'NPC',lugar:'Lugar',item:'Item',sessao:'Sessão',campanha:'Campanha'};
   let notasCache=[];
   async function carregarNotas(){
     const c=sb(), uid=await me(), el=document.getElementById('notas-lista');
@@ -42,14 +42,14 @@
     notasCache=data||[];
     const lista=notasCache.filter(n=>!busca||n.titulo.toLowerCase().includes(busca)||n.conteudo.toLowerCase().includes(busca));
     el.innerHTML=lista.length?lista.map(n=>`
-      <article class="nota-card">
-        <header><strong>${esc(n.titulo)}</strong><span class="social-badge">${esc(TIPO_LABEL[n.tipo]||n.tipo)}</span></header>
-        <p>${esc(n.conteudo.slice(0,280))}${n.conteudo.length>280?'…':''}</p>
-        <div class="nota-acoes">
-          <button type="button" class="btn-secundario btn-social" onclick="editarNota('${n.id}')">Editar</button>
-          <button type="button" class="btn-secundario btn-social" onclick="apagarNota('${n.id}')">Apagar</button>
-        </div>
-      </article>`).join('')
+ <article class="nota-card">
+ <header><strong>${esc(n.titulo)}</strong><span class="social-badge">${esc(TIPO_LABEL[n.tipo]||n.tipo)}</span></header>
+ <p>${esc(n.conteudo.slice(0,280))}${n.conteudo.length>280?'…':''}</p>
+ <div class="nota-acoes">
+ <button type="button" class="btn-secundario btn-social" onclick="editarNota('${n.id}')">Editar</button>
+ <button type="button" class="btn-secundario btn-social" onclick="apagarNota('${n.id}')">Apagar</button>
+ </div>
+ </article>`).join('')
       :'<p class="texto-vazio">Nenhuma nota ainda. Crie a primeira: um NPC, um lugar, uma ideia solta.</p>';
   }
   async function salvarNota(){
@@ -59,7 +59,7 @@
     const conteudo=document.getElementById('nota-conteudo').value;
     const tipo=document.getElementById('nota-tipo').value;
     if(!titulo){ alert('Dê um título à nota.'); return; }
-    const comp=document.getElementById('nota-compartilhar')?.checked||false; const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null)||localStorage.getItem('cronicas_camelot_campanha'); const payload={dono_id:uid,titulo,conteudo,tipo,compartilhada:comp,campanha_id:comp?campanhaId:null,atualizado_em:new Date().toISOString()};
+    const comp=document.getElementById('nota-compartilhar')?.checked||false; const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null); const payload={dono_id:uid,titulo,conteudo,tipo,compartilhada:comp,campanha_id:comp?campanhaId:null,atualizado_em:new Date().toISOString()};
     const r=id?await c.from('notas_pessoais').update(payload).eq('id',id).eq('dono_id',uid)
               :await c.from('notas_pessoais').insert(payload);
     if(r.error){ alert('Não foi possível salvar: '+r.error.message); return; }
@@ -92,7 +92,7 @@
   }
   async function publicarPost(){
     const c=sb(), uid=await me(); if(!c||!uid) return;
-    const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null)||localStorage.getItem('cronicas_camelot_campanha');
+    const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null);
     const titulo=document.getElementById('post-titulo').value.trim();
     const texto=document.getElementById('post-texto').value.trim();
     if(!campanhaId){ alert('Selecione uma campanha para publicar.'); return; }
@@ -100,7 +100,7 @@
     const {error}=await c.from('posts_campanha').insert({campanha_id:campanhaId,autor_id:uid,titulo,texto});
     if(error){ alert('Não foi possível publicar: '+error.message); return; }
     document.getElementById('post-titulo').value=''; document.getElementById('post-texto').value='';
-    carregarPosts(); if(typeof mostrarPopup==='function') mostrarPopup('📣 Post publicado no mural!');
+    carregarPosts(); if(typeof mostrarPopup==='function') mostrarPopup('Post publicado no mural!');
   }
   async function carregarPosts(){
     const c=sb(), el=document.getElementById('posts-lista'); if(!c||!el) return;
@@ -109,10 +109,10 @@
     const {data,error}=await q;
     if(error||!data?.length){ el.innerHTML='<p class="texto-vazio">Nenhum post ainda. Mestres: contem o que rolou na sessão!</p>'; return; }
     el.innerHTML=data.map(p=>`
-      <article class="nota-card">
-        <header><strong>📣 ${esc(p.titulo)}</strong><small>${new Date(p.criado_em).toLocaleDateString('pt-BR')}</small></header>
-        <p>${esc(p.texto)}</p>
-      </article>`).join('');
+ <article class="nota-card">
+ <header><strong> ${esc(p.titulo)}</strong><small>${new Date(p.criado_em).toLocaleDateString('pt-BR')}</small></header>
+ <p>${esc(p.texto)}</p>
+ </article>`).join('');
   }
 
   /* ---------- Vitrine deslogada ---------- */
@@ -125,13 +125,13 @@
       c.from('campanhas').select('nome,horario_texto,vagas_jogadores').eq('publica',true).eq('procurando_jogadores',true).limit(6),
       c.from('posts_campanha').select('titulo,texto').order('criado_em',{ascending:false}).limit(3)
     ]);
-    const m=(mesas.data||[]).map(x=>`<li>🎲 <strong>${esc(x.nome)}</strong> — ${Number(x.vagas_jogadores)||0} vaga(s) · ${esc(x.horario_texto||'horário a combinar')}</li>`).join('');
-    const p=(posts.data||[]).map(x=>`<li>📣 <strong>${esc(x.titulo)}</strong> — ${esc(x.texto.slice(0,120))}</li>`).join('');
-    el.innerHTML=`<h2>🎲 A casa do RPG de mesa</h2>
-      <p>Ache uma mesa, recrute jogadores, jogue com mapa, ficha e dados — e conte a história da campanha.</p>
+    const m=(mesas.data||[]).map(x=>`<li> <strong>${esc(x.nome)}</strong> — ${Number(x.vagas_jogadores)||0} vaga(s) · ${esc(x.horario_texto||'horário a combinar')}</li>`).join('');
+    const p=(posts.data||[]).map(x=>`<li> <strong>${esc(x.titulo)}</strong> — ${esc(x.texto.slice(0,120))}</li>`).join('');
+    el.innerHTML=`<h2> A casa do RPG de mesa</h2>
+ <p>Ache uma mesa, recrute jogadores, jogue com mapa, ficha e dados — e conte a história da campanha.</p>
       ${m?`<h3>Mesas procurando jogadores</h3><ul>${m}</ul>`:''}
       ${p?`<h3>Histórias recentes</h3><ul>${p}</ul>`:''}
-      <p><strong>Crie sua conta no topo da página</strong> para entrar numa mesa.</p>`;
+ <p><strong>Crie sua conta no topo da página</strong> para entrar numa mesa.</p>`;
   }
 
 
@@ -155,14 +155,14 @@
     ];
     if(passos.every(x=>x.ok)){ el.style.display='none'; return; }
     el.style.display='';
-    el.innerHTML='<h3>🚀 Primeiros passos</h3>'+passos.map(x=>`<p>${x.ok?'✅':'⬜'} ${x.ok?esc(x.txt):`<a href="#" onclick="mudarAba('${x.aba}');return false;">${esc(x.txt)}</a>`}</p>`).join('');
+    el.innerHTML='<h3> Primeiros passos</h3>'+passos.map(x=>`<p>${x.ok?'':''} ${x.ok?esc(x.txt):`<a href="#" onclick="mudarAba('${x.aba}');return false;">${esc(x.txt)}</a>`}</p>`).join('');
   }
 
 
   /* ---------- Agenda + presença ---------- */
   async function carregarAgenda(){
     const c=sb(), el=document.getElementById('agenda-lista'); if(!c||!el) return;
-    const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null)||localStorage.getItem('cronicas_camelot_campanha');
+    const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null);
     if(!campanhaId){ el.innerHTML='<p class="texto-vazio">Selecione uma campanha para ver a agenda.</p>'; return; }
     const uid=await me();
     const {data,error}=await c.from('sessoes_agendadas').select('id,titulo,quando').eq('campanha_id',campanhaId).gte('quando',new Date(Date.now()-864e5).toISOString()).order('quando').limit(5);
@@ -173,22 +173,22 @@
       const ps=(pres||[]).filter(y=>y.sessao_id===x.id);
       const vou=ps.filter(y=>y.vou).length, nao=ps.filter(y=>!y.vou).length;
       const minha=ps.find(y=>y.usuario_id===uid);
-      return `<article class="nota-card"><header><strong>📅 ${esc(x.titulo)}</strong><small>${new Date(x.quando).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></header>
-      <p>✅ ${vou} confirmado(s) · ❌ ${nao} não pode(m) ${minha?(minha.vou?'· você vai':'· você não vai'):''}</p>
-      <p><button type="button" class="btn-secundario" onclick="confirmarPresenca('${x.id}',true)">✅ Eu vou</button>
-      <button type="button" class="btn-secundario" onclick="confirmarPresenca('${x.id}',false)">❌ Não posso</button></p></article>`;
+      return `<article class="nota-card"><header><strong> ${esc(x.titulo)}</strong><small>${new Date(x.quando).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></header>
+ <p> ${vou} confirmado(s) ·  ${nao} não pode(m) ${minha?(minha.vou?'· você vai':'· você não vai'):''}</p>
+ <p><button type="button" class="btn-secundario" onclick="confirmarPresenca('${x.id}',true)"> Eu vou</button>
+ <button type="button" class="btn-secundario" onclick="confirmarPresenca('${x.id}',false)"> Não posso</button></p></article>`;
     }).join('');
   }
   async function agendarSessao(){
     const c=sb(), uid=await me(); if(!c||!uid) return;
-    const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null)||localStorage.getItem('cronicas_camelot_campanha');
+    const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null);
     const titulo=document.getElementById('agenda-titulo')?.value.trim()||'Sessão';
     const quando=document.getElementById('agenda-quando')?.value;
     if(!campanhaId) return alert('Selecione uma campanha primeiro.');
     if(!quando) return alert('Escolha data e hora.');
     const {error}=await c.from('sessoes_agendadas').insert({campanha_id:campanhaId,titulo,quando:new Date(quando).toISOString(),criado_por:uid});
     if(error) return alert('Não foi possível agendar: '+error.message);
-    carregarAgenda(); carregarNotasCampanha(); [1500,4000].forEach(t=>setTimeout(()=>{carregarAgenda();carregarNotasCampanha();carregarPrimeirosPassos();},t)); if(typeof mostrarPopup==='function') mostrarPopup('📅 Sessão agendada!');
+    carregarAgenda(); carregarNotasCampanha(); [1500,4000].forEach(t=>setTimeout(()=>{carregarAgenda();carregarNotasCampanha();carregarPrimeirosPassos();},t)); if(typeof mostrarPopup==='function') mostrarPopup('Sessão agendada!');
   }
   async function confirmarPresenca(sessaoId,vou){
     const c=sb(), uid=await me(); if(!c||!uid) return;
@@ -200,14 +200,14 @@
   async function alternarElogio(paraId,btn){
     const c=sb(), uid=await me(); if(!c||!uid) return;
     const {data}=await c.from('elogios').select('de_usuario').eq('de_usuario',uid).eq('para_usuario',paraId).maybeSingle();
-    if(data){ await c.from('elogios').delete().eq('de_usuario',uid).eq('para_usuario',paraId); if(btn) btn.textContent='⭐ Elogiar'; }
-    else { const {error}=await c.from('elogios').insert({de_usuario:uid,para_usuario:paraId}); if(!error&&btn) btn.textContent='⭐ Elogiado'; }
+    if(data){ await c.from('elogios').delete().eq('de_usuario',uid).eq('para_usuario',paraId); if(btn) btn.textContent='Elogiar'; }
+    else { const {error}=await c.from('elogios').insert({de_usuario:uid,para_usuario:paraId}); if(!error&&btn) btn.textContent='Elogiado'; }
   }
 
 
   async function carregarNotasCampanha(){
     const c=sb(), el=document.getElementById('notas-campanha-lista'); if(!c||!el) return;
-    const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null)||localStorage.getItem('cronicas_camelot_campanha');
+    const campanhaId=(typeof obterCampanhaIdAtual==='function'?obterCampanhaIdAtual():null);
     if(!campanhaId){ el.innerHTML='<p class="texto-vazio">Selecione uma campanha.</p>'; return; }
     const {data,error}=await c.from('notas_pessoais').select('titulo,conteudo,tipo').eq('campanha_id',campanhaId).eq('compartilhada',true).order('atualizado_em',{ascending:false}).limit(30);
     if(error||!data?.length){ el.innerHTML='<p class="texto-vazio">Nenhuma nota compartilhada ainda. Marque "Compartilhar com a campanha" ao salvar uma nota.</p>'; return; }

@@ -25,7 +25,7 @@
     var aba = document.getElementById('aba-mapa');
     return !!(aba && aba.classList.contains('ativo'));
   }
-  function ativo() { return mq.matches && mapaAtivo(); }
+  function ativo() { return mq.matches && mapaAtivo() && !!campanhaId(); }
 
   function montar() {
     var aba = document.getElementById('aba-mapa');
@@ -82,6 +82,8 @@
 
   function sincronizarBarra() {
     document.querySelectorAll('#mapa-mobile-barra [data-mapa-mobile]').forEach(function (botao) {
+      botao.disabled=!campanhaId();
+      botao.title=campanhaId()?'':'Selecione uma campanha primeiro';
       var acao = botao.dataset.mapaMobile;
       if (acao === 'notas' || acao === 'mais') {
         var aberta = folhaAberta === acao;
@@ -134,13 +136,13 @@
       '<div class="mapa-mobile-grade">' +
       '<button type="button" data-mapa-mobile-acao="zoom-menos">− Zoom</button>' +
       '<button type="button" data-mapa-mobile-acao="zoom-mais">+ Zoom</button>' +
-      '<button type="button" data-mapa-mobile-acao="centralizar">⌂ Centralizar</button>' +
-      '<button type="button" data-mapa-mobile-acao="trocar-visao">⇄ Mapa do site / ao vivo</button>' +
+      '<button type="button" data-mapa-mobile-acao="centralizar"> Centralizar</button>' +
+      '<button type="button" data-mapa-mobile-acao="trocar-visao"> Mapa do site / ao vivo</button>' +
       (mestre && nomeToken.indexOf('Nenhum') !== 0
         ? '<button type="button" data-mapa-mobile-acao="imagem-token">Imagem do token</button>' : '') +
-      (mestre ? '<button type="button" data-mapa-mobile-acao="trocar-mapa">🗺️ Trocar mapa da mesa</button>' : '') +
-      (mestre ? '<button type="button" data-mapa-mobile-acao="conectar">🔌 Conectar Tabletop</button>' : '') +
-      (mestre ? '<button type="button" data-mapa-mobile-acao="enviar-mapa">⬆️ Enviar mapa do site</button>' : '') +
+      (mestre ? '<button type="button" data-mapa-mobile-acao="trocar-mapa"> Trocar mapa da mesa</button>' : '') +
+      (mestre ? '<button type="button" data-mapa-mobile-acao="conectar"> Conectar Tabletop</button>' : '') +
+      (mestre ? '<button type="button" data-mapa-mobile-acao="enviar-mapa"> Enviar mapa do site</button>' : '') +
       '<button type="button" data-mapa-mobile-acao="sair">← Sair do mapa</button>' +
       '</div>';
   }
@@ -181,9 +183,9 @@
     if (!ativo() || modoJogo() !== 'tabletop') { chip.hidden = true; return; }
     var status = document.getElementById('tts-status');
     var texto = status ? status.textContent.trim() : '';
-    chip.textContent = /ao vivo/i.test(texto) ? '🔴 Tabletop conectado'
-      : /desconectado/i.test(texto) ? '🔌 Tabletop desconectado'
-      : '⏳ Aguardando o Tabletop';
+    chip.textContent = /ao vivo/i.test(texto) ? 'Tabletop conectado'
+      : /desconectado/i.test(texto) ? 'Tabletop desconectado'
+      : 'Aguardando o Tabletop';
     chip.hidden = false;
   }
 

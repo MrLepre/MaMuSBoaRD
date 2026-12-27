@@ -23,7 +23,7 @@ assert.ok(cofre.includes('Ver mapa das notas'), 'rótulo claro do botão');
 // Mapa abre simples: assuntos, busca, botões claros, explicação de 1 frase
 for (const esperado of ['Toque num assunto para abrir. Toque numa nota para ler.',
   'Procurar nota no mapa…', 'Ver só assuntos', 'Ver tudo', '← Voltar',
-  '📖 Abrir nota', '🔗 Ver notas ligadas', "mapaModo='assuntos'",
+  'Abrir nota', 'Ver notas ligadas', "mapaModo='assuntos'",
   "irMapa('assuntos')"]) {
   assert.ok(cofre.includes(esperado), 'mapa simples: ' + esperado);
 }
@@ -47,16 +47,16 @@ assert.strictEqual(notas.length, 1334, 'cofre sintético de 1.334');
 
 const grupos = T.agruparAssuntos(notas);
 assert.ok(grupos.length <= 6, 'poucos assuntos na abertura: ' + grupos.length);
-assert.strictEqual(grupos[0].nome, '📖 Bestiário');
+assert.strictEqual(grupos[0].nome, 'Bestiário');
 assert.strictEqual(grupos[0].notas.length, 807);
-assert.ok(grupos.some(g => g.nome === '🧑 Personagens' && g.notas.length === 400), 'personagens agrupados');
-assert.ok(grupos.some(g => g.nome === '🌍 Mundo e lugares'), 'mundo com nome simples');
+assert.ok(grupos.some(g => g.nome === 'Personagens' && g.notas.length === 400), 'personagens agrupados');
+assert.ok(grupos.some(g => g.nome === 'Mundo e lugares'), 'mundo com nome simples');
 assert.ok(grupos.some(g => g.nome === 'Públicas' && g.notas.length === 26), 'públicas num assunto só');
 assert.strictEqual(grupos.reduce((s, g) => s + g.notas.length, 0), 1334, 'nenhuma nota some no agrupamento');
 
-assert.strictEqual(T.assuntoDaNota({ categoria: '03_Bestiario/X' }).nome, '📖 Bestiário');
+assert.strictEqual(T.assuntoDaNota({ categoria: '03_Bestiario/X' }).nome, 'Bestiário');
 assert.strictEqual(T.assuntoDaNota({ publica: true, categoria: '🎲 Sistema' }).nome, 'Públicas');
-assert.strictEqual(T.assuntoDaNota({ tipo: 'npc' }).nome, '🧑 NPC');
+assert.strictEqual(T.assuntoDaNota({ tipo: 'npc' }).nome, 'NPC');
 
 const viz = T.vizinhasDe(notas, 'b0');
 assert.ok(viz.some(n => n.id === 'p0'), 'vizinha ligada aparece');
@@ -65,8 +65,8 @@ assert.strictEqual(T.MAPA_MAX_ASSUNTO, 48, 'assunto mostra no máximo 48 nomeada
 assert.ok(cofre.includes('MAPA_MAX_VIZINHAS=24'), 'nota mostra no máximo 24 vizinhas nomeadas');
 
 // Versão nova servida e CSS do botão/legenda/selecionada
-assert.ok(index.includes('cofre.js?v=cofre-v12'), 'cofre-v12 no index');
-assert.ok(index.includes('style.css?v=design-v8'), 'css novo no index');
+assert.ok(index.includes('cofre.js?v=cofre-v13'), 'cofre-v13 no index');
+assert.ok(index.includes('style.css?v=design-v9'), 'css novo no index');
 for (const classe of ['.cofre-mapa-topo', '.cofre-mapa-legenda', '.cofre-mapa-selecionada', '.cofre-mapa-resultado']) {
   assert.ok(css.includes(classe), 'css: ' + classe);
 }

@@ -77,7 +77,7 @@
     if (error) {
       console.error('Erro ao enviar mensagem:', error);
       campo.value = texto;
-      if (typeof global.mostrarPopup === 'function') global.mostrarPopup('❌ Não foi possível enviar a mensagem.');
+      if (typeof global.mostrarPopup === 'function') global.mostrarPopup('Não foi possível enviar a mensagem.');
       return;
     }
     await carregar(true);

@@ -103,7 +103,14 @@
       btn.classList.toggle('ativo', ativo);
       if (ativo) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
     });
-    document.querySelectorAll('#nav-mais button.ativo').forEach(function(b){ if(principal!=='mais') b.classList.remove('ativo'); });
+    document.querySelectorAll('#nav-mais button').forEach(function(b){
+      b.classList.remove('ativo');
+      var onclick=b.getAttribute('onclick')||'';
+      var m=onclick.match(/mudarAba\('([a-z]+)'/);
+      var atual=!!(m&&m[1]===aba);
+      b.classList.toggle('atual', atual);
+      if(atual) b.setAttribute('aria-current','page'); else if(b.getAttribute('aria-current')==='page') b.removeAttribute('aria-current');
+    });
     var mais = document.getElementById('btn-nav-mais');
     if (mais) mais.classList.toggle('ativo', principal === 'mais');
   }
@@ -195,11 +202,11 @@
     hub.innerHTML =
       '<h3>Sua campanha</h3>' +
       '<div class="nav-hub-acoes">' +
-      '<button type="button" class="btn-secundario nav-hub-btn" data-hub="membros">Membros e fichas</button>' +
-      '<button type="button" class="btn-secundario nav-hub-btn" data-hub="convite">Copiar link de convite</button>' +
-      '<button type="button" class="btn-secundario nav-hub-btn" data-hub="site">Jogar no site</button>' +
-      '<button type="button" class="btn-secundario nav-hub-btn" data-hub="tabletop">Conectar Tabletop</button>' +
-      '<button type="button" class="btn-secundario nav-hub-btn" data-hub="sessoes">Sessões</button>' +
+      '<button type="button" class="btn-secundario nav-hub-btn" data-hub="membros" data-requer-campanha>Membros e fichas</button>' +
+      '<button type="button" class="btn-secundario nav-hub-btn" data-hub="convite" data-requer-campanha>Copiar link de convite</button>' +
+      '<button type="button" class="btn-secundario nav-hub-btn" data-hub="site" data-requer-campanha>Jogar no site</button>' +
+      '<button type="button" class="btn-secundario nav-hub-btn" data-hub="tabletop" data-requer-mestre-campanha>Conectar Tabletop</button>' +
+      '<button type="button" class="btn-secundario nav-hub-btn" data-hub="sessoes" data-requer-mestre-campanha>Sessões</button>' +
       '</div>' +
       '<p class="nav-hub-nota">Tabletop é opcional. A mesa funciona inteira no site.</p>' +
       '<div id="campanha-hub-agenda"></div>';
@@ -244,21 +251,11 @@
     hub.className = 'card-secao nav-hub';
     hub.innerHTML =
       '<div class="nav-hub-acoes">' +
-      '<button type="button" class="btn-secundario nav-hub-btn" id="btn-perfil-mais">Mais: ficha, dados, chat e mundo</button>' +
       '<span id="perfil-resets-slot"></span>' +
       '</div>';
     var cabecalho = painel.querySelector('.comunidade-cabecalho');
     if (cabecalho && cabecalho.nextSibling) painel.insertBefore(hub, cabecalho.nextSibling);
     else painel.insertBefore(hub, painel.firstChild);
-    document.getElementById('btn-perfil-mais').addEventListener('click', function () {
-      if (window.innerWidth <= 900 && typeof global.alternarMenuMobileMais === 'function') {
-        global.alternarMenuMobileMais();
-      } else {
-        alternarMais(true);
-        var btn = document.getElementById('btn-nav-mais');
-        if (btn) btn.scrollIntoView({ block: 'nearest' });
-      }
-    });
     moverResets();
   }
 
@@ -279,6 +276,7 @@
     btn.className = 'btn-secundario nav-hub-btn';
     btn.setAttribute('aria-expanded', 'false');
     btn.textContent = 'Chat da campanha';
+    btn.setAttribute('data-requer-campanha','');
     chat.parentNode.insertBefore(btn, chat);
     chat.hidden = true;
     btn.addEventListener('click', function () {
@@ -335,6 +333,7 @@
     ligarHistorico();
     var atual = global.MAMUS_STATE && global.MAMUS_STATE.ui && global.MAMUS_STATE.ui.currentTab;
     atualizarAtivos(atual || 'inicio');
+    if (typeof global.aplicarEstadoCampanhaUI === 'function') global.aplicarEstadoCampanhaUI();
     /* Resets é injetado pelo auth depois do login: recolhe quando aparecer. */
     if (typeof MutationObserver === 'function') {
       var observador = new MutationObserver(function () { moverResets(); });

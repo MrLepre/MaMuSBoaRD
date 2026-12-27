@@ -4043,3 +4043,183 @@ h2{letter-spacing:.01em}
 .btn-atualizar-galeria:hover{background:transparent;border-bottom-color:var(--ds-accent)}
 .galeria-item figcaption strong{display:block}
 .galeria-item figcaption small{display:block;margin-top:2px}
+
+/* ============================================================
+   Estrutural (design-v9) — uma medida, um estado, um ativo.
+   Sem cor fixa nova: tudo deriva do tema sistema/campanha.
+   Canvas continuo, sem caixa dentro de caixa.
+   ============================================================ */
+main,#contexto-campanha{width:100%;max-width:1180px;margin-inline:auto}
+main{padding:clamp(24px,4vw,52px) clamp(18px,4vw,44px) 76px}
+#conteudo-aplicacao::before{display:none!important;content:none!important}
+.cabecalho-campanhas,.cabecalho-galeria,.comunidade-cabecalho,.central-hero,
+#aba-notas>h2,#aba-galeria>h2,#aba-mapa>div:first-child{
+  border-bottom:1px solid var(--ds-border);padding-bottom:18px;margin-bottom:26px}
+.cabecalho-campanhas h2,.comunidade-cabecalho h2,#aba-notas h2,#aba-galeria h2,
+.central-hero h2,.onboarding-inicio h2{max-width:none;border-bottom:none;padding-bottom:0}
+.onboarding-inicio{max-width:820px}
+#aba-inicio.onboarding-foco>*:not(#onboarding-inicio){display:none!important}
+#aba-inicio.com-campanha-ativa .central-hero,
+#aba-inicio.com-campanha-ativa .central-acoes-rapidas,
+#aba-inicio.com-campanha-ativa #agenda-card,
+#aba-inicio.com-campanha-ativa .central-kpis,
+#aba-inicio.com-campanha-ativa #central-sem-campanha{display:none!important}
+body.sem-campanha-ativa .central-dashboard-principal,
+body.sem-campanha-ativa .central-sistema-card,
+body.sem-campanha-ativa .central-sessao-card,
+body.sem-campanha-ativa .central-atividade-card,
+body.sem-campanha-ativa .central-grid-inferior,
+body.sem-campanha-ativa .central-kpis{display:none!important}
+#central-sem-campanha{display:flex;align-items:center;justify-content:space-between;
+  gap:20px;flex-wrap:wrap;border-top:1px solid var(--ds-border);
+  border-bottom:1px solid var(--ds-border);padding:22px 0;margin-top:28px;background:transparent}
+#central-sem-campanha strong{font-size:1.15rem;color:var(--ds-text)}
+#central-sem-campanha p{color:var(--ds-muted);margin:4px 0 0;max-width:62ch}
+
+/* Navegacao: um principal ativo; secundaria e atual, nao ativo. */
+.abas-navegacao .nav-grupo button.atual{background:var(--id-veu);color:var(--ds-text);
+  box-shadow:inset 3px 0 0 var(--ds-primary)}
+.abas-navegacao .nav-grupo button:disabled,.nav-item-principal:disabled,
+.mobile-nav-item:disabled,.gate-desabilitado{opacity:.58;cursor:not-allowed}
+.nav-grupo.grupo-vazio{display:none!important}
+
+/* Campos/cards/nomes: tema, nunca azul residual/autofill do navegador. */
+input,select,textarea{width:100%;min-width:0;max-width:100%;box-sizing:border-box;
+  background:color-mix(in srgb,var(--ds-surface) 88%,var(--ds-bg));color:var(--ds-text);
+  border:1px solid var(--ds-border);border-radius:2px;padding:11px 12px;min-height:48px}
+textarea{min-height:96px;resize:vertical}
+select{white-space:normal;text-overflow:clip}
+input::placeholder,textarea::placeholder{color:var(--ds-muted);opacity:1}
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,
+textarea:-webkit-autofill,select:-webkit-autofill{
+  -webkit-text-fill-color:var(--ds-text);
+  -webkit-box-shadow:0 0 0 1000px var(--ds-surface) inset;
+  box-shadow:0 0 0 1000px var(--ds-surface) inset;caret-color:var(--ds-text)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,
+a:focus-visible,[tabindex]:focus-visible{outline:3px solid color-mix(in srgb,var(--ds-accent) 72%,transparent);
+  outline-offset:2px}
+.card-secao,.comunidade-card,.central-painel-card,.central-personagem-card,
+.central-sistema-card,.central-sessao-card,.card-campanha,.social-mesa,
+.galeria-item,.cofre-item{background:transparent;color:var(--ds-text);
+  border:none;border-bottom:1px solid var(--ds-linha);border-radius:0;box-shadow:none}
+a,.social-user-row strong,.galeria-item figcaption strong,.card-campanha h3,
+#user-nick-display,.perfil-publico-nome{color:var(--ds-text)}
+a:hover{color:var(--ds-accent)}
+.texto-vazio,.subtexto-galeria,.social-bio,.central-sistema-descricao,
+.central-sessao-descricao,.galeria-item figcaption small,.social-user-row small{
+  color:var(--ds-muted);overflow-wrap:anywhere}
+label{min-width:0;color:var(--ds-text)}
+.campo-arquivo{display:grid;gap:6px;min-width:0}
+.campo-arquivo small{color:var(--ds-muted)}
+input[type="file"]{padding:8px;overflow:hidden;text-overflow:clip;white-space:normal}
+input[type="file"]::file-selector-button{min-height:44px;margin-right:12px;padding:9px 14px;
+  border:1px solid var(--ds-border);border-radius:2px;background:var(--ds-raised);
+  color:var(--ds-text);font:inherit;font-weight:700;cursor:pointer}
+input[type="file"]::file-selector-button:hover{border-color:var(--ds-accent)}
+@media(max-width:560px){input[type="file"]::file-selector-button{display:block;margin:0 0 8px;width:100%}}
+
+/* Botoes: primario contido, secundario visivel, perigo legivel. */
+button{min-height:44px;white-space:normal;overflow-wrap:break-word}
+.btn-ficha-principal,.btn-primario,.btn-acao,.btn-nova-campanha,.cofre-nova-grande{
+  width:auto;max-width:min(420px,100%);min-height:48px;padding:11px 20px;
+  background:color-mix(in srgb,var(--ds-primary) 86%,var(--ds-bg));color:var(--ds-on-primary);
+  border:1px solid transparent;border-radius:2px;font-weight:800;text-align:center}
+.btn-secundario,.nav-hub-btn,.btn-social,.btn-pequeno,.btn-atualizar-galeria,
+.btn-publicar-galeria,.pasta-galeria,.cofre-chip,.cofre-importar-btn{
+  width:auto;max-width:100%;min-height:44px;padding:10px 14px;background:transparent;
+  color:var(--ds-text);border:1px solid var(--ds-border);border-radius:2px;
+  font-weight:700;text-align:center}
+.btn-secundario:hover,.nav-hub-btn:hover,.btn-social:hover,.btn-pequeno:hover,
+.btn-atualizar-galeria:hover,.pasta-galeria:hover{border-color:var(--ds-accent);
+  background:color-mix(in srgb,var(--ds-text) 6%,transparent);color:var(--ds-text)}
+.btn-perigo,.btn-encerrar-campanha,.btn-perigo-campanha{background:transparent;
+  color:var(--ds-accent);border:1px solid var(--ds-border);border-radius:2px;
+  min-height:44px;padding:10px 14px;font-weight:700}
+button:disabled,input:disabled,select:disabled,textarea:disabled{
+  opacity:.62;cursor:not-allowed;color:var(--ds-muted)}
+.btn-dado{flex:1 1 52px;max-width:72px;min-height:48px;padding:10px 8px;
+  background:transparent;color:var(--ds-text);border:1px solid var(--ds-border);
+  border-radius:2px;font-weight:800}
+.mapa-dados-barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mapa-dados-titulo{display:inline;color:var(--ds-muted);font-weight:800;margin-right:4px}
+.central-acoes-rapidas button,.central-lista-atalhos button{min-height:64px;
+  background:transparent;color:var(--ds-text);border:none;border-bottom:1px solid var(--ds-linha);
+  border-radius:0;text-align:left;padding:14px 4px}
+.central-acoes-rapidas button strong,.central-lista-atalhos button strong{display:block;overflow-wrap:anywhere}
+.central-acoes-rapidas button small,.central-lista-atalhos button small{color:var(--ds-muted);overflow-wrap:anywhere}
+
+/* Perfil editorial: secoes desiguais, formulario em duas colunas. */
+.comunidade-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);
+  gap:clamp(28px,5vw,64px);align-items:start;max-width:1180px;margin-inline:auto}
+.comunidade-perfil-card{grid-column:1}.comunidade-grid>.comunidade-card:nth-child(2){grid-column:2}
+.comunidade-posts-card,.comunidade-mensagens-card{grid-column:1}
+.comunidade-novidades-card,.comunidade-mesas-card{grid-column:2}
+.comunidade-publicar-card{grid-column:1;max-width:760px}
+.social-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.social-form label{display:grid;gap:6px;min-width:0}
+.social-form label:has(textarea),.social-form label:has(input[type="file"]),
+.social-form .social-toggle,.social-form>button{grid-column:1/-1}
+.social-search-row,.social-filtros-busca,.social-filtros{display:grid;
+  grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.social-filtros-busca{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+.social-user-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;
+  align-items:center;padding:14px 0;border-bottom:1px solid var(--ds-linha)}
+.social-user-info{min-width:0}.social-user-row strong,.social-user-row small{display:block;overflow-wrap:anywhere}
+.social-subtitulo{margin:22px 0 6px;color:var(--ds-accent);letter-spacing:.08em;
+  text-transform:uppercase;font-size:.78rem}
+.post-form,.social-publicar-form{display:grid;gap:12px;max-width:760px}
+@media(max-width:900px){.comunidade-grid{grid-template-columns:minmax(0,1fr)}
+  .comunidade-grid>*{grid-column:1!important}.social-form{grid-template-columns:minmax(0,1fr)}
+  .social-search-row,.social-filtros{grid-template-columns:minmax(0,1fr)}
+  .social-filtros-busca{grid-template-columns:minmax(0,1fr)}}
+
+/* Mapa/galeria vazios: proporcao preservada, controle morto nao finge uso. */
+#tts-mapa-wrap{width:100%;max-width:min(100%,980px);margin-inline:auto;overflow:hidden}
+#tts-mapa-wrap.mapa-vazio{max-width:min(100%,760px)}
+#tts-canvas,#tts-mapa-wrap.mapa-vazio #tts-canvas{width:100%;height:auto;
+  aspect-ratio:900/560;display:block;background:var(--ds-sunken)}
+.estado-galeria{padding:28px 0;color:var(--ds-muted);text-align:left}
+.estado-galeria .btn-ficha-principal{margin-top:14px}
+.painel-upload-mestre{background:transparent;border-top:1px solid var(--ds-border);
+  border-bottom:1px solid var(--ds-border);padding:14px 0;margin-bottom:18px}
+.painel-upload-mestre summary{color:var(--ds-accent);font-weight:800;cursor:pointer;min-height:44px}
+.painel-upload-corpo{display:grid;gap:12px;margin-top:12px}
+.rolagem-painel{padding:20px 0;border-bottom:1px solid var(--ds-linha);margin-bottom:20px}
+.historico-rolagem-item{display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:10px 0;border-bottom:1px solid var(--ds-linha);color:var(--ds-text)}
+.historico-rolagem-descricao{color:var(--ds-muted);overflow-wrap:anywhere}
+.historico-rolagem-resultado{color:var(--ds-accent);font-size:1.05rem;overflow-wrap:anywhere;text-align:right}
+@media(max-width:760px){main{padding:22px 16px calc(96px + env(safe-area-inset-bottom))}
+  .central-hero-acoes,.onboarding-acoes{display:grid;grid-template-columns:minmax(0,1fr)}
+  .central-hero-acoes button,.onboarding-acoes button{width:100%;max-width:none}}
+
+/* QA v9 pos-harness: campanha ativa mostra dashboard; linhas sociais sem caixa. */
+#aba-inicio.com-campanha-ativa .central-dashboard-principal{display:grid!important}
+#aba-inicio.com-campanha-ativa .central-grid-inferior{display:grid!important}
+#aba-inicio.com-campanha-ativa .central-sistema-card,
+#aba-inicio.com-campanha-ativa .central-sessao-card,
+#aba-inicio.com-campanha-ativa .central-atividade-card{display:block!important}
+.social-user-row{background:transparent!important;border:none!important;border-bottom:1px solid var(--ds-linha)!important;border-radius:0!important;padding:14px 0!important}
+#perfil-hub:empty,#perfil-hub:has(#perfil-resets-slot:empty){display:none}
+@media(max-width:820px){#aba-inicio.com-campanha-ativa .central-dashboard-principal,
+#aba-inicio.com-campanha-ativa .central-grid-inferior{grid-template-columns:minmax(0,1fr)}}
+
+/* QA v9: galeria/FAB sem azul residual; arquivo sem quebra feia. */
+.form-galeria-mestre{grid-template-columns:minmax(260px,1.35fr) minmax(180px,1fr) minmax(140px,.75fr) minmax(210px,1fr) auto}
+.campo-galeria span{color:var(--ds-muted)}
+.campo-galeria input,.campo-galeria select,.pasta-galeria{
+  background:color-mix(in srgb,var(--ds-surface) 88%,var(--ds-bg));color:var(--ds-text);
+  border:1px solid var(--ds-border);border-radius:2px;min-height:48px}
+.campo-galeria input[type="file"]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn-acoes-rapidas{background:color-mix(in srgb,var(--ds-primary) 72%,var(--ds-bg));
+  color:var(--ds-on-primary);border:1px solid var(--ds-accent);box-shadow:0 8px 24px color-mix(in srgb,var(--ds-bg) 72%,transparent)}
+.menu-acoes-rapidas{background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:2px}
+@media(max-width:1100px){.form-galeria-mestre{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.form-galeria-mestre{grid-template-columns:minmax(0,1fr)}}
+
+/* QA v9: ativo troca sem transicao; dashboard sem caixas internas. */
+.nav-item-principal,.mobile-nav-item{transition:none!important}
+.central-personagem-metrica,.central-mestre-metrica,.central-mestre-acoes button,
+.central-sistema-widget{background:transparent!important;border:none!important;
+  border-bottom:1px solid var(--ds-linha)!important;border-radius:0!important;box-shadow:none!important}
+.central-sistema-widget-icone{background:transparent!important;border:none!important}

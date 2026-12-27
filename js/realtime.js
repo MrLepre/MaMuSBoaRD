@@ -53,9 +53,9 @@
         if (!isCurrentCampaign(message)) return;
         const data = message.payload || {};
         call('exibirMapaNaTela', data.url);
-        call('centralAdicionarAtividade', '🗺️', 'O Mestre atualizou o mapa da campanha');
+        call('centralAdicionarAtividade', '', 'O Mestre atualizou o mapa da campanha');
         setTimeout(() => call('carregarTokensCampanha', true), 120);
-        call('mostrarPopup', '🗺️ O Mestre atualizou o Mapa de Batalha!');
+        call('mostrarPopup', 'O Mestre atualizou o Mapa de Batalha!');
       })
       .on('broadcast', { event: 'wt_mapa_tatico' }, (message) => {
         if (!isCurrentCampaign(message)) return;
@@ -72,7 +72,7 @@
         if (!isCurrentCampaign(message)) return;
         const data = message.payload || {};
         await call('carregarSessaoAtual');
-        call('centralAdicionarAtividade', data.status === 'aberta' ? '🎬' : '📕', `Sessão ${data.numero || ''} ${data.status === 'aberta' ? 'iniciada' : 'atualizada'}`, data.nome || '');
+        call('centralAdicionarAtividade', data.status === 'aberta' ? '' : '', `Sessão ${data.numero || ''} ${data.status === 'aberta' ? 'iniciada' : 'atualizada'}`, data.nome || '');
         call('renderizarCentralCampanha');
         const tab = call('obterAbaAtualRealtime') || global.MAMUS_STATE?.ui?.currentTab;
         if (tab === 'inicio') call('carregarResumoCentralCampanha', true);
@@ -83,7 +83,7 @@
         if (!isCurrentCampaign(message)) return;
         const data = message.payload || {};
         call('registrarRolagemHistorico', data.descricao, data.resultado, true);
-        call('centralAdicionarAtividade', '🎲', String(data.descricao || 'Nova rolagem'), String(data.resultado ?? ''));
+        call('centralAdicionarAtividade', '', String(data.descricao || 'Nova rolagem'), String(data.resultado ?? ''));
       })
       .on('broadcast', { event: 'galeria_mostrar_imagem' }, (message) => {
         if (!isCurrentCampaign(message)) return;
@@ -114,7 +114,7 @@
         const tab = call('obterAbaAtualRealtime') || global.MAMUS_STATE?.ui?.currentTab;
         if (tab === 'jornais') call('carregarJornaisAtual', true);
         if (tab === 'inicio') {
-          call('centralAdicionarAtividade', '📰', 'Novo jornal publicado');
+          call('centralAdicionarAtividade', '', 'Novo jornal publicado');
           call('carregarResumoCentralCampanha', true);
         }
       })

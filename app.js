@@ -21,88 +21,88 @@ const CENTRAL_DASHBOARDS = {
   legado: {
     titulo: 'Crônicas de Camelot',
     descricao: 'Mesa medieval, personagens, mapa e recursos da campanha.',
-    badge: '⚔️ Camelot',
+    badge: 'Camelot',
     widgets: [
-      {icon:'🛡️', titulo:'Minha Ficha', texto:'Personagem, atributos e evolução.', aba:'ficha'},
-      {icon:'🗺️', titulo:'Mesa Tática', texto:'Mapa, grid, tokens e HP.', aba:'mapa'},
-      {icon:'🎲', titulo:'Rolagens', texto:'Dados e histórico da mesa.', aba:'rolagens'}
+      {icon:'◆', titulo:'Minha Ficha', texto:'Personagem, atributos e evolução.', aba:'ficha'},
+      {icon:'◆', titulo:'Mesa Tática', texto:'Mapa, grid, tokens e HP.', aba:'mapa'},
+      {icon:'◆', titulo:'Rolagens', texto:'Dados e histórico da mesa.', aba:'rolagens'}
     ]
   },
   elarion: {
     titulo: 'Elarion — Sistema de Joias e Luvas',
     descricao: 'A Central destaca os elementos mais importantes de Elarion: Joias, Luvas e progressão.',
-    badge: '💎 Elarion',
+    badge: 'Elarion',
     widgets: [
-      {icon:'💎', titulo:'Joias', texto:'Consulte a ficha para acompanhar suas Joias e combinações.', aba:'ficha'},
-      {icon:'🧤', titulo:'Luvas', texto:'Acompanhe sua fase e evolução da Luva.', aba:'ficha'},
-      {icon:'📈', titulo:'Progressão', texto:'Evolução do personagem e melhorias.', aba:'ficha'},
-      {icon:'📖', titulo:'Bestiário', texto:'Criaturas disponíveis e criação de tokens.', aba:'bestiario'}
+      {icon:'◆', titulo:'Joias', texto:'Consulte a ficha para acompanhar suas Joias e combinações.', aba:'ficha'},
+      {icon:'◆', titulo:'Luvas', texto:'Acompanhe sua fase e evolução da Luva.', aba:'ficha'},
+      {icon:'◆', titulo:'Progressão', texto:'Evolução do personagem e melhorias.', aba:'ficha'},
+      {icon:'◆', titulo:'Bestiário', texto:'Criaturas disponíveis e criação de tokens.', aba:'bestiario'}
     ]
   },
   eter_brasas: {
     titulo: 'Éter & Brasas',
     descricao: 'O painel do sistema reúne calendário, economia e notícias do mundo.',
-    badge: '🔥 Éter & Brasas',
+    badge: 'Éter & Brasas',
     widgets: [
-      {icon:'🗓️', titulo:'Calendário', texto:'Ano, dia atual e marcos do calendário.', aba:'calendario'},
-      {icon:'💰', titulo:'Economia', texto:'Mercados, mercadorias e eventos econômicos.', aba:'economia'},
-      {icon:'📰', titulo:'Jornais', texto:'Últimos acontecimentos publicados na campanha.', aba:'jornais'},
-      {icon:'📖', titulo:'Bestiário', texto:'Criaturas e criação de tokens.', aba:'bestiario'}
+      {icon:'◆', titulo:'Calendário', texto:'Ano, dia atual e marcos do calendário.', aba:'calendario'},
+      {icon:'◆', titulo:'Economia', texto:'Mercados, mercadorias e eventos econômicos.', aba:'economia'},
+      {icon:'◆', titulo:'Jornais', texto:'Últimos acontecimentos publicados na campanha.', aba:'jornais'},
+      {icon:'◆', titulo:'Bestiário', texto:'Criaturas e criação de tokens.', aba:'bestiario'}
     ]
   },
   noctavell: {
     titulo: 'Noctavell',
     descricao: 'O painel destaca Véu, Pactos e recursos sobrenaturais do personagem.',
-    badge: '🕯️ Noctavell',
+    badge: 'Noctavell',
     widgets: [
-      {icon:'🕯️', titulo:'Véu', texto:'Acessar os módulos sobrenaturais da campanha.', aba:'noctavell'},
-      {icon:'👁️', titulo:'Entidades', texto:'Consultar as entidades e informações do Véu.', aba:'noctavell'},
-      {icon:'🧠', titulo:'Sanidade', texto:'Acompanhar a situação do personagem.', aba:'ficha'},
-      {icon:'🤝', titulo:'Pactos', texto:'Gerenciar informações do personagem.', aba:'noctavell'}
+      {icon:'◆', titulo:'Véu', texto:'Acessar os módulos sobrenaturais da campanha.', aba:'noctavell'},
+      {icon:'◆', titulo:'Entidades', texto:'Consultar as entidades e informações do Véu.', aba:'noctavell'},
+      {icon:'◆', titulo:'Sanidade', texto:'Acompanhar a situação do personagem.', aba:'ficha'},
+      {icon:'◆', titulo:'Pactos', texto:'Gerenciar informações do personagem.', aba:'noctavell'}
     ]
   },
   olimpia_pangeia: {
     titulo: 'Olímpia — Pangeia',
     descricao: 'A Central prioriza personagem, progressão e exploração do mundo.',
-    badge: '🌌 Pangeia',
+    badge: 'Pangeia',
     widgets: [
-      {icon:'⚔️', titulo:'Classe', texto:'Abrir ficha e acompanhar classe e estilo.', aba:'ficha'},
-      {icon:'💎', titulo:'Jóias', texto:'Abrir ficha para acompanhar as Joias.', aba:'ficha'},
-      {icon:'📈', titulo:'Progressão', texto:'Nível, XP e evolução do personagem.', aba:'ficha'},
-      {icon:'🗺️', titulo:'Mapa', texto:'Explorar a mesa e o mundo da campanha.', aba:'mapa'}
+      {icon:'◆', titulo:'Classe', texto:'Abrir ficha e acompanhar classe e estilo.', aba:'ficha'},
+      {icon:'◆', titulo:'Jóias', texto:'Abrir ficha para acompanhar as Joias.', aba:'ficha'},
+      {icon:'◆', titulo:'Progressão', texto:'Nível, XP e evolução do personagem.', aba:'ficha'},
+      {icon:'◆', titulo:'Mapa', texto:'Explorar a mesa e o mundo da campanha.', aba:'mapa'}
     ]
   },
   sobreviventes_fronteira: {
     titulo: 'Sobreviventes da Fronteira',
     descricao: 'Painel focado em progressão, órbitas, Moldagem de Mana e sobrevivência.',
-    badge: '🌀 Sobreviventes',
+    badge: 'Sobreviventes',
     widgets: [
-      {icon:'🧱', titulo:'Linhagem', texto:'Grau de Linhagem e progressão.', aba:'ficha'},
-      {icon:'🌌', titulo:'Órbitas', texto:'Acompanhar a construção do personagem.', aba:'ficha'},
-      {icon:'✨', titulo:'Moldagem de Mana', texto:'Consultar e evoluir técnicas.', aba:'ficha'},
-      {icon:'🗺️', titulo:'Mapa', texto:'Abrir a mesa tática.', aba:'mapa'}
+      {icon:'◆', titulo:'Linhagem', texto:'Grau de Linhagem e progressão.', aba:'ficha'},
+      {icon:'◆', titulo:'Órbitas', texto:'Acompanhar a construção do personagem.', aba:'ficha'},
+      {icon:'◆', titulo:'Moldagem de Mana', texto:'Consultar e evoluir técnicas.', aba:'ficha'},
+      {icon:'◆', titulo:'Mapa', texto:'Abrir a mesa tática.', aba:'mapa'}
     ]
   },
   noites_em_tokyo: {
     titulo: 'Noites em Tokyo',
     descricao: 'A Central destaca RC, Kagune, Fome, CCG e progressão.',
-    badge: '🌃 Noites em Tokyo',
+    badge: 'Noites em Tokyo',
     widgets: [
-      {icon:'🩸', titulo:'RC / Kakuja', texto:'Abrir ficha para acompanhar RC e evolução.', aba:'ficha'},
-      {icon:'👁️', titulo:'Kagune', texto:'Consultar a biologia e o combate.', aba:'ficha'},
-      {icon:'🍖', titulo:'Fome', texto:'Acompanhar Fome e recursos do personagem.', aba:'ficha'},
-      {icon:'🏢', titulo:'CCG', texto:'Arquétipos, Quinques e informações do sistema.', aba:'ficha'}
+      {icon:'◆', titulo:'RC / Kakuja', texto:'Abrir ficha para acompanhar RC e evolução.', aba:'ficha'},
+      {icon:'◆', titulo:'Kagune', texto:'Consultar a biologia e o combate.', aba:'ficha'},
+      {icon:'◆', titulo:'Fome', texto:'Acompanhar Fome e recursos do personagem.', aba:'ficha'},
+      {icon:'◆', titulo:'CCG', texto:'Arquétipos, Quinques e informações do sistema.', aba:'ficha'}
     ]
   },
   world_trigger: {
     titulo: 'World Trigger RPG',
     descricao: 'Painel tático para agentes, Squads, Trion e leitura do campo.',
-    badge: '⚡ World Trigger',
+    badge: 'World Trigger',
     widgets: [
-      {icon:'👥', titulo:'Squad', texto:'Seu Squad, composição e NPCs.', aba:'ficha'},
-      {icon:'📡', titulo:'Radar', texto:'Abrir a mesa para visualizar os sinais detectados.', aba:'mapa'},
-      {icon:'🛡️', titulo:'Triggers', texto:'Consultar seu equipamento e configurações.', aba:'ficha'},
-      {icon:'🗺️', titulo:'Mapa Tático', texto:'Campo de batalha, cobertura e FOV.', aba:'mapa'}
+      {icon:'◆', titulo:'Squad', texto:'Seu Squad, composição e NPCs.', aba:'ficha'},
+      {icon:'◆', titulo:'Radar', texto:'Abrir a mesa para visualizar os sinais detectados.', aba:'mapa'},
+      {icon:'◆', titulo:'Triggers', texto:'Consultar seu equipamento e configurações.', aba:'ficha'},
+      {icon:'◆', titulo:'Mapa Tático', texto:'Campo de batalha, cobertura e FOV.', aba:'mapa'}
     ]
   }
 };
@@ -110,7 +110,6 @@ const CENTRAL_DASHBOARDS = {
 /* Secundários atrás do Mais. Principal (Jogar/Campanha/Notas/Galeria/Perfil)
    vive na barra inferior e na sidebar, fora desta lista. */
 const MOBILE_NAV_ITEMS = [
-  { aba:'inicio', icone:'◆', nome:'Central' },
   { aba:'ficha', icone:'◆', nome:'Minha Ficha' },
   { aba:'rolagens', icone:'◆', nome:'Dados' },
   { aba:'galeria', icone:'◆', nome:'Chat', acao:'chat' },
@@ -148,8 +147,97 @@ function ehMestreGlobal() {
 }
 
 function ehMestreDaCampanhaAtual() {
-  return ehMestreGlobal() || !!(window.usuarioAtualId && MAMUS_STATE.campaign.current?.mestre_id === window.usuarioAtualId);
+  // Papel de campanha só existe dentro de uma campanha ativa. Master
+  // global sem campanha não libera upload, sessões nem painel de mestre.
+  if (!MAMUS_STATE.campaign.current) return false;
+  return ehMestreGlobal() || !!(window.usuarioAtualId && MAMUS_STATE.campaign.current.mestre_id === window.usuarioAtualId);
 }
+
+const ABAS_REQUEREM_CAMPANHA = new Set([
+  'ficha','grupo','mapa','rolagens','notas','galeria','diario','sessoes',
+  'bestiario','guias','economia','jornais','calendario','noctavell'
+]);
+const ABAS_REQUEREM_LOGIN = new Set(['campanhas','comunidade','sistemas', ...ABAS_REQUEREM_CAMPANHA]);
+
+function estadoCampanha() {
+  const logado = usuarioAutenticado();
+  const campanha = MAMUS_STATE.campaign.current || null;
+  const disponiveis = Array.isArray(MAMUS_STATE.campaign.available) ? MAMUS_STATE.campaign.available : [];
+  const membroIds = window.campanhasMembroIds instanceof Set ? window.campanhasMembroIds : new Set();
+  const acessiveis = disponiveis.filter(c => ehMestreGlobal() || c.mestre_id === window.usuarioAtualId || membroIds.has(c.id));
+  const pendentes = (Array.isArray(window.pedidosCampanhaUsuario) ? window.pedidosCampanhaUsuario : [])
+    .filter(p => p.status === 'pendente');
+  let fase = 'ativa';
+  if (!logado) fase = 'anon';
+  else if (!campanha && pendentes.length && !acessiveis.length) fase = 'aguardando';
+  else if (!campanha && acessiveis.length > 1) fase = 'escolher';
+  else if (!campanha && acessiveis.length === 1) fase = 'continuar';
+  else if (!campanha) fase = 'sem-campanha';
+  return {
+    fase, logado, campanha, sistema: MAMUS_STATE.system.current || null,
+    temCampanha: !!campanha, acessiveis, pendentes,
+    mestre: ehMestreDaCampanhaAtual(), mestreGlobal: ehMestreGlobal()
+  };
+}
+
+function aplicarEstadoCampanhaUI() {
+  const estado = estadoCampanha();
+  const body = document.body;
+  if (body) {
+    body.classList.toggle('sem-campanha-ativa', !estado.temCampanha);
+    body.classList.toggle('com-campanha-ativa', estado.temCampanha);
+    body.classList.toggle('anonimo', !estado.logado);
+    body.dataset.faseCampanha = estado.fase;
+  }
+  document.getElementById('aba-inicio')?.classList.toggle('sem-campanha', !estado.temCampanha);
+
+  const regras = [
+    ['[data-requer-campanha]', estado.temCampanha, 'Selecione uma campanha primeiro'],
+    ['[data-requer-login]', estado.logado, 'Faça login primeiro'],
+    ['[data-requer-mestre-campanha]', estado.mestre, estado.temCampanha ? 'Só o mestre desta campanha' : 'Selecione uma campanha primeiro'],
+    ['[data-requer-mestre-global]', estado.mestreGlobal, 'Só o master global']
+  ];
+  regras.forEach(([seletor, liberado, motivo]) => {
+    document.querySelectorAll(seletor).forEach(el => {
+      el.classList.toggle('gate-desabilitado', !liberado);
+      el.setAttribute('aria-disabled', liberado ? 'false' : 'true');
+      if (!liberado && !el.dataset.tituloOriginal) el.dataset.tituloOriginal = el.getAttribute('title') || '';
+      if (liberado) {
+        if (el.dataset.tituloOriginal) el.setAttribute('title', el.dataset.tituloOriginal);
+        else el.removeAttribute('title');
+      } else {
+        el.setAttribute('title', motivo);
+      }
+      if ('disabled' in el) el.disabled = !liberado;
+      if (!('disabled' in el)) {
+        el.querySelectorAll('button,input,select,textarea').forEach(controle => {
+          if (controle.closest('[data-gate-excecao]')) return;
+          controle.disabled = !liberado;
+          controle.setAttribute('aria-disabled', liberado ? 'false' : 'true');
+          if (!liberado) controle.title = motivo;
+        });
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-nav-principal]').forEach(btn => {
+    const id = btn.dataset.navPrincipal;
+    const liberado = id === 'jogar' ? true
+      : (id === 'notas' || id === 'galeria') ? estado.temCampanha
+      : estado.logado;
+    btn.disabled = !liberado;
+    btn.setAttribute('aria-disabled', liberado ? 'false' : 'true');
+    btn.title = liberado ? '' : (id === 'notas' || id === 'galeria'
+      ? 'Selecione uma campanha primeiro' : 'Faça login primeiro');
+  });
+
+  atualizarInterfacePapelCampanha();
+  atualizarVisibilidadeAcoesRapidas();
+  if (typeof atualizarGruposNavegacao === 'function') atualizarGruposNavegacao();
+  return estado;
+}
+window.estadoCampanha = estadoCampanha;
+window.aplicarEstadoCampanhaUI = aplicarEstadoCampanhaUI;
 
 function usuarioEhMestreDaCampanha(campanhaId) {
   if (!window.usuarioAtualId || !campanhaId) return false;
@@ -176,9 +264,8 @@ window.MAMUS_AUTH_HOOKS = {
     MAMUS_STATE.system.current = null;
     window.sincronizarMesaAoVivo?.();
     atualizarInterfaceAuth(null);
-    atualizarInterfacePapelCampanha();
     aplicarTemaMesa();
-    atualizarVisibilidadeAcoesRapidas();
+    aplicarEstadoCampanhaUI();
     centralResumoCache = { campanhaId: null, atualizadoEm: 0, dados: null };
     renderizarCentralCampanha();
     garantirAbasEconomiaJornaisVisiveis();
@@ -202,6 +289,8 @@ function atualizarInterfacePapelCampanha() {
   if (painelMapaMestre) painelMapaMestre.style.display = ehMestre ? 'block' : 'none';
   if (painelUploadMestre) painelUploadMestre.style.display = ehMestre ? 'block' : 'none';
   if (painelGaleriaMestre) painelGaleriaMestre.style.display = ehMestre ? 'block' : 'none';
+  const painelMestreTts = document.getElementById('tts-painel-mestre');
+  if (painelMestreTts) painelMestreTts.style.display = ehMestre ? 'block' : 'none';
 }
 
 let diarioAtual = null;
@@ -295,7 +384,7 @@ function aplicarCalendarioRecebidoRealtime(ano, diaDoAno) {
     ano: Math.max(1, Number(ano) || 1),
     dia: Math.max(1, Math.min(365, Number(diaDoAno) || 1))
   };
-  centralAdicionarAtividade('🗓️', `Calendário avançou para o dia ${calendarioDados.dia}`, `Ano ${calendarioDados.ano}`);
+  centralAdicionarAtividade('◆', `Calendário avançou para o dia ${calendarioDados.dia}`, `Ano ${calendarioDados.ano}`);
   calendarioCarregadoCampanha = obterCampanhaIdAtual();
   renderizarCalendario();
 }
@@ -338,17 +427,21 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
   document.body.style.overflowX = 'hidden';
   document.body.style.touchAction = 'pan-y';
-  atualizarVisibilidadeAcoesRapidas();
-  atualizarGruposNavegacao();
+  aplicarEstadoCampanhaUI();
   renderizarCentralCampanha();
   setInterval(() => { if (MAMUS_STATE.ui.currentTab === 'inicio' && MAMUS_STATE.campaign.current) renderizarAtividadesCentral(); }, 60000);
 
   garantirAbasEconomiaJornaisVisiveis();
 
+  // A aba salva só volta depois de auth + campanha restaurada. Abrir
+  // mapa/galeria/ficha antes disso era a origem das telas vazias com
+  // controles ativos e do estado contraditório no boot.
+  let abaSalvaPendente = null;
   try {
     const abaSalva = localStorage.getItem('cronicas_camelot_aba');
-    if (['inicio', 'ficha', 'grupo', 'mapa', 'rolagens', 'galeria', 'economia', 'jornais', 'calendario', 'diario', 'sessoes'].includes(abaSalva)) {
-      mudarAba(abaSalva, abaSalva === 'rolagens' ? { __restauracaoAbaSalva: true } : undefined);
+    if (['inicio', 'ficha', 'grupo', 'mapa', 'rolagens', 'galeria', 'economia', 'jornais', 'calendario', 'diario', 'sessoes', 'notas', 'campanhas', 'comunidade'].includes(abaSalva)) {
+      abaSalvaPendente = abaSalva;
+      if (abaSalva === 'inicio') mudarAba('inicio');
     }
   } catch (err) {}
 
@@ -361,12 +454,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       garantirAbasEconomiaJornaisVisiveis();
 
       if (session?.user) {
-        // Garante que o sistema Elarion exista antes de carregar a lista de Sistemas.
-        // A versão anterior possuía a função de criação, mas nunca a executava.
         if (usuarioAutenticado()) await garantirSistemaElarion();
         await carregarCampanhasDoUsuario(session.user.id);
+        aplicarEstadoCampanhaUI();
+        if (abaSalvaPendente && abaSalvaPendente !== 'inicio') {
+          mudarAba(abaSalvaPendente, abaSalvaPendente === 'rolagens'
+            ? { __restauracaoAbaSalva: true, __semAvisoGate: true }
+            : { __semAvisoGate: true });
+        }
         carregarFichaDoUsuario(session.user.id);
         if (MAMUS_STATE.ui.currentTab === 'comunidade') await window.MAMUS_SOCIAL?.load?.();
+      } else {
+        aplicarEstadoCampanhaUI();
+        renderizarCentralCampanha();
       }
 
       // Se a aba restaurada precisar de dados remotos, carregue somente agora
@@ -497,15 +597,15 @@ function acaoRapida(tipo) {
   if (tipo === 'rolagem') {
     abrirAbaRolagensSegura('acoes-rapidas');
     focarElementoDepoisDoAba('expressao-dado');
-    mostrarPopup('🎲 Salão de Rolagens aberto.');
+    mostrarPopup('Salão de Rolagens aberto.');
     return;
   }
 
   if (tipo === 'ataque') {
-    const expressao = prompt('⚔️ Ação / Ataque\n\nDigite a rolagem (ex: 1d20+5):', '1d20+0');
+    const expressao = prompt('Ação / Ataque\n\nDigite a rolagem (ex: 1d20+5):', '1d20+0');
     if (expressao === null) return;
     const input = document.getElementById('expressao-dado');
-    if (!input) return mostrarPopup('❌ Campo de rolagem não encontrado.');
+    if (!input) return mostrarPopup('Campo de rolagem não encontrado.');
     abrirAbaRolagensSegura('acao-ataque');
     input.value = expressao.trim();
     rolarExpressaoPersonalizada();
@@ -515,7 +615,7 @@ function acaoRapida(tipo) {
   if (tipo === 'vida') {
     if (!MAMUS_STATE.tabletop.lastInteractedToken || !document.body.contains(MAMUS_STATE.tabletop.lastInteractedToken)) {
       mudarAba('mapa');
-      mostrarPopup('❤️ Primeiro toque/clique em um token no mapa para selecioná-lo.');
+      mostrarPopup('Primeiro toque/clique em um token no mapa para selecioná-lo.');
       return;
     }
 
@@ -544,27 +644,27 @@ function acaoRapida(tipo) {
     const x = parseFloat(token.style.left) || 0;
     const y = parseFloat(token.style.top) || 0;
     transmitirMovimentoToken(token, x, y);
-    mostrarPopup(`❤️ Vida de ${nome}: ${calculado}/${hpMax}`);
+    mostrarPopup(`Vida de ${nome}: ${calculado}/${hpMax}`);
     tocarSom('success');
     return;
   }
 
   if (tipo === 'chat') {
     mudarAba('galeria');
-    mostrarPopup('💬 Chat & Galeria aberto.');
+    mostrarPopup('Chat & Galeria aberto.');
     return;
   }
 
   if (tipo === 'nota') {
     mudarAba('diario');
     focarElementoDepoisDoAba('diario-conteudo');
-    mostrarPopup(MAMUS_STATE.session.current ? '📔 Diário da sessão aberto.' : '🕯️ O diário ficará pronto quando o Mestre iniciar uma sessão.');
+    mostrarPopup(MAMUS_STATE.session.current ? 'Diário da sessão aberto.' : 'O diário ficará pronto quando o Mestre iniciar uma sessão.');
     return;
   }
 
   if (tipo === 'mapa') {
     mudarAba('mapa');
-    mostrarPopup('🗺️ Mapa aberto.');
+    mostrarPopup('Mapa aberto.');
   }
 }
 
@@ -739,14 +839,13 @@ function atualizarContextoCampanha() {
   if (avisoEncerrada) {
     if (MAMUS_STATE.campaign.current?.status === 'encerrada') {
       avisoEncerrada.style.display = 'block';
-      avisoEncerrada.innerHTML = `<strong>🔒 Campanha encerrada</strong><br>Esta mesa está em modo de consulta. Os dados foram preservados e não devem ser alterados.`;
+      avisoEncerrada.innerHTML = `<strong> Campanha encerrada</strong><br>Esta mesa está em modo de consulta. Os dados foram preservados e não devem ser alterados.`;
     } else {
       avisoEncerrada.style.display = 'none';
       avisoEncerrada.innerHTML = '';
     }
   }
   const contexto = document.getElementById('contexto-campanha');
-  document.getElementById('aba-inicio')?.classList.toggle('sem-campanha', !MAMUS_STATE.campaign.current);
   const nome = document.getElementById('campanha-ativa-nome');
   const sistema = document.getElementById('campanha-ativa-sistema');
   const papel = document.getElementById('campanha-ativa-papel');
@@ -759,6 +858,7 @@ function atualizarContextoCampanha() {
     nome.textContent = 'Nenhuma campanha';
     sistema.textContent = 'Sistema: —';
     if (papel) papel.textContent = 'Papel: —';
+    aplicarEstadoCampanhaUI();
     return;
   }
 
@@ -766,6 +866,7 @@ function atualizarContextoCampanha() {
   nome.textContent = MAMUS_STATE.campaign.current.nome || 'Campanha';
   sistema.textContent = `Sistema: ${MAMUS_STATE.system.current?.nome || 'Não definido'}`;
   if (papel) papel.textContent = `Papel: ${ehMestreDaCampanhaAtual() ? 'Mestre' : 'Jogador'}`;
+  aplicarEstadoCampanhaUI();
 }
 
 function obterCampanhaIdAtual() {
@@ -801,7 +902,7 @@ async function selecionarCampanha(campanhaId, mostrarFeedback = true) {
 
   window.__mamusCampanhaSemAcesso = null;
   MAMUS_STATE.campaign.current = campanha;
-  atualizarVisibilidadeAcoesRapidas();
+  aplicarEstadoCampanhaUI();
 
   // O relacionamento campanhas -> sistemas pode estar nulo/órfão em bancos
   // que foram migrados antes da criação do sistema legado de Camelot.
@@ -876,7 +977,7 @@ async function selecionarCampanha(campanhaId, mostrarFeedback = true) {
 
   atualizarInterfacePapelCampanha();
   if (ehMestreDaCampanhaAtual()) carregarPedidosComoMestre();
-  if (mostrarFeedback) mostrarPopup(`🏰 Campanha ativa: ${campanha.nome}`);
+  if (mostrarFeedback) mostrarPopup(`Campanha ativa: ${campanha.nome}`);
 }
 
 function renderizarListaCampanhas() {
@@ -902,22 +1003,22 @@ function renderizarListaCampanhas() {
     else if (pedido) { acao = null; textoBotao = 'Pedido pendente'; }
     else if (membroConhecido) { acao = 'selecionarCampanha'; textoBotao = encerrada ? 'Visualizar campanha encerrada' : 'Entrar nesta campanha'; }
     card.innerHTML = `
-      <div class="card-campanha-conteudo">
-        <span class="card-campanha-indice" aria-hidden="true">${String(indice + 1).padStart(2, '0')}</span>
-        <div><h3>${escaparHTML(campanha.nome)} ${encerrada ? '<span class="status-campanha encerrada">Encerrada</span>' : '<span class="status-campanha">Ativa</span>'}</h3>
-        <p>${escaparHTML(campanha.descricao || 'Sem descrição.')}</p>
-        <span class="card-campanha-meta">${escaparHTML(sistema)} · ${membroConhecido ? 'Você tem acesso' : 'Acesso mediante aprovação do Mestre'}</span></div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+ <div class="card-campanha-conteudo">
+ <span class="card-campanha-indice" aria-hidden="true">${String(indice + 1).padStart(2, '0')}</span>
+ <div><h3>${escaparHTML(campanha.nome)} ${encerrada ? '<span class="status-campanha encerrada">Encerrada</span>' : '<span class="status-campanha">Ativa</span>'}</h3>
+ <p>${escaparHTML(campanha.descricao || 'Sem descrição.')}</p>
+ <span class="card-campanha-meta">${escaparHTML(sistema)} · ${membroConhecido ? 'Você tem acesso' : 'Acesso mediante aprovação do Mestre'}</span></div>
+ </div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         ${acao ? `<button type="button" class="btn-selecionar-campanha" onclick="${acao}('${campanha.id}')">${textoBotao}</button>` : `<button type="button" class="btn-selecionar-campanha" disabled>${textoBotao}</button>`}
         ${souMestre ? `${!encerrada ? `<button type="button" class="btn-secundario" onclick="abrirEditarCampanha('${campanha.id}', event)">Editar</button>` : ''}${encerrada ? `<button type="button" class="btn-perigo-campanha" onclick="apagarCampanha('${campanha.id}', event)">Apagar</button>` : `<button type="button" class="btn-encerrar-campanha" onclick="encerrarCampanha('${campanha.id}', event)">Encerrar</button><button type="button" class="btn-perigo-campanha" onclick="apagarCampanha('${campanha.id}', event)">Apagar</button>`}` : ''}
-      </div>`;
+ </div>`;
     lista.appendChild(card);
   });
 }
 
 async function abrirNovaCampanha() {
-  if (!usuarioAutenticado()) return mostrarPopup('❌ Faça login para criar uma campanha.');
+  if (!usuarioAutenticado()) return mostrarPopup('Faça login para criar uma campanha.');
   await prepararFormularioCampanha(null);
   const painel = document.getElementById('painel-nova-campanha');
   if (painel) painel.style.display = 'block';
@@ -933,9 +1034,9 @@ async function prepararFormularioCampanha(campanha=null) {
   const descricao = document.getElementById('nova-campanha-descricao');
   const select = document.getElementById('nova-campanha-sistema');
   if (painel) painel.style.display = 'block';
-  if (titulo) titulo.textContent = campanha ? '✏️ Editar campanha' : '🏰 Criar nova campanha';
+  if (titulo) titulo.textContent = campanha ? 'Editar campanha' : 'Criar nova campanha';
   if (texto) texto.textContent = campanha ? 'Altere os dados da campanha. Os personagens, mapas, economia, jornais e demais recursos continuam vinculados à mesma campanha.' : 'Escolha um nome para a nova mesa. Você será o Mestre desta campanha.';
-  if (campanha?.status === 'encerrada') { if (btn) btn.disabled = true; } else if (btn) { btn.disabled = false; btn.textContent = campanha ? '💾 Salvar alterações' : '⚔️ Criar Campanha'; btn.onclick = campanha ? () => salvarEdicaoCampanha(campanha.id) : criarNovaCampanha; }
+  if (campanha?.status === 'encerrada') { if (btn) btn.disabled = true; } else if (btn) { btn.disabled = false; btn.textContent = campanha ? 'Salvar alterações' : 'Criar Campanha'; btn.onclick = campanha ? () => salvarEdicaoCampanha(campanha.id) : criarNovaCampanha; }
   if (nome) nome.value = campanha?.nome || '';
   if (descricao) descricao.value = campanha?.descricao || '';
   if (select) {
@@ -954,7 +1055,7 @@ async function abrirEditarCampanha(campanhaId, evento) {
   if (evento) { evento.preventDefault(); evento.stopPropagation(); }
   if (!usuarioEhMestreDaCampanha(campanhaId)) return;
   const campanha = MAMUS_STATE.campaign.available.find(c => c.id === campanhaId);
-  if (!campanha) return mostrarPopup('❌ Campanha não encontrada.');
+  if (!campanha) return mostrarPopup('Campanha não encontrada.');
   await prepararFormularioCampanha(campanha);
   document.getElementById('painel-nova-campanha')?.scrollIntoView({behavior:'smooth', block:'nearest'});
   document.getElementById('nova-campanha-nome')?.focus();
@@ -965,14 +1066,14 @@ async function salvarEdicaoCampanha(campanhaId) {
   const nome = document.getElementById('nova-campanha-nome')?.value.trim();
   const descricao = document.getElementById('nova-campanha-descricao')?.value.trim() || '';
   const sistemaId = document.getElementById('nova-campanha-sistema')?.value || null;
-  if (!nome) return mostrarPopup('❌ Informe o nome da campanha.');
-  if (!sistemaId) return mostrarPopup('❌ Selecione o sistema RPG da campanha.');
+  if (!nome) return mostrarPopup('Informe o nome da campanha.');
+  if (!sistemaId) return mostrarPopup('Selecione o sistema RPG da campanha.');
   const { data, error } = await supabaseClient.from('campanhas')
     .update({ nome, descricao, sistema_id: sistemaId, updated_at: new Date().toISOString() })
     .eq('id', campanhaId)
     .select('id,nome,descricao,sistema_id,mestre_id,status,encerrada_at,created_at,updated_at,sistemas(id,nome,descricao,configuracao)')
     .single();
-  if (error) return mostrarPopup('❌ Não foi possível salvar a campanha: ' + error.message);
+  if (error) return mostrarPopup('Não foi possível salvar a campanha: ' + error.message);
   const idx = MAMUS_STATE.campaign.available.findIndex(c => c.id === campanhaId);
   if (idx >= 0) MAMUS_STATE.campaign.available[idx] = data;
   if (MAMUS_STATE.campaign.current?.id === campanhaId) {
@@ -985,15 +1086,15 @@ async function salvarEdicaoCampanha(campanhaId) {
   }
   renderizarListaCampanhas();
   fecharNovaCampanha();
-  mostrarPopup(`✅ Campanha "${nome}" atualizada.`);
+  mostrarPopup(`Campanha "${nome}" atualizada.`);
 }
 
 async function encerrarCampanha(campanhaId, evento) {
   if (evento) { evento.preventDefault(); evento.stopPropagation(); }
   if (!usuarioEhMestreDaCampanha(campanhaId) || !supabaseClient || !campanhaId) return;
   const campanha = MAMUS_STATE.campaign.available.find(c => c.id === campanhaId);
-  if (!campanha) return mostrarPopup('❌ Campanha não encontrada.');
-  if (campanha.status === 'encerrada') return mostrarPopup('🔒 Esta campanha já está encerrada.');
+  if (!campanha) return mostrarPopup('Campanha não encontrada.');
+  if (campanha.status === 'encerrada') return mostrarPopup('Esta campanha já está encerrada.');
   const ok = confirm(`Encerrar a campanha "${String(campanha.nome || '').replace(/"/g, '\\"')}"?\n\nEla NÃO será apagada. Personagens, mapas, imagens e registros serão preservados, mas a campanha ficará bloqueada para alterações.`);
   if (!ok) return;
   const { data, error } = await supabaseClient.from('campanhas')
@@ -1001,7 +1102,7 @@ async function encerrarCampanha(campanhaId, evento) {
     .eq('id', campanhaId)
     .select('id,nome,descricao,sistema_id,mestre_id,status,encerrada_at,created_at,updated_at,sistemas(id,nome,descricao,configuracao)')
     .single();
-  if (error) return mostrarPopup('❌ Não foi possível encerrar a campanha: ' + error.message);
+  if (error) return mostrarPopup('Não foi possível encerrar a campanha: ' + error.message);
   const idx = MAMUS_STATE.campaign.available.findIndex(c => c.id === campanhaId);
   if (idx >= 0) MAMUS_STATE.campaign.available[idx] = data;
   if (MAMUS_STATE.campaign.current?.id === campanhaId) {
@@ -1010,20 +1111,20 @@ async function encerrarCampanha(campanhaId, evento) {
     atualizarVisibilidadeAcoesRapidas();
   }
   renderizarListaCampanhas();
-  mostrarPopup(`🔒 Campanha "${campanha.nome}" encerrada. Os dados foram preservados.`);
+  mostrarPopup(`Campanha "${campanha.nome}" encerrada. Os dados foram preservados.`);
 }
 
 async function apagarCampanha(campanhaId, evento) {
   if (evento) { evento.preventDefault(); evento.stopPropagation(); }
   if (!usuarioEhMestreDaCampanha(campanhaId) || !supabaseClient || !campanhaId) return;
   const campanha = MAMUS_STATE.campaign.available.find(c => c.id === campanhaId);
-  if (!campanha) return mostrarPopup('❌ Campanha não encontrada.');
+  if (!campanha) return mostrarPopup('Campanha não encontrada.');
   const aviso = campanha.status === 'encerrada'
     ? `APAGAR PERMANENTEMENTE a campanha "${campanha.nome}"?\n\nTodos os personagens, mapas, imagens, pedidos e demais dados vinculados serão removidos. Esta ação não pode ser desfeita.`
     : `APAGAR PERMANENTEMENTE a campanha "${campanha.nome}"?\n\nA campanha ainda está ATIVA. Todos os personagens, mapas, imagens, pedidos e demais dados vinculados serão removidos. Esta ação não pode ser desfeita.`;
   if (!confirm(aviso)) return;
   const confirmacao = prompt(`Digite APAGAR para confirmar a exclusão definitiva de "${campanha.nome}".`);
-  if (confirmacao !== 'APAGAR') return mostrarPopup('❌ Exclusão cancelada.');
+  if (confirmacao !== 'APAGAR') return mostrarPopup('Exclusão cancelada.');
 
   // Captura arquivos da galeria antes do CASCADE do banco.
   const { data: imagens } = await supabaseClient.from('galeria_imagens').select('storage_path,publico').eq('campanha_id', campanhaId);
@@ -1054,7 +1155,7 @@ async function apagarCampanha(campanhaId, evento) {
   }
 
   const { error } = await supabaseClient.from('campanhas').delete().eq('id', campanhaId);
-  if (error) return mostrarPopup('❌ Não foi possível apagar a campanha: ' + error.message);
+  if (error) return mostrarPopup('Não foi possível apagar a campanha: ' + error.message);
 
   if (MAMUS_STATE.campaign.current?.id === campanhaId) {
     MAMUS_STATE.campaign.current = null;
@@ -1068,7 +1169,7 @@ async function apagarCampanha(campanhaId, evento) {
   }
   MAMUS_STATE.campaign.available = MAMUS_STATE.campaign.available.filter(c => c.id !== campanhaId);
   renderizarListaCampanhas();
-  mostrarPopup(`🗑️ Campanha "${campanha.nome}" apagada permanentemente.`);
+  mostrarPopup(`Campanha "${campanha.nome}" apagada permanentemente.`);
 }
 
 function fecharNovaCampanha() {
@@ -1077,24 +1178,24 @@ function fecharNovaCampanha() {
   const titulo = document.getElementById('titulo-form-campanha');
   const texto = document.getElementById('texto-form-campanha');
   const btn = document.getElementById('btn-salvar-campanha');
-  if (titulo) titulo.textContent = '🏰 Criar nova campanha';
+  if (titulo) titulo.textContent = 'Criar nova campanha';
   if (texto) texto.textContent = 'Escolha um nome para a nova mesa. Ela será criada separada da campanha atual.';
-  if (btn) { btn.textContent = '⚔️ Criar Campanha'; btn.onclick = criarNovaCampanha; }
+  if (btn) { btn.textContent = 'Criar Campanha'; btn.onclick = criarNovaCampanha; }
 }
 
 async function criarNovaCampanha() {
   if (!supabaseClient || !usuarioAutenticado()) return;
   const { data: { session } } = await supabaseClient.auth.getSession();
-  if (!session?.user) return mostrarPopup('❌ Faça login para criar uma campanha.');
+  if (!session?.user) return mostrarPopup('Faça login para criar uma campanha.');
 
   const nomeInput = document.getElementById('nova-campanha-nome');
   const descricaoInput = document.getElementById('nova-campanha-descricao');
   const nome = nomeInput?.value.trim();
   const descricao = descricaoInput?.value.trim() || '';
-  if (!nome) return mostrarPopup('❌ Informe o nome da campanha.');
+  if (!nome) return mostrarPopup('Informe o nome da campanha.');
 
   const sistemaId = document.getElementById('nova-campanha-sistema')?.value || null;
-  if (!sistemaId) return mostrarPopup('❌ Selecione o sistema RPG da campanha.');
+  if (!sistemaId) return mostrarPopup('Selecione o sistema RPG da campanha.');
 
   const { data, error } = await supabaseClient
     .from('campanhas')
@@ -1102,7 +1203,7 @@ async function criarNovaCampanha() {
     .select('id,nome,descricao,sistema_id,mestre_id,status,encerrada_at,created_at,updated_at,sistemas(id,nome,descricao,configuracao)')
     .single();
 
-  if (error) return mostrarPopup('❌ Não foi possível criar a campanha: ' + error.message);
+  if (error) return mostrarPopup('Não foi possível criar a campanha: ' + error.message);
 
   const { error: membroError } = await supabaseClient.from('campanha_membros').insert({ campanha_id: data.id, user_id: session.user.id, papel: 'mestre' });
   if (membroError) console.warn('Campanha criada, mas vínculo do Mestre falhou:', membroError.message);
@@ -1112,7 +1213,7 @@ async function criarNovaCampanha() {
   fecharNovaCampanha();
   if (nomeInput) nomeInput.value = '';
   if (descricaoInput) descricaoInput.value = '';
-  mostrarPopup(`⚔️ Campanha "${nome}" criada com dados separados.`);
+  mostrarPopup(`Campanha "${nome}" criada com dados separados.`);
 }
 
 
@@ -1170,11 +1271,11 @@ function gerarLayoutPadrao() {
   const catalogo = gerarCatalogoCampos();
   const porGrupo = g => catalogo.filter(x=>x.grupo===g).map(x=>x.id);
   return [
-    {id:'sec_identidade', titulo:'Identidade', icone:'📜', colunas:2, campos:[]},
-    {id:'sec_atributos', titulo:'Atributos', icone:'🛡️', colunas:3, campos:porGrupo('Atributo')},
-    {id:'sec_recursos', titulo:'Recursos', icone:'❤️', colunas:3, campos:porGrupo('Recurso')},
-    {id:'sec_pericias', titulo:'Perícias', icone:'🎯', colunas:2, campos:porGrupo('Perícia')},
-    {id:'sec_registro', titulo:'Registro', icone:'📚', colunas:1, campos:porGrupo('Campo')}
+    {id:'sec_identidade', titulo:'Identidade', icone:'◆', colunas:2, campos:[]},
+    {id:'sec_atributos', titulo:'Atributos', icone:'◆', colunas:3, campos:porGrupo('Atributo')},
+    {id:'sec_recursos', titulo:'Recursos', icone:'◆', colunas:3, campos:porGrupo('Recurso')},
+    {id:'sec_pericias', titulo:'Perícias', icone:'◆', colunas:2, campos:porGrupo('Perícia')},
+    {id:'sec_registro', titulo:'Registro', icone:'◆', colunas:1, campos:porGrupo('Campo')}
   ];
 }
 
@@ -1226,7 +1327,7 @@ function mudarEtapaBuilder(etapa) {
 function abrirNovoSistema() {
   if (!usuarioAutenticado()) return;
   document.getElementById('sistema-editando-id').value = '';
-  document.getElementById('titulo-editor-sistema').textContent = '⚙️ Criar novo sistema';
+  document.getElementById('titulo-editor-sistema').textContent = 'Criar novo sistema';
   document.getElementById('novo-sistema-nome').value = '';
   document.getElementById('novo-sistema-descricao').value = '';
   if(document.getElementById('sistema-cor-primaria')) document.getElementById('sistema-cor-primaria').value='#c5a059';
@@ -1275,36 +1376,36 @@ function renderListaBuilder(tipo){
     const tipoSelect=`<select onchange="atualizarCampoSistema('${tipo}',${i},'tipo',this.value)">${TIPOS_CAMPO.map(t=>`<option value="${t.value}" ${item.tipo===t.value?'selected':''}>${t.label}</option>`).join('')}</select>`;
     const opcoes=(item.opcoes||[]).join(', ');
     return `<details class="builder-item-avancado" open>
-      <summary><span><strong>${escSistema(item.nome||'Campo')}</strong><small>${escSistema(item.sigla||item.tipo||'campo')}</small></span><span>${nav}</span></summary>
-      <div class="builder-item-corpo">
-        <div class="builder-linha"><input value="${escSistema(item.nome)}" oninput="atualizarCampoSistema('${tipo}',${i},'nome',this.value);renderizarPreviewBuilder()" placeholder="Nome">
+ <summary><span><strong>${escSistema(item.nome||'Campo')}</strong><small>${escSistema(item.sigla||item.tipo||'campo')}</small></span><span>${nav}</span></summary>
+ <div class="builder-item-corpo">
+ <div class="builder-linha"><input value="${escSistema(item.nome)}" oninput="atualizarCampoSistema('${tipo}',${i},'nome',this.value);renderizarPreviewBuilder()" placeholder="Nome">
         ${tipo==='atributos'||tipo==='recursos'?`<input value="${escSistema(item.sigla||'')}" maxlength="8" oninput="atualizarCampoSistema('${tipo}',${i},'sigla',this.value)" placeholder="Sigla">`:''}
         ${tipo==='pericias'?`<input value="${escSistema(item.atributo||'')}" oninput="atualizarCampoSistema('pericias',${i},'atributo',this.value)" placeholder="Atributo relacionado">`:''}
-        <button type="button" class="btn-remover-campo" onclick="removerCampoSistema('${tipo}',${i})">✕</button></div>
-        <div class="builder-opcoes builder-opcoes-avancadas">
-          <label>Tipo ${tipoSelect}</label>
-          <label>Colunas <select onchange="atualizarCampoSistema('${tipo}',${i},'largura',this.value)">${[1,2,3,4].map(n=>`<option value="${n}" ${Number(item.largura)===n?'selected':''}>${n}</option>`).join('')}</select></label>
-          <label class="builder-check"><input type="checkbox" ${item.obrigatorio?'checked':''} onchange="atualizarCampoSistema('${tipo}',${i},'obrigatorio',this.checked)"> obrigatório</label>
-          <label class="builder-check"><input type="checkbox" ${item.calculado?'checked':''} onchange="atualizarCampoSistema('${tipo}',${i},'calculado',this.checked);renderizarBuilderSistema()"> calculado</label>
-        </div>
-        <div class="builder-opcoes builder-opcoes-avancadas">
-          <label>Placeholder <input value="${escSistema(item.placeholder)}" oninput="atualizarCampoSistema('${tipo}',${i},'placeholder',this.value)"></label>
-          <label>Valor padrão <input value="${escSistema(item.valor_padrao)}" oninput="atualizarCampoSistema('${tipo}',${i},'valor_padrao',this.value)"></label>
-          <label>Ajuda <input value="${escSistema(item.ajuda)}" oninput="atualizarCampoSistema('${tipo}',${i},'ajuda',this.value)"></label>
+ <button type="button" class="btn-remover-campo" onclick="removerCampoSistema('${tipo}',${i})">✕</button></div>
+ <div class="builder-opcoes builder-opcoes-avancadas">
+ <label>Tipo ${tipoSelect}</label>
+ <label>Colunas <select onchange="atualizarCampoSistema('${tipo}',${i},'largura',this.value)">${[1,2,3,4].map(n=>`<option value="${n}" ${Number(item.largura)===n?'selected':''}>${n}</option>`).join('')}</select></label>
+ <label class="builder-check"><input type="checkbox" ${item.obrigatorio?'checked':''} onchange="atualizarCampoSistema('${tipo}',${i},'obrigatorio',this.checked)"> obrigatório</label>
+ <label class="builder-check"><input type="checkbox" ${item.calculado?'checked':''} onchange="atualizarCampoSistema('${tipo}',${i},'calculado',this.checked);renderizarBuilderSistema()"> calculado</label>
+ </div>
+ <div class="builder-opcoes builder-opcoes-avancadas">
+ <label>Placeholder <input value="${escSistema(item.placeholder)}" oninput="atualizarCampoSistema('${tipo}',${i},'placeholder',this.value)"></label>
+ <label>Valor padrão <input value="${escSistema(item.valor_padrao)}" oninput="atualizarCampoSistema('${tipo}',${i},'valor_padrao',this.value)"></label>
+ <label>Ajuda <input value="${escSistema(item.ajuda)}" oninput="atualizarCampoSistema('${tipo}',${i},'ajuda',this.value)"></label>
           ${item.tipo==='select'?`<label>Opções <input value="${escSistema(opcoes)}" oninput="atualizarCampoSistema('${tipo}',${i},'opcoes',this.value.split(',').map(x=>x.trim()).filter(Boolean))" placeholder="Humano, Elfo, Orc"></label>`:''}
           ${item.tipo==='numero'?`<label>Valor máximo <input type="number" value="${escSistema(item.valor_maximo)}" oninput="atualizarCampoSistema('${tipo}',${i},'valor_maximo',this.value)"></label>`:''}
           ${item.calculado?`<label class="builder-formula">Fórmula <input value="${escSistema(item.formula)}" oninput="atualizarCampoSistema('${tipo}',${i},'formula',this.value)" placeholder="FOR + DES + 2"></label>`:''}
           ${item.tipo==='numero'?`<label>Rolagem <input value="${escSistema(item.rolagem)}" oninput="atualizarCampoSistema('${tipo}',${i},'rolagem',this.value)" placeholder="1d20 + FOR"></label>`:''}
-        </div>
-      </div>
-    </details>`;
+ </div>
+ </div>
+ </details>`;
   }).join('');
 }
 function adicionarSecaoSistema(){
   builderSistema.secoes.push(normalizarSecao({titulo:'Nova seção',icone:'◆',colunas:1,campos:[]}));
   renderizarSecoesBuilder();
 }
-function removerSecaoSistema(index){ if(builderSistema.secoes.length<=1)return mostrarPopup('⚠️ O sistema precisa ter pelo menos uma seção.'); builderSistema.secoes.splice(index,1); renderizarSecoesBuilder(); }
+function removerSecaoSistema(index){ if(builderSistema.secoes.length<=1)return mostrarPopup('O sistema precisa ter pelo menos uma seção.'); builderSistema.secoes.splice(index,1); renderizarSecoesBuilder(); }
 function moverSecaoSistema(index,direcao){ const novo=index+direcao; if(novo<0||novo>=builderSistema.secoes.length)return; [builderSistema.secoes[index],builderSistema.secoes[novo]]=[builderSistema.secoes[novo],builderSistema.secoes[index]]; renderizarSecoesBuilder(); }
 function atualizarSecaoSistema(index,chave,valor){ if(builderSistema.secoes[index]) builderSistema.secoes[index][chave]=chave==='colunas'?Number(valor):valor; }
 function alternarCampoSecao(secaoIndex,campoId){
@@ -1316,17 +1417,17 @@ function renderizarSecoesBuilder(){
   const el=document.getElementById('builder-secoes'); if(!el)return;
   const catalogo=gerarCatalogoCampos();
   el.innerHTML=builderSistema.secoes.map((s,i)=>`<div class="builder-secao-card">
-    <div class="builder-secao-cabecalho"><div class="builder-secao-titulo"><input class="builder-icone" value="${escSistema(s.icone)}" maxlength="3" oninput="atualizarSecaoSistema(${i},'icone',this.value)"><input value="${escSistema(s.titulo)}" oninput="atualizarSecaoSistema(${i},'titulo',this.value)" placeholder="Título da seção"></div><div class="builder-movimento"><button type="button" onclick="moverSecaoSistema(${i},-1)" ${i===0?'disabled':''}>↑</button><button type="button" onclick="moverSecaoSistema(${i},1)" ${i===builderSistema.secoes.length-1?'disabled':''}>↓</button><button type="button" onclick="removerSecaoSistema(${i})">✕</button></div></div>
-    <div class="builder-secao-opcoes"><label>Colunas <select onchange="atualizarSecaoSistema(${i},'colunas',this.value)">${[1,2,3,4].map(n=>`<option value="${n}" ${s.colunas===n?'selected':''}>${n}</option>`).join('')}</select></label></div>
-    <div class="builder-catalogo-campos">${catalogo.length?catalogo.map(c=>`<label class="builder-campo-toggle"><input type="checkbox" ${s.campos.includes(c.id)?'checked':''} onchange="alternarCampoSecao(${i},'${c.id}')"><span>${escSistema(c.nome)}</span><small>${c.grupo}</small></label>`).join(''):'<span class="texto-vazio">Crie componentes na etapa 1.</span>'}</div>
-  </div>`).join('');
+ <div class="builder-secao-cabecalho"><div class="builder-secao-titulo"><input class="builder-icone" value="${escSistema(s.icone)}" maxlength="3" oninput="atualizarSecaoSistema(${i},'icone',this.value)"><input value="${escSistema(s.titulo)}" oninput="atualizarSecaoSistema(${i},'titulo',this.value)" placeholder="Título da seção"></div><div class="builder-movimento"><button type="button" onclick="moverSecaoSistema(${i},-1)" ${i===0?'disabled':''}>↑</button><button type="button" onclick="moverSecaoSistema(${i},1)" ${i===builderSistema.secoes.length-1?'disabled':''}>↓</button><button type="button" onclick="removerSecaoSistema(${i})">✕</button></div></div>
+ <div class="builder-secao-opcoes"><label>Colunas <select onchange="atualizarSecaoSistema(${i},'colunas',this.value)">${[1,2,3,4].map(n=>`<option value="${n}" ${s.colunas===n?'selected':''}>${n}</option>`).join('')}</select></label></div>
+ <div class="builder-catalogo-campos">${catalogo.length?catalogo.map(c=>`<label class="builder-campo-toggle"><input type="checkbox" ${s.campos.includes(c.id)?'checked':''} onchange="alternarCampoSecao(${i},'${c.id}')"><span>${escSistema(c.nome)}</span><small>${c.grupo}</small></label>`).join(''):'<span class="texto-vazio">Crie componentes na etapa 1.</span>'}</div>
+ </div>`).join('');
 }
 
 function renderizarPreviewBuilder(){
   const el=document.getElementById('builder-preview'); if(!el)return;
   const catalogo=gerarCatalogoCampos();
   const mapa=new Map(catalogo.map(x=>[x.id,x]));
-  const identidade=`<section class="preview-secao"><h4>📜 Identidade</h4><div class="preview-grid cols-2"><div><label>Nome do Personagem</label><input placeholder="Ex.: Sir Lancelot"></div><div><label>Nível</label><input type="number" placeholder="1"></div></div></section>`;
+  const identidade=`<section class="preview-secao"><h4> Identidade</h4><div class="preview-grid cols-2"><div><label>Nome do Personagem</label><input placeholder="Ex.: Sir Lancelot"></div><div><label>Nível</label><input type="number" placeholder="1"></div></div></section>`;
   const secoes=builderSistema.secoes.map(s=>`<section class="preview-secao"><h4>${escSistema(s.icone)} ${escSistema(s.titulo)}</h4><div class="preview-grid cols-${s.colunas}">${s.campos.map(id=>{const c=mapa.get(id);if(!c)return '';return `<div class="preview-campo span-${Math.min(4,Number(c.largura||1))}"><label>${escSistema(c.nome)}${c.obrigatorio?' *':''}</label>${c.tipo==='area'?'<textarea rows="3" placeholder="Texto longo..."></textarea>':c.tipo==='checkbox'?'<label class="preview-checkbox"><input type="checkbox"> marcado</label>':`<input type="${c.tipo==='numero'?'number':'text'}" placeholder="${escSistema(c.placeholder||'')}">`}</div>`;}).join('')}</div></section>`).join('');
   el.innerHTML=`<div class="preview-ficha"><div class="preview-cabecalho"><h3>${escSistema(document.getElementById('novo-sistema-nome')?.value||'Novo Sistema')}</h3><p>Ficha de personagem</p></div>${identidade}${secoes||'<p class="texto-vazio">Nenhuma seção configurada.</p>'}</div>`;
 }
@@ -1402,10 +1503,10 @@ function criarConfiguracaoWorldTrigger(){
       area('triggers_equipados','Triggers equipados',{largura:2,placeholder:'Liste os Triggers utilizados pelo agente.'})
     ],
     secoes:[
-      {titulo:'Identidade do Agente',icone:'🧑‍✈️',colunas:2,campos:['squad','funcao','estilo_squad']},
-      {titulo:'Trion',icone:'🔋',colunas:3,campos:['trion_base','trion_maximo','trion_atual']},
-      {titulo:'Perfil',icone:'🎭',colunas:2,campos:['objetivo','medo','limite','side_effect','side_effect_limitacao']},
-      {titulo:'Arsenal',icone:'⚔️',colunas:1,campos:['triggers_equipados']}
+      {titulo:'Identidade do Agente',icone:'◆',colunas:2,campos:['squad','funcao','estilo_squad']},
+      {titulo:'Trion',icone:'◆',colunas:3,campos:['trion_base','trion_maximo','trion_atual']},
+      {titulo:'Perfil',icone:'◆',colunas:2,campos:['objetivo','medo','limite','side_effect','side_effect_limitacao']},
+      {titulo:'Arsenal',icone:'◆',colunas:1,campos:['triggers_equipados']}
     ],
     tema:{corPrimaria:'#39b8ff',corFundo:'#071018',corPainel:'#0d1822'},
     ficha:'ficha-generica.html'
@@ -1438,7 +1539,7 @@ function criarConfiguracaoNoctavell(){
     modulos:{dado_do_veu:true,nome_verdadeiro:true,pactos:true,contratos:true,entidades:true,artefatos_jurados:true,fluxo_vivo:true,sanidade:true,feridas_folego:true,imersao:true,arcântria:true,trabalhos:true,batidas_do_veu:true,marcadores_interesse:true,diario:true},
     regras:{
       atributos:{pontos_iniciais:15,minimo:1,maximo:5,lista:attrs.map(x=>({sigla:x[0],nome:x[1]}))},
-      dado_veu:{tipo:'d6',faces:{1:{simbolo:'⚖️',nome:'Equilíbrio',efeito:'Sucesso parcial com custo.'},2:{simbolo:'🔥',nome:'Ruptura',efeito:'Sucesso forte, mas com tensão ou risco oculto.'},3:{simbolo:'🌑',nome:'Silêncio',efeito:'Falha. Nada acontece ou o efeito se anula.'},4:{simbolo:'🔯',nome:'Eco',efeito:'Efeito secundário inesperado.'},5:{simbolo:'🔑',nome:'Verdade',efeito:'Sucesso total com elegância.'},6:{simbolo:'👁️',nome:'Olho do Véu',efeito:'Sucesso crítico + revelação ou conhecimento oculto.'}}},
+      dado_veu:{tipo:'d6',faces:{1:{simbolo:'',nome:'Equilíbrio',efeito:'Sucesso parcial com custo.'},2:{simbolo:'',nome:'Ruptura',efeito:'Sucesso forte, mas com tensão ou risco oculto.'},3:{simbolo:'',nome:'Silêncio',efeito:'Falha. Nada acontece ou o efeito se anula.'},4:{simbolo:'',nome:'Eco',efeito:'Efeito secundário inesperado.'},5:{simbolo:'',nome:'Verdade',efeito:'Sucesso total com elegância.'},6:{simbolo:'',nome:'Olho do Véu',efeito:'Sucesso crítico + revelação ou conhecimento oculto.'}}},
       nome_verdadeiro:{efeitos:['Contrato profundo mais poderoso e permanente','Rastreamento/compulsão sem resistência','Maldições e selamentos dobram de intensidade','Artefatos jurados ligados à alma','Convocação arcana da alma','Traição permite selar promessas contra o portador'],protecao:['Esconder','Selar em objeto','Trocar parcialmente','Escrever em código'],troca:{custo_minimo:3,local:'Corte de Cera',invalidar_promessas:true,resetar_corrupcao:true}},
       pacto_interno:{limite_ativo:1,niveis:{1:{risco:'Fôlego/inconsciência',poder:'bônus específico/resistência momentânea'},2:{risco:'atributo/memória',poder:'magias exclusivas/sentidos arcanos'},3:{risco:'voz/visão/identidade',poder:'forças elementais ou emocionais'},4:{risco:'morte/alma aprisionada',poder:'manipular o Véu/desafiar entidades'}}},
       contratos:{simultaneos:3,graus:{I:'Sussurros',II:'Cicatrizes Leves',III:'Pactos em Perigo',IV:'Contrapromessas',V:'Peso do Véu'},campos_oficiais:['beneficio','gatilho','limites','alvos_alcance','custo','risco','proibicoes','prova_validacao','quebra_penalidade','excecoes','preco','prazo']},
@@ -1471,7 +1572,7 @@ function criarConfiguracaoEterBrasas(){
   const attrs=[['FOR','Força'],['AGI','Agilidade'],['VIT','Vitalidade'],['INT','Intelecto'],['VON','Vontade'],['CAR','Carisma']];
   const pericias=['Armas Brancas','Armas de Impacto','Armas de Distância','Armas de Fogo','Artes Marciais','Montaria de Combate','Canalização Mágica','Técnica Única','Magia Elemental','Magia de Suporte','Magia de Encantamento','Magia de Invocação','Forja & Metalurgia','Arcanotécnica','Alquimia','Herborismo','Medicina','História & Tradições','Investigação','Furtividade','Percepção','Sobrevivência Selvagem','Navegação','Lábia (Blefe)','Resistência','Carisma','Diplomacia','Intimidação','Enganação','Etiqueta Nobre','Mercado & Negócios','Arte & Música','Jogos & Sorte','Acrobacia','Truques Criminosos'];
   const armas=[['Punhal','1d6'],['Espada curta','1d8'],['Espada longa / Lança / Machado','1d10'],['Martelo pesado','1d10'],['Arco','1d8'],['Besta','1d10'],['Revólver','1d10'],['Rifle','1d12']];
-  const moedas=[['Lúmen','Ł','Brassanthium'],['Króna','Kr','Frostheim'],['Drom','Ð','Zerathis'],['Cogmark','⚙','Altherion'],['Folha','♣',"Kael'Thir"],['Astreel','✦','Astra'],['Koban','Ꝏ','Kuroshida'],['Vargr','Vm','Drosgard'],['Coroa de Ferro','IC','Valmorra'],['Lunis','☾','Lunareth'],['Dobrão','Db','Drakenshore']];
+  const moedas=[['Lúmen','Ł','Brassanthium'],['Króna','Kr','Frostheim'],['Drom','Ð','Zerathis'],['Cogmark','','Altherion'],['Folha','',"Kael'Thir"],['Astreel','','Astra'],['Koban','Ꝏ','Kuroshida'],['Vargr','Vm','Drosgard'],['Coroa de Ferro','IC','Valmorra'],['Lunis','','Lunareth'],['Dobrão','Db','Drakenshore']];
   return {versao:1,tipo:'eter_brasas',dados:['d10','d12'],modulos:{testes_2d10:true,tecnica_magica_unica:true,guildas:true,reinos:true,inspiracao:true,impulso_pressao:true,maldição_compartilhada:true,bestiario:true,moedas:true,calendario:true},regras:{atributos:attrs.map(x=>({sigla:x[0],nome:x[1],base:0,min_inicial:-1,max_inicial:4,modificador:'igual ao valor'})),criacao:{pontos_atributos:10,pericias_treinadas:5,bonus_treinada:2,bonus_especialista:4},testes:{formula:'2d10 + Atributo + Perícia',cds:{facil:10,moderado:14,dificil:18,lendario:22},critico_sucesso:'dois 10 (20 natural)',critico_falha:'dois 1 (2 natural)',impulso:'3d10, soma os 2 maiores',pressao:'3d10, soma os 2 menores'},combate:{acao:'1 Ação',movimento:'1 Movimento até ~9m',menor:'1 Ação Menor',reacao:'1 Reação',iniciativa:'2d10 + Agilidade',defesa:'12 + Agilidade + escudo + cobertura'},sobrevivencia:{pv_inicial:'10 + Vitalidade',pv_por_nivel:'+5 + Vitalidade',fome:'0–5',sede:'0–3',cansaco:'0–4'},pericias,armas,armaduras:[['Leve','+1'],['Média','+2'],['Pesada','+3']],moedas},tema:{corPrimaria:'#d97732',corFundo:'#100a07',corPainel:'#241712'},ficha:'ficha-eter-brasas.html',bestiario_arquivo:'bestiario-eter-brasas.json',moedas_arquivo:'moedas-eter-brasas.json'};
 }
 async function garantirSistemaEterBrasas(){
@@ -1629,14 +1730,14 @@ async function inicializarBestiarioElarion(){
     bestiarioInicializado=true;
     const eb=MAMUS_STATE.system.current?.configuracao?.tipo==='eter_brasas';
     const ey=document.getElementById('bestiario-eyebrow'), tt=document.getElementById('bestiario-titulo-aba'), stx=document.getElementById('bestiario-subtexto-aba');
-    if(ey)ey.textContent=eb?'🔥 Éter & Brasas':'💎 Elarion';
-    if(tt)tt.textContent=eb?'📖 Bestiário — Éter & Brasas':'📖 Bestiário — Elarion';
+    if(ey)ey.textContent=eb?'Éter & Brasas':'Elarion';
+    if(tt)tt.textContent=eb?'Bestiário — Éter & Brasas':'Bestiário — Elarion';
     if(stx)stx.textContent=eb?'Bestiário do Éter & Brasas. Consulte criaturas, filtre por reino/nível e coloque monstros diretamente no mapa.':'Bestiário oficial de Elarion. Consulte criaturas, filtre por reino/nível/papel e coloque monstros diretamente no mapa.';
     preencherFiltrosBestiario();
     renderizarBestiario();
   }catch(e){
     console.error('Erro ao carregar bestiário:',e);
-    const st=document.getElementById('bestiario-status'); if(st) st.textContent='❌ Não foi possível carregar bestiario-elarion.json.';
+    const st=document.getElementById('bestiario-status'); if(st) st.textContent='Não foi possível carregar bestiario-elarion.json.';
   }
 }
 function preencherFiltrosBestiario(){
@@ -1651,29 +1752,29 @@ function renderizarBestiario(){
   const reino=document.getElementById('bestiario-reino')?.value||'',nivel=document.getElementById('bestiario-nivel')?.value||'',papel=document.getElementById('bestiario-papel')?.value||'';
   const itens=bestiarioElarion.filter(m=>{const texto=[m.nome,m.reino,m.afinidade,m.papel].join(' ').toLowerCase();return(!q||texto.includes(q))&&(!reino||String(m.reino)===reino)&&(!nivel||String(m.nivel)===nivel)&&(!papel||String(m.papel)===papel)});
   if(status)status.textContent=`${itens.length} criatura(s) encontrada(s) de ${bestiarioElarion.length}.`;
-  lista.innerHTML=itens.map((m,i)=>`<article class="bestiario-card"><h3>🐾 ${escaparBestiario(m.nome)}</h3><div class="bestiario-meta">${escaparBestiario(m.reino)} · Nível ${escaparBestiario(m.nivel)} · ${escaparBestiario(m.papel)}<br>${escaparBestiario(m.afinidade)}</div><div class="bestiario-recursos"><div class="bestiario-recurso"><strong>❤️ ${escaparBestiario(m.pv)}</strong><small>PV</small></div><div class="bestiario-recurso"><strong>⚡ ${escaparBestiario(m.tf)}</strong><small>TF</small></div><div class="bestiario-recurso"><strong>🛡️ ${escaparBestiario(m.df)}</strong><small>DF</small></div><div class="bestiario-recurso"><strong>🏃 ${escaparBestiario(m.movimento)}</strong><small>Mov.</small></div></div><div class="bestiario-acoes"><button type="button" class="btn-sistema-acao" onclick="abrirDetalheBestiario(${bestiarioElarion.indexOf(m)})">👁️ Ver ficha</button><button type="button" class="btn-sistema-acao" onclick="criarTokenDoBestiario(${bestiarioElarion.indexOf(m)})">⚔️ Criar Token</button></div></article>`).join('');
+  lista.innerHTML=itens.map((m,i)=>`<article class="bestiario-card"><h3> ${escaparBestiario(m.nome)}</h3><div class="bestiario-meta">${escaparBestiario(m.reino)} · Nível ${escaparBestiario(m.nivel)} · ${escaparBestiario(m.papel)}<br>${escaparBestiario(m.afinidade)}</div><div class="bestiario-recursos"><div class="bestiario-recurso"><strong> ${escaparBestiario(m.pv)}</strong><small>PV</small></div><div class="bestiario-recurso"><strong> ${escaparBestiario(m.tf)}</strong><small>TF</small></div><div class="bestiario-recurso"><strong> ${escaparBestiario(m.df)}</strong><small>DF</small></div><div class="bestiario-recurso"><strong> ${escaparBestiario(m.movimento)}</strong><small>Mov.</small></div></div><div class="bestiario-acoes"><button type="button" class="btn-sistema-acao" onclick="abrirDetalheBestiario(${bestiarioElarion.indexOf(m)})"> Ver ficha</button><button type="button" class="btn-sistema-acao" onclick="criarTokenDoBestiario(${bestiarioElarion.indexOf(m)})"> Criar Token</button></div></article>`).join('');
 }
 function abrirDetalheBestiario(idx){
   const m=bestiarioElarion[idx]; if(!m)return;
-  document.getElementById('bestiario-detalhe-titulo').textContent='🐾 '+m.nome;
+  document.getElementById('bestiario-detalhe-titulo').textContent=' '+m.nome;
   const attrs=Object.entries(m.atributos||{}).map(([k,v])=>`<span><strong>${escaparBestiario(k)}</strong> ${escaparBestiario(v)}</span>`).join(' · ');
-  const ataques=(m.ataques||[]).map(a=>`<div class="bestiario-ataque"><strong>⚔️ ${escaparBestiario(a.nome)}</strong><br>Teste: ${escaparBestiario(a.teste)} · Dano: ${escaparBestiario(a.dano)} · ${escaparBestiario(a.tipo)}</div>`).join('')||'<em>Nenhum ataque registrado.</em>';
+  const ataques=(m.ataques||[]).map(a=>`<div class="bestiario-ataque"><strong> ${escaparBestiario(a.nome)}</strong><br>Teste: ${escaparBestiario(a.teste)} · Dano: ${escaparBestiario(a.dano)} · ${escaparBestiario(a.tipo)}</div>`).join('')||'<em>Nenhum ataque registrado.</em>';
   const hab=(m.habilidades||[]).map(h=>`<li><strong>${escaparBestiario(h.nome)}:</strong> ${escaparBestiario(h.efeito)}</li>`).join('');
   const lista=(arr)=> (arr||[]).length?'<ul>'+arr.map(x=>`<li>${escaparBestiario(x)}</li>`).join('')+'</ul>':'<em>Nenhum.</em>';
-  document.getElementById('bestiario-detalhe-corpo').innerHTML=`<div class="bestiario-meta">${escaparBestiario(m.reino)} · Nível ${escaparBestiario(m.nivel)} · ${escaparBestiario(m.papel)}<br>Afinidades: ${escaparBestiario(m.afinidade)}</div><div class="bestiario-detalhe-grid"><div class="bestiario-recurso">❤️ <strong>${escaparBestiario(m.pv)}</strong><small>PV</small></div><div class="bestiario-recurso">⚡ <strong>${escaparBestiario(m.tf)}</strong><small>TF</small></div><div class="bestiario-recurso">🛡️ <strong>${escaparBestiario(m.df)}</strong><small>DF</small></div><div class="bestiario-recurso">🏃 <strong>${escaparBestiario(m.movimento)}</strong><small>Movimento</small></div></div><div class="bestiario-bloco"><h4>📊 Atributos</h4><div>${attrs}</div></div><div class="bestiario-bloco"><h4>⚔️ Ataques</h4>${ataques}</div><div class="bestiario-bloco"><h4>✨ Habilidades</h4><ul>${hab||'<li>Nenhuma.</li>'}</ul></div><div class="bestiario-bloco"><h4>🛡️ Resistências</h4>${lista(m.resistencias)}</div><div class="bestiario-bloco"><h4>⚠️ Fraquezas</h4>${lista(m.fraquezas)}</div><div class="bestiario-bloco"><h4>💎 Loot sugerido</h4>${lista(m.loot_sugerido)}</div><div class="bestiario-acoes"><button type="button" class="btn-ficha-principal" onclick="criarTokenDoBestiario(${idx}); fecharDetalheBestiario();">⚔️ Colocar no Mapa</button></div>`;
+  document.getElementById('bestiario-detalhe-corpo').innerHTML=`<div class="bestiario-meta">${escaparBestiario(m.reino)} · Nível ${escaparBestiario(m.nivel)} · ${escaparBestiario(m.papel)}<br>Afinidades: ${escaparBestiario(m.afinidade)}</div><div class="bestiario-detalhe-grid"><div class="bestiario-recurso"> <strong>${escaparBestiario(m.pv)}</strong><small>PV</small></div><div class="bestiario-recurso"> <strong>${escaparBestiario(m.tf)}</strong><small>TF</small></div><div class="bestiario-recurso"> <strong>${escaparBestiario(m.df)}</strong><small>DF</small></div><div class="bestiario-recurso"> <strong>${escaparBestiario(m.movimento)}</strong><small>Movimento</small></div></div><div class="bestiario-bloco"><h4> Atributos</h4><div>${attrs}</div></div><div class="bestiario-bloco"><h4> Ataques</h4>${ataques}</div><div class="bestiario-bloco"><h4> Habilidades</h4><ul>${hab||'<li>Nenhuma.</li>'}</ul></div><div class="bestiario-bloco"><h4> Resistências</h4>${lista(m.resistencias)}</div><div class="bestiario-bloco"><h4> Fraquezas</h4>${lista(m.fraquezas)}</div><div class="bestiario-bloco"><h4> Loot sugerido</h4>${lista(m.loot_sugerido)}</div><div class="bestiario-acoes"><button type="button" class="btn-ficha-principal" onclick="criarTokenDoBestiario(${idx}); fecharDetalheBestiario();"> Colocar no Mapa</button></div>`;
   const modal = document.getElementById('bestiario-detalhe');
   if (!modal) { console.error('Modal do Bestiário não encontrado.'); return; }
   modal.style.display='flex';
 }
 function fecharDetalheBestiario(){const el=document.getElementById('bestiario-detalhe');if(el)el.style.display='none';}
 function criarTokenDoBestiario(idx){
-  if(!ehMestreDaCampanhaAtual())return mostrarPopup('❌ Apenas o Mestre pode criar criaturas no mapa.');
+  if(!ehMestreDaCampanhaAtual())return mostrarPopup('Apenas o Mestre pode criar criaturas no mapa.');
   const m=bestiarioElarion[idx]; if(!m)return;
   const base='monstro_'+normalizarIdTokenWT(m.nome)+'_'+Date.now();
   criarElementoToken(base,m.nome,10,10,55,'',Number(m.pv)||1,Number(m.pv)||1,true,{tipo:'bestiario',monstro:true,reino:m.reino,nivel:m.nivel,papel:m.papel,atributos:m.atributos||{},ataques:m.ataques||[],habilidades:m.habilidades||[],resistencias:m.resistencias||[],fraquezas:m.fraquezas||[],loot_sugerido:m.loot_sugerido||[],ownerNick:document.getElementById('user-nick-display')?.innerText||'Mestre',ownerUserId:window.usuarioAtualId||''});
   const tokenMonstro=document.getElementById(base); if(tokenMonstro) salvarTokenNoSupabase(tokenMonstro);
   if(canalMesa) MAMUS_REALTIME.send('vtt_mover_token',{id:base,nome:m.nome,x:10,y:10,tamanho:55,imagem:'',hpAtual:Number(m.pv)||1,hpMax:Number(m.pv)||1,campanha_id:obterCampanhaIdAtual(),ownerNick:document.getElementById('user-nick-display')?.innerText||'Mestre',ownerUserId:window.usuarioAtualId||'',tipo:'bestiario',monstro:true,reino:m.reino,nivel:m.nivel,papel:m.papel,atributos:m.atributos||{},ataques:m.ataques||[],habilidades:m.habilidades||[],resistencias:m.resistencias||[],fraquezas:m.fraquezas||[],loot_sugerido:m.loot_sugerido||[]});
-  mostrarPopup(`🐾 ${m.nome} foi colocado no mapa!`);
+  mostrarPopup(` ${m.nome} foi colocado no mapa!`);
 }
 
 
@@ -1690,7 +1791,7 @@ function sistemaEterBrasasAtivo() {
 }
 function moedaEterPorCodigo(codigo) {
   const lista = [
-    ['LUM','Lúmen','Ł','Brassanthium'],['KRO','Króna','Kr','Frostheim'],['DRM','Drom','Ð','Zerathis'],['COG','Cogmark','⚙','Altherion'],['LEF','Folha','♣',"Kael'Thir"],['AST','Astreel','✦','Astra'],['KOB','Koban','Ꝏ','Kuroshida'],['VMR','Vargr','Vm','Drosgard'],['ICR','Coroa de Ferro','IC','Valmorra'],['LUN','Lunis','☾','Lunareth'],['DBL','Dobrão','Db','Drakenshore']
+    ['LUM','Lúmen','Ł','Brassanthium'],['KRO','Króna','Kr','Frostheim'],['DRM','Drom','Ð','Zerathis'],['COG','Cogmark','','Altherion'],['LEF','Folha','',"Kael'Thir"],['AST','Astreel','','Astra'],['KOB','Koban','Ꝏ','Kuroshida'],['VMR','Vargr','Vm','Drosgard'],['ICR','Coroa de Ferro','IC','Valmorra'],['LUN','Lunis','','Lunareth'],['DBL','Dobrão','Db','Drakenshore']
   ];
   return lista.find(m => m[0] === codigo) || null;
 }
@@ -1735,13 +1836,13 @@ function renderizarEconomia(){
   const resumo=document.getElementById('economia-resumo');
   if(resumo) resumo.innerHTML=`<div class="economia-kpi"><strong>${economiaDados.mercados.length}</strong><span>Mercados</span></div><div class="economia-kpi"><strong>${economiaDados.itens.length}</strong><span>Mercadorias</span></div><div class="economia-kpi"><strong>${economiaDados.eventos.length}</strong><span>Eventos registrados</span></div>`;
   const lmoin=document.getElementById('lista-moedas-economia');
-  if(lmoin) lmoin.innerHTML=[['LUM','Lúmen','Ł','Brassanthium',1,1],['KRO','Króna','Kr','Frostheim',1.4,0.71],['DRM','Drom','Ð','Zerathis',0.6,1.67],['COG','Cogmark','⚙','Altherion',1.2,0.83],['LEF','Folha','♣',"Kael'Thir",0.9,1.11],['AST','Astreel','✦','Astra',1.6,0.63],['KOB','Koban','Ꝏ','Kuroshida',1.3,0.77],['VMR','Vargr','Vm','Drosgard',0.7,1.43],['ICR','Coroa de Ferro','IC','Valmorra',1.1,0.91],['LUN','Lunis','☾','Lunareth',1.5,0.67],['DBL','Dobrão','Db','Drakenshore',0.5,2]].map(m=>`<article class="economia-card moeda-card"><div class="economia-card-topo"><div><span class="economia-selo">${m[0]}</span><h4>${escaparHTML(m[1])}</h4></div><span class="economia-moeda">${m[2]}</span></div><div class="economia-mini-grid"><span>Reino <b>${escaparHTML(m[3])}</b></span><span>Taxa / Lúmen <b>${m[4]}</b></span><span>1 Lúmen = <b>${m[5]} ${m[2]}</b></span></div></article>`).join('');
+  if(lmoin) lmoin.innerHTML=[['LUM','Lúmen','Ł','Brassanthium',1,1],['KRO','Króna','Kr','Frostheim',1.4,0.71],['DRM','Drom','Ð','Zerathis',0.6,1.67],['COG','Cogmark','','Altherion',1.2,0.83],['LEF','Folha','',"Kael'Thir",0.9,1.11],['AST','Astreel','','Astra',1.6,0.63],['KOB','Koban','Ꝏ','Kuroshida',1.3,0.77],['VMR','Vargr','Vm','Drosgard',0.7,1.43],['ICR','Coroa de Ferro','IC','Valmorra',1.1,0.91],['LUN','Lunis','','Lunareth',1.5,0.67],['DBL','Dobrão','Db','Drakenshore',0.5,2]].map(m=>`<article class="economia-card moeda-card"><div class="economia-card-topo"><div><span class="economia-selo">${m[0]}</span><h4>${escaparHTML(m[1])}</h4></div><span class="economia-moeda">${m[2]}</span></div><div class="economia-mini-grid"><span>Reino <b>${escaparHTML(m[3])}</b></span><span>Taxa / Lúmen <b>${m[4]}</b></span><span>1 Lúmen = <b>${m[5]} ${m[2]}</b></span></div></article>`).join('');
   const lm=document.getElementById('lista-mercados-economia');
-  if(lm) lm.innerHTML=economiaDados.mercados.length?economiaDados.mercados.map(m=>`<article class="economia-card"><div class="economia-card-topo"><div><span class="economia-selo">🏪 ${escaparHTML(m.regiao||'Mundo')}</span><h4>${escaparHTML(m.nome)}</h4></div><span class="economia-moeda">${escaparHTML(m.moeda_simbolo||moedaEterPorCodigo(m.moeda_codigo)?.[2]||'Ł')}</span></div><p>${escaparHTML(m.observacoes||'Mercado sem observações.')}</p><div class="economia-mini-grid"><span>Riqueza <b>${Number(m.riqueza||5)}/10</b></span><span>Inflação <b>${Number(m.inflacao||0)}%</b></span><span>Moeda <b>${escaparHTML(m.moeda_codigo||'LUM')}</b></span></div>${ehMestreDaCampanhaAtual()?`<div class="economia-card-acoes"><button type="button" onclick="abrirEditorMercado('${m.id}')">Editar</button><button type="button" class="btn-perigo" onclick="excluirMercado('${m.id}')">🗑️</button></div>`:''}</article>`).join(''):'<div class="estado-galeria">Nenhum mercado cadastrado. O Mestre pode criar o primeiro.</div>';
+  if(lm) lm.innerHTML=economiaDados.mercados.length?economiaDados.mercados.map(m=>`<article class="economia-card"><div class="economia-card-topo"><div><span class="economia-selo"> ${escaparHTML(m.regiao||'Mundo')}</span><h4>${escaparHTML(m.nome)}</h4></div><span class="economia-moeda">${escaparHTML(m.moeda_simbolo||moedaEterPorCodigo(m.moeda_codigo)?.[2]||'Ł')}</span></div><p>${escaparHTML(m.observacoes||'Mercado sem observações.')}</p><div class="economia-mini-grid"><span>Riqueza <b>${Number(m.riqueza||5)}/10</b></span><span>Inflação <b>${Number(m.inflacao||0)}%</b></span><span>Moeda <b>${escaparHTML(m.moeda_codigo||'LUM')}</b></span></div>${ehMestreDaCampanhaAtual()?`<div class="economia-card-acoes"><button type="button" onclick="abrirEditorMercado('${m.id}')">Editar</button><button type="button" class="btn-perigo" onclick="excluirMercado('${m.id}')">Apagar</button></div>`:''}</article>`).join(''):'<div class="estado-galeria">Nenhum mercado cadastrado. O Mestre pode criar o primeiro.</div>';
   const li=document.getElementById('lista-itens-economia');
-  if(li) li.innerHTML=economiaDados.itens.length?economiaDados.itens.map(item=>`<article class="economia-card economia-item"><div class="economia-card-topo"><div><span class="economia-selo">📦 ${escaparHTML(item.categoria||'Mercadoria')}</span><h4>${escaparHTML(item.nome)}</h4></div><strong class="economia-preco">${formatarMoedaEter(obterPrecoAtualEconomia(item),item.moeda_codigo||'LUM')}</strong></div><div class="economia-mini-grid"><span>Base <b>${formatarMoedaEter(item.preco_base,item.moeda_codigo||'LUM')}</b></span><span>Mercado <b>${escaparHTML(economiaDados.mercados.find(x=>x.id===item.mercado_id)?.nome||'—')}</b></span><span>Ajuste <b>${Number(item.modificador_percentual||0)>0?'+':''}${Number(item.modificador_percentual||0)}%</b></span><span>Oferta/Demanda <b>${Number(item.oferta||0)} / ${Number(item.demanda||0)}</b></span></div>${item.descricao?`<p>${escaparHTML(item.descricao)}</p>`:''}${ehMestreDaCampanhaAtual()?`<div class="economia-card-acoes"><button type="button" onclick="abrirEditorMercadoria('${item.id}')">Editar</button><button type="button" class="btn-perigo" onclick="excluirMercadoria('${item.id}')">🗑️</button></div>`:''}</article>`).join(''):'<div class="estado-galeria">Nenhuma mercadoria cadastrada.</div>';
+  if(li) li.innerHTML=economiaDados.itens.length?economiaDados.itens.map(item=>`<article class="economia-card economia-item"><div class="economia-card-topo"><div><span class="economia-selo"> ${escaparHTML(item.categoria||'Mercadoria')}</span><h4>${escaparHTML(item.nome)}</h4></div><strong class="economia-preco">${formatarMoedaEter(obterPrecoAtualEconomia(item),item.moeda_codigo||'LUM')}</strong></div><div class="economia-mini-grid"><span>Base <b>${formatarMoedaEter(item.preco_base,item.moeda_codigo||'LUM')}</b></span><span>Mercado <b>${escaparHTML(economiaDados.mercados.find(x=>x.id===item.mercado_id)?.nome||'—')}</b></span><span>Ajuste <b>${Number(item.modificador_percentual||0)>0?'+':''}${Number(item.modificador_percentual||0)}%</b></span><span>Oferta/Demanda <b>${Number(item.oferta||0)} / ${Number(item.demanda||0)}</b></span></div>${item.descricao?`<p>${escaparHTML(item.descricao)}</p>`:''}${ehMestreDaCampanhaAtual()?`<div class="economia-card-acoes"><button type="button" onclick="abrirEditorMercadoria('${item.id}')">Editar</button><button type="button" class="btn-perigo" onclick="excluirMercadoria('${item.id}')">Apagar</button></div>`:''}</article>`).join(''):'<div class="estado-galeria">Nenhuma mercadoria cadastrada.</div>';
   const le=document.getElementById('lista-eventos-economia');
-  if(le) le.innerHTML=economiaDados.eventos.length?economiaDados.eventos.map(e=>`<article class="card-campanha economia-evento"><div class="card-campanha-conteudo"><span class="card-campanha-icone">${escaparHTML(e.icone||'🌪️')}</span><div><h3>${escaparHTML(e.titulo)}</h3><p>${escaparHTML(e.descricao||'')}</p><span class="card-campanha-meta">${escaparHTML(e.tipo||'Evento')} · ${escaparHTML(e.regiao||'Mundo')} · Intensidade ${Number(e.intensidade||1)}/5 · ${e.created_at?new Date(e.created_at).toLocaleString('pt-BR'):''}</span></div></div>${ehMestreDaCampanhaAtual()?`<button type="button" class="btn-perigo" onclick="excluirEventoEconomico('${e.id}')">Apagar</button>`:''}</article>`).join(''):'<div class="estado-galeria">Nenhum evento econômico registrado.</div>';
+  if(le) le.innerHTML=economiaDados.eventos.length?economiaDados.eventos.map(e=>`<article class="card-campanha economia-evento"><div class="card-campanha-conteudo"><span class="card-campanha-icone">${escaparHTML(e.icone||'')}</span><div><h3>${escaparHTML(e.titulo)}</h3><p>${escaparHTML(e.descricao||'')}</p><span class="card-campanha-meta">${escaparHTML(e.tipo||'Evento')} · ${escaparHTML(e.regiao||'Mundo')} · Intensidade ${Number(e.intensidade||1)}/5 · ${e.created_at?new Date(e.created_at).toLocaleString('pt-BR'):''}</span></div></div>${ehMestreDaCampanhaAtual()?`<button type="button" class="btn-perigo" onclick="excluirEventoEconomico('${e.id}')">Apagar</button>`:''}</article>`).join(''):'<div class="estado-galeria">Nenhum evento econômico registrado.</div>';
   document.getElementById('economia-contagem-mercados')?.replaceChildren(document.createTextNode(`${economiaDados.mercados.length} cadastrados`));
   document.getElementById('economia-contagem-itens')?.replaceChildren(document.createTextNode(`${economiaDados.itens.length} cadastradas`));
 }
@@ -1749,17 +1850,17 @@ function recarregarEconomiaAtual(){ carregarEconomiaAtual(true); }
 function fecharEditorEconomia(){ const el=document.getElementById('economia-formulario'); if(el){el.style.display='none';el.innerHTML='';} }
 function abrirEditorMercado(id=null){
   if(!ehMestreDaCampanhaAtual())return; const x=economiaDados.mercados.find(v=>v.id===id)||{}; const el=document.getElementById('economia-formulario'); if(!el)return;
-  el.style.display='block'; el.innerHTML=`<div class="economia-editor"><h3>${id?'✏️ Editar':'＋ Criar'} mercado</h3><div class="economia-form-grid"><label>Nome<input id="econ-mercado-nome" maxlength="80" value="${escaparHTML(x.nome||'')}"></label><label>Região<input id="econ-mercado-regiao" maxlength="80" value="${escaparHTML(x.regiao||'')}"></label><label>Moeda<select id="econ-mercado-moeda">${['LUM','KRO','DRM','COG','LEF','AST','KOB','VMR','ICR','LUN','DBL'].map(c=>`<option value="${c}" ${x.moeda_codigo===c?'selected':''}>${c} — ${moedaEterPorCodigo(c)?.[1]}</option>`).join('')}</select></label><label>Riqueza (1–10)<input id="econ-mercado-riqueza" type="number" min="1" max="10" value="${Number(x.riqueza||5)}"></label><label>Inflação %<input id="econ-mercado-inflacao" type="number" step="0.1" value="${Number(x.inflacao||0)}"></label></div><label>Observações<textarea id="econ-mercado-obs" rows="3" maxlength="1000">${escaparHTML(x.observacoes||'')}</textarea></label><div class="economia-editor-acoes"><button type="button" class="btn-ficha-principal" onclick="salvarMercado('${id||''}')">💾 Salvar</button><button type="button" class="btn-secundario" onclick="fecharEditorEconomia()">Cancelar</button></div></div>`;
+  el.style.display='block'; el.innerHTML=`<div class="economia-editor"><h3>${id?'Editar':'＋ Criar'} mercado</h3><div class="economia-form-grid"><label>Nome<input id="econ-mercado-nome" maxlength="80" value="${escaparHTML(x.nome||'')}"></label><label>Região<input id="econ-mercado-regiao" maxlength="80" value="${escaparHTML(x.regiao||'')}"></label><label>Moeda<select id="econ-mercado-moeda">${['LUM','KRO','DRM','COG','LEF','AST','KOB','VMR','ICR','LUN','DBL'].map(c=>`<option value="${c}" ${x.moeda_codigo===c?'selected':''}>${c} — ${moedaEterPorCodigo(c)?.[1]}</option>`).join('')}</select></label><label>Riqueza (1–10)<input id="econ-mercado-riqueza" type="number" min="1" max="10" value="${Number(x.riqueza||5)}"></label><label>Inflação %<input id="econ-mercado-inflacao" type="number" step="0.1" value="${Number(x.inflacao||0)}"></label></div><label>Observações<textarea id="econ-mercado-obs" rows="3" maxlength="1000">${escaparHTML(x.observacoes||'')}</textarea></label><div class="economia-editor-acoes"><button type="button" class="btn-ficha-principal" onclick="salvarMercado('${id||''}')"> Salvar</button><button type="button" class="btn-secundario" onclick="fecharEditorEconomia()">Cancelar</button></div></div>`;
   el.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
-async function salvarMercado(id=''){ if(!ehMestreDaCampanhaAtual()||!supabaseClient||!obterCampanhaIdAtual())return; const payload={campanha_id:obterCampanhaIdAtual(),nome:normalizarTextoEconomia(document.getElementById('econ-mercado-nome')?.value),regiao:normalizarTextoEconomia(document.getElementById('econ-mercado-regiao')?.value)||'Mundo',moeda_codigo:document.getElementById('econ-mercado-moeda')?.value||'LUM',riqueza:Math.max(1,Math.min(10,Number(document.getElementById('econ-mercado-riqueza')?.value)||5)),inflacao:Number(document.getElementById('econ-mercado-inflacao')?.value)||0,observacoes:document.getElementById('econ-mercado-obs')?.value.trim()||'',atualizado_por:window.usuarioAtualId}; if(!payload.nome)return mostrarPopup('❌ Informe o nome do mercado.'); const r=id?await supabaseClient.from('economia_mercados').update(payload).eq('id',id).eq('campanha_id',obterCampanhaIdAtual()):await supabaseClient.from('economia_mercados').insert(payload); if(r.error)return mostrarPopup('❌ '+r.error.message); fecharEditorEconomia(); await carregarEconomiaAtual(true); transmitirEconomia('mercado'); }
-async function excluirMercado(id){if(!ehMestreDaCampanhaAtual()||!confirm('Apagar este mercado?'))return; const r=await supabaseClient.from('economia_mercados').delete().eq('id',id).eq('campanha_id',obterCampanhaIdAtual()); if(r.error)return mostrarPopup('❌ '+r.error.message); await carregarEconomiaAtual(true);}
-function abrirEditorMercadoria(id=null){ if(!ehMestreDaCampanhaAtual())return; const x=economiaDados.itens.find(v=>v.id===id)||{}; const el=document.getElementById('economia-formulario'); if(!el)return; el.style.display='block'; el.innerHTML=`<div class="economia-editor"><h3>${id?'✏️ Editar':'＋ Criar'} mercadoria</h3><div class="economia-form-grid"><label>Nome<input id="econ-item-nome" maxlength="80" value="${escaparHTML(x.nome||'')}"></label><label>Categoria<input id="econ-item-cat" maxlength="60" value="${escaparHTML(x.categoria||'')}"></label><label>Mercado<select id="econ-item-mercado"><option value="">Global / sem mercado</option>${economiaDados.mercados.map(m=>`<option value="${m.id}" ${x.mercado_id===m.id?'selected':''}>${escaparHTML(m.nome)}</option>`).join('')}</select></label><label>Moeda<select id="econ-item-moeda">${['LUM','KRO','DRM','COG','LEF','AST','KOB','VMR','ICR','LUN','DBL'].map(c=>`<option value="${c}" ${x.moeda_codigo===c?'selected':''}>${c} — ${moedaEterPorCodigo(c)?.[1]}</option>`).join('')}</select></label><label>Preço base<input id="econ-item-preco" type="number" min="0" step="0.01" value="${Number(x.preco_base||0)}"></label><label>Ajuste de preço %<input id="econ-item-mod" type="number" step="0.1" value="${Number(x.modificador_percentual||0)}"></label><label>Oferta<input id="econ-item-oferta" type="number" min="0" value="${Number(x.oferta||0)}"></label><label>Demanda<input id="econ-item-demanda" type="number" min="0" value="${Number(x.demanda||0)}"></label></div><label>Descrição<textarea id="econ-item-desc" rows="3" maxlength="1000">${escaparHTML(x.descricao||'')}</textarea></label><div class="economia-editor-acoes"><button type="button" class="btn-ficha-principal" onclick="salvarMercadoria('${id||''}')">💾 Salvar</button><button type="button" class="btn-secundario" onclick="fecharEditorEconomia()">Cancelar</button></div></div>`; el.scrollIntoView({behavior:'smooth',block:'nearest'}); }
-async function salvarMercadoria(id=''){if(!ehMestreDaCampanhaAtual()||!supabaseClient||!obterCampanhaIdAtual())return; const payload={campanha_id:obterCampanhaIdAtual(),nome:normalizarTextoEconomia(document.getElementById('econ-item-nome')?.value),categoria:normalizarTextoEconomia(document.getElementById('econ-item-cat')?.value)||'Mercadoria',mercado_id:document.getElementById('econ-item-mercado')?.value||null,moeda_codigo:document.getElementById('econ-item-moeda')?.value||'LUM',preco_base:Math.max(0,Number(document.getElementById('econ-item-preco')?.value)||0),modificador_percentual:Number(document.getElementById('econ-item-mod')?.value)||0,oferta:Math.max(0,Number(document.getElementById('econ-item-oferta')?.value)||0),demanda:Math.max(0,Number(document.getElementById('econ-item-demanda')?.value)||0),descricao:document.getElementById('econ-item-desc')?.value.trim()||'',atualizado_por:window.usuarioAtualId}; if(!payload.nome)return mostrarPopup('❌ Informe o nome da mercadoria.'); const r=id?await supabaseClient.from('economia_itens').update(payload).eq('id',id).eq('campanha_id',obterCampanhaIdAtual()):await supabaseClient.from('economia_itens').insert(payload); if(r.error)return mostrarPopup('❌ '+r.error.message); fecharEditorEconomia(); await carregarEconomiaAtual(true); transmitirEconomia('mercadoria');}
-async function excluirMercadoria(id){if(!ehMestreDaCampanhaAtual()||!confirm('Apagar esta mercadoria?'))return;const r=await supabaseClient.from('economia_itens').delete().eq('id',id).eq('campanha_id',obterCampanhaIdAtual());if(r.error)return mostrarPopup('❌ '+r.error.message);await carregarEconomiaAtual(true);}
-function abrirEditorEventoEconomico(){if(!ehMestreDaCampanhaAtual())return;const el=document.getElementById('economia-formulario');if(!el)return;el.style.display='block';el.innerHTML=`<div class="economia-editor"><h3>🌪️ Registrar acontecimento econômico</h3><div class="economia-form-grid"><label>Título<input id="econ-evento-titulo" maxlength="100" placeholder="Ex.: Guerra fecha a fronteira"></label><label>Tipo<select id="econ-evento-tipo"><option>Guerra</option><option>Fome</option><option>Escassez</option><option>Superprodução</option><option>Descoberta</option><option>Festival</option><option>Catástrofe</option><option>Bloqueio comercial</option><option>Nova rota</option><option>Política</option><option>Outro</option></select></label><label>Região<input id="econ-evento-regiao" maxlength="80" placeholder="Ex.: Frostheim"></label><label>Intensidade (1–5)<input id="econ-evento-intensidade" type="number" min="1" max="5" value="3"></label><label>Ícone<input id="econ-evento-icone" maxlength="4" value="🌪️"></label></div><label>O que aconteceu?<textarea id="econ-evento-desc" rows="4" maxlength="2000" placeholder="Descreva a causa e as consequências."></textarea></label><div class="economia-editor-acoes"><button type="button" class="btn-ficha-principal" onclick="salvarEventoEconomico()">📌 Registrar evento</button><button type="button" class="btn-secundario" onclick="fecharEditorEconomia()">Cancelar</button></div></div>`;el.scrollIntoView({behavior:'smooth',block:'nearest'});}
-async function salvarEventoEconomico(){if(!ehMestreDaCampanhaAtual()||!supabaseClient||!obterCampanhaIdAtual())return;const payload={campanha_id:obterCampanhaIdAtual(),titulo:normalizarTextoEconomia(document.getElementById('econ-evento-titulo')?.value),tipo:document.getElementById('econ-evento-tipo')?.value||'Outro',regiao:normalizarTextoEconomia(document.getElementById('econ-evento-regiao')?.value)||'Mundo',intensidade:Math.max(1,Math.min(5,Number(document.getElementById('econ-evento-intensidade')?.value)||3)),icone:normalizarTextoEconomia(document.getElementById('econ-evento-icone')?.value)||'🌪️',descricao:document.getElementById('econ-evento-desc')?.value.trim()||'',criado_por:window.usuarioAtualId};if(!payload.titulo||!payload.descricao)return mostrarPopup('❌ Preencha o título e a descrição.');const r=await supabaseClient.from('economia_eventos').insert(payload);if(r.error)return mostrarPopup('❌ '+r.error.message);fecharEditorEconomia();await carregarEconomiaAtual(true);transmitirEconomia('evento');}
-async function excluirEventoEconomico(id){if(!ehMestreDaCampanhaAtual()||!confirm('Apagar este evento do histórico?'))return;const r=await supabaseClient.from('economia_eventos').delete().eq('id',id).eq('campanha_id',obterCampanhaIdAtual());if(r.error)return mostrarPopup('❌ '+r.error.message);await carregarEconomiaAtual(true);}
+async function salvarMercado(id=''){ if(!ehMestreDaCampanhaAtual()||!supabaseClient||!obterCampanhaIdAtual())return; const payload={campanha_id:obterCampanhaIdAtual(),nome:normalizarTextoEconomia(document.getElementById('econ-mercado-nome')?.value),regiao:normalizarTextoEconomia(document.getElementById('econ-mercado-regiao')?.value)||'Mundo',moeda_codigo:document.getElementById('econ-mercado-moeda')?.value||'LUM',riqueza:Math.max(1,Math.min(10,Number(document.getElementById('econ-mercado-riqueza')?.value)||5)),inflacao:Number(document.getElementById('econ-mercado-inflacao')?.value)||0,observacoes:document.getElementById('econ-mercado-obs')?.value.trim()||'',atualizado_por:window.usuarioAtualId}; if(!payload.nome)return mostrarPopup('Informe o nome do mercado.'); const r=id?await supabaseClient.from('economia_mercados').update(payload).eq('id',id).eq('campanha_id',obterCampanhaIdAtual()):await supabaseClient.from('economia_mercados').insert(payload); if(r.error)return mostrarPopup(' '+r.error.message); fecharEditorEconomia(); await carregarEconomiaAtual(true); transmitirEconomia('mercado'); }
+async function excluirMercado(id){if(!ehMestreDaCampanhaAtual()||!confirm('Apagar este mercado?'))return; const r=await supabaseClient.from('economia_mercados').delete().eq('id',id).eq('campanha_id',obterCampanhaIdAtual()); if(r.error)return mostrarPopup(' '+r.error.message); await carregarEconomiaAtual(true);}
+function abrirEditorMercadoria(id=null){ if(!ehMestreDaCampanhaAtual())return; const x=economiaDados.itens.find(v=>v.id===id)||{}; const el=document.getElementById('economia-formulario'); if(!el)return; el.style.display='block'; el.innerHTML=`<div class="economia-editor"><h3>${id?'Editar':'＋ Criar'} mercadoria</h3><div class="economia-form-grid"><label>Nome<input id="econ-item-nome" maxlength="80" value="${escaparHTML(x.nome||'')}"></label><label>Categoria<input id="econ-item-cat" maxlength="60" value="${escaparHTML(x.categoria||'')}"></label><label>Mercado<select id="econ-item-mercado"><option value="">Global / sem mercado</option>${economiaDados.mercados.map(m=>`<option value="${m.id}" ${x.mercado_id===m.id?'selected':''}>${escaparHTML(m.nome)}</option>`).join('')}</select></label><label>Moeda<select id="econ-item-moeda">${['LUM','KRO','DRM','COG','LEF','AST','KOB','VMR','ICR','LUN','DBL'].map(c=>`<option value="${c}" ${x.moeda_codigo===c?'selected':''}>${c} — ${moedaEterPorCodigo(c)?.[1]}</option>`).join('')}</select></label><label>Preço base<input id="econ-item-preco" type="number" min="0" step="0.01" value="${Number(x.preco_base||0)}"></label><label>Ajuste de preço %<input id="econ-item-mod" type="number" step="0.1" value="${Number(x.modificador_percentual||0)}"></label><label>Oferta<input id="econ-item-oferta" type="number" min="0" value="${Number(x.oferta||0)}"></label><label>Demanda<input id="econ-item-demanda" type="number" min="0" value="${Number(x.demanda||0)}"></label></div><label>Descrição<textarea id="econ-item-desc" rows="3" maxlength="1000">${escaparHTML(x.descricao||'')}</textarea></label><div class="economia-editor-acoes"><button type="button" class="btn-ficha-principal" onclick="salvarMercadoria('${id||''}')"> Salvar</button><button type="button" class="btn-secundario" onclick="fecharEditorEconomia()">Cancelar</button></div></div>`; el.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+async function salvarMercadoria(id=''){if(!ehMestreDaCampanhaAtual()||!supabaseClient||!obterCampanhaIdAtual())return; const payload={campanha_id:obterCampanhaIdAtual(),nome:normalizarTextoEconomia(document.getElementById('econ-item-nome')?.value),categoria:normalizarTextoEconomia(document.getElementById('econ-item-cat')?.value)||'Mercadoria',mercado_id:document.getElementById('econ-item-mercado')?.value||null,moeda_codigo:document.getElementById('econ-item-moeda')?.value||'LUM',preco_base:Math.max(0,Number(document.getElementById('econ-item-preco')?.value)||0),modificador_percentual:Number(document.getElementById('econ-item-mod')?.value)||0,oferta:Math.max(0,Number(document.getElementById('econ-item-oferta')?.value)||0),demanda:Math.max(0,Number(document.getElementById('econ-item-demanda')?.value)||0),descricao:document.getElementById('econ-item-desc')?.value.trim()||'',atualizado_por:window.usuarioAtualId}; if(!payload.nome)return mostrarPopup('Informe o nome da mercadoria.'); const r=id?await supabaseClient.from('economia_itens').update(payload).eq('id',id).eq('campanha_id',obterCampanhaIdAtual()):await supabaseClient.from('economia_itens').insert(payload); if(r.error)return mostrarPopup(' '+r.error.message); fecharEditorEconomia(); await carregarEconomiaAtual(true); transmitirEconomia('mercadoria');}
+async function excluirMercadoria(id){if(!ehMestreDaCampanhaAtual()||!confirm('Apagar esta mercadoria?'))return;const r=await supabaseClient.from('economia_itens').delete().eq('id',id).eq('campanha_id',obterCampanhaIdAtual());if(r.error)return mostrarPopup(' '+r.error.message);await carregarEconomiaAtual(true);}
+function abrirEditorEventoEconomico(){if(!ehMestreDaCampanhaAtual())return;const el=document.getElementById('economia-formulario');if(!el)return;el.style.display='block';el.innerHTML=`<div class="economia-editor"><h3> Registrar acontecimento econômico</h3><div class="economia-form-grid"><label>Título<input id="econ-evento-titulo" maxlength="100" placeholder="Ex.: Guerra fecha a fronteira"></label><label>Tipo<select id="econ-evento-tipo"><option>Guerra</option><option>Fome</option><option>Escassez</option><option>Superprodução</option><option>Descoberta</option><option>Festival</option><option>Catástrofe</option><option>Bloqueio comercial</option><option>Nova rota</option><option>Política</option><option>Outro</option></select></label><label>Região<input id="econ-evento-regiao" maxlength="80" placeholder="Ex.: Frostheim"></label><label>Intensidade (1–5)<input id="econ-evento-intensidade" type="number" min="1" max="5" value="3"></label><label>Ícone<input id="econ-evento-icone" maxlength="4" value=""></label></div><label>O que aconteceu?<textarea id="econ-evento-desc" rows="4" maxlength="2000" placeholder="Descreva a causa e as consequências."></textarea></label><div class="economia-editor-acoes"><button type="button" class="btn-ficha-principal" onclick="salvarEventoEconomico()"> Registrar evento</button><button type="button" class="btn-secundario" onclick="fecharEditorEconomia()">Cancelar</button></div></div>`;el.scrollIntoView({behavior:'smooth',block:'nearest'});}
+async function salvarEventoEconomico(){if(!ehMestreDaCampanhaAtual()||!supabaseClient||!obterCampanhaIdAtual())return;const payload={campanha_id:obterCampanhaIdAtual(),titulo:normalizarTextoEconomia(document.getElementById('econ-evento-titulo')?.value),tipo:document.getElementById('econ-evento-tipo')?.value||'Outro',regiao:normalizarTextoEconomia(document.getElementById('econ-evento-regiao')?.value)||'Mundo',intensidade:Math.max(1,Math.min(5,Number(document.getElementById('econ-evento-intensidade')?.value)||3)),icone:normalizarTextoEconomia(document.getElementById('econ-evento-icone')?.value)||'',descricao:document.getElementById('econ-evento-desc')?.value.trim()||'',criado_por:window.usuarioAtualId};if(!payload.titulo||!payload.descricao)return mostrarPopup('Preencha o título e a descrição.');const r=await supabaseClient.from('economia_eventos').insert(payload);if(r.error)return mostrarPopup(' '+r.error.message);fecharEditorEconomia();await carregarEconomiaAtual(true);transmitirEconomia('evento');}
+async function excluirEventoEconomico(id){if(!ehMestreDaCampanhaAtual()||!confirm('Apagar este evento do histórico?'))return;const r=await supabaseClient.from('economia_eventos').delete().eq('id',id).eq('campanha_id',obterCampanhaIdAtual());if(r.error)return mostrarPopup(' '+r.error.message);await carregarEconomiaAtual(true);}
 function transmitirEconomia(tipo){if(canalMesa)MAMUS_REALTIME.send('economia_atualizada',{campanha_id:obterCampanhaIdAtual(),tipo,quando:Date.now()});}
 
 async function carregarJornaisAtual(force=false){
@@ -1772,13 +1873,13 @@ function preencherFiltroRegiaoJornal(){const s=document.getElementById('jornal-r
 function renderizarJornais(){
   const busca=(document.getElementById('jornal-busca')?.value||'').toLowerCase().trim(),cat=document.getElementById('jornal-categoria')?.value||'',reg=document.getElementById('jornal-regiao')?.value||''; const lista=document.getElementById('lista-jornais'); if(!lista)return;
   const filtrados=jornaisDados.filter(j=>(!cat||j.categoria===cat)&&(!reg||j.regiao===reg)&&(!busca||`${j.titulo} ${j.manchete} ${j.conteudo} ${j.regiao}`.toLowerCase().includes(busca)));
-  lista.innerHTML=filtrados.length?filtrados.map((j,i)=>`<article class="jornal-folha ${i===0&&!busca&&!cat&&!reg?'jornal-destaque':''}"><div class="jornal-cabecalho"><span class="jornal-marca">O CORREIO DO ÉTER</span><span>${j.publicado_em?new Date(j.publicado_em).toLocaleDateString('pt-BR'):''}</span></div><div class="jornal-meta"><span>${escaparHTML(j.categoria||'Mundo')}</span><span>${escaparHTML(j.regiao||'Mundo')}</span>${j.importancia>=4?'<b>🚨 DESTAQUE</b>':''}</div><h3>${escaparHTML(j.titulo)}</h3>${j.manchete?`<p class="jornal-manchete">${escaparHTML(j.manchete)}</p>`:''}<div class="jornal-corpo">${escaparHTML(j.conteudo||'').replace(/\n/g,'<br>')}</div>${ehMestreDaCampanhaAtual()?`<div class="jornal-acoes"><button type="button" onclick="abrirEditorJornal('${j.id}')">Editar</button><button type="button" class="btn-perigo" onclick="excluirJornal('${j.id}')">Apagar</button></div>`:''}</article>`).join(''):'<div class="estado-galeria">Nenhuma notícia encontrada.</div>';
+  lista.innerHTML=filtrados.length?filtrados.map((j,i)=>`<article class="jornal-folha ${i===0&&!busca&&!cat&&!reg?'jornal-destaque':''}"><div class="jornal-cabecalho"><span class="jornal-marca">O CORREIO DO ÉTER</span><span>${j.publicado_em?new Date(j.publicado_em).toLocaleDateString('pt-BR'):''}</span></div><div class="jornal-meta"><span>${escaparHTML(j.categoria||'Mundo')}</span><span>${escaparHTML(j.regiao||'Mundo')}</span>${j.importancia>=4?'<b> DESTAQUE</b>':''}</div><h3>${escaparHTML(j.titulo)}</h3>${j.manchete?`<p class="jornal-manchete">${escaparHTML(j.manchete)}</p>`:''}<div class="jornal-corpo">${escaparHTML(j.conteudo||'').replace(/\n/g,'<br>')}</div>${ehMestreDaCampanhaAtual()?`<div class="jornal-acoes"><button type="button" onclick="abrirEditorJornal('${j.id}')">Editar</button><button type="button" class="btn-perigo" onclick="excluirJornal('${j.id}')">Apagar</button></div>`:''}</article>`).join(''):'<div class="estado-galeria">Nenhuma notícia encontrada.</div>';
   const btn=document.getElementById('btn-novo-jornal');if(btn)btn.style.display=ehMestreDaCampanhaAtual()&&obterCampanhaIdAtual()?'':'none';
 }
-function abrirEditorJornal(id=null){if(!ehMestreDaCampanhaAtual())return;const x=jornaisDados.find(v=>v.id===id)||{};const el=document.getElementById('painel-editor-jornal');if(!el)return;el.style.display='block';el.innerHTML=`<h3>${id?'✏️ Editar notícia':'📰 Nova edição'}</h3><div class="jornal-editor-grid"><label>Título<input id="jornal-titulo" maxlength="140" value="${escaparHTML(x.titulo||'')}" placeholder="Ex.: Fronteiras de Frostheim são fechadas"></label><label>Categoria<select id="jornal-cat">${['Política','Guerra','Economia','Monstros','Magia','Guildas','Reinos','Mundo','Urgente','Rumor'].map(v=>`<option ${x.categoria===v?'selected':''}>${v}</option>`).join('')}</select></label><label>Região<input id="jornal-regiao-input" maxlength="80" value="${escaparHTML(x.regiao||'Mundo')}" placeholder="Ex.: Eryndor"></label><label>Importância (1–5)<input id="jornal-importancia" type="number" min="1" max="5" value="${Number(x.importancia||3)}"></label></div><label>Manchete / subtítulo<input id="jornal-manchete" maxlength="240" value="${escaparHTML(x.manchete||'')}"></label><label>Notícia<textarea id="jornal-conteudo" rows="9" maxlength="6000" placeholder="Escreva o acontecimento que os jogadores poderão ler.">${escaparHTML(x.conteudo||'')}</textarea></label><div class="jornal-editor-acoes"><button type="button" class="btn-ficha-principal" onclick="salvarJornal('${id||''}')">📢 Publicar</button><button type="button" class="btn-secundario" onclick="fecharEditorJornal()">Cancelar</button></div>`;el.scrollIntoView({behavior:'smooth',block:'nearest'});}
+function abrirEditorJornal(id=null){if(!ehMestreDaCampanhaAtual())return;const x=jornaisDados.find(v=>v.id===id)||{};const el=document.getElementById('painel-editor-jornal');if(!el)return;el.style.display='block';el.innerHTML=`<h3>${id?'Editar notícia':'Nova edição'}</h3><div class="jornal-editor-grid"><label>Título<input id="jornal-titulo" maxlength="140" value="${escaparHTML(x.titulo||'')}" placeholder="Ex.: Fronteiras de Frostheim são fechadas"></label><label>Categoria<select id="jornal-cat">${['Política','Guerra','Economia','Monstros','Magia','Guildas','Reinos','Mundo','Urgente','Rumor'].map(v=>`<option ${x.categoria===v?'selected':''}>${v}</option>`).join('')}</select></label><label>Região<input id="jornal-regiao-input" maxlength="80" value="${escaparHTML(x.regiao||'Mundo')}" placeholder="Ex.: Eryndor"></label><label>Importância (1–5)<input id="jornal-importancia" type="number" min="1" max="5" value="${Number(x.importancia||3)}"></label></div><label>Manchete / subtítulo<input id="jornal-manchete" maxlength="240" value="${escaparHTML(x.manchete||'')}"></label><label>Notícia<textarea id="jornal-conteudo" rows="9" maxlength="6000" placeholder="Escreva o acontecimento que os jogadores poderão ler.">${escaparHTML(x.conteudo||'')}</textarea></label><div class="jornal-editor-acoes"><button type="button" class="btn-ficha-principal" onclick="salvarJornal('${id||''}')"> Publicar</button><button type="button" class="btn-secundario" onclick="fecharEditorJornal()">Cancelar</button></div>`;el.scrollIntoView({behavior:'smooth',block:'nearest'});}
 function fecharEditorJornal(){const el=document.getElementById('painel-editor-jornal');if(el){el.style.display='none';el.innerHTML='';}}
-async function salvarJornal(id=''){if(!ehMestreDaCampanhaAtual()||!supabaseClient||!obterCampanhaIdAtual())return;const payload={campanha_id:obterCampanhaIdAtual(),titulo:normalizarTextoEconomia(document.getElementById('jornal-titulo')?.value),categoria:document.getElementById('jornal-cat')?.value||'Mundo',regiao:normalizarTextoEconomia(document.getElementById('jornal-regiao-input')?.value)||'Mundo',importancia:Math.max(1,Math.min(5,Number(document.getElementById('jornal-importancia')?.value)||3)),manchete:document.getElementById('jornal-manchete')?.value.trim()||'',conteudo:document.getElementById('jornal-conteudo')?.value.trim()||'',publicado:true,publicado_em:new Date().toISOString(),criado_por:window.usuarioAtualId};if(!payload.titulo||!payload.conteudo)return mostrarPopup('❌ Preencha o título e a notícia.');const r=id?await supabaseClient.from('jornais_campanha').update(payload).eq('id',id).eq('campanha_id',obterCampanhaIdAtual()):await supabaseClient.from('jornais_campanha').insert(payload);if(r.error)return mostrarPopup('❌ '+r.error.message);fecharEditorJornal();await carregarJornaisAtual(true);transmitirJornal();mostrarPopup('📰 Notícia publicada para a campanha.');}
-async function excluirJornal(id){if(!ehMestreDaCampanhaAtual()||!confirm('Apagar esta notícia?'))return;const r=await supabaseClient.from('jornais_campanha').delete().eq('id',id).eq('campanha_id',obterCampanhaIdAtual());if(r.error)return mostrarPopup('❌ '+r.error.message);await carregarJornaisAtual(true);}
+async function salvarJornal(id=''){if(!ehMestreDaCampanhaAtual()||!supabaseClient||!obterCampanhaIdAtual())return;const payload={campanha_id:obterCampanhaIdAtual(),titulo:normalizarTextoEconomia(document.getElementById('jornal-titulo')?.value),categoria:document.getElementById('jornal-cat')?.value||'Mundo',regiao:normalizarTextoEconomia(document.getElementById('jornal-regiao-input')?.value)||'Mundo',importancia:Math.max(1,Math.min(5,Number(document.getElementById('jornal-importancia')?.value)||3)),manchete:document.getElementById('jornal-manchete')?.value.trim()||'',conteudo:document.getElementById('jornal-conteudo')?.value.trim()||'',publicado:true,publicado_em:new Date().toISOString(),criado_por:window.usuarioAtualId};if(!payload.titulo||!payload.conteudo)return mostrarPopup('Preencha o título e a notícia.');const r=id?await supabaseClient.from('jornais_campanha').update(payload).eq('id',id).eq('campanha_id',obterCampanhaIdAtual()):await supabaseClient.from('jornais_campanha').insert(payload);if(r.error)return mostrarPopup(' '+r.error.message);fecharEditorJornal();await carregarJornaisAtual(true);transmitirJornal();mostrarPopup('Notícia publicada para a campanha.');}
+async function excluirJornal(id){if(!ehMestreDaCampanhaAtual()||!confirm('Apagar esta notícia?'))return;const r=await supabaseClient.from('jornais_campanha').delete().eq('id',id).eq('campanha_id',obterCampanhaIdAtual());if(r.error)return mostrarPopup(' '+r.error.message);await carregarJornaisAtual(true);}
 function transmitirJornal(){if(canalMesa)MAMUS_REALTIME.send('jornal_atualizado',{campanha_id:obterCampanhaIdAtual(),quando:Date.now()});}
 function resetarDadosEconomiaJornalAoTrocarCampanha(){economiaCarregadaCampanha=null;jornaisCarregadosCampanha=null;economiaDados={mercados:[],itens:[],eventos:[]};jornaisDados=[];fecharEditorEconomia();fecharEditorJornal();}
 
@@ -1842,7 +1943,7 @@ function renderizarCalendario(){
   const resumo=document.getElementById('calendario-resumo');
   if(resumo){ resumo.innerHTML=`<div><span>Ano</span><strong>${calendarioDados.ano}</strong></div><div><span>Dia do ano</span><strong>${calendarioDados.dia}/365</strong></div><div><span>Semana</span><strong>${escaparHTML(d.info.semana)}</strong></div><div><span>Próximo marco</span><strong>${escaparHTML(proximoMarcoCalendario(calendarioDados.dia))}</strong></div>`; }
   const legenda=document.getElementById('calendario-legenda');
-  if(legenda){ legenda.innerHTML=`<span>☀️ Aurora</span><span>⚒️ Ferra</span><span>🧵 Trama</span><span>🧭 Rumo</span><span>🕯️ Vela</span><span>🔔 Eco</span><span>🎉 Dia Livre</span>`; }
+  if(legenda){ legenda.innerHTML=`<span> Aurora</span><span> Ferra</span><span> Trama</span><span> Rumo</span><span> Vela</span><span> Eco</span><span> Dia Livre</span>`; }
   const anoEl=document.getElementById('calendario-ano'); if(!anoEl)return;
   let html='';
   const blocos=[
@@ -1851,7 +1952,7 @@ function renderizarCalendario(){
     {mes:8,inicio:293},{mes:9,inicio:329},{festival:292},{festival:365}
   ];
   blocos.forEach(b=>{
-    if(b.festival){ const f=CALENDARIO_BRASAS.festivais[b.festival]; html+=`<article class="calendario-festival ${calendarioDados.dia===b.festival?'atual':''}"><span>🎉 DIA LIVRE</span><strong>${escaparHTML(f[0])}</strong><small>Dia ${b.festival} • ${escaparHTML(f[1])}</small></article>`; return; }
+    if(b.festival){ const f=CALENDARIO_BRASAS.festivais[b.festival]; html+=`<article class="calendario-festival ${calendarioDados.dia===b.festival?'atual':''}"><span> DIA LIVRE</span><strong>${escaparHTML(f[0])}</strong><small>Dia ${b.festival} • ${escaparHTML(f[1])}</small></article>`; return; }
     const m=CALENDARIO_BRASAS.meses[b.mes]; html+=`<article class="calendario-mes"><header><div><span>${String(b.mes+1).padStart(2,'0')}</span><strong>${escaparHTML(m[0])}</strong></div><small>${escaparHTML(m[1])}</small></header><div class="calendario-semana">${CALENDARIO_BRASAS.semana.map(x=>`<span>${escaparHTML(x)}</span>`).join('')}</div><div class="calendario-grade">`;
     for(let i=0;i<36;i++){ const dia=b.inicio+i; const ativo=dia===calendarioDados.dia; const wk=CALENDARIO_BRASAS.semana[i%6]; html+=`<button type="button" class="calendario-dia ${ativo?'atual':''}" ${ehMestreDaCampanhaAtual()?`onclick="definirDiaCalendario(${dia})"`:''} title="${escaparHTML(wk)}">${i+1}</button>`; }
     html+='</div></article>';
@@ -1876,7 +1977,7 @@ async function salvarCalendarioAtual(){
   const id=obterCampanhaIdAtual();
   const p={campanha_id:id,ano:calendarioDados.ano,dia_do_ano:calendarioDados.dia,atualizado_por:window.usuarioAtualId};
   const r=await supabaseClient.from('calendario_campanha').update({ano:p.ano,dia_do_ano:p.dia,atualizado_por:p.atualizado_por}).eq('campanha_id',id);
-  if(r.error)return mostrarPopup('❌ Não foi possível atualizar o calendário: '+r.error.message);
+  if(r.error)return mostrarPopup('Não foi possível atualizar o calendário: '+r.error.message);
   transmitirCalendario(); renderizarCalendario();
 }
 async function definirDiaCalendario(dia){ if(!ehMestreDaCampanhaAtual()||!sistemaEhEterBrasas())return; calendarioDados.dia=Math.max(1,Math.min(365,Number(dia)||1)); await salvarCalendarioAtual(); }
@@ -1927,20 +2028,20 @@ function garantirAbasEconomiaJornaisVisiveis() {
       btnNoct.style.setProperty('display','none','important'); btnNoct.style.setProperty('visibility','hidden','important'); btnNoct.style.setProperty('opacity','0','important'); btnNoct.style.setProperty('pointer-events','none','important'); btnNoct.setAttribute('aria-hidden','true'); btnNoct.classList.remove('ativo');
     }
   }
-  if (!disponiveis && (MAMUS_STATE.ui.currentTab === 'economia' || MAMUS_STATE.ui.currentTab === 'jornais' || MAMUS_STATE.ui.currentTab === 'calendario')) mudarAba('ficha');
-  if (!disponivelNoct && MAMUS_STATE.ui.currentTab === 'noctavell') mudarAba('ficha');
+  if (!disponiveis && (MAMUS_STATE.ui.currentTab === 'economia' || MAMUS_STATE.ui.currentTab === 'jornais' || MAMUS_STATE.ui.currentTab === 'calendario')) mudarAba(usuarioAutenticado()?'campanhas':'inicio');
+  if (!disponivelNoct && MAMUS_STATE.ui.currentTab === 'noctavell') mudarAba(usuarioAutenticado()?'campanhas':'inicio');
 }
 
 
 // --- CENTRAL NOCTAVELL ---
 const NOCTAVELL_FACES = {
-  1:['⚖️ Equilíbrio','Sucesso parcial com custo.'],2:['🔥 Ruptura','Sucesso forte, mas com tensão ou risco oculto.'],
-  3:['🌑 Silêncio','Falha; nada acontece ou o efeito se anula.'],4:['🔯 Eco','O Véu responde com efeito secundário inesperado.'],
-  5:['🔑 Verdade','Sucesso total com elegância.'],6:['👁️ Olho do Véu','Sucesso crítico + revelação ou conhecimento oculto.']
+  1:['Equilíbrio','Sucesso parcial com custo.'],2:['Ruptura','Sucesso forte, mas com tensão ou risco oculto.'],
+  3:['Silêncio','Falha; nada acontece ou o efeito se anula.'],4:['Eco','O Véu responde com efeito secundário inesperado.'],
+  5:['Verdade','Sucesso total com elegância.'],6:['Olho do Véu','Sucesso crítico + revelação ou conhecimento oculto.']
 };
 function sistemaEhNoctavell(){ return Boolean(MAMUS_STATE.campaign.current && MAMUS_STATE.system.current?.configuracao?.tipo === 'noctavell'); }
 function rolarDadoNoctavell(){
-  if(!sistemaEhNoctavell()) return mostrarPopup('🕯️ Selecione uma campanha Noctavell.');
+  if(!sistemaEhNoctavell()) return mostrarPopup('Selecione uma campanha Noctavell.');
   const n=1+Math.floor(Math.random()*6), f=NOCTAVELL_FACES[n], el=document.getElementById('noctavell-resultado-dado');
   if(el) el.innerHTML=`<b>${f[0]}</b><br><span class="texto-vazio">${f[1]}</span>`;
   try{ supabaseClient?.channel?.('sala-rpg-geral')?.send({type:'broadcast',event:'noctavell_dado',payload:{campanha_id:obterCampanhaIdAtual(),resultado:n,rotulo:f[0]}}); }catch(e){}
@@ -1949,7 +2050,7 @@ function rolarDadoNoctavell(){
 function batidaNoctavell(nome){
   if(!sistemaEhNoctavell()) return;
   localStorage.setItem('noctavell_batida_'+obterCampanhaIdAtual(),nome);
-  mostrarPopup('🕯️ Batida atual: '+nome);
+  mostrarPopup('Batida atual: '+nome);
 }
 async function carregarTrabalhosNoctavell(){
   const box=document.getElementById('noctavell-trabalhos-lista'); if(!box||!sistemaEhNoctavell()) return;
@@ -1959,13 +2060,13 @@ async function carregarTrabalhosNoctavell(){
   box.innerHTML=data?.length?data.map(t=>`<div class="item-galeria"><strong>Grau ${escaparHTML(t.grau)} · ${escaparHTML(t.titulo)}</strong><p>${escaparHTML(t.descricao||'')}</p><small>Recompensa: ${escaparHTML(t.recompensa||'—')} · Prazo: ${escaparHTML(t.prazo||'—')}</small><br><small>Status: ${escaparHTML(t.status)}</small></div>`).join(''):'<p class="texto-vazio">Nenhum trabalho disponível.</p>';
 }
 async function novoTrabalhoNoctavell(){
-  if(!ehMestreDaCampanhaAtual()||!sistemaEhNoctavell()) return mostrarPopup('👑 Apenas o Mestre pode criar trabalhos Noctavell.');
+  if(!ehMestreDaCampanhaAtual()||!sistemaEhNoctavell()) return mostrarPopup('Apenas o Mestre pode criar trabalhos Noctavell.');
   const titulo=prompt('Título do trabalho'); if(!titulo)return;
   const grau=prompt('Grau I–V','I')||'I', descricao=prompt('Descrição')||'', recompensa=prompt('Recompensa')||'', penalidade=prompt('Penalidade por quebra/falha')||'', prazo=prompt('Prazo')||'';
   const {data:{session}}=await supabaseClient.auth.getSession();
   const {error}=await supabaseClient.from('noctavell_trabalhos').insert({campanha_id:obterCampanhaIdAtual(),titulo,grau,descricao,recompensa,penalidade,prazo,criado_por:session?.user?.id});
-  if(error)return mostrarPopup('❌ Quadro Noctavell não configurado: '+error.message);
-  mostrarPopup('📜 Trabalho criado.'); carregarTrabalhosNoctavell();
+  if(error)return mostrarPopup('Quadro Noctavell não configurado: '+error.message);
+  mostrarPopup('Trabalho criado.'); carregarTrabalhosNoctavell();
 }
 
 // --- SESSÕES E DIÁRIO ---
@@ -1982,7 +2083,7 @@ function atualizarStatusSessaoUI(){
   const labelDiario = document.getElementById('status-diario-sessao');
   const labelMestre = document.getElementById('status-sessao-mestre');
   const labelSessao = document.getElementById('diario-sessao-label');
-  const statusTexto = aberta ? `🎬 Sessão ${MAMUS_STATE.session.current.numero} aberta` : (MAMUS_STATE.session.current ? `📕 Sessão ${MAMUS_STATE.session.current.numero} encerrada` : 'Sem sessão aberta');
+  const statusTexto = aberta ? `Sessão ${MAMUS_STATE.session.current.numero} aberta` : (MAMUS_STATE.session.current ? `Sessão ${MAMUS_STATE.session.current.numero} encerrada` : 'Sem sessão aberta');
   if(labelDiario){ labelDiario.textContent=statusTexto; labelDiario.classList.toggle('status-sessao-aberta', aberta); labelDiario.classList.toggle('status-sessao-encerrada', !!MAMUS_STATE.session.current && !aberta); }
   if(labelMestre){ labelMestre.textContent=statusTexto; labelMestre.classList.toggle('status-sessao-aberta', aberta); labelMestre.classList.toggle('status-sessao-encerrada', !!MAMUS_STATE.session.current && !aberta); }
   if(labelSessao) labelSessao.textContent=MAMUS_STATE.session.current ? `Sessão ${MAMUS_STATE.session.current.numero} · ${MAMUS_STATE.session.current.status === 'aberta' ? 'em andamento' : 'encerrada'}` : 'Nenhuma sessão selecionada';
@@ -2000,21 +2101,21 @@ async function carregarSessaoAtual(){
 }
 
 async function iniciarSessao(){
-  if(!ehMestreDaCampanhaAtual() || !supabaseClient || !obterCampanhaIdAtual()) return mostrarPopup('❌ Apenas o Mestre pode iniciar uma sessão em uma campanha ativa.');
-  if(MAMUS_STATE.campaign.current?.status==='encerrada') return mostrarPopup('🔒 Esta campanha está encerrada.');
+  if(!ehMestreDaCampanhaAtual() || !supabaseClient || !obterCampanhaIdAtual()) return mostrarPopup('Apenas o Mestre pode iniciar uma sessão em uma campanha ativa.');
+  if(MAMUS_STATE.campaign.current?.status==='encerrada') return mostrarPopup('Esta campanha está encerrada.');
   await carregarSessaoAtual();
-  if(MAMUS_STATE.session.current) return mostrarPopup(`🎬 A Sessão ${MAMUS_STATE.session.current.numero} já está aberta.`);
-  const nome=prompt('🎬 Nome opcional da sessão:', `Sessão ${(sessoesCampanha.length||0)+1}`);
+  if(MAMUS_STATE.session.current) return mostrarPopup(`A Sessão ${MAMUS_STATE.session.current.numero} já está aberta.`);
+  const nome=prompt('Nome opcional da sessão:', `Sessão ${(sessoesCampanha.length||0)+1}`);
   if(nome===null) return;
   const {data:ultima}=await supabaseClient.from('sessoes_campanha').select('numero').eq('campanha_id',obterCampanhaIdAtual()).order('numero',{ascending:false}).limit(1).maybeSingle();
   const numero=(Number(ultima?.numero)||0)+1;
   const {data:{session}}=await supabaseClient.auth.getSession();
   const {data,error}=await supabaseClient.from('sessoes_campanha').insert({campanha_id:obterCampanhaIdAtual(),numero,nome:nome.trim().slice(0,120)||`Sessão ${numero}`,status:'aberta',iniciada_em:new Date().toISOString(),iniciada_por:session?.user?.id}).select('*').single();
-  if(error) return mostrarPopup('❌ Não foi possível iniciar a sessão: '+error.message);
-  MAMUS_STATE.session.current=data; centralAdicionarAtividade('🎬', `Sessão ${numero} iniciada`, data.nome || ''); tocarSom('success'); vibrarPadrao([30,40,30]);
+  if(error) return mostrarPopup('Não foi possível iniciar a sessão: '+error.message);
+  MAMUS_STATE.session.current=data; centralAdicionarAtividade('◆', `Sessão ${numero} iniciada`, data.nome || ''); tocarSom('success'); vibrarPadrao([30,40,30]);
   atualizarStatusSessaoUI(); renderizarControleSessaoMestre(); atualizarEditorDiarioUI();
   if(MAMUS_STATE.ui.currentTab==='sessoes') carregarSessoesCampanha();
-  mostrarPopup(`🎬 Sessão ${numero} iniciada! As rolagens e diários agora serão catalogados nela.`);
+  mostrarPopup(`Sessão ${numero} iniciada! As rolagens e diários agora serão catalogados nela.`);
   if(canalMesa) MAMUS_REALTIME.send('sessao_atualizada',{campanha_id:obterCampanhaIdAtual(),sessao_id:data.id,status:'aberta',numero:data.numero,nome:data.nome});
 }
 
@@ -2022,13 +2123,13 @@ async function encerrarSessao(){
   if(!ehMestreDaCampanhaAtual() || !supabaseClient || !MAMUS_STATE.session.current?.id) return;
   if(!confirm(`Encerrar a Sessão ${MAMUS_STATE.session.current.numero}?\n\nAs rolagens e diários já salvos permanecerão no histórico.`)) return;
   const {data,error}=await supabaseClient.from('sessoes_campanha').update({status:'encerrada',encerrada_em:new Date().toISOString()}).eq('id',MAMUS_STATE.session.current.id).eq('campanha_id',obterCampanhaIdAtual()).select('*').single();
-  if(error) return mostrarPopup('❌ Não foi possível encerrar a sessão: '+error.message);
+  if(error) return mostrarPopup('Não foi possível encerrar a sessão: '+error.message);
   const {count:rolagens}=await supabaseClient.from('sessao_rolagens').select('id',{count:'exact',head:true}).eq('sessao_id',data.id);
   const {count:diarios}=await supabaseClient.from('sessao_diarios').select('id',{count:'exact',head:true}).eq('sessao_id',data.id);
   const {data:final}=await supabaseClient.from('sessoes_campanha').update({total_rolagens:rolagens||0,total_diarios:diarios||0}).eq('id',data.id).select('*').single();
-  MAMUS_STATE.session.current=final||data; centralAdicionarAtividade('📕', `Sessão ${MAMUS_STATE.session.current.numero} encerrada`, MAMUS_STATE.session.current.nome || ''); atualizarStatusSessaoUI(); atualizarEditorDiarioUI(); renderizarControleSessaoMestre();
+  MAMUS_STATE.session.current=final||data; centralAdicionarAtividade('◆', `Sessão ${MAMUS_STATE.session.current.numero} encerrada`, MAMUS_STATE.session.current.nome || ''); atualizarStatusSessaoUI(); atualizarEditorDiarioUI(); renderizarControleSessaoMestre();
   if(MAMUS_STATE.ui.currentTab==='sessoes') carregarSessoesCampanha();
-  mostrarPopup(`📕 Sessão ${MAMUS_STATE.session.current.numero} encerrada. ${rolagens||0} rolagens e ${diarios||0} diários catalogados.`);
+  mostrarPopup(`Sessão ${MAMUS_STATE.session.current.numero} encerrada. ${rolagens||0} rolagens e ${diarios||0} diários catalogados.`);
   if(canalMesa) MAMUS_REALTIME.send('sessao_atualizada',{campanha_id:obterCampanhaIdAtual(),sessao_id:MAMUS_STATE.session.current.id,status:'encerrada',numero:MAMUS_STATE.session.current.numero});
 }
 
@@ -2037,9 +2138,9 @@ function renderizarControleSessaoMestre(){
   if(!ehMestreDaCampanhaAtual()){box.style.display='none';return;}
   box.style.display='block';
   if(!MAMUS_STATE.campaign.current){box.innerHTML='<p>Selecione uma campanha.</p>';return;}
-  if(MAMUS_STATE.campaign.current.status==='encerrada') { box.innerHTML='<div class="sessao-controle"><div><h3>🔒 Campanha encerrada</h3><p>Não é possível iniciar novas sessões.</p></div></div>'; return; }
-  if(MAMUS_STATE.session.current?.status==='aberta') box.innerHTML=`<div class="sessao-controle"><div><h3>🎬 Sessão ${MAMUS_STATE.session.current.numero} em andamento</h3><p>${escaparHTML(MAMUS_STATE.session.current.nome||'Sessão')} · iniciada em ${new Date(MAMUS_STATE.session.current.iniciada_em).toLocaleString('pt-BR')}</p></div><button type="button" class="btn-encerrar-campanha" onclick="encerrarSessao()">📕 Encerrar Sessão</button></div>`;
-  else box.innerHTML='<div class="sessao-controle"><div><h3>🕯️ A mesa está pronta</h3><p>Inicie uma sessão para começar a registrar automaticamente rolagens e diários.</p></div><button type="button" class="btn-ficha-principal" onclick="iniciarSessao()">🎬 Iniciar Sessão</button></div>';
+  if(MAMUS_STATE.campaign.current.status==='encerrada') { box.innerHTML='<div class="sessao-controle"><div><h3> Campanha encerrada</h3><p>Não é possível iniciar novas sessões.</p></div></div>'; return; }
+  if(MAMUS_STATE.session.current?.status==='aberta') box.innerHTML=`<div class="sessao-controle"><div><h3> Sessão ${MAMUS_STATE.session.current.numero} em andamento</h3><p>${escaparHTML(MAMUS_STATE.session.current.nome||'Sessão')} · iniciada em ${new Date(MAMUS_STATE.session.current.iniciada_em).toLocaleString('pt-BR')}</p></div><button type="button" class="btn-encerrar-campanha" onclick="encerrarSessao()"> Encerrar Sessão</button></div>`;
+  else box.innerHTML='<div class="sessao-controle"><div><h3> A mesa está pronta</h3><p>Inicie uma sessão para começar a registrar automaticamente rolagens e diários.</p></div><button type="button" class="btn-ficha-principal" onclick="iniciarSessao()"> Iniciar Sessão</button></div>';
 }
 
 async function carregarSessoesCampanha(){
@@ -2050,7 +2151,7 @@ async function carregarSessoesCampanha(){
   if(error){lista.innerHTML='<div class="estado-galeria">Execute o SQL das sessões no Supabase para ativar este módulo.</div>';return;}
   sessoesCampanha=data||[];
   renderizarControleSessaoMestre(); atualizarStatusSessaoUI();
-  lista.innerHTML=sessoesCampanha.length?sessoesCampanha.map(x=>`<article class="card-campanha"><div class="card-campanha-conteudo"><span class="card-campanha-icone">${x.status==='aberta'?'🎬':'📕'}</span><div><h3>Sessão ${Number(x.numero)||0} ${x.status==='aberta'?'<span class="status-campanha">🟢 Aberta</span>':'<span class="status-campanha encerrada">📕 Encerrada</span>'}</h3><p>${escaparHTML(x.nome||`Sessão ${x.numero}`)}</p><span class="card-campanha-meta">Início: ${x.iniciada_em?new Date(x.iniciada_em).toLocaleString('pt-BR'):'—'} · ${x.encerrada_em?'Fim: '+new Date(x.encerrada_em).toLocaleString('pt-BR'):'Em andamento'}</span></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn-selecionar-campanha" onclick="abrirDetalhesSessao('${x.id}')">📖 Ver registros</button>${x.status==='aberta'&&MAMUS_STATE.session.current?.id===x.id?'<button type="button" class="btn-encerrar-campanha" onclick="encerrarSessao()">📕 Encerrar</button>':''}</div></article>`).join(''):'<div class="estado-galeria">Nenhuma sessão registrada nesta campanha.</div>';
+  lista.innerHTML=sessoesCampanha.length?sessoesCampanha.map(x=>`<article class="card-campanha"><div class="card-campanha-conteudo"><span class="card-campanha-icone">${x.status==='aberta'?'':''}</span><div><h3>Sessão ${Number(x.numero)||0} ${x.status==='aberta'?'<span class="status-campanha"> Aberta</span>':'<span class="status-campanha encerrada"> Encerrada</span>'}</h3><p>${escaparHTML(x.nome||`Sessão ${x.numero}`)}</p><span class="card-campanha-meta">Início: ${x.iniciada_em?new Date(x.iniciada_em).toLocaleString('pt-BR'):'—'} · ${x.encerrada_em?'Fim: '+new Date(x.encerrada_em).toLocaleString('pt-BR'):'Em andamento'}</span></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn-selecionar-campanha" onclick="abrirDetalhesSessao('${x.id}')"> Ver registros</button>${x.status==='aberta'&&MAMUS_STATE.session.current?.id===x.id?'<button type="button" class="btn-encerrar-campanha" onclick="encerrarSessao()"> Encerrar</button>':''}</div></article>`).join(''):'<div class="estado-galeria">Nenhuma sessão registrada nesta campanha.</div>';
 }
 
 async function registrarRolagemNaSessao(descricao,resultado){
@@ -2074,7 +2175,7 @@ async function carregarDiarioAtual(){
   if(!MAMUS_STATE.session.current) await carregarSessaoAtual();
   if(!MAMUS_STATE.session.current){ atualizarEditorDiarioUI(); carregarHistoricoDiarioPessoal(); return; }
   const {data,error}=await supabaseClient.from('sessao_diarios').select('*').eq('sessao_id',MAMUS_STATE.session.current.id).eq('user_id',window.usuarioAtualId).maybeSingle();
-  if(error){ console.warn('Diário indisponível:',error); mostrarPopup('❌ Execute o SQL das sessões para ativar o diário.'); return; }
+  if(error){ console.warn('Diário indisponível:',error); mostrarPopup('Execute o SQL das sessões para ativar o diário.'); return; }
   diarioAtual=data||null; diarioImagens=Array.isArray(data?.imagens)?data.imagens:[];
   const titulo=document.getElementById('diario-titulo'), conteudo=document.getElementById('diario-conteudo');
   if(titulo) titulo.value=data?.titulo||''; if(conteudo) conteudo.value=data?.conteudo||'';
@@ -2083,30 +2184,30 @@ async function carregarDiarioAtual(){
 }
 
 async function salvarDiarioAtual(mostrarFeedback=true){
-  if(!supabaseClient || !sessaoEhEditavel()) return mostrarPopup('🕯️ O diário só pode ser editado durante uma sessão aberta.');
+  if(!supabaseClient || !sessaoEhEditavel()) return mostrarPopup('O diário só pode ser editado durante uma sessão aberta.');
   const titulo=document.getElementById('diario-titulo')?.value.trim()||'Registro da sessão';
   const conteudo=document.getElementById('diario-conteudo')?.value||'';
   const {data:{session}}=await supabaseClient.auth.getSession();
   const payload={sessao_id:MAMUS_STATE.session.current.id,campanha_id:obterCampanhaIdAtual(),user_id:session?.user?.id,autor_nick:nomeUsuarioAtual(),titulo:titulo.slice(0,120),conteudo:conteudo.slice(0,30000),imagens:diarioImagens,atualizado_em:new Date().toISOString()};
   const {data,error}=await supabaseClient.from('sessao_diarios').upsert(payload,{onConflict:'sessao_id,user_id'}).select('*').single();
-  if(error) return mostrarPopup('❌ Não foi possível salvar o diário: '+error.message);
+  if(error) return mostrarPopup('Não foi possível salvar o diário: '+error.message);
   diarioAtual=data;
   const ultima=document.getElementById('diario-ultima-salvacao'); if(ultima) ultima.textContent=`Salvo em ${new Date(data.atualizado_em).toLocaleString('pt-BR')}`;
-  if(mostrarFeedback){ tocarSom('success'); mostrarPopup('📔 Diário salvo na sessão.'); }
+  if(mostrarFeedback){ tocarSom('success'); mostrarPopup('Diário salvo na sessão.'); }
 }
 
 async function adicionarImagensDiario(event){
   if(!sessaoEhEditavel()) return;
   const files=Array.from(event.target.files||[]); event.target.value='';
   if(!files.length) return;
-  if(files.length>12 || diarioImagens.length+files.length>30) return mostrarPopup('❌ Limite de imagens do diário: 30.');
+  if(files.length>12 || diarioImagens.length+files.length>30) return mostrarPopup('Limite de imagens do diário: 30.');
   for(const file of files){
     if(!file.type.startsWith('image/')) continue;
-    if(file.size>8*1024*1024){ mostrarPopup(`⚠️ ${file.name} ignorada: máximo de 8 MB.`); continue; }
+    if(file.size>8*1024*1024){ mostrarPopup(` ${file.name} ignorada: máximo de 8 MB.`); continue; }
     const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
     const path=`${obterCampanhaIdAtual()}/${MAMUS_STATE.session.current.id}/${window.usuarioAtualId}/${crypto.randomUUID?.()||Date.now()+Math.random().toString(16).slice(2)}.${ext}`;
     const {error}=await supabaseClient.storage.from('sessao-notas').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
-    if(error){console.warn(error);mostrarPopup('❌ Falha ao enviar '+file.name);continue;}
+    if(error){console.warn(error);mostrarPopup('Falha ao enviar '+file.name);continue;}
     diarioImagens.push({storage_path:path,nome:file.name.slice(0,160),tipo:file.type,tamanho:file.size});
   }
   renderizarImagensDiario(); await salvarDiarioAtual();
@@ -2139,7 +2240,7 @@ async function carregarHistoricoDiarioPessoal(){
   const {data,error}=await supabaseClient.from('sessao_diarios').select('id,sessao_id,titulo,conteudo,imagens,atualizado_em,sessoes_campanha(numero,nome,encerrada_em)').eq('campanha_id',obterCampanhaIdAtual()).eq('user_id',window.usuarioAtualId).order('atualizado_em',{ascending:false}).limit(30);
   if(error){painel.style.display='none';return;}
   painel.style.display='block';
-  box.innerHTML=data?.length?data.map(x=>`<article class="diario-registro"><h4>📔 ${escaparHTML(x.titulo||'Registro')}</h4><div class="diario-registro-meta">Sessão ${Number(x.sessoes_campanha?.numero)||'—'} · ${escaparHTML(x.sessoes_campanha?.nome||'')} · ${x.atualizado_em?new Date(x.atualizado_em).toLocaleString('pt-BR'):''}</div><div class="diario-registro-conteudo">${escaparHTML(x.conteudo||'')}</div><div class="diario-registro-imagens" data-diario-id="${x.id}"></div></article>`).join(''):'<div class="estado-galeria">Você ainda não possui registros de diário nesta campanha.</div>';
+  box.innerHTML=data?.length?data.map(x=>`<article class="diario-registro"><h4> ${escaparHTML(x.titulo||'Registro')}</h4><div class="diario-registro-meta">Sessão ${Number(x.sessoes_campanha?.numero)||'—'} · ${escaparHTML(x.sessoes_campanha?.nome||'')} · ${x.atualizado_em?new Date(x.atualizado_em).toLocaleString('pt-BR'):''}</div><div class="diario-registro-conteudo">${escaparHTML(x.conteudo||'')}</div><div class="diario-registro-imagens" data-diario-id="${x.id}"></div></article>`).join(''):'<div class="estado-galeria">Você ainda não possui registros de diário nesta campanha.</div>';
   for(const x of data||[]){
     const target=box.querySelector(`[data-diario-id="${x.id}"]`); if(!target) continue;
     for(const im of (Array.isArray(x.imagens)?x.imagens:[])){ const r=im.storage_path?await supabaseClient.storage.from('sessao-notas').createSignedUrl(im.storage_path,3600):{data:{signedUrl:im.url||''}}; if(r.data?.signedUrl){const el=document.createElement('img');el.src=r.data.signedUrl;el.alt=im.nome||'Imagem do diário';el.loading='lazy';target.appendChild(el);} }
@@ -2154,11 +2255,11 @@ async function abrirDetalhesSessao(sessaoId){
   const {data:rolagens,error:e2}=await supabaseClient.from('sessao_rolagens').select('*').eq('sessao_id',sessaoId).order('criado_em',{ascending:true});
   if(e1||e2){box.innerHTML='<div class="estado-galeria">Não foi possível carregar os registros desta sessão.</div>';return;}
   const sess=sessoesCampanha.find(x=>x.id===sessaoId)||MAMUS_STATE.session.current;
-  let html=`<div class="sessao-controle"><div><h3>📖 Sessão ${Number(sess?.numero)||'—'} · ${escaparHTML(sess?.nome||'')}</h3><p>${diarios?.length||0} diário(s) · ${rolagens?.length||0} rolagem(ns)</p></div><button type="button" class="btn-secundario" onclick="document.getElementById('painel-detalhes-sessao').style.display='none'">Fechar</button></div>`;
-  html+=`<details class="sessao-detalhe" open><summary>🎲 Rolagens da sessão (${rolagens?.length||0})</summary>`;
+  let html=`<div class="sessao-controle"><div><h3> Sessão ${Number(sess?.numero)||'—'} · ${escaparHTML(sess?.nome||'')}</h3><p>${diarios?.length||0} diário(s) · ${rolagens?.length||0} rolagem(ns)</p></div><button type="button" class="btn-secundario" onclick="document.getElementById('painel-detalhes-sessao').style.display='none'">Fechar</button></div>`;
+  html+=`<details class="sessao-detalhe" open><summary> Rolagens da sessão (${rolagens?.length||0})</summary>`;
   html+=rolagens?.length?rolagens.map(r=>`<div class="diario-registro"><div class="diario-registro-meta">${escaparHTML(r.nick||'Jogador')} · ${r.criado_em?new Date(r.criado_em).toLocaleString('pt-BR'):''}</div><strong>${escaparHTML(r.descricao||'Rolagem')}</strong><div class="diario-registro-conteudo">${escaparHTML(r.resultado||'')}</div></div>`).join(''):'<p class="estado-galeria">Nenhuma rolagem registrada.</p>';
-  html+='</details><details class="sessao-detalhe" open><summary>📔 Diários dos jogadores (${diarios?.length||0})</summary>';
-  html+=diarios?.length?diarios.map(d=>`<article class="diario-registro"><h4>📔 ${escaparHTML(d.titulo||'Registro')} — ${escaparHTML(d.autor_nick||'Jogador')}</h4><div class="diario-registro-meta">Salvo em ${d.atualizado_em?new Date(d.atualizado_em).toLocaleString('pt-BR'):''}</div><div class="diario-registro-conteudo">${escaparHTML(d.conteudo||'')}</div><div class="diario-registro-imagens" data-master-diario="${d.id}"></div></article>`).join(''):'<p class="estado-galeria">Nenhum diário salvo nesta sessão.</p>';
+  html+='</details><details class="sessao-detalhe" open><summary> Diários dos jogadores (${diarios?.length||0})</summary>';
+  html+=diarios?.length?diarios.map(d=>`<article class="diario-registro"><h4> ${escaparHTML(d.titulo||'Registro')} — ${escaparHTML(d.autor_nick||'Jogador')}</h4><div class="diario-registro-meta">Salvo em ${d.atualizado_em?new Date(d.atualizado_em).toLocaleString('pt-BR'):''}</div><div class="diario-registro-conteudo">${escaparHTML(d.conteudo||'')}</div><div class="diario-registro-imagens" data-master-diario="${d.id}"></div></article>`).join(''):'<p class="estado-galeria">Nenhum diário salvo nesta sessão.</p>';
   html+='</details>'; box.innerHTML=html;
   for(const d of diarios||[]){ const target=box.querySelector(`[data-master-diario="${d.id}"]`); if(!target)continue; for(const im of (Array.isArray(d.imagens)?d.imagens:[])){const r=im.storage_path?await supabaseClient.storage.from('sessao-notas').createSignedUrl(im.storage_path,3600):{data:{signedUrl:im.url||''}};if(r.data?.signedUrl){const el=document.createElement('img');el.src=r.data.signedUrl;el.alt=im.nome||'Imagem do diário';el.loading='lazy';target.appendChild(el);}} }
   box.scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -2167,29 +2268,29 @@ async function abrirDetalhesSessao(sessaoId){
 // --- BIBLIOTECA DE GUIAS DO RPG ---
 const GUIAS_RPG = {
   legado: [
-    {titulo:'⚔️ Crônicas de Camelot — Manual completo', arquivo:'guias/oficiais/cronicas-de-camelot-manual-completo.pdf', tipo:'pdf'}
+    {titulo:'Crônicas de Camelot — Manual completo', arquivo:'guias/oficiais/cronicas-de-camelot-manual-completo.pdf', tipo:'pdf'}
   ],
   elarion: [
-    {titulo:'💎 Elarion — PREMISSA — Sistema de Joias e Luvas — Manual completo', arquivo:'guias/oficiais/PREMISSA.pdf', tipo:'pdf'}
+    {titulo:'Elarion — PREMISSA — Sistema de Joias e Luvas — Manual completo', arquivo:'guias/oficiais/PREMISSA.pdf', tipo:'pdf'}
   ],
   world_trigger: [
-    {titulo:'📖 Guia do Agente — RPG de Trion — Manual completo', arquivo:'guias/oficiais/world-trigger-guia-do-agente-completo.pdf', tipo:'pdf'}
+    {titulo:'Guia do Agente — RPG de Trion — Manual completo', arquivo:'guias/oficiais/world-trigger-guia-do-agente-completo.pdf', tipo:'pdf'}
   ],
   eter_brasas: [
-    {titulo:'🔥 Éter & Brasas — Guia completo', arquivo:'guias/oficiais/eter-brasas-guia-jogador-2026.pdf', tipo:'pdf'}
+    {titulo:'Éter & Brasas — Guia completo', arquivo:'guias/oficiais/eter-brasas-guia-jogador-2026.pdf', tipo:'pdf'}
   ],
   noctavell: [
-    {titulo:'🕯️ Noctavell — Manual completo', arquivo:'guias/oficiais/noctavell-manual-completo.pdf', tipo:'pdf'}
+    {titulo:'Noctavell — Manual completo', arquivo:'guias/oficiais/noctavell-manual-completo.pdf', tipo:'pdf'}
   ],
   olimpia_pangeia: [
-    {titulo:'🌌 Olímpia / Pangeia — Guia completo', arquivo:'guias/oficiais/olimpia-pangeia-guia-completo.pdf', tipo:'pdf'},
-    {titulo:'📄 Olímpia / Pangeia — Documento original', arquivo:'guias/oficiais/olimpia-pangeia-guia-completo.docx', tipo:'doc'}
+    {titulo:'Olímpia / Pangeia — Guia completo', arquivo:'guias/oficiais/olimpia-pangeia-guia-completo.pdf', tipo:'pdf'},
+    {titulo:'Olímpia / Pangeia — Documento original', arquivo:'guias/oficiais/olimpia-pangeia-guia-completo.docx', tipo:'doc'}
   ],
   sobreviventes_fronteira: [
-    {titulo:'🌀 Sobreviventes da Fronteira — Manual completo', arquivo:'guias/oficiais/sobreviventes-da-fronteira-manual-completo.pdf', tipo:'pdf'}
+    {titulo:'Sobreviventes da Fronteira — Manual completo', arquivo:'guias/oficiais/sobreviventes-da-fronteira-manual-completo.pdf', tipo:'pdf'}
   ],
   noites_em_tokyo: [
-    {titulo:'🌃 Noites em Tokyo — Guia completo', arquivo:'https://mrlepre.github.io/Noites-em-Tokyo/', tipo:'html', externo:true}
+    {titulo:'Noites em Tokyo — Guia completo', arquivo:'https://mrlepre.github.io/Noites-em-Tokyo/', tipo:'html', externo:true}
   ]
 };
 function tipoSistemaParaGuias(){
@@ -2209,13 +2310,13 @@ function garantirAbaGuiasVisivel(){
   btn.style.setProperty('opacity',ok?'1':'0','important');
   btn.style.setProperty('pointer-events',ok?'auto':'none','important');
   btn.setAttribute('aria-hidden',ok?'false':'true');
-  if(!ok)btn.classList.remove('ativo');
-  if(!ok&&MAMUS_STATE.ui.currentTab==='guias')mudarAba('ficha');
+  if(!ok){btn.classList.remove('ativo');btn.classList.remove('atual');}
+  if(!ok&&MAMUS_STATE.ui.currentTab==='guias')mudarAba(usuarioAutenticado()?'campanhas':'inicio');
   // Recalcula o grupo depois de alterar a visibilidade para não deixar o grupo MUNDO
   // preso no estado `grupo-vazio` de antes da campanha ser selecionada.
   requestAnimationFrame(()=>atualizarGruposNavegacao());
 }
-function carregarGuiasRPG(){const lista=document.getElementById('guias-lista'),sub=document.getElementById('guias-subtitulo');if(!lista)return;const guias=GUIAS_RPG[tipoSistemaParaGuias()]||[];if(sub)sub.innerHTML=guias.length?`Materiais disponíveis para <strong>${escaparHTML(MAMUS_STATE.system.current?.nome||'Sistema RPG')}</strong>.`:'Nenhum guia cadastrado para este sistema.';lista.innerHTML=guias.length?guias.map((g,i)=>`<article class="guia-card"><div class="guia-card-icone">${g.tipo==='pdf'?'📕':g.tipo==='txt'?'📄':'📖'}</div><div class="guia-card-corpo"><h3>${escaparHTML(g.titulo)}</h3><p>${g.tipo==='pdf'?'Manual original em PDF':g.tipo==='txt'?'Material de referência rápido':'Guia integrado para leitura na mesa'}</p><button type="button" class="btn-acao" data-guia-index="${i}">Ler guia</button></div></article>`).join(''):'<div class="estado-galeria">Nenhum guia cadastrado para este sistema.</div>';lista.querySelectorAll('[data-guia-index]').forEach(b=>b.addEventListener('click',()=>abrirLeitorGuia(guias[Number(b.dataset.guiaIndex)])));}
+function carregarGuiasRPG(){const lista=document.getElementById('guias-lista'),sub=document.getElementById('guias-subtitulo');if(!lista)return;const guias=GUIAS_RPG[tipoSistemaParaGuias()]||[];if(sub)sub.innerHTML=guias.length?`Materiais disponíveis para <strong>${escaparHTML(MAMUS_STATE.system.current?.nome||'Sistema RPG')}</strong>.`:'Nenhum guia cadastrado para este sistema.';lista.innerHTML=guias.length?guias.map((g,i)=>`<article class="guia-card"><div class="guia-card-icone">${g.tipo==='pdf'?'':g.tipo==='txt'?'':''}</div><div class="guia-card-corpo"><h3>${escaparHTML(g.titulo)}</h3><p>${g.tipo==='pdf'?'Manual original em PDF':g.tipo==='txt'?'Material de referência rápido':'Guia integrado para leitura na mesa'}</p><button type="button" class="btn-acao" data-guia-index="${i}">Ler guia</button></div></article>`).join(''):'<div class="estado-galeria">Nenhum guia cadastrado para este sistema.</div>';lista.querySelectorAll('[data-guia-index]').forEach(b=>b.addEventListener('click',()=>abrirLeitorGuia(guias[Number(b.dataset.guiaIndex)])));}
 function abrirLeitorGuia(g){if(!g)return;const leitor=document.getElementById('guia-leitor'),frame=document.getElementById('guia-iframe'),titulo=document.getElementById('guia-leitor-titulo'),link=document.getElementById('guia-abrir-original');if(!leitor||!frame)return;frame.src=g.arquivo;if(titulo)titulo.textContent=g.titulo;if(link)link.href=g.arquivo;leitor.style.display='block';const lista=document.getElementById('guias-lista');if(lista)lista.style.display='none';leitor.scrollIntoView({behavior:'smooth',block:'start'});}
 function fecharLeitorGuia(){const leitor=document.getElementById('guia-leitor'),frame=document.getElementById('guia-iframe'),lista=document.getElementById('guias-lista');if(frame)frame.src='about:blank';if(leitor)leitor.style.display='none';if(lista)lista.style.display='grid';}
 
@@ -2302,10 +2403,17 @@ function atualizarGruposNavegacao() {
        mantinha offsetParent null para sempre — o Mais abria vazio. */
     const visivel = botoes.some(btn => {
       const st = getComputedStyle(btn);
-      return st.display !== 'none' && st.visibility !== 'hidden';
+      return st.display !== 'none' && st.visibility !== 'hidden' && !btn.disabled;
     });
     grupo.classList.toggle('grupo-vazio', !visivel);
   });
+  const maisBtn=typeof document.getElementById==='function'?document.getElementById('btn-nav-mais'):null;
+  if(maisBtn){
+    const algum=[...document.querySelectorAll('.nav-grupo:not(.grupo-vazio) button')].some(btn=>!btn.disabled&&getComputedStyle(btn).display!=='none');
+    maisBtn.disabled=!algum;
+    maisBtn.title=algum?'':'Entre e escolha uma campanha para abrir mais opções';
+    maisBtn.classList.toggle('gate-desabilitado',!algum);
+  }
 }
 window.atualizarGruposNavegacao = atualizarGruposNavegacao;
 
@@ -2361,12 +2469,12 @@ function centralDashboardGenerico() {
   return {
     titulo: MAMUS_STATE.system.current?.nome || 'Sistema RPG',
     descricao: 'Painel gerado automaticamente a partir da configuração deste sistema.',
-    badge: '⚙️ Sistema',
+    badge: 'Sistema',
     widgets: [
-      {icon:'👤', titulo:'Personagem', texto:`${atributos.length || 0} atributos · ${recursos.length || 0} recursos`, aba:'ficha'},
-      {icon:'🎲', titulo:'Dados', texto:`${dados.length || 0} tipos de dado configurados`, aba:'rolagens'},
-      {icon:'📚', titulo:'Perícias', texto:`${pericias.length || 0} perícias cadastradas`, aba:'ficha'},
-      {icon:'🗺️', titulo:'Mesa', texto:'Mapa, tokens e sessão da campanha.', aba:'mapa'}
+      {icon:'◆', titulo:'Personagem', texto:`${atributos.length || 0} atributos · ${recursos.length || 0} recursos`, aba:'ficha'},
+      {icon:'◆', titulo:'Dados', texto:`${dados.length || 0} tipos de dado configurados`, aba:'rolagens'},
+      {icon:'◆', titulo:'Perícias', texto:`${pericias.length || 0} perícias cadastradas`, aba:'ficha'},
+      {icon:'◆', titulo:'Mesa', texto:'Mapa, tokens e sessão da campanha.', aba:'mapa'}
     ]
   };
 }
@@ -2393,34 +2501,34 @@ function renderizarDashboardSistema() {
   if (badge) badge.textContent = dashboard.badge;
 
   widgets.innerHTML = dashboard.widgets.map(w => `
-    <button type="button" class="central-sistema-widget" onclick="mudarAba('${escaparHTML(w.aba)}')">
-      <span class="central-sistema-widget-icone">${w.icon}</span>
-      <span class="central-sistema-widget-corpo"><strong>${escaparTextoCentral(w.titulo)}</strong><small>${escaparTextoCentral(w.texto)}</small></span>
-      <span class="central-sistema-widget-seta">›</span>
-    </button>
+ <button type="button" class="central-sistema-widget" onclick="mudarAba('${escaparHTML(w.aba)}')">
+ <span class="central-sistema-widget-icone">${w.icon}</span>
+ <span class="central-sistema-widget-corpo"><strong>${escaparTextoCentral(w.titulo)}</strong><small>${escaparTextoCentral(w.texto)}</small></span>
+ <span class="central-sistema-widget-seta">›</span>
+ </button>
   `).join('');
 }
 
 function atualizarAcoesCentral() {
   const temCampanha = Boolean(MAMUS_STATE.campaign.current);
-  ['central-btn-mapa','central-btn-rolagem'].forEach(id => {
-    const btn = document.getElementById(id);
-    if (!btn) return;
-    btn.disabled = !temCampanha;
-    btn.title = temCampanha ? '' : 'Selecione uma campanha primeiro';
+  const jornalDisponivel = temCampanha && typeof sistemaEhEterBrasas === 'function' && sistemaEhEterBrasas();
+  const calendarioDisponivel = jornalDisponivel;
+  const bestiarioDisponivel = temCampanha && Boolean(MAMUS_STATE.system.current && tipoSistemaComBestiario(MAMUS_STATE.system.current));
+  document.querySelectorAll('#aba-inicio [data-requer-campanha], #aba-inicio [data-requer-mestre-campanha]').forEach(btn=>{
+    if(btn.hasAttribute('data-requer-mestre-campanha')) return;
+    btn.disabled=!temCampanha;
+    btn.title=temCampanha?'':'Selecione uma campanha primeiro';
+    btn.classList.toggle('gate-desabilitado',!temCampanha);
   });
-  const botaoCalendario = document.querySelector('.central-lista-atalhos button[onclick*="calendario"]');
-  const botaoBestiario = document.querySelector('.central-lista-atalhos button[onclick*="bestiario"]');
-  if (botaoCalendario) {
-    const disponivel = typeof sistemaEhEterBrasas === 'function' && sistemaEhEterBrasas();
-    botaoCalendario.disabled = !disponivel;
-    botaoCalendario.style.opacity = disponivel ? '' : '.45';
-  }
-  if (botaoBestiario) {
-    const disponivel = Boolean(MAMUS_STATE.system.current && tipoSistemaComBestiario(MAMUS_STATE.system.current));
-    botaoBestiario.disabled = !disponivel;
-    botaoBestiario.style.opacity = disponivel ? '' : '.45';
-  }
+  const regras=[
+    ['.central-lista-atalhos button[onclick*="calendario"]',calendarioDisponivel,'Disponível apenas em campanhas de Éter & Brasas'],
+    ['.central-lista-atalhos button[onclick*="bestiario"]',bestiarioDisponivel,'Disponível apenas nos sistemas com bestiário'],
+    ['button[onclick*="jornais"]',jornalDisponivel,'Disponível apenas em campanhas de Éter & Brasas']
+  ];
+  regras.forEach(([sel,ok,titulo])=>document.querySelectorAll('#aba-inicio '+sel).forEach(btn=>{
+    btn.disabled=!ok; btn.title=ok?'':titulo; btn.classList.toggle('gate-desabilitado',!ok); btn.style.opacity='';
+  }));
+  if(typeof aplicarEstadoCampanhaUI==='function') aplicarEstadoCampanhaUI();
 }
 
 function tipoSistemaComBestiario(sistema) {
@@ -2510,7 +2618,7 @@ function centralRenderizarPersonagem() {
 
   if (!MAMUS_STATE.campaign.current || !MAMUS_STATE.character.current) {
     titulo.textContent = 'Nenhum personagem carregado';
-    conteudo.innerHTML = `<div class="central-personagem-vazio"><span>👤</span><div><strong>${MAMUS_STATE.campaign.current ? 'Você ainda não possui uma ficha nesta campanha.' : 'Nenhuma campanha selecionada.'}</strong><p>${MAMUS_STATE.campaign.current ? 'Importe uma ficha existente ou crie seu personagem diretamente pela mesa.' : 'Escolha uma campanha para carregar o personagem correspondente.'}</p></div></div><div class="central-personagem-acoes">${MAMUS_STATE.campaign.current ? '<button type="button" class="btn-ficha-principal" onclick="mudarAba(\'ficha\')">Abrir minha ficha</button>' : '<button type="button" class="btn-ficha-principal" onclick="mudarAba(\'campanhas\')">Escolher campanha</button>'}</div>`;
+    conteudo.innerHTML = `<div class="central-personagem-vazio"><span></span><div><strong>${MAMUS_STATE.campaign.current ? 'Você ainda não possui uma ficha nesta campanha.' : 'Nenhuma campanha selecionada.'}</strong><p>${MAMUS_STATE.campaign.current ? 'Importe uma ficha existente ou crie seu personagem diretamente pela mesa.' : 'Escolha uma campanha para carregar o personagem correspondente.'}</p></div></div><div class="central-personagem-acoes">${MAMUS_STATE.campaign.current ? '<button type="button" class="btn-ficha-principal" onclick="mudarAba(\'ficha\')">Abrir minha ficha</button>' : '<button type="button" class="btn-ficha-principal" onclick="mudarAba(\'campanhas\')">Escolher campanha</button>'}</div>`;
   } else {
     const nome = centralLerValor(MAMUS_STATE.character.current,['nome','personagem_nome','identidade.nome']) || 'Personagem';
     const nivel = centralEncontrarNivel(MAMUS_STATE.character.current);
@@ -2521,13 +2629,13 @@ function centralRenderizarPersonagem() {
     const xpTexto = xp ? `${escaparTextoCentral(xp.atual ?? '0')}${xp.proximo != null ? ` / ${escaparTextoCentral(xp.proximo)}` : ''}` : 'Não informado';
     titulo.textContent = nome;
     conteudo.innerHTML = `
-      <div class="central-personagem-identidade"><div class="central-personagem-avatar">${nome.charAt(0).toUpperCase()}</div><div><strong>${escaparTextoCentral(nome)}</strong><small>${nivel != null ? `Nível ${escaparTextoCentral(nivel)}` : 'Personagem da campanha'}${MAMUS_STATE.system.current?.nome ? ` • ${escaparTextoCentral(MAMUS_STATE.system.current.nome)}` : ''}</small></div></div>
-      <div class="central-personagem-metricas">
-        <div class="central-personagem-metrica"><small>XP</small><strong>${xpTexto}</strong></div>
+ <div class="central-personagem-identidade"><div class="central-personagem-avatar">${nome.charAt(0).toUpperCase()}</div><div><strong>${escaparTextoCentral(nome)}</strong><small>${nivel != null ? `Nível ${escaparTextoCentral(nivel)}` : 'Personagem da campanha'}${MAMUS_STATE.system.current?.nome ? ` • ${escaparTextoCentral(MAMUS_STATE.system.current.nome)}` : ''}</small></div></div>
+ <div class="central-personagem-metricas">
+ <div class="central-personagem-metrica"><small>XP</small><strong>${xpTexto}</strong></div>
         ${recurso ? `<div class="central-personagem-metrica central-personagem-recurso"><small>PV / VIDA</small><strong>${escaparTextoCentral(recurso.atual)}${recurso.max != null ? ` / ${escaparTextoCentral(recurso.max)}` : ''}</strong>${pct != null ? `<div class="central-barra"><span style="width:${pct}%"></span></div>` : ''}</div>` : ''}
         ${secundario ? `<div class="central-personagem-metrica"><small>${escaparTextoCentral(secundario.nome)}</small><strong>${escaparTextoCentral(secundario.atual ?? '—')}${secundario.max != null ? ` / ${escaparTextoCentral(secundario.max)}` : ''}</strong></div>` : ''}
-      </div>
-      <div class="central-personagem-acoes"><button type="button" class="btn-ficha-principal" onclick="abrirFichaAtualCompleta()">📖 Abrir Ficha</button><button type="button" class="btn-secundario" onclick="abrirEditorFichaAtual()">Editar</button><button type="button" class="btn-secundario" onclick="mudarAba('ficha')">⚙️ Gerenciar</button></div>`;
+ </div>
+ <div class="central-personagem-acoes"><button type="button" class="btn-ficha-principal" onclick="abrirFichaAtualCompleta()"> Abrir Ficha</button><button type="button" class="btn-secundario" onclick="abrirEditorFichaAtual()">Editar</button><button type="button" class="btn-secundario" onclick="mudarAba('ficha')"> Gerenciar</button></div>`;
   }
 
   if (mestreCard) {
@@ -2592,19 +2700,20 @@ function renderizarAtividadesCentral() {
     return;
   }
   box.innerHTML = centralAtividades.slice(0, 10).map(a => `
-    <div class="central-atividade-item">
-      <span class="central-atividade-icone">${escaparHTML(a.icone)}</span>
-      <div class="central-atividade-texto">${escaparHTML(a.texto)}${a.meta ? ` <strong>· ${escaparHTML(a.meta)}</strong>` : ''}</div>
-      <span class="central-atividade-tempo">${escaparHTML(centralTempoRelativo(a.quando))}</span>
-    </div>
+ <div class="central-atividade-item">
+ <span class="central-atividade-icone">${escaparHTML(a.icone)}</span>
+ <div class="central-atividade-texto">${escaparHTML(a.texto)}${a.meta ? ` <strong>· ${escaparHTML(a.meta)}</strong>` : ''}</div>
+ <span class="central-atividade-tempo">${escaparHTML(centralTempoRelativo(a.quando))}</span>
+ </div>
   `).join('');
 }
 
 function limparAtividadeCentral() {
+  if(!MAMUS_STATE.campaign.current) return;
   centralAtividades = [];
   salvarAtividadesCentral();
   renderizarAtividadesCentral();
-  mostrarPopup('🧹 Atividade recente limpa neste dispositivo.');
+  mostrarPopup('Atividade recente limpa neste dispositivo.');
 }
 
 function renderizarCentralSessao() {
@@ -2628,8 +2737,8 @@ function renderizarCentralSessao() {
     status.className = 'central-session-badge central-session-badge-vazia';
     status.textContent = 'AGUARDANDO';
     descricao.textContent = ehMestreDaCampanhaAtual() ? 'A mesa está pronta. Inicie uma sessão quando todos estiverem preparados.' : 'O Mestre ainda não iniciou uma sessão nesta campanha.';
-    if (ehMestreDaCampanhaAtual() && MAMUS_STATE.campaign.current.status !== 'encerrada') acoes.innerHTML = '<button type="button" class="btn-ficha-principal" onclick="iniciarSessao()">🎬 Iniciar Sessão</button>';
-    else acoes.innerHTML = '<button type="button" class="btn-secundario" onclick="mudarAba(\'sessoes\')">🎬 Ver Sessões</button>';
+    if (ehMestreDaCampanhaAtual() && MAMUS_STATE.campaign.current.status !== 'encerrada') acoes.innerHTML = '<button type="button" class="btn-ficha-principal" onclick="iniciarSessao()"> Iniciar Sessão</button>';
+    else acoes.innerHTML = '<button type="button" class="btn-secundario" onclick="mudarAba(\'sessoes\')"> Ver Sessões</button>';
     return;
   }
   const aberta = MAMUS_STATE.session.current.status === 'aberta';
@@ -2639,9 +2748,9 @@ function renderizarCentralSessao() {
   descricao.textContent = aberta ? 'As rolagens e os diários estão sendo catalogados nesta sessão.' : 'Esta foi a última sessão selecionada para a campanha.';
   if (MAMUS_STATE.session.current.iniciada_em) meta.innerHTML += `<span>Início: ${escaparHTML(new Date(MAMUS_STATE.session.current.iniciada_em).toLocaleString('pt-BR'))}</span>`;
   if (MAMUS_STATE.session.current.encerrada_em) meta.innerHTML += `<span>Fim: ${escaparHTML(new Date(MAMUS_STATE.session.current.encerrada_em).toLocaleString('pt-BR'))}</span>`;
-  if (MAMUS_STATE.session.current.total_rolagens != null) meta.innerHTML += `<span>🎲 ${escaparHTML(MAMUS_STATE.session.current.total_rolagens)} rolagens</span>`;
-  if (MAMUS_STATE.session.current.total_diarios != null) meta.innerHTML += `<span>📔 ${escaparHTML(MAMUS_STATE.session.current.total_diarios)} diários</span>`;
-  acoes.innerHTML = `<button type="button" class="btn-secundario" onclick="mudarAba('sessoes')">📖 Ver Sessão</button>${aberta && ehMestreDaCampanhaAtual() ? '<button type="button" class="btn-encerrar-campanha" onclick="encerrarSessao()">📕 Encerrar</button>' : ''}`;
+  if (MAMUS_STATE.session.current.total_rolagens != null) meta.innerHTML += `<span> ${escaparHTML(MAMUS_STATE.session.current.total_rolagens)} rolagens</span>`;
+  if (MAMUS_STATE.session.current.total_diarios != null) meta.innerHTML += `<span> ${escaparHTML(MAMUS_STATE.session.current.total_diarios)} diários</span>`;
+  acoes.innerHTML = `<button type="button" class="btn-secundario" onclick="mudarAba('sessoes')"> Ver Sessão</button>${aberta && ehMestreDaCampanhaAtual() ? '<button type="button" class="btn-encerrar-campanha" onclick="encerrarSessao()"> Encerrar</button>' : ''}`;
 }
 
 function renderizarCentralCampanha(dados = centralResumoCache.dados || {}) {
@@ -2657,22 +2766,48 @@ function renderizarCentralCampanha(dados = centralResumoCache.dados || {}) {
   const mapaDetalhe = document.getElementById('central-kpi-mapa-detalhe');
   const noticia = document.getElementById('central-ultima-noticia');
   const contexto = document.getElementById('contexto-campanha');
-  document.getElementById('aba-inicio')?.classList.toggle('sem-campanha', !MAMUS_STATE.campaign.current);
 
   if (!MAMUS_STATE.campaign.current) {
-    if (titulo) titulo.textContent = 'Bem-vindo ao MaMuSBoaRD';
-    if (subtitulo) subtitulo.textContent = 'Selecione uma campanha para abrir sua mesa virtual.';
-    if (semCampanha) semCampanha.style.display = 'flex';
-    if (dataKpi) dataKpi.textContent = '—';
-    if (dataDetalhe) dataDetalhe.textContent = 'Selecione uma campanha';
-    if (sessaoKpi) sessaoKpi.textContent = 'Nenhuma';
-    if (sessaoDetalhe) sessaoDetalhe.textContent = 'Nenhuma sessão ativa';
-    if (grupoKpi) grupoKpi.textContent = '—';
-    if (mapaKpi) mapaKpi.textContent = '—';
-    if (mapaDetalhe) mapaDetalhe.textContent = 'Selecione uma campanha';
-    if (noticia) noticia.innerHTML = '<p class="texto-vazio">Selecione uma campanha para carregar as novidades.</p>';
-    if (contexto) contexto.style.display = 'none';
+    const estado=typeof estadoCampanha==='function'?estadoCampanha():{fase:usuarioAutenticado()?'sem-campanha':'anon'};
+    const textos={
+      anon:['Bem-vindo ao MaMuSBoaRD','Entre ou crie sua conta para abrir uma mesa.','Nenhuma campanha ativa','Entre para criar uma campanha ou aceitar um convite.'],
+      aguardando:['Pedido enviado','Assim que o mestre aprovar, sua campanha abre aqui.','Aguardando aprovação','Você ainda não entrou nesta campanha.'],
+      escolher:['Escolher campanha','Você participa de mais de uma campanha. Escolha qual mesa abrir.','Nenhuma campanha selecionada','Escolha uma campanha para liberar mapa, notas e galeria.'],
+      continuar:['Continuar jogando','Sua campanha está pronta para abrir.','Campanha pronta','Abra sua campanha para continuar.'],
+      'sem-campanha':['Por onde você quer começar?','Crie sua mesa ou entre na campanha do seu mestre.','Nenhuma campanha ativa','Crie uma campanha ou use um link de convite.']
+    };
+    const t=textos[estado.fase]||textos['sem-campanha'];
+    if (titulo) titulo.textContent=t[0];
+    if (subtitulo) subtitulo.textContent=t[1];
+    if (semCampanha) {
+      semCampanha.style.display='flex';
+      const forte=semCampanha.querySelector('strong'); if(forte)forte.textContent=t[2];
+      const desc=semCampanha.querySelector('p'); if(desc)desc.textContent=t[3];
+      const btn=semCampanha.querySelector('button'); if(btn){btn.textContent=estado.fase==='anon'?'Entrar ou criar conta':'Escolher campanha';btn.setAttribute('onclick',estado.fase==='anon'?"mamusOnboardingEntrar('cadastro')":"mudarAba('campanhas')");}
+    }
+    if (dataKpi) dataKpi.textContent='—';
+    if (dataDetalhe) dataDetalhe.textContent='Sem campanha ativa';
+    if (sessaoKpi) sessaoKpi.textContent='—';
+    if (sessaoDetalhe) sessaoDetalhe.textContent='Sem campanha ativa';
+    if (grupoKpi) grupoKpi.textContent='—';
+    if (mapaKpi) mapaKpi.textContent='—';
+    if (mapaDetalhe) mapaDetalhe.textContent='Sem campanha ativa';
+    if (noticia) noticia.innerHTML='<p class="texto-vazio">As novidades aparecem depois que uma campanha for selecionada.</p>';
+    if (contexto) contexto.style.display='none';
+    const sistemaTitulo=document.getElementById('central-sistema-titulo');
+    const sistemaBadge=document.getElementById('central-sistema-badge');
+    const sistemaDesc=document.getElementById('central-sistema-descricao');
+    const sistemaWidgets=document.getElementById('central-sistema-widgets');
+    if(sistemaTitulo)sistemaTitulo.textContent='Sistema da campanha';
+    if(sistemaBadge)sistemaBadge.textContent='—';
+    if(sistemaDesc)sistemaDesc.textContent='Selecione uma campanha para carregar os módulos do sistema.';
+    if(sistemaWidgets)sistemaWidgets.innerHTML='';
+    const agendaLista=document.getElementById('agenda-lista'); if(agendaLista)agendaLista.innerHTML='<p class="texto-vazio">Selecione uma campanha para ver as próximas sessões.</p>';
+    centralAtividades=[];
     centralRenderizarPersonagem();
+    renderizarCentralSessao();
+    renderizarAtividadesCentral();
+    renderizarDashboardSistema();
     atualizarAcoesCentral();
     return;
   }
@@ -2703,6 +2838,7 @@ function renderizarCentralCampanha(dados = centralResumoCache.dados || {}) {
   centralRenderizarPersonagem();
   renderizarCentralSessao();
   renderizarAtividadesCentral();
+  renderizarDashboardSistema();
   atualizarAcoesCentral();
 }
 
@@ -2732,10 +2868,10 @@ async function carregarResumoCentralCampanha(force = false) {
     if (!MAMUS_STATE.session.current && !sessaoRes.error && sessaoRes.data) MAMUS_STATE.session.current = sessaoRes.data;
     if (sessaoRes.data && centralAtividades.length === 0) {
       const s = sessaoRes.data;
-      centralAtividades.push({id:`sessao_${s.numero}`,icone:s.status==='aberta'?'🎬':'📕',texto:`Sessão ${s.numero} ${s.status==='aberta'?'foi iniciada':'foi encerrada'}`,meta:s.nome||'',quando:s.encerrada_em||s.iniciada_em||new Date().toISOString()});
+      centralAtividades.push({id:`sessao_${s.numero}`,icone:s.status==='aberta'?'':'',texto:`Sessão ${s.numero} ${s.status==='aberta'?'foi iniciada':'foi encerrada'}`,meta:s.nome||'',quando:s.encerrada_em||s.iniciada_em||new Date().toISOString()});
     }
     if (dados.ultimaNoticia && centralAtividades.length < centralAtividadesMaximas) {
-      centralAtividades.push({id:`jornal_${dados.ultimaNoticia.publicado_em}`,icone:'📰',texto:`Novo jornal: ${dados.ultimaNoticia.titulo || 'Notícia publicada'}`,meta:dados.ultimaNoticia.regiao || '',quando:dados.ultimaNoticia.publicado_em || new Date().toISOString()});
+      centralAtividades.push({id:`jornal_${dados.ultimaNoticia.publicado_em}`,icone:'◆',texto:`Novo jornal: ${dados.ultimaNoticia.titulo || 'Notícia publicada'}`,meta:dados.ultimaNoticia.regiao || '',quando:dados.ultimaNoticia.publicado_em || new Date().toISOString()});
     }
     centralAtividades = centralAtividades.slice(0, centralAtividadesMaximas);
     salvarAtividadesCentral();
@@ -2769,21 +2905,31 @@ function mudarAba(nomeAba, evento) {
   }
   if (nomeAba === 'luvas') { mudarAba('notas', evento); window.abrirNotasPublicasLuvas?.(); return; }
   if (!abasValidas.includes(nomeAba)) return;
+  const estadoGate=typeof estadoCampanha==='function'?estadoCampanha():{logado:usuarioAutenticado(),campanha:MAMUS_STATE.campaign.current,mestreCampanha:ehMestreDaCampanhaAtual()};
+  let destinoGate=null, avisoGate='';
+  if(ABAS_REQUEREM_LOGIN.has(nomeAba)&&!estadoGate.logado){destinoGate='inicio';avisoGate='Entre ou crie sua conta primeiro.';}
+  else if(ABAS_REQUEREM_CAMPANHA.has(nomeAba)&&!estadoGate.campanha){destinoGate=estadoGate.logado?'campanhas':'inicio';avisoGate='Escolha uma campanha primeiro.';}
+  else if(nomeAba==='sessoes'&&!estadoGate.mestreCampanha){destinoGate='campanhas';avisoGate='Sessões são gerenciadas pelo mestre da campanha.';}
+  else if(['economia','jornais','calendario'].includes(nomeAba)&&!(typeof sistemaEhEterBrasas==='function'&&sistemaEhEterBrasas())){destinoGate='campanhas';avisoGate='Este módulo pertence a campanhas de Éter & Brasas.';}
+  else if(nomeAba==='noctavell'&&MAMUS_STATE.system.current?.configuracao?.tipo!=='noctavell'){destinoGate='campanhas';avisoGate='Este módulo pertence a campanhas Noctavell.';}
+  else if(nomeAba==='bestiario'&&!(MAMUS_STATE.system.current&&tipoSistemaComBestiario(MAMUS_STATE.system.current))){destinoGate='campanhas';avisoGate='Este sistema não tem bestiário.';}
+  if(destinoGate&&destinoGate!==nomeAba){
+    if(!evento?.__semAvisoGate&&typeof mostrarPopup==='function') mostrarPopup(avisoGate);
+    mudarAba(destinoGate,{__semAvisoGate:true});
+    return;
+  }
 
   const paineis = document.querySelectorAll('.painel');
   paineis.forEach(p => p.classList.remove('ativo'));
-  const botoes = document.querySelectorAll('.abas-navegacao button');
-  botoes.forEach(b => b.classList.remove('ativo'));
-
+  document.querySelectorAll('.abas-navegacao .nav-grupo button').forEach(b=>{
+    b.classList.remove('ativo');
+    const m=(b.getAttribute('onclick')||'').match(/mudarAba\('([a-z]+)'/);
+    const atual=!!(m&&m[1]===nomeAba);
+    b.classList.toggle('atual',atual);
+    if(atual)b.setAttribute('aria-current','page');else if(b.getAttribute('aria-current')==='page')b.removeAttribute('aria-current');
+  });
   const abaAlvo = document.getElementById(`aba-${nomeAba}`) || document.getElementById(nomeAba);
   if (abaAlvo) abaAlvo.classList.add('ativo');
-
-  if (evento && evento.currentTarget) {
-    evento.currentTarget.classList.add('ativo');
-  } else {
-    const botaoAba = document.querySelector(`.abas-navegacao button[onclick*="'${nomeAba}'"]`);
-    if (botaoAba) botaoAba.classList.add('ativo');
-  }
 
   if (window.innerWidth <= 900) {
     fecharMenuNavegacao();
@@ -2817,11 +2963,11 @@ function mudarAba(nomeAba, evento) {
   }
   if (nomeAba === 'diario' && supabaseClient) { carregarDiarioAtual(); }
   if (nomeAba === 'sessoes' && supabaseClient && ehMestreDaCampanhaAtual()) { carregarSessoesCampanha(); }
-  if (nomeAba === 'galeria' && !abasCarregadas.galeria && supabaseClient) {
+  if (nomeAba === 'galeria' && !abasCarregadas.galeria) {
     abasCarregadas.galeria = true;
     carregarGaleria();
   }
-  if (nomeAba === 'galeria' && supabaseClient) { window.carregarChatCampanha?.(); }
+  if (nomeAba === 'galeria') { window.carregarChatCampanha?.(); }
   if (nomeAba === 'sistemas' && supabaseClient) {
     globalThis.MAMUS_SYSTEMS?.load?.();
   }
@@ -2849,9 +2995,9 @@ function rolarDado(lados, origem = 'externa') {
   let mensagemExtra = '';
   if (lados === 20) {
     if (resultado === 20) {
-      mensagemExtra = ' ✨ BENÇÃO DA DAMA DO LAGO! Crítico!';
+      mensagemExtra = 'BENÇÃO DA DAMA DO LAGO! Crítico!';
     } else if (resultado === 1) {
-      mensagemExtra = ' ⚠️ FALHA CRÍTICA!';
+      mensagemExtra = 'FALHA CRÍTICA!';
     }
   }
 
@@ -2877,7 +3023,7 @@ function rolarExpressaoPersonalizada() {
     const lados = parseInt(match[2]);
     const modificador = match[3] ? parseInt(match[3]) : 0;
     if (qtd < 1 || qtd > 100 || lados < 2 || lados > 1000 || Math.abs(modificador) > 10000) {
-      return mostrarPopup('❌ Limites da rolagem: até 100 dados, d2–d1000 e modificador de ±10000.');
+      return mostrarPopup('Limites da rolagem: até 100 dados, d2–d1000 e modificador de ±10000.');
     }
 
     let soma = 0;
@@ -2906,24 +3052,24 @@ function registrarRolagemHistorico(descricao, resultado, veioDoBroadcast = false
   if (historico.querySelector('p')) historico.innerHTML = '';
 
   const item = document.createElement('div');
-  item.style.cssText = 'background: #202024; padding: 0.5rem 0.8rem; border-radius: 4px; margin-bottom: 0.4rem; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid #8257e5; font-size: 0.9rem; gap: 12px;';
+  item.className='historico-rolagem-item';
 
   const textoRes = typeof resultado === 'string' ? resultado : `${descricao} = ${resultado}`;
   const descricaoEl = document.createElement('span');
-  descricaoEl.style.color = '#a8a8b3';
+  descricaoEl.className='historico-rolagem-descricao';
   descricaoEl.textContent = descricao;
   const resultadoEl = document.createElement('strong');
-  resultadoEl.style.cssText = 'color: #04d361; font-size: 1.1rem;';
+  resultadoEl.className='historico-rolagem-resultado';
   resultadoEl.textContent = textoRes;
   item.append(descricaoEl, resultadoEl);
 
   historico.prepend(item);
-  mostrarPopup(`🎲 ${textoRes}`);
+  mostrarPopup(` ${textoRes}`);
 
   if (!veioDoBroadcast) {
     registrarRolagemNaSessao(descricao, textoRes);
     if (typeof window.publicarRolagemTts === 'function') window.publicarRolagemTts(descricao, textoRes);
-    centralAdicionarAtividade('🎲', String(descricao || 'Nova rolagem'), String(textoRes || ''));
+    centralAdicionarAtividade('◆', String(descricao || 'Nova rolagem'), String(textoRes || ''));
   }
 
   if (!veioDoBroadcast && canalMesa) {
@@ -2945,23 +3091,23 @@ function escaparAtributoHTML(valor) {
 }
 
 async function fazerUploadImagem() {
-  if (!supabaseClient) return mostrarPopup('❌ Supabase não conectado.');
-  if (!ehMestreDaCampanhaAtual()) return mostrarPopup('❌ Apenas o Mestre pode organizar a biblioteca.');
+  if (!supabaseClient) return mostrarPopup('Supabase não conectado.');
+  if (!ehMestreDaCampanhaAtual()) return mostrarPopup('Apenas o Mestre pode organizar a biblioteca.');
 
   const campanhaId = obterCampanhaIdAtual();
-  if (!campanhaId) return mostrarPopup('❌ Selecione uma campanha antes de enviar imagens.');
-  if (MAMUS_STATE.campaign.current?.status === 'encerrada') return mostrarPopup('🔒 Esta campanha está encerrada.');
+  if (!campanhaId) return mostrarPopup('Selecione uma campanha antes de enviar imagens.');
+  if (MAMUS_STATE.campaign.current?.status === 'encerrada') return mostrarPopup('Esta campanha está encerrada.');
 
   const input = document.getElementById('arquivo-imagem');
   const nomeInput = document.getElementById('nome-imagem');
   const pastaInput = document.getElementById('pasta-imagem');
   const visibilidadeInput = document.getElementById('visibilidade-imagem');
   const status = document.getElementById('status-galeria');
-  if (!input || !input.files || input.files.length === 0) return mostrarPopup('❌ Selecione uma imagem.');
+  if (!input || !input.files || input.files.length === 0) return mostrarPopup('Selecione uma imagem.');
 
   const file = input.files[0];
-  if (!file.type.startsWith('image/')) return mostrarPopup('❌ Selecione um arquivo de imagem.');
-  if (file.size > 12 * 1024 * 1024) return mostrarPopup('❌ A imagem deve ter no máximo 12 MB.');
+  if (!file.type.startsWith('image/')) return mostrarPopup('Selecione um arquivo de imagem.');
+  if (file.size > 12 * 1024 * 1024) return mostrarPopup('A imagem deve ter no máximo 12 MB.');
 
   const pasta = normalizarPastaGaleria(pastaInput?.value || 'Geral');
   const nome = String(nomeInput?.value || file.name.replace(/\.[^.]+$/, '')).trim().slice(0, 120) || 'Imagem sem nome';
@@ -2972,8 +3118,8 @@ async function fazerUploadImagem() {
   const bucketGaleria = publica ? 'galeria' : 'galeria-privada';
 
   const btn = document.querySelector('.btn-publicar-galeria');
-  const textoOriginal = btn?.textContent || '📤 Adicionar à Biblioteca';
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ Enviando imagem...'; }
+  const textoOriginal = btn?.textContent || 'Adicionar à Biblioteca';
+  if (btn) { btn.disabled = true; btn.textContent = 'Enviando imagem...'; }
   if (status) status.textContent = 'Enviando arquivo...';
 
   let arquivoEnviado = false;
@@ -3034,7 +3180,7 @@ async function fazerUploadImagem() {
     }
 
     tocarSom('success');
-    mostrarPopup(publica ? '🌐 Imagem publicada e adicionada à galeria.' : '🔒 Imagem salva na pasta oculta e adicionada à galeria.');
+    mostrarPopup(publica ? 'Imagem publicada e adicionada à galeria.' : 'Imagem salva na pasta oculta e adicionada à galeria.');
     if (input) input.value = '';
     if (nomeInput) nomeInput.value = '';
   } catch (error) {
@@ -3045,7 +3191,7 @@ async function fazerUploadImagem() {
       if (cleanupError) console.warn('Não foi possível limpar arquivo órfão da galeria:', cleanupError.message);
     }
     if (status) status.textContent = 'Erro ao salvar';
-    mostrarPopup('❌ Não foi possível adicionar a imagem: ' + (error.message || 'erro desconhecido'));
+    mostrarPopup('Não foi possível adicionar a imagem: ' + (error.message || 'erro desconhecido'));
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = textoOriginal; }
     if (status && !status.textContent?.startsWith('Erro')) {
@@ -3210,10 +3356,10 @@ function renderizarGaleria(imagens) {
 }
 
 async function excluirImagemGaleria(img) {
-  if (!ehMestreDaCampanhaAtual() || !supabaseClient) return mostrarPopup('❌ Apenas o Mestre pode apagar imagens.');
-  if (!img?.id) return mostrarPopup('❌ Imagem inválida.');
+  if (!ehMestreDaCampanhaAtual() || !supabaseClient) return mostrarPopup('Apenas o Mestre pode apagar imagens.');
+  if (!img?.id) return mostrarPopup('Imagem inválida.');
   const campanhaId = obterCampanhaIdAtual();
-  if (!campanhaId) return mostrarPopup('❌ Selecione uma campanha antes de apagar imagens.');
+  if (!campanhaId) return mostrarPopup('Selecione uma campanha antes de apagar imagens.');
 
   const nome = String(img.nome || 'esta imagem');
   if (!confirm(`Apagar "${nome.replace(/"/g, '\"')}" da biblioteca?\n\nO arquivo e o registro da imagem serão removidos.`)) return;
@@ -3223,7 +3369,7 @@ async function excluirImagemGaleria(img) {
     const { error: storageError } = await supabaseClient.storage.from(bucket).remove([img.storage_path]);
     if (storageError) {
       console.error('Erro ao apagar arquivo da galeria:', storageError);
-      return mostrarPopup('❌ Não foi possível apagar o arquivo: ' + storageError.message);
+      return mostrarPopup('Não foi possível apagar o arquivo: ' + storageError.message);
     }
   }
 
@@ -3235,16 +3381,16 @@ async function excluirImagemGaleria(img) {
 
   if (dbError) {
     console.error('Erro ao apagar registro da galeria:', dbError);
-    return mostrarPopup('⚠️ O arquivo foi removido, mas o registro não pôde ser apagado: ' + dbError.message);
+    return mostrarPopup('O arquivo foi removido, mas o registro não pôde ser apagado: ' + dbError.message);
   }
 
   tocarSom('success');
-  mostrarPopup('🗑️ Imagem removida da biblioteca.');
+  mostrarPopup('Imagem removida da biblioteca.');
   await carregarGaleria(true);
 }
 
 function mostrarImagemParaTodos(img) {
-  if (!ehMestreDaCampanhaAtual() || !img?.url || !canalMesa) return mostrarPopup('❌ Apenas o Mestre pode mostrar imagens.');
+  if (!ehMestreDaCampanhaAtual() || !img?.url || !canalMesa) return mostrarPopup('Apenas o Mestre pode mostrar imagens.');
   const dados = {
     url: img.url,
     nome: img.nome || 'Imagem da campanha',
@@ -3253,7 +3399,7 @@ function mostrarImagemParaTodos(img) {
   abrirImagemMestre(dados.url, dados.nome, dados.pasta, false);
   MAMUS_REALTIME.send('galeria_mostrar_imagem', dados);
   tocarSom('success');
-  mostrarPopup('📺 Imagem enviada para todos os jogadores.');
+  mostrarPopup('Imagem enviada para todos os jogadores.');
 }
 
 function abrirImagemMestre(url, nome, pasta, veioDoBroadcast = false) {
@@ -3294,17 +3440,17 @@ function abrirVisualizadorImagem(url, pasta, nome = 'Imagem da campanha') {
     modal.id = 'modal-visualizador-img';
     modal.style.cssText = 'position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; padding: 15px; box-sizing: border-box;';
     modal.innerHTML = `
-      <div style="position:relative; max-width:95%; max-height:90vh; text-align:center;">
-        <button type="button" onclick="document.getElementById('modal-visualizador-img').style.display='none'" style="position:absolute; top:-40px; right:0; background:#ff5252; color:#fff; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-weight:bold;">✕ Fechar</button>
-        <img id="img-ampliada" src="" alt="" style="max-width:100%; max-height:78vh; border-radius:8px; border:2px solid #d4af37; display:block; margin:auto;">
-        <div id="legenda-ampliada" style="color:#fff; margin-top:10px; font-weight:bold; font-size:1rem;"></div>
-      </div>`;
+ <div style="position:relative; max-width:95%; max-height:90vh; text-align:center;">
+ <button type="button" onclick="document.getElementById('modal-visualizador-img').style.display='none'" style="position:absolute; top:-40px; right:0; background:#ff5252; color:#fff; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-weight:bold;">✕ Fechar</button>
+ <img id="img-ampliada" src="" alt="" style="max-width:100%; max-height:78vh; border-radius:8px; border:2px solid #d4af37; display:block; margin:auto;">
+ <div id="legenda-ampliada" style="color:#fff; margin-top:10px; font-weight:bold; font-size:1rem;"></div>
+ </div>`;
     document.body.appendChild(modal);
   }
   const imgAmpliada = document.getElementById('img-ampliada');
   const legendaAmpliada = document.getElementById('legenda-ampliada');
   if (imgAmpliada) { imgAmpliada.src = url; imgAmpliada.alt = nome; }
-  if (legendaAmpliada) legendaAmpliada.textContent = `${nome} · 📁 ${pasta}`;
+  if (legendaAmpliada) legendaAmpliada.textContent = `${nome} ·  ${pasta}`;
   modal.style.display = 'flex';
 }
 
@@ -3339,18 +3485,21 @@ function navegarMobile(nomeAba) {
 function renderizarMenuMobileMais() {
   const grid = document.getElementById('mobile-more-grid');
   if (!grid) return;
-  const disponiveis = MOBILE_NAV_ITEMS.filter(item => {
-    const btn = document.querySelector(`.abas-navegacao button[onclick*="'${item.aba}'"]`);
-    if (!btn) return false;
-    // No mobile a sidebar inteira é display/visibility none, então o estilo
-    // computado esconde todos os módulos. A disponibilidade real de cada aba
-    // (sistema/campanha/papel) é marcada no display inline do botão.
-    return btn.style.display !== 'none';
-  });
-  grid.innerHTML = disponiveis.map(item => `
-    <button type="button" class="mobile-more-item" onclick="${item.acao === 'chat' ? 'mamusAbrirChat()' : `navegarMobile('${item.aba}')`}">
-      <span>${item.icone}</span><strong>${escaparHTML(item.nome)}</strong>
-    </button>`).join('');
+  const estado=typeof estadoCampanha==='function'?estadoCampanha():{logado:usuarioAutenticado(),campanha:MAMUS_STATE.campaign.current,mestreCampanha:ehMestreDaCampanhaAtual()};
+  const disponivel=item=>{
+    if(item.aba==='sistemas') return estado.logado;
+    if(!estado.campanha) return false;
+    if(item.aba==='sessoes') return estado.mestreCampanha;
+    if(['economia','jornais','calendario'].includes(item.aba)) return typeof sistemaEhEterBrasas==='function'&&sistemaEhEterBrasas();
+    if(item.aba==='noctavell') return MAMUS_STATE.system.current?.configuracao?.tipo==='noctavell';
+    if(item.aba==='bestiario') return !!(MAMUS_STATE.system.current&&tipoSistemaComBestiario(MAMUS_STATE.system.current));
+    return true;
+  };
+  const disponiveis=MOBILE_NAV_ITEMS.filter(disponivel);
+  grid.innerHTML = disponiveis.length?disponiveis.map(item => `
+ <button type="button" class="mobile-more-item" onclick="${item.acao === 'chat' ? 'mamusAbrirChat()' : `navegarMobile('${item.aba}')`}">
+ <span>${item.icone}</span><strong>${escaparHTML(item.nome)}</strong>
+ </button>`).join(''):'<p class="texto-vazio">Entre e escolha uma campanha para abrir mais opções.</p>';
 }
 
 function alternarMenuMobileMais(event) {

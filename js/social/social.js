@@ -10,6 +10,7 @@
   }
   const esc = value => typeof global.escaparHTML === 'function' ? global.escaparHTML(value ?? '') : String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let mesasCache = [];
+  let buscaRealizada=false;
 
   function uid(){ return global.MAMUS_STATE?.auth?.user?.id || global.usuarioAtualId || null; }
   async function currentUser(){
@@ -51,13 +52,13 @@
   }
 
     const PAPEL_LABEL={jogador:'JOGADOR',mestre:'MESTRE',ambos:'MESTRE E JOGADOR'};
-  function selosPerfil(p){
+  function selosPerfil(p, incluirPapel=true){
     const selos=[];
-    if(p?.papel && PAPEL_LABEL[p.papel]) selos.push(PAPEL_LABEL[p.papel]);
+    if(incluirPapel && p?.papel && PAPEL_LABEL[p.papel]) selos.push(PAPEL_LABEL[p.papel]);
     if(p?.procurando_mesa) selos.push('PROCURANDO MESA');
     if(p?.procurando_jogadores) selos.push('PROCURANDO JOGADORES');
-    if(p?.cidade) selos.push('📍 '+p.cidade);
-    if(p?.disponibilidade) selos.push('🕐 '+p.disponibilidade);
+    if(p?.cidade) selos.push(p.cidade);
+    if(p?.disponibilidade) selos.push(p.disponibilidade);
     return selos;
   }
   function renderProfile(p){
@@ -69,8 +70,11 @@
       if(p?.avatar_url){ img.src=p.avatar_url; img.style.display='block'; fb.style.display='none'; }
       else { img.removeAttribute('src'); img.style.display='none'; fb.style.display='flex'; }
     }
+    const status=document.getElementById('social-perfil-status');
+    if(status) status.textContent=global.ehMestreGlobal?.()?'MASTER GLOBAL':(PAPEL_LABEL[p?.papel]||'JOGADOR');
+    if(fb) fb.textContent=String(p?.display_name||p?.username||'?').trim().charAt(0).toUpperCase()||'?';
     const selosEl=document.getElementById('social-perfil-selos');
-    if(selosEl) selosEl.innerHTML=selosPerfil(p).map(x=>`<span class="social-badge">${esc(x)}</span>`).join('');
+    if(selosEl) selosEl.innerHTML=selosPerfil(p,false).map(x=>`<span class="social-badge">${esc(x)}</span>`).join('');
     const campos={
       'social-username':p?.username||'',
       'social-display-name':p?.display_name||'',
@@ -97,28 +101,28 @@
     const file=input?.files?.[0];
     if(!file) return;
     const sb=client(), user=await currentUser(), id=user?.id||uid();
-    if(!sb||!id){ toast('❌ Faça login para trocar a foto.'); input.value=''; return; }
-    if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)){ toast('❌ Use imagem PNG, JPG, WEBP ou GIF.'); input.value=''; return; }
-    if(file.size>2*1024*1024){ toast('❌ Foto de até 2 MB.'); input.value=''; return; }
+    if(!sb||!id){ toast('Faça login para trocar a foto.'); input.value=''; return; }
+    if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)){ toast('Use imagem PNG, JPG, WEBP ou GIF.'); input.value=''; return; }
+    if(file.size>2*1024*1024){ toast('Foto de até 2 MB.'); input.value=''; return; }
     const ext={ 'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif' }[file.type];
     const path=`${id}/avatar.${ext}`;
     const up=await sb.storage.from('avatares').upload(path,file,{cacheControl:'3600',upsert:true,contentType:file.type});
-    if(up.error){ toast('❌ Não foi possível enviar a foto: '+up.error.message); input.value=''; return; }
+    if(up.error){ toast('Não foi possível enviar a foto: '+up.error.message); input.value=''; return; }
     const pub=sb.storage.from('avatares').getPublicUrl(path);
     const avatar_url=(pub.data?.publicUrl||'')+'?v='+Date.now();
     const {data,error}=await sb.from('perfis').update({avatar_url,updated_at:new Date().toISOString()}).eq('id',id).select().single();
     input.value='';
-    if(error) return toast('❌ Foto enviada, mas não foi possível salvar no perfil: '+error.message);
-    ensureSocialState(); state.social.profile=data; renderProfile(data); toast('✅ Foto do perfil atualizada.');
+    if(error) return toast('Foto enviada, mas não foi possível salvar no perfil: '+error.message);
+    ensureSocialState(); state.social.profile=data; renderProfile(data); toast('Foto do perfil atualizada.');
   }
   async function salvarPerfilSocial(){
     ensureSocialState();
-    const sb=client(), user=await currentUser(), id=user?.id||uid(); if(!sb||!id) return toast('❌ Faça login para editar seu perfil.');
+    const sb=client(), user=await currentUser(), id=user?.id||uid(); if(!sb||!id) return toast('Faça login para editar seu perfil.');
     const username=String(document.getElementById('social-username')?.value||'').trim().toLowerCase().replace(/\s+/g,'_');
     const display_name=String(document.getElementById('social-display-name')?.value||'').trim();
     const bio=String(document.getElementById('social-bio-input')?.value||'').trim();
-    if(!/^[a-z0-9_]{3,32}$/.test(username)) return toast('❌ Username: use 3–32 caracteres, letras, números ou _.');
-    if(!display_name) return toast('❌ Informe um nome de exibição.');
+    if(!/^[a-z0-9_]{3,32}$/.test(username)) return toast('Username: use 3–32 caracteres, letras, números ou _.');
+    if(!display_name) return toast('Informe um nome de exibição.');
     const papel=document.getElementById('social-papel')?.value||'jogador';
     const cidade=String(document.getElementById('social-cidade')?.value||'').trim();
     const disponibilidade=String(document.getElementById('social-disponibilidade')?.value||'').trim();
@@ -131,13 +135,13 @@
       updated_at:new Date().toISOString()
     };
     const {data,error}=await sb.from('perfis').update(payload).eq('id',id).select().single();
-    if(error) return toast('❌ Não foi possível salvar: '+(error.message||'erro'));
-    state.social.profile=data; renderProfile(data); toast('✅ Perfil atualizado.');
+    if(error) return toast('Não foi possível salvar: '+(error.message||'erro'));
+    state.social.profile=data; renderProfile(data); toast('Perfil atualizado.');
   }
 
   async function buscarUsuariosSocial(){
     ensureSocialState();
-    const sb=client(), user=await currentUser(), id=user?.id||uid(); if(!sb||!id) return toast('❌ Faça login primeiro.');
+    const sb=client(), user=await currentUser(), id=user?.id||uid(); if(!sb||!id) return toast('Faça login primeiro.');
     const q=String(document.getElementById('social-busca-usuario')?.value||'').trim().replace(/[^a-zA-Z0-9_ áéíóúãõçÁÉÍÓÚÃÕÇ-]/g,'');
     const papel=document.getElementById('social-filtro-papel')?.value||'';
     const procura=document.getElementById('social-filtro-procura')?.value||'';
@@ -148,13 +152,13 @@
     if(procura==='mesa') consulta=consulta.eq('procurando_mesa',true);
     if(procura==='jogadores') consulta=consulta.eq('procurando_jogadores',true);
     const {data,error}=await consulta.limit(24);
-    if(error) return toast('❌ Busca indisponível: '+error.message);
-    state.social.searchResults=data||[]; renderSearchResults();
+    if(error) return toast('Busca indisponível: '+error.message);
+    state.social.searchResults=data||[]; buscaRealizada=true; renderSearchResults();
   }
 
   function renderSearchResults(){
     const el=document.getElementById('social-resultados-busca'); if(!el) return;
-    if(!state.social.searchResults.length){ el.innerHTML='<p class="texto-vazio">Nenhum jogador encontrado.</p>'; return; }
+    if(!state.social.searchResults.length){ el.innerHTML=buscaRealizada?'<p class="texto-vazio">Nenhum jogador encontrado para essa busca.</p>':'<p class="texto-vazio">Procure jogadores para adicionar à sua rede.</p>'; return; }
     const friendIds=new Set((state.social.friends||[]).map(x=>x.id));
     el.innerHTML=state.social.searchResults.map(p=>`<div class="social-user-row"><div class="social-user-info" onclick="abrirPerfilPublico('${p.id}')" role="button" tabindex="0"><strong>${esc(p.display_name||p.username)}</strong><small>@${esc(p.username)}${p.cidade?' · '+esc(p.cidade):''}</small><span class="social-selos">${selosPerfil(p).map(x=>`<span class="social-badge">${esc(x)}</span>`).join('')}</span></div>${friendIds.has(p.id)?'<span class="social-badge">AMIGO</span>':`<button type="button" class="btn-secundario btn-social" onclick="enviarSolicitacaoAmizade('${p.id}')">Adicionar</button>`}</div>`).join('');
   }
@@ -163,12 +167,11 @@
     ensureSocialState();
     const sb=client(), user=await currentUser(), id=user?.id||uid(); if(!sb||!id) return;
     const {data:rels,error}=await sb.from('amizades').select('id,user_a,user_b,created_at').or(`user_a.eq.${id},user_b.eq.${id}`);
-    if(error){console.error('[Social] amizades:',error);return;}
+    if(error){console.error('[Social] amizades:',error);state.social.friends=[];renderFriends();const c=document.getElementById('social-amigos-count');if(c)c.textContent='0';const el=document.getElementById('social-amigos');if(el)el.innerHTML='<p class="texto-vazio">Não foi possível carregar sua rede agora.</p>';return;}
     const ids=(rels||[]).map(r=>r.user_a===id?r.user_b:r.user_a);
     let profiles=[];
     if(ids.length){ const r=await sb.from('perfis').select('id,username,display_name,bio,avatar_url,papel,cidade,sistemas_joga,sistemas_mestra,disponibilidade,procurando_mesa,procurando_jogadores').in('id',ids); if(!r.error) profiles=r.data||[]; }
     state.social.friends=profiles; renderFriends(); renderSearchResults();
-    document.getElementById('social-amigos-count').textContent=String(profiles.length);
   }
 
   async function loadRequests(){
@@ -190,7 +193,9 @@
   function renderFriends(){
     const el=document.getElementById('social-amigos'); if(!el)return;
     const f=state.social.friends||[];
-    el.innerHTML=f.length?f.map(p=>`<div class="social-user-row"><div class="social-user-info" onclick="abrirPerfilPublico('${p.id}')" role="button" tabindex="0"><strong>${esc(p.display_name||p.username)}</strong><small>@${esc(p.username)}</small></div><button type="button" class="btn-secundario btn-social" onclick="verCampanhasAmigoSocial('${p.id}','${esc(p.display_name||p.username)}')">Ver mesas</button></div>`).join(''):'<p class="texto-vazio">Você ainda não adicionou amigos.</p>';
+    const contador=document.getElementById('social-amigos-count');
+    if(contador) contador.textContent=String(f.length);
+    el.innerHTML=f.length?f.map(p=>`<div class="social-user-row"><div class="social-user-info" onclick="abrirPerfilPublico('${p.id}')" role="button" tabindex="0"><strong>${esc(p.display_name||p.username)}</strong><small>@${esc(p.username)} · ${esc(PAPEL_LABEL[p.papel]||'Jogador')}${p.cidade?' · '+esc(p.cidade):''}</small></div><button type="button" class="btn-secundario btn-social" onclick="verCampanhasAmigoSocial('${p.id}','${esc(p.display_name||p.username)}')">Ver mesas</button></div>`).join(''):'<p class="texto-vazio">Você ainda não adicionou amigos.</p>';
   }
 
   function fecharPerfilPublico(){
@@ -219,35 +224,35 @@
     const sistemas=(titulo,lista)=>lista?.length
       ? `<div class="perfil-publico-sistemas"><strong>${titulo}</strong><span class="social-selos">${lista.map(x=>`<span class="social-badge">${esc(x)}</span>`).join('')}</span></div>` : '';
     box.innerHTML=`
-      <div class="social-perfil-topo">
-        ${p.avatar_url?`<img class="social-avatar" src="${esc(p.avatar_url)}" alt="Foto de ${esc(p.display_name||p.username)}">`:'<div class="social-avatar social-avatar-fallback" aria-hidden="true">🎲</div>'}
-        <div class="social-perfil-resumo">
-          <h3 class="perfil-publico-nome">${esc(p.display_name||p.username)}</h3>
-          <small>@${esc(p.username)}</small>
-          <div class="social-selos">${selosPerfil(p).map(x=>`<span class="social-badge">${esc(x)}</span>`).join('')}</div>
-        </div>
-      </div>
-      <p class="social-bio">${esc(p.bio||'Este jogador ainda não escreveu uma bio.')}</p>
+ <div class="social-perfil-topo">
+        ${p.avatar_url?`<img class="social-avatar" src="${esc(p.avatar_url)}" alt="Foto de ${esc(p.display_name||p.username)}">`:`<div class="social-avatar social-avatar-fallback" aria-hidden="true">${esc(String(p.display_name||p.username||'?').trim().charAt(0).toUpperCase()||'?')}</div>`}
+ <div class="social-perfil-resumo">
+ <h3 class="perfil-publico-nome">${esc(p.display_name||p.username)}</h3>
+ <small>@${esc(p.username)}</small>
+ <div class="social-selos">${selosPerfil(p).map(x=>`<span class="social-badge">${esc(x)}</span>`).join('')}</div>
+ </div>
+ </div>
+ <p class="social-bio">${esc(p.bio||'Este jogador ainda não escreveu uma bio.')}</p>
       ${sistemas('Sistemas que mestra',p.sistemas_mestra)}
       ${sistemas('Sistemas que joga',p.sistemas_joga)}
-      <div class="perfil-publico-acoes">
-        ${id===me?'<span class="social-badge">SEU PERFIL</span>':`${amigo?'<span class="social-badge">AMIGO</span>':`<button type="button" class="btn-ficha-principal" onclick="enviarSolicitacaoAmizade('${p.id}')">Adicionar amigo</button>`} <button type="button" class="btn-secundario" onclick="fecharPerfilPublico();abrirConversaDireta('${p.id}','${esc(p.display_name||p.username)}')">💬 Mensagem</button> <button type="button" class="btn-secundario" onclick="alternarSeguir('${p.id}',this)">+ Seguir</button> <button type="button" class="btn-secundario" onclick="alternarElogio('${p.id}',this)">⭐ Elogiar</button>`}
-      </div>
-      <h4 class="perfil-publico-subtitulo">Mesas públicas</h4>
-      ${(mesas||[]).length?(mesas||[]).map(c=>`<article class="social-mesa"><div class="social-mesa-top"><div><span class="social-mesa-sistema">${esc(systems.find(x=>x.id===c.sistema_id)?.nome||'Sistema não informado')}</span><h4>${esc(c.nome)}</h4></div>${c.procurando_jogadores?`<span class="social-vagas">${Number(c.vagas_jogadores)||0} vaga(s)</span>`:''}</div><p>${esc(c.descricao||'Uma nova aventura está procurando jogadores.')}</p><div class="social-mesa-meta"><span>🕐 ${esc(c.horario_texto||'Horário a combinar')}</span></div>${c.procurando_jogadores&&id!==me?`<button type="button" class="btn-ficha-principal" onclick="solicitarEntradaMesaSocial('${c.id}')">Quero jogar</button>`:''}</article>`).join(''):'<p class="texto-vazio">Nenhuma mesa pública por aqui.</p>'}`;
+ <div class="perfil-publico-acoes">
+        ${id===me?'<span class="social-badge">SEU PERFIL</span>':`${amigo?'<span class="social-badge">AMIGO</span>':`<button type="button" class="btn-ficha-principal" onclick="enviarSolicitacaoAmizade('${p.id}')">Adicionar amigo</button>`} <button type="button" class="btn-secundario" onclick="fecharPerfilPublico();abrirConversaDireta('${p.id}','${esc(p.display_name||p.username)}')"> Mensagem</button> <button type="button" class="btn-secundario" onclick="alternarSeguir('${p.id}',this)">+ Seguir</button> <button type="button" class="btn-secundario" onclick="alternarElogio('${p.id}',this)"> Elogiar</button>`}
+ </div>
+ <h4 class="perfil-publico-subtitulo">Mesas públicas</h4>
+      ${(mesas||[]).length?(mesas||[]).map(c=>`<article class="social-mesa"><div class="social-mesa-top"><div><span class="social-mesa-sistema">${esc(systems.find(x=>x.id===c.sistema_id)?.nome||'Sistema não informado')}</span><h4>${esc(c.nome)}</h4></div>${c.procurando_jogadores?`<span class="social-vagas">${Number(c.vagas_jogadores)||0} vaga(s)</span>`:''}</div><p>${esc(c.descricao||'Uma nova aventura está procurando jogadores.')}</p><div class="social-mesa-meta"><span> ${esc(c.horario_texto||'Horário a combinar')}</span></div>${c.procurando_jogadores&&id!==me?`<button type="button" class="btn-ficha-principal" onclick="solicitarEntradaMesaSocial('${c.id}')">Quero jogar</button>`:''}</article>`).join(''):'<p class="texto-vazio">Nenhuma mesa pública por aqui.</p>'}`;
   }
   async function enviarSolicitacaoAmizade(id){
     const sb=client(), me=uid(); if(!sb||!me||id===me)return;
     const {error}=await sb.from('solicitacoes_amizade').insert({de_usuario:me,para_usuario:id,status:'pendente'});
-    if(error) return toast(error.code==='23505'?'⚠️ Solicitação já enviada ou amizade existente.':'❌ '+error.message);
-    toast('✅ Solicitação de amizade enviada.');
+    if(error) return toast(error.code==='23505'?'Solicitação já enviada ou amizade existente.':' '+error.message);
+    toast('Solicitação de amizade enviada.');
   }
 
   async function resolverSolicitacaoAmizade(requestId,accept){
     const sb=client(); if(!sb)return;
     const {error}=await sb.rpc('resolver_solicitacao_amizade',{p_solicitacao:requestId,p_aceitar:accept});
-    if(error) return toast('❌ '+error.message);
-    await loadFriends(); await loadRequests(); toast(accept?'✅ Amizade adicionada.':'Solicitação recusada.');
+    if(error) return toast(' '+error.message);
+    await loadFriends(); await loadRequests(); toast(accept?'Amizade adicionada.':'Solicitação recusada.');
   }
 
   let conversaAtual=null;
@@ -331,7 +336,7 @@
     if(!sb||!me||!conversaAtual||!texto) return;
     const {error}=await sb.from('mensagens_diretas')
       .insert({de_usuario:me,para_usuario:conversaAtual.id,texto});
-    if(error) return toast('❌ Não foi possível enviar: '+error.message);
+    if(error) return toast('Não foi possível enviar: '+error.message);
     if(input) input.value='';
     await carregarThreadDireta();
     carregarConversas();
@@ -346,7 +351,7 @@
           await carregarThreadDireta();
           await sb.from('mensagens_diretas').update({lida_em:new Date().toISOString()}).eq('id',m.id);
         } else {
-          toast('💬 Nova mensagem recebida na Comunidade.');
+          toast('Nova mensagem recebida na Comunidade.');
         }
         carregarConversas();
       })
@@ -369,7 +374,7 @@
     ]);
     const itens=[];
     (mesas.data||[]).forEach(c=>itens.push(
-      `<div class="social-user-row"><div><strong>🎲 ${esc(c.nome)}</strong><small>Procurando jogadores · ${Number(c.vagas_jogadores)||0} vaga(s) · ${esc(c.horario_texto||'horário a combinar')}</small></div><button type="button" class="btn-secundario btn-social" onclick="abrirPerfilPublico('${c.mestre_id}')">Ver mestre</button></div>`));
+      `<div class="social-user-row"><div><strong> ${esc(c.nome)}</strong><small>Procurando jogadores · ${Number(c.vagas_jogadores)||0} vaga(s) · ${esc(c.horario_texto||'horário a combinar')}</small></div><button type="button" class="btn-secundario btn-social" onclick="abrirPerfilPublico('${c.mestre_id}')">Ver mestre</button></div>`));
     (procurando.data||[]).forEach(p=>itens.push(
       `<div class="social-user-row"><div class="social-user-info" onclick="abrirPerfilPublico('${p.id}')" role="button" tabindex="0"><strong>${esc(p.display_name||p.username)}</strong><small>${p.procurando_mesa?'Procurando mesa':''}${p.procurando_mesa&&p.procurando_jogadores?' · ':''}${p.procurando_jogadores?'Procurando jogadores':''}${p.cidade?' · '+esc(p.cidade):''}</small></div><span class="social-badge">${esc(PAPEL_LABEL[p.papel]||'Jogador').toUpperCase()}</span></div>`));
     el.innerHTML=itens.length?itens.join('')
@@ -397,49 +402,49 @@
   function renderMesas(list){
     const el=document.getElementById('social-mesas-lista'); if(!el)return;
     if(!list.length){el.innerHTML='<p class="texto-vazio">Nenhuma mesa encontrada com esses filtros.</p>';return;}
-    el.innerHTML=list.map(c=>`<article class="social-mesa"><div class="social-mesa-top"><div><span class="social-mesa-sistema">${esc(c.system?.nome||'Sistema não informado')}</span><h4>${esc(c.nome)}</h4></div><span class="social-vagas">${Number(c.vagas_jogadores)||0} vaga(s)</span></div><p>${esc(c.descricao||'Uma nova aventura está procurando jogadores.')}</p><div class="social-mesa-meta"><span class="social-user-info" onclick="abrirPerfilPublico('${c.mestre_id}')" role="button" tabindex="0">👑 ${esc(c.owner?.display_name||'Mestre')}${c.owner?.cidade?' · '+esc(c.owner.cidade):''}</span><span>🕐 ${esc(c.horario_texto||'Horário a combinar')}</span></div><button type="button" class="btn-ficha-principal" onclick="solicitarEntradaMesaSocial('${c.id}')">Quero jogar</button></article>`).join('');
+    el.innerHTML=list.map(c=>`<article class="social-mesa"><div class="social-mesa-top"><div><span class="social-mesa-sistema">${esc(c.system?.nome||'Sistema não informado')}</span><h4>${esc(c.nome)}</h4></div><span class="social-vagas">${Number(c.vagas_jogadores)||0} vaga(s)</span></div><p>${esc(c.descricao||'Uma nova aventura está procurando jogadores.')}</p><div class="social-mesa-meta"><span class="social-user-info" onclick="abrirPerfilPublico('${c.mestre_id}')" role="button" tabindex="0"> ${esc(c.owner?.display_name||'Mestre')}${c.owner?.cidade?' · '+esc(c.owner.cidade):''}</span><span> ${esc(c.horario_texto||'Horário a combinar')}</span></div><button type="button" class="btn-ficha-principal" onclick="solicitarEntradaMesaSocial('${c.id}')">Quero jogar</button></article>`).join('');
   }
 
   async function solicitarEntradaMesaSocial(campanhaId){
     const sb=client(), user=await currentUser(), me=user?.id||uid(); if(!sb||!me)return;
     const {data:existing}=await sb.from('campanha_pedidos').select('id,status').eq('campanha_id',campanhaId).eq('user_id',me).in('status',['pendente','aceito']).maybeSingle();
-    if(existing) return toast(existing.status==='aceito'?'Você já está nesta campanha.':'⏳ Você já enviou um pedido para esta mesa.');
+    if(existing) return toast(existing.status==='aceito'?'Você já está nesta campanha.':'Você já enviou um pedido para esta mesa.');
     const {error}=await sb.from('campanha_pedidos').insert({campanha_id:campanhaId,user_id:me,status:'pendente'});
-    if(error)return toast('❌ Não foi possível enviar: '+error.message);
-    toast('✅ Pedido enviado ao Mestre.');
+    if(error)return toast('Não foi possível enviar: '+error.message);
+    toast('Pedido enviado ao Mestre.');
   }
 
   async function verCampanhasAmigoSocial(friendId,nome){
     const sb=client(); if(!sb)return;
     const {data,error}=await sb.from('campanhas').select('id,nome,descricao,sistema_id,mestre_id,publica,procurando_jogadores,vagas_jogadores,horario_texto,status').eq('mestre_id',friendId).neq('status','encerrada').order('created_at',{ascending:false});
-    if(error)return toast('❌ '+error.message);
+    if(error)return toast(' '+error.message);
     const sysIds=[...new Set((data||[]).map(c=>c.sistema_id).filter(Boolean))]; let systems=[];
     if(sysIds.length){const r=await sb.from('sistemas').select('id,nome').in('id',sysIds);if(!r.error)systems=r.data||[];}
     const list=(data||[]).map(c=>({...c,system:systems.find(s=>s.id===c.sistema_id)}));
     mesasCache=list; document.getElementById('social-filtro-mesas').value=''; renderMesas(list);
     document.getElementById('social-mesas-lista')?.scrollIntoView({behavior:'smooth',block:'start'});
-    toast(`🎲 ${nome}: ${list.length} mesa(s) pública(s).`);
+    toast(` ${nome}: ${list.length} mesa(s) pública(s).`);
   }
 
   async function carregarPublicacaoAtual(){
     const c=state.campaign.current, el=document.getElementById('social-campanha-atual');
     if(!el)return;
-    if(!c){el.textContent='Nenhuma campanha ativa.';return;}
+    if(!c){el.textContent='Nenhuma campanha ativa.';global.aplicarEstadoCampanhaUI?.();return;}
     el.innerHTML=`<strong>${esc(c.nome)}</strong><small>${esc(state.system.current?.nome||'Sistema não informado')}</small>`;
     const sb=client(); if(!sb)return;
     const {data,error}=await sb.from('campanhas').select('publica,procurando_jogadores,vagas_jogadores,horario_texto').eq('id',c.id).maybeSingle();
     if(error||!data)return;
     const pub=document.getElementById('social-campanha-publica'), proc=document.getElementById('social-mesa-procurando-jogadores'), vagas=document.getElementById('social-vagas'), hora=document.getElementById('social-horario');
-    if(pub)pub.checked=!!data.publica;if(proc)proc.checked=!!data.procurando_jogadores;if(vagas)vagas.value=Number(data.vagas_jogadores)||0;if(hora)hora.value=data.horario_texto||'';
+    if(pub)pub.checked=!!data.publica;if(proc)proc.checked=!!data.procurando_jogadores;if(vagas)vagas.value=Number(data.vagas_jogadores)||0;if(hora)hora.value=data.horario_texto||'';global.aplicarEstadoCampanhaUI?.();
   }
 
   async function salvarPublicacaoMesaSocial(){
-    const sb=client(), c=state.campaign.current, me=uid(); if(!sb||!c||!me)return toast('❌ Selecione uma campanha que você administra.');
-    if(c.mestre_id!==me && !global.ehMestreGlobal?.()) return toast('❌ Apenas o Mestre pode publicar a mesa.');
+    const sb=client(), c=state.campaign.current, me=uid(); if(!sb||!c||!me)return toast('Selecione uma campanha que você administra.');
+    if(c.mestre_id!==me && !global.ehMestreGlobal?.()) return toast('Apenas o Mestre pode publicar a mesa.');
     const payload={publica:!!document.getElementById('social-campanha-publica')?.checked,procurando_jogadores:!!document.getElementById('social-mesa-procurando-jogadores')?.checked,vagas_jogadores:Math.max(0,Number(document.getElementById('social-vagas')?.value)||0),horario_texto:String(document.getElementById('social-horario')?.value||'').trim()};
     const {error}=await sb.from('campanhas').update(payload).eq('id',c.id);
-    if(error)return toast('❌ '+error.message);
-    Object.assign(c,payload); toast(payload.publica&&payload.procurando_jogadores?'✅ Mesa publicada na comunidade.':'✅ Publicação atualizada.'); await carregarDescobertaSocial();
+    if(error)return toast(' '+error.message);
+    Object.assign(c,payload); toast(payload.publica&&payload.procurando_jogadores?'Mesa publicada na comunidade.':'Publicação atualizada.'); await carregarDescobertaSocial();
   }
 
   async function load(){
