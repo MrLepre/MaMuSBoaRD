@@ -202,7 +202,7 @@
     var assinatura = [estado.tipo, d.logado, d.campanhasCarregadas,
       d.acessiveis ? d.acessiveis.map(function(c){return c.id;}).join(',') : '',
       d.membro && d.membro.id, d.atual && d.atual.id, d.pendente && d.pendente.id,
-      statusMesa().texto, d.atual ? modoJogo(d.atual.id) : '', conviteErro].join('|');
+      statusMesa().texto, d.atual ? modoJogo(d.atual.id) : '', d.atual ? (function(){try{return localStorage.getItem('mamus_convidou_'+d.atual.id)||''}catch(e){return ''}})() : '', conviteErro].join('|');
     if (assinatura === ultimaAssinatura) return;
     ultimaAssinatura = assinatura;
 

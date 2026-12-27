@@ -4638,3 +4638,16 @@ body{overflow-anchor:none}
   color:var(--ds-muted);font-size:.88rem}
 .ficha-grupo-linha .btn-perigo:hover{border-color:var(--ds-border);color:var(--ds-text)}
 @media(max-width:640px){.ficha-grupo-linha{flex-direction:column;align-items:flex-start}}
+
+/* v14.1 auditorias: shell faixa media, flyout titulos, sem 01 solto */
+@media(min-width:901px) and (max-width:1180px){
+  .sidebar-navegacao{width:224px}#conteudo-aplicacao{margin-left:224px}#topo-geral{margin-left:224px}
+  #nav-mais{left:224px}
+  #app-shell.sidebar-recolhida .sidebar-navegacao{width:76px}
+  #app-shell.sidebar-recolhida #conteudo-aplicacao{margin-left:76px}
+  #app-shell.sidebar-recolhida #nav-mais{left:76px}
+}
+#nav-mais .nav-grupo-titulo{display:block}
+#nav-mais .nav-grupo button span{overflow-wrap:normal}
+.painel>.card-secao>h3::before,.painel>.central-painel-card .central-card-titulo h3::before{content:none}
+.onboarding-checklist li{grid-template-columns:32px minmax(0,1fr)}

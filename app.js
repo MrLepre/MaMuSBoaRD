@@ -1076,6 +1076,7 @@ async function selecionarCampanha(campanhaId, mostrarFeedback = true) {
 
   // Limpa estados carregados de recursos da campanha anterior.
   MAMUS_STATE.character.current = null;
+  MAMUS_STATE.character.editingUserId = null;
   MAMUS_STATE.character.lastSavedAt = null;
   MAMUS_STATE.character.saveStatus = 'sem_ficha';
   limparEstadoPersistenciaTokens();
@@ -1103,6 +1104,7 @@ async function selecionarCampanha(campanhaId, mostrarFeedback = true) {
   window.sincronizarMesaAoVivo?.();
   if (MAMUS_STATE.ui.currentTab === 'galeria') { abasCarregadas.galeria = true; carregarGaleria(true); window.carregarChatCampanha?.(true); }
   if (MAMUS_STATE.ui.currentTab === 'diario') carregarDiarioAtual();
+  if (MAMUS_STATE.ui.currentTab === 'grupo') carregarFichasDoGrupo();
   if (MAMUS_STATE.ui.currentTab === 'sessoes' && ehMestreDaCampanhaAtual()) carregarSessoesCampanha();
   if (MAMUS_STATE.ui.currentTab === 'inicio') carregarResumoCentralCampanha(true);
 
@@ -3051,12 +3053,13 @@ async function carregarResumoCentralCampanha(force = false) {
       supabaseClient.from('fichas').select('id', { count: 'exact', head: true }).eq('campanha_id', id),
       supabaseClient.from('mapas').select('url_mapa').eq('campanha_id', id).limit(1).maybeSingle(),
       supabaseClient.from('jornais_campanha').select('titulo,manchete,conteudo,categoria,regiao,publicado_em').eq('campanha_id', id).eq('publicado', true).order('publicado_em', { ascending: false }).limit(1).maybeSingle(),
-      supabaseClient.from('sessoes_campanha').select('numero,nome,status,iniciada_em,encerrada_em,total_rolagens,total_diarios').eq('campanha_id', id).order('numero', { ascending: false }).limit(1).maybeSingle()
+      supabaseClient.from('sessoes_campanha').select('id,numero,nome,status,iniciada_em,encerrada_em,total_rolagens,total_diarios').eq('campanha_id', id).order('numero', { ascending: false }).limit(1).maybeSingle()
     ]);
     if (!fichasRes.error) dados.totalFichas = fichasRes.count ?? 0;
     if (!mapaRes.error && mapaRes.data?.url_mapa) { dados.temMapa = true; dados.nomeMapa = 'Mapa publicado'; }
     if (!jornalRes.error) dados.ultimaNoticia = jornalRes.data || null;
-    if (!MAMUS_STATE.session.current && !sessaoRes.error && sessaoRes.data) MAMUS_STATE.session.current = sessaoRes.data;
+    if (!MAMUS_STATE.session.current && !sessaoRes.error && sessaoRes.data?.status==='aberta') MAMUS_STATE.session.current = sessaoRes.data;
+    if (!sessaoRes.error && sessaoRes.data) MAMUS_STATE.session.latest = sessaoRes.data;
     if (sessaoRes.data && centralAtividades.length === 0) {
       const s = sessaoRes.data;
       centralAtividades.push({id:`sessao_${s.numero}`,icone:s.status==='aberta'?'':'',texto:`Sessão ${s.numero} ${s.status==='aberta'?'foi iniciada':'foi encerrada'}`,meta:s.nome||'',quando:s.encerrada_em||s.iniciada_em||new Date().toISOString()});

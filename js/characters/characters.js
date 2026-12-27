@@ -193,6 +193,7 @@ function ehFichaLegadaAtual() {
 }
 
 function abrirCriadorFicha() {
+  MAMUS_STATE.character.editingUserId = null;
   const modal = document.getElementById('modal-criador-ficha');
   const iframe = document.getElementById('iframe-criador-ficha');
   if (!modal || !iframe) return;
@@ -210,6 +211,7 @@ function abrirCriadorFicha() {
 }
 
 function abrirEditorFichaAtual() {
+  MAMUS_STATE.character.editingUserId = null;
   if (!MAMUS_STATE.character.current) return mostrarPopup('Nenhuma ficha carregada para editar.');
   const modal = document.getElementById('modal-criador-ficha');
   const iframe = document.getElementById('iframe-criador-ficha');
@@ -220,7 +222,7 @@ function abrirEditorFichaAtual() {
       iframe.contentWindow.postMessage({ type: 'cronicas-camelot-carregar-ficha', dados: MAMUS_STATE.character.current, modo: 'edicao', userId: null }, window.location.origin);
     }, { once: true });
   } else {
-    const arquivo = MAMUS_STATE.system.current?.configuracao?.tipo === 'eter_brasas' ? 'ficha-eter-brasas.html' : (MAMUS_STATE.system.current?.configuracao?.tipo === 'noctavell' ? 'ficha-noctavell.html' : (MAMUS_STATE.system.current?.configuracao?.tipo === 'olimpia_pangeia' ? 'ficha-olimpia.html' : (MAMUS_STATE.system.current?.configuracao?.tipo === 'sobreviventes_fronteira' ? 'ficha-sobreviventes.html' : (MAMUS_STATE.system.current?.configuracao?.tipo === 'noites_em_tokyo' ? 'ficha-noites-em-tokyo.html' : 'ficha-generica.html'))));
+    const arquivo = MAMUS_STATE.system.current?.configuracao?.tipo === 'elarion' ? 'ficha-elarion.html' : (MAMUS_STATE.system.current?.configuracao?.tipo === 'eter_brasas' ? 'ficha-eter-brasas.html' : (MAMUS_STATE.system.current?.configuracao?.tipo === 'noctavell' ? 'ficha-noctavell.html' : (MAMUS_STATE.system.current?.configuracao?.tipo === 'olimpia_pangeia' ? 'ficha-olimpia.html' : (MAMUS_STATE.system.current?.configuracao?.tipo === 'sobreviventes_fronteira' ? 'ficha-sobreviventes.html' : (MAMUS_STATE.system.current?.configuracao?.tipo === 'noites_em_tokyo' ? 'ficha-noites-em-tokyo.html' : 'ficha-generica.html')))));
     abrirFichaGenericaNoIframe(iframe, arquivo + '?modo=edicao&sistema=' + encodeURIComponent(MAMUS_STATE.system.current.id) + '&t=' + Date.now(), MAMUS_STATE.system.current, MAMUS_STATE.character.current, 'edicao');
   }
   modal.style.display = 'flex';
@@ -239,7 +241,7 @@ function abrirEditorFicha(dados, userId = null) {
       iframe.contentWindow.postMessage({ type: 'cronicas-camelot-carregar-ficha', dados, modo: 'edicao', userId }, window.location.origin);
     }, { once: true });
   } else {
-    const arquivo = MAMUS_STATE.system.current?.configuracao?.tipo === 'eter_brasas' ? 'ficha-eter-brasas.html' : (MAMUS_STATE.system.current?.configuracao?.tipo === 'noctavell' ? 'ficha-noctavell.html' : (MAMUS_STATE.system.current?.configuracao?.tipo === 'olimpia_pangeia' ? 'ficha-olimpia.html' : (MAMUS_STATE.system.current?.configuracao?.tipo === 'sobreviventes_fronteira' ? 'ficha-sobreviventes.html' : (MAMUS_STATE.system.current?.configuracao?.tipo === 'noites_em_tokyo' ? 'ficha-noites-em-tokyo.html' : 'ficha-generica.html'))));
+    const arquivo = MAMUS_STATE.system.current?.configuracao?.tipo === 'elarion' ? 'ficha-elarion.html' : (MAMUS_STATE.system.current?.configuracao?.tipo === 'eter_brasas' ? 'ficha-eter-brasas.html' : (MAMUS_STATE.system.current?.configuracao?.tipo === 'noctavell' ? 'ficha-noctavell.html' : (MAMUS_STATE.system.current?.configuracao?.tipo === 'olimpia_pangeia' ? 'ficha-olimpia.html' : (MAMUS_STATE.system.current?.configuracao?.tipo === 'sobreviventes_fronteira' ? 'ficha-sobreviventes.html' : (MAMUS_STATE.system.current?.configuracao?.tipo === 'noites_em_tokyo' ? 'ficha-noites-em-tokyo.html' : 'ficha-generica.html')))));
     abrirFichaGenericaNoIframe(iframe, arquivo + '?modo=edicao&sistema=' + encodeURIComponent(MAMUS_STATE.system.current.id) + '&t=' + Date.now(), MAMUS_STATE.system.current, dados, 'edicao');
   }
   modal.style.display = 'flex';
@@ -452,12 +454,12 @@ function fecharModalFichaGrupo() {
     if (!event.data.dados) return;
 
     const foiEdicao = event.data.modo === 'edicao';
-    setFicha(event.data.dados);
+    const editandoOutro = !!(state.character.editingUserId && state.character.editingUserId !== global.usuarioAtualId);
+    if (!editandoOutro) setFicha(event.data.dados);
     global.MAMUS_WT_HOOKS?.onFichaUpdated?.(event.data.dados);
     if (foiEdicao && event.data.userId) state.character.editingUserId = event.data.userId;
     state.character.saveStatus = 'salvando';
-    global.renderizarFichaNaTela(event.data.dados);
-    global.renderizarCentralCampanha();
+    if (!editandoOutro) { global.renderizarFichaNaTela(event.data.dados); global.renderizarCentralCampanha(); }
     fecharCriadorFicha();
 
     const nome = event.data.dados.nome || event.data.dados.personagem_nome || 'Personagem';
@@ -466,7 +468,7 @@ function fecharModalFichaGrupo() {
     const client = supabase();
     if (client) {
       const { data: { session } } = await client.auth.getSession();
-      if (session) await salvarFichaNoSupabase(state.character.editingUserId);
+      if (session) { await salvarFichaNoSupabase(state.character.editingUserId); state.character.editingUserId = null; }
     }
   });
 })(window);

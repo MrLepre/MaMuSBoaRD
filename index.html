@@ -15,7 +15,7 @@
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
- <link rel="stylesheet" href="style.css?v=design-v14">
+ <link rel="stylesheet" href="style.css?v=design-v15">
  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -914,8 +914,8 @@
  <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
  <script src="js/chat/chat.js?v=fase1-chat-v2"></script>
 <script src="js/tts/tts.js?v=tts-v38"></script>
- <script src="app.js?v=design-v14"></script>
- <script>/* SW design-v14: update forcado + reload unico seguro quando um
+ <script src="app.js?v=design-v15"></script>
+ <script>/* SW design-v15: update forcado + reload unico seguro quando um
    worker novo assume uma pagina ja controlada (usuario antigo sem
    Ctrl+Shift+R). Primeira instalacao nao recarrega. */
 if("serviceWorker" in navigator){
@@ -923,8 +923,8 @@ if("serviceWorker" in navigator){
   var recarregouSW=false;
   navigator.serviceWorker.addEventListener("controllerchange",function(){
     if(!tinhaControlador||recarregouSW)return;
-    try{ if(sessionStorage.getItem("mamus_sw_reload_v14"))return;
-      sessionStorage.setItem("mamus_sw_reload_v14","1"); }catch(e){}
+    try{ if(sessionStorage.getItem("mamus_sw_reload_v15"))return;
+      sessionStorage.setItem("mamus_sw_reload_v15","1"); }catch(e){}
     recarregouSW=true; location.reload();
   });
   window.addEventListener("load",function(){
