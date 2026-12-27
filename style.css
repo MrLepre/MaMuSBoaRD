@@ -3365,3 +3365,118 @@ input[type="checkbox"],input[type="radio"]{min-height:0;width:20px;height:20px;a
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* ============================================================
+   Sem caixas (design-v2) — fim do box-in-box
+   Borda é o sinal de agrupamento mais forte: se tudo tem moldura,
+   nada importa. Agrupa por espaço, tipografia e divisor fino.
+   Card só para objeto independente (mídia). Elevação só onde
+   flutua: modal, folha, toast. Cores: só variáveis do tema.
+   ============================================================ */
+:root{--ds-linha:color-mix(in srgb,var(--ds-border) 55%,transparent)}
+body,main,.painel{background:var(--ds-bg)}
+.painel{border:none;border-radius:0;box-shadow:none;padding:0}
+main{max-width:1080px}
+
+/* Sidebar: uma superfície, itens sem caixa */
+.sidebar-navegacao{background:var(--ds-surface);border:none;border-right:1px solid var(--ds-linha);box-shadow:none}
+.abas-navegacao{background:transparent;border:none;padding:var(--ds-s2) var(--ds-s3)}
+.abas-navegacao button{background:transparent;border:none;border-radius:var(--ds-r-sm);color:var(--ds-muted);box-shadow:none}
+.abas-navegacao button:hover{background:color-mix(in srgb,var(--ds-text) 6%,transparent);color:var(--ds-text)}
+.abas-navegacao button.ativo{background:var(--ds-primary-soft);border:none;color:var(--ds-text);box-shadow:inset 3px 0 0 var(--ds-primary)}
+.nav-grupo-titulo{color:var(--ds-faint)}
+.btn-recolher-sidebar{background:transparent;border:none;color:var(--ds-muted)}
+.sidebar-rodape{border-top:1px solid var(--ds-linha)}
+.topo-mesa{background:var(--ds-bg);border:none;border-bottom:1px solid var(--ds-linha)}
+.contexto-campanha{background:transparent;border:none;border-bottom:1px solid var(--ds-linha);border-radius:0;box-shadow:none}
+.btn-contexto-trocar{background:transparent;border:none;color:var(--ds-accent);text-decoration:underline;text-underline-offset:3px}
+.mobile-bottom-nav{border-top:1px solid var(--ds-linha)}
+
+/* Seções: texto sobre o canvas, divisor fino entre assuntos */
+.card-secao,.comunidade-card,.vitrine-card,.central-painel-card,.builder-bloco,.onboarding-inicio,.tts-passo,.card-galeria-mestre,.central-mestre-card,.central-personagem-card,.central-sessao-card,.central-sistema-card{
+  background:transparent;border:none;border-radius:0;box-shadow:none;padding:var(--ds-s5) 0}
+.card-secao+.card-secao,.vitrine-card+.vitrine-card,.comunidade-card+.comunidade-card{border-top:1px solid var(--ds-linha)}
+.onboarding-inicio{padding:var(--ds-s6) 0 var(--ds-s5)}
+.onboarding-checklist{border:none;background:transparent}
+.onboarding-checklist li{background:transparent;border:none;border-bottom:1px solid var(--ds-linha);border-radius:0;padding:var(--ds-s4) 0}
+.central-hero{background:transparent;border:none;border-radius:0;box-shadow:none;padding:var(--ds-s5) 0}
+.central-kpi{background:transparent;border:none;border-radius:0;padding:var(--ds-s3) var(--ds-s4) var(--ds-s3) 0}
+.estado-galeria,.cofre-vazio{background:transparent;border:none;border-radius:0;color:var(--ds-muted);padding:var(--ds-s5) 0;text-align:left}
+#primeiros-passos{background:transparent;border:none;border-radius:0;padding:var(--ds-s5) 0}
+.aviso-campanha-encerrada{background:var(--ds-primary-soft);border:none;border-radius:var(--ds-r-sm)}
+
+/* Campanhas: lista editorial, ativa dominante, resto é linha */
+.lista-campanhas{display:block;max-width:880px}
+.card-campanha{display:grid;grid-template-columns:1fr auto;gap:var(--ds-s2) var(--ds-s5);align-items:center;
+  background:transparent;border:none;border-bottom:1px solid var(--ds-linha);border-radius:0;box-shadow:none;padding:var(--ds-s5) var(--ds-s3)}
+.card-campanha:first-child{border-top:1px solid var(--ds-linha)}
+.card-campanha:hover{background:color-mix(in srgb,var(--ds-text) 4%,transparent)}
+.card-campanha.ativa{background:var(--ds-primary-soft);border-bottom-color:transparent;box-shadow:inset 3px 0 0 var(--ds-primary);padding-block:var(--ds-s6)}
+.card-campanha.ativa h3{font-size:var(--ds-t-2xl)}
+.card-campanha h3{color:var(--ds-text);margin:0 0 4px}
+.card-campanha p{color:var(--ds-muted);margin:0 0 6px}
+.card-campanha-meta{color:var(--ds-faint)}
+.card-campanha-icone{font-size:1.4rem;filter:none}
+.status-campanha{background:transparent;border:none;padding:0;margin-left:8px;color:var(--ds-accent);font-size:.8125rem;font-weight:700;vertical-align:middle}
+.status-campanha.encerrada{color:var(--ds-faint)}
+.card-campanha .btn-selecionar-campanha{background:var(--ds-primary);color:var(--ds-on-primary);border:none}
+.card-campanha.ativa .btn-selecionar-campanha{background:transparent;color:var(--ds-accent);border:none;font-weight:800}
+.card-campanha .btn-secundario,.card-campanha .btn-encerrar-campanha,.card-campanha .btn-perigo-campanha{
+  background:transparent;border:none;color:var(--ds-muted);padding-inline:10px}
+.card-campanha .btn-secundario:hover,.card-campanha .btn-encerrar-campanha:hover{background:transparent;color:var(--ds-text);text-decoration:underline;text-underline-offset:3px}
+.card-campanha .btn-perigo-campanha{color:color-mix(in srgb,var(--ds-primary) 55%,var(--ds-muted))}
+.card-campanha .btn-perigo-campanha:hover{background:transparent;color:var(--ds-text);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:640px){.card-campanha{grid-template-columns:1fr}.card-campanha.ativa h3{font-size:var(--ds-t-xl)}}
+
+/* Ações secundárias viram texto; primário continua sólido */
+.btn-secundario,.btn-social{background:transparent;border:1px solid var(--ds-linha);color:var(--ds-text)}
+.btn-secundario:hover,.btn-social:hover{background:color-mix(in srgb,var(--ds-text) 6%,transparent);border-color:var(--ds-border)}
+.nav-hub-btn{background:transparent;border:1px solid var(--ds-linha);color:var(--ds-text)}
+.nav-hub-btn:hover{background:color-mix(in srgb,var(--ds-text) 6%,transparent);color:var(--ds-text)}
+.badge-legado,.badge-mestre,.social-badge,.central-system-badge,.central-session-badge{background:transparent;border:none;padding:0;color:var(--ds-accent)}
+
+/* Notas: lista dividida, editor sobre o canvas */
+.cofre-lateral,.cofre-principal{background:transparent;border:none;border-radius:0;padding:0}
+.cofre-item{background:transparent;border:none;border-bottom:1px solid var(--ds-linha);border-radius:0;padding:var(--ds-s4) var(--ds-s2)}
+.cofre-item:hover{background:color-mix(in srgb,var(--ds-text) 4%,transparent)}
+.cofre-item.ativo{background:var(--ds-primary-soft);border-color:transparent;box-shadow:inset 3px 0 0 var(--ds-primary)}
+.cofre-chip{background:transparent;border:none;color:var(--ds-muted);padding:8px 10px;min-height:44px}
+.cofre-chip.ativo{background:transparent;color:var(--ds-accent);text-decoration:underline;text-underline-offset:4px}
+.cofre-abas button{background:transparent;border:none;color:var(--ds-muted);border-radius:var(--ds-r-sm)}
+.cofre-abas button.ativo{background:var(--ds-primary-soft);color:var(--ds-text)}
+.cofre-compartilhar{background:transparent;border:none;border-top:1px solid var(--ds-linha);border-bottom:1px solid var(--ds-linha);border-radius:0;padding:var(--ds-s4) 0}
+.nota-card{background:transparent;border:none;border-bottom:1px solid var(--ds-linha);border-radius:0;padding:var(--ds-s4) 0;margin:0}
+#cofre-grafo{border:1px solid var(--ds-linha);border-radius:var(--ds-r-md)}
+
+/* Galeria: moldura só na mídia, legenda é texto */
+.card-imagem-galeria,.diario-imagem-card{background:transparent;border:none;border-radius:0;box-shadow:none}
+.card-imagem-galeria:hover{transform:none;box-shadow:none}
+.card-imagem-galeria img,.diario-imagem-card img{border-radius:var(--ds-r-md)}
+.barra-pastas-galeria,.chat-campanha{background:transparent;border:none;border-bottom:1px solid var(--ds-linha);border-radius:0;box-shadow:none}
+.status-galeria,.tts-conexao-status{background:transparent;border:none;padding:var(--ds-s2) 0}
+
+/* Perfil/Mais/comunidade: linhas, não cartões */
+.comunidade-grid,.central-grid-inferior{gap:var(--ds-s6)}
+.nav-grupo{border:none}
+#nav-mais{border-top:1px solid var(--ds-linha)}
+.central-lista-atalhos,.central-atividade-lista{border:none}
+.central-noticia{background:transparent;border:none;border-bottom:1px solid var(--ds-linha);border-radius:0;padding:var(--ds-s3) 0}
+
+/* Telas profundas do Mais: mesmo tratamento */
+.card-sistema,.bestiario-card,.economia-card,.builder-secao-card,.bestiario-bloco{
+  background:transparent;border:none;border-bottom:1px solid var(--ds-linha);border-radius:0;box-shadow:none;padding:var(--ds-s5) var(--ds-s2)}
+.bestiario-recurso,.economia-mini-grid span,.diario-meta span{background:transparent;border:none;border-radius:0;padding:6px 0}
+.economia-card-acoes button{background:transparent;border:none;color:var(--ds-muted)}
+.economia-card-acoes button:hover{background:transparent;color:var(--ds-text);text-decoration:underline;text-underline-offset:3px}
+.builder-preview,.builder-tema-bloco{background:transparent;border:none;border-top:1px solid var(--ds-linha);border-radius:0;box-shadow:none}
+
+/* Mapa: canvas manda, ferramenta é barra fina */
+.tts-card{background:transparent;border:none;border-radius:0;box-shadow:none;padding:0}
+.mapa-dados-barra{background:color-mix(in srgb,var(--ds-surface) 94%,transparent);border:1px solid var(--ds-linha)}
+.btn-dado{background:transparent;border:1px solid var(--ds-linha);color:var(--ds-text)}
+.btn-dado:hover{background:var(--ds-primary-soft);color:var(--ds-text)}
+
+/* Dentro de modal/folha nada ganha caixa nova */
+.modal-ficha-completa-conteudo .card-secao,.modal-ficha-grupo-conteudo .card-secao,.mapa-mobile-folha .card-secao{border-top:none;padding-block:var(--ds-s3)}
+.cofre-autocomplete{box-shadow:var(--ds-shadow)}
+.cofre-autocomplete button{background:transparent;border:none;border-bottom:1px solid var(--ds-linha);border-radius:0}
