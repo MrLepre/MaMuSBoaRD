@@ -370,6 +370,15 @@
         lx: o.lx !== undefined ? o.lx : Number(o.x), lz: o.lz !== undefined ? o.lz : Number(o.z) };
     });
     tokensDesenhados = tokens;
+    // Selecao sobrevive as atualizacoes ao vivo (1-2s): so sincroniza o
+    // nome exibido; sumir numa leitura nao apaga a escolha do mestre.
+    if (tokenSelecionado) {
+      const atual = tokens.find(t => t.guid === tokenSelecionado.guid);
+      if (atual && atual.nome !== tokenSelecionado.nomeExibicao) {
+        tokenSelecionado.nomeExibicao = atual.nome;
+        atualizarRotuloTokenSelecionado();
+      }
+    }
     tokens.forEach(t => {
       const { x, y, img, raio } = t;
       ctx.save();
@@ -977,7 +986,9 @@
   }
   function pararMesaAoVivo() {
     mesaAtiva = false;
-    campanhaMonitorada = null;
+    // Nao zera campanhaMonitorada: sair e voltar para a MESMA campanha
+    // preserva zoom/pan e token selecionado. So troca de campanha (em
+    // ligarMesaAoVivo) reseta a visao e a selecao.
     sequenciaAtualizacao++;
     atualizacaoPendente = false;
     if (timer) clearInterval(timer);
@@ -996,6 +1007,7 @@
       imagensPorNome = {};
       imagensPorGuid = {};
       tokenSelecionado = null;
+      atualizarRotuloTokenSelecionado();
       cancelarZoomRoda();
       visao.zoom = 1; visao.panX = 0; visao.panY = 0;
       ferramenta = 'token'; regua = null; areaRemota = null; areaPendente = null; pings.length = 0;
@@ -1465,20 +1477,31 @@
         return;
       }
       const querMoverMapa = ferramenta === 'mover' || espacoPressionado || evento.button === 1;
+      // Canvas interno (900px) costuma ser exibido bem menor, sobretudo
+      // no celular: raio/limiar em px do canvas viram alvo minusculo na
+      // tela. Converte o alvo minimo de ~24px de tela para px do canvas.
+      const rectCanvas = canvas.getBoundingClientRect();
+      const escalaTela = rectCanvas.width > 0 ? canvas.width / rectCanvas.width : 1;
+      const limiarArrasto = Math.max(4, 6 * escalaTela);
       if (!querMoverMapa) {
         const alvo = tokensDesenhados
           .filter(t => t.guid)
           .map(t => ({ t, distancia: Math.hypot(p.x - t.x, p.y - t.y) }))
-          .filter(({ t, distancia }) => distancia <= Math.max(t.raio + 8, 30))
+          .filter(({ t, distancia }) => distancia <= Math.max(t.raio + 8, 24 * escalaTela))
           .sort((a, b) => a.distancia - b.distancia)[0]?.t;
         if (alvo) {
-          arrasto = { guid: alvo.guid, nome: alvo.nome, moveu: false };
+          arrasto = { guid: alvo.guid, nome: alvo.nome, moveu: false, inicio: p, limiar: limiarArrasto };
+          // Seleciona ja no apertar: clique com tremida de 1-2px nao pode
+          // virar "arrasto" e perder a selecao no soltar.
+          if (ehMestre()) selecionarTokenTts(alvo.guid, alvo.nome);
           canvas.style.cursor = 'grabbing';
+          redesenhar();
           evento.preventDefault();
           return;
         }
       }
-      gestoMapa = { tipo: 'pan', pointerId: evento.pointerId, inicio: p, panX: visao.panX, panY: visao.panY };
+      gestoMapa = { tipo: 'pan', pointerId: evento.pointerId, inicio: p, panX: visao.panX, panY: visao.panY,
+        limiar: limiarArrasto, podeLimparSelecao: !querMoverMapa && evento.button === 0 };
       canvas.style.cursor = 'grabbing';
       evento.preventDefault();
     });
@@ -1513,6 +1536,9 @@
         return;
       }
       if (!arrasto) return;
+      // Tremida de clique nao e arrasto: so move depois do limiar.
+      if (!arrasto.moveu && arrasto.inicio
+          && Math.hypot(p.x - arrasto.inicio.x, p.y - arrasto.inicio.y) < (arrasto.limiar || 6)) return;
       const mundo = canvasParaMundo(p.x, p.y);
       if (!mundo) return;
       arrasto.moveu = true;
@@ -1528,6 +1554,13 @@
         return;
       }
       if (gestoMapa && gestoMapa.pointerId === evento.pointerId) {
+        if (gestoMapa.tipo === 'pan' && gestoMapa.podeLimparSelecao && evento.type === 'pointerup') {
+          // Clique intencional no fundo limpa; arrastar o fundo (pan), nao.
+          const p = posicaoNoCanvas(evento);
+          if (Math.hypot(p.x - gestoMapa.inicio.x, p.y - gestoMapa.inicio.y) < (gestoMapa.limiar || 6)) {
+            limparSelecaoTokenTts();
+          }
+        }
         if (gestoMapa.tipo === 'regua' && regua) {
           regua.fixada = true;
           if (regua.modo !== 'linha'
@@ -2076,10 +2109,27 @@
   // id 'tts-guid:<guid>' e tipo 'tts_imagem' (RLS: so o mestre grava,
   // membros leem), entao vale nas proximas sessoes sem poluir o
   // Mapa Tatico, que ignora esse tipo.
-  function selecionarTokenTts(guid, nome) {
-    tokenSelecionado = { guid, nome: String(nome || 'Token').replace(/ \d+$/, '') };
+  function atualizarRotuloTokenSelecionado() {
     const rotulo = document.getElementById('tts-imagem-token-nome');
-    if (rotulo) rotulo.textContent = `Token selecionado: ${nome}`;
+    if (rotulo) {
+      rotulo.textContent = tokenSelecionado
+        ? `Token selecionado: ${tokenSelecionado.nomeExibicao || tokenSelecionado.nome}`
+        : 'Nenhum token selecionado.';
+    }
+  }
+  function limparSelecaoTokenTts() {
+    tokenSelecionado = null;
+    atualizarRotuloTokenSelecionado();
+    const campoUrl = document.getElementById('tts-imagem-token-url');
+    if (campoUrl) campoUrl.value = '';
+    const status = document.getElementById('tts-imagem-token-status');
+    if (status) status.textContent = '';
+  }
+  function selecionarTokenTts(guid, nome) {
+    tokenSelecionado = { guid, campanhaId: campanhaId(),
+      nome: String(nome || 'Token').replace(/ \d+$/, ''),
+      nomeExibicao: String(nome || 'Token') };
+    atualizarRotuloTokenSelecionado();
     const campoUrl = document.getElementById('tts-imagem-token-url');
     if (campoUrl) campoUrl.value = imagensPorGuid[guid] || '';
     const status = document.getElementById('tts-imagem-token-status');
@@ -2104,6 +2154,8 @@
       '<button type="button" class="btn-secundario" onclick="removerImagemTokenTts()">↩️ Voltar à imagem automática</button>' +
       '<p id="tts-imagem-token-status"></p>';
     painel.appendChild(div);
+    // Painel remontado nao pode apagar a selecao que continua valendo.
+    atualizarRotuloTokenSelecionado();
   }
   async function salvarImagemTokenTts() {
     const sb = cliente(), id = campanhaId();

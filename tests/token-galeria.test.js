@@ -19,7 +19,7 @@ ok(tts.includes('Só o mestre muda a imagem dos tokens'), 'player não troca ima
 ok(tts.includes('↩️ Voltar à imagem automática'), 'remover volta ao automático');
 ok(tts.includes("document.fullscreenElement === wrap ? wrap : document.body"), 'abre dentro da tela cheia');
 ok(css.includes('.tts-galeria-token-grade') && css.includes('border-radius:50%'), 'grade tocável e token redondo');
-ok(idx.includes('tts.js?v=tts-v31'), 'versão nova servida');
+ok(idx.includes('tts.js?v=tts-v32'), 'versão nova servida');
 ok(!tts.includes('fog pincel') && !tts.includes('iniciativa'), 'sem fog pincel/iniciativa');
 console.log(falhas ? `\n${falhas} falha(s)` : '\nTudo certo.');
 process.exit(falhas ? 1 : 0);
