@@ -1364,15 +1364,27 @@
     // rotacao atuais, entao zoom/pan de cada um nao muda o ponto.
     const mundo = localParaMundo(local);
     const sb = cliente();
-    if (sb && mundo) {
-      sb.rpc('tts_ping_tabletop', {
-        p_campanha: id, p_x: mundo.x, p_z: mundo.z,
-        p_lx: local.lx, p_lz: local.lz,
-        p_nick: dados.nick, p_cor: dados.cor
-      }).then(({ error }) => {
-        if (error) console.warn('[TTS] ping nao foi ao Tabletop:', error.message);
-      }).catch(e => console.warn('[TTS] ping nao foi ao Tabletop:', e));
+    const status = document.getElementById('tts-area-status');
+    if (!sb || !mundo) {
+      if (status) status.textContent = '⚠️ Ping não foi ao Tabletop: mesa ainda não carregou.';
+      return;
     }
+    if (status) status.textContent = '📍 Enviando ping ao Tabletop…';
+    sb.rpc('tts_ping_tabletop', {
+      p_campanha: id, p_x: mundo.x, p_z: mundo.z,
+      p_lx: local.lx, p_lz: local.lz,
+      p_nick: dados.nick, p_cor: dados.cor
+    }).then(({ error }) => {
+      if (error) {
+        console.warn('[TTS] ping nao foi ao Tabletop:', error.message);
+        if (status) status.textContent = '⚠️ Ping não foi ao Tabletop: ' + error.message;
+      } else if (status) {
+        status.textContent = '📍 Ping enviado, aguardando Tabletop…';
+      }
+    }).catch(e => {
+      console.warn('[TTS] ping nao foi ao Tabletop:', e);
+      if (status) status.textContent = '⚠️ Ping não foi ao Tabletop: ' + (e?.message || e);
+    });
   }
   function pontoRegua(local, evento) {
     if (!local) return null;
