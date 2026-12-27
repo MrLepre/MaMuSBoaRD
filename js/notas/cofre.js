@@ -331,7 +331,7 @@
 
 
   /* ---------- estado ---------- */
-  let notas=[]; let abertaId=null; let filtroAssunto='';
+  let notas=[]; let carregandoNotas=true; let abertaId=null; let filtroAssunto='';
   let filtroNivel='todas'; // todas | publicas | minhas
   let limiteLista=300;
   const ehMaster=()=>typeof ehMestreGlobal==='function'&&ehMestreGlobal();
@@ -516,9 +516,10 @@
   }
 
   async function carregar(){
-    if(!montarUI()) return;
+    carregandoNotas=true; renderLista();
+    if(!montarUI()){carregandoNotas=false;return;}
     const c=sb(); const lista=document.getElementById('cofre-lista');
-    if(!c){ lista.innerHTML='<p class="texto-vazio">Sem conexão com o banco.</p>'; return; }
+    if(!c){ carregandoNotas=false; lista.innerHTML='<p class="texto-vazio">Sem conexão com o banco.</p>'; return; }
     const {data:u}=await c.auth.getUser(); uid=u?.user?.id||null;
     const campanhaId=uid?campanhaAtualId():null;
     const subtitulo=document.getElementById('cofre-subtitulo');
@@ -538,7 +539,7 @@
     }
     if(!uid||!campanhaId){
       notas=[]; atualizarContagens(); renderAssuntos();
-      lista.innerHTML='<div class="cofre-vazio"><p><strong>Escolha uma campanha primeiro.</strong></p><p>As notas são de cada campanha: as de uma não aparecem na outra.</p></div>';
+      carregandoNotas=false; lista.innerHTML='<div class="cofre-vazio"><p><strong>Escolha uma campanha primeiro.</strong></p><p>As notas são de cada campanha: as de uma não aparecem na outra.</p></div>';
       return;
     }
     // Só notas da campanha ativa, paginando sem teto: públicas dela,
@@ -558,6 +559,7 @@
       buscarTudo(()=>c.from('notas_pessoais').select('*').eq('campanha_id',campanhaId).eq('compartilhada',true).neq('dono_id',uid).order('atualizado_em',{ascending:false}).order('id',{ascending:true}))
     ]);
     if(campanhaCarregadaId!==campanhaId) return; // trocou no meio
+    carregandoNotas=false;
     if(publicas.error&&minhas.error){ lista.innerHTML='<p class="texto-vazio">Não foi possível carregar as notas.</p>'; return; }
     const porId=new Map();
     [...(publicas.data||[]), ...(minhas.data||[]), ...((comp&&comp.data)||[])]
@@ -610,6 +612,8 @@
   }
   function renderLista(){
     const el=document.getElementById('cofre-lista'); if(!el) return;
+    if(carregandoNotas && !notas.length){ el.setAttribute&&el.setAttribute('aria-busy','true'); el.innerHTML='<div class="skeleton-lista"><span></span><span></span><span></span></div>'; return; }
+    el.removeAttribute&&el.removeAttribute('aria-busy');
     const busca=norm(document.getElementById('cofre-busca')?.value||'');
     const fixadas=pins();
     if(!notas.length && !busca && filtroNivel!=='publicas'){

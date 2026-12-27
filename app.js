@@ -301,6 +301,7 @@ function aplicarEstadoCampanhaUI() {
       : (id === 'notas' || id === 'galeria') ? estado.temCampanha
       : estado.logado;
     btn.disabled = !liberado;
+    if(!liberado){btn.classList.remove('ativo');btn.removeAttribute('aria-current');}
     btn.setAttribute('aria-disabled', liberado ? 'false' : 'true');
     if (liberado) { btn.removeAttribute('title'); btn.removeAttribute('data-tooltip'); }
     else { btn.title = estado.carregando ? 'Carregando suas campanhas…'
@@ -3089,7 +3090,7 @@ function mudarAba(nomeAba, evento) {
   // inicial da aba salva. Cliques/toques que escapem de overlays não podem
   // transformar uma chamada indevida em navegação para os dados.
   if (nomeAba === 'rolagens') {
-    const botaoNav = evento?.currentTarget?.closest?.('.abas-navegacao button');
+    const botaoNav = evento?.currentTarget?.closest?.('.abas-navegacao button, #nav-mais button');
     const chamadaAutorizada = evento?.__navegacaoRolagensAutorizada === true;
     const permissao = window.__cronicasPermitirAbaRolagens;
     const permissaoValida = permissao && permissao.ate > Date.now();
@@ -3118,7 +3119,7 @@ function mudarAba(nomeAba, evento) {
 
   const paineis = document.querySelectorAll('.painel');
   paineis.forEach(p => p.classList.remove('ativo'));
-  document.querySelectorAll('.abas-navegacao .nav-grupo button').forEach(b=>{
+  document.querySelectorAll('#nav-mais .nav-grupo button').forEach(b=>{
     b.classList.remove('ativo');
     const m=(b.getAttribute('onclick')||'').match(/mudarAba\('([a-z]+)'/);
     const atual=!!(m&&m[1]===nomeAba);

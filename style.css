@@ -4710,3 +4710,58 @@ input[type="file"]{max-width:100%;min-width:0;overflow-wrap:anywhere}
 /* Aviso sem campanha com presenca, sem virar caixa dentro de caixa. */
 .aviso-sem-campanha{border-left:3px solid var(--ds-accent);padding:12px 16px;
   background:var(--ds-primary-soft);color:var(--ds-text)}
+
+/* design-v17 auditoria v16: contencao, superficie unica, active legivel.
+   Sem cor fixa nova, sem box-in-box. */
+#conteudo-aplicacao{overflow-x:clip}
+#conteudo-aplicacao main{width:min(1440px,100%);max-width:1440px;box-sizing:border-box;
+  padding-inline:clamp(20px,3vw,44px);margin-inline:auto}
+.painel,.painel>*{min-width:0;max-width:100%}
+.cabecalho-campanhas,.comunidade-cabecalho,.galeria-cabecalho,.cabecalho-sistemas{
+  display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;max-width:100%}
+.cabecalho-campanhas>*{min-width:0}
+/* Superficie definida uma vez; dentro dela nada de outra caixa. */
+.painel>.card-secao,.painel>.central-painel-card{background:var(--ds-surface);
+  border-top:2px solid var(--ds-accent);padding:clamp(18px,2.5vw,32px)}
+.painel .card-secao .card-secao,.painel .card-secao .central-painel-card{
+  background:transparent;border:0;padding:0}
+input,select,textarea{background:var(--ds-sunken);color:var(--ds-text);
+  border:1px solid var(--ds-border);max-width:100%;min-width:0}
+input[type="file"]{white-space:normal;overflow-wrap:normal}
+input[type="file"]::file-selector-button{background:var(--ds-primary-soft);color:var(--ds-text);
+  border:1px solid var(--ds-border);border-radius:2px;padding:8px 12px;margin-right:10px;cursor:pointer}
+/* Tooltip da sidebar abre para dentro da tela. */
+.sidebar-navegacao [data-tooltip]:hover::after,.sidebar-navegacao [data-tooltip]:focus-visible::after{
+  left:calc(100% + 10px);top:50%;transform:translateY(-50%)}
+[data-tooltip]:hover::after,[data-tooltip]:focus-visible::after{max-width:min(280px,80vw);white-space:normal;text-align:center}
+/* Active legivel: notas, galeria, nav sem campanha. */
+.cofre-filtros button,.galeria-pastas .pasta-galeria{border-bottom:3px solid transparent}
+.cofre-filtros button.ativo,.cofre-filtros button[aria-selected="true"],
+.galeria-pastas .pasta-galeria.ativa{background:var(--ds-primary-soft);color:var(--ds-text);
+  border-bottom-color:var(--ds-accent);font-weight:800}
+.nav-item-principal.ativo{background:var(--ds-primary-soft);color:var(--ds-text);
+  box-shadow:inset 3px 0 0 var(--ds-accent)}
+/* Texto que nao quebra nem cola. */
+.badge-legado{white-space:nowrap;flex:none;overflow-wrap:normal;word-break:normal}
+.card-sistema-topo{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;min-width:0}
+.ficha-chip,.chip-classe{display:inline-flex;margin:0 6px 6px 0;white-space:normal}
+.aviso-sem-campanha{margin-inline:0;padding-inline:18px}
+.painel li::marker{color:var(--ds-accent)}
+/* Fora do tema: fechar/hover/scrollbar modal nas variaveis. */
+.modal-ficha .btn-fechar,.ficha-modal .btn-fechar{background:var(--ds-primary-soft);color:var(--ds-text)}
+#btn-novidades:hover{background:var(--ds-primary-soft);color:var(--ds-text)}
+.modal-ficha,.ficha-modal{scrollbar-width:thin;scrollbar-color:var(--ds-border-strong) transparent}
+.modal-ficha::-webkit-scrollbar,.ficha-modal::-webkit-scrollbar{width:8px}
+.modal-ficha::-webkit-scrollbar-thumb,.ficha-modal::-webkit-scrollbar-thumb{background:var(--ds-border-strong)}
+/* Sem flash: painel ativo nasce com conteudo, skeleton imediato onde carrega. */
+.painel.ativo{animation:none}
+
+@media(min-width:901px){
+ .sidebar-navegacao{overflow:visible;z-index:1300}
+ .sidebar-navegacao .abas-navegacao{overflow:visible!important}
+ #nav-mais [data-tooltip]:hover::after,#nav-mais [data-tooltip]:focus-visible::after{
+  left:0;top:calc(100% + 8px);transform:none;white-space:normal;max-width:calc(100% - 4px);text-align:left}
+}
+.cofre-niveis .cofre-nivel-btn{border-bottom:3px solid transparent}
+.cofre-niveis .cofre-nivel-btn.ativo{background:var(--ds-primary-soft);color:var(--ds-text);
+ border-bottom-color:var(--ds-accent);font-weight:800}

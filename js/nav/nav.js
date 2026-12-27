@@ -16,7 +16,7 @@
 
   /* Aba -> item principal que acende. Secundária acende o Mais. */
   var ABA_PRINCIPAL = {
-    mapa: 'jogar', inicio: null,
+    mapa: 'jogar', inicio: 'jogar',
     campanhas: 'campanha',
     notas: 'notas',
     galeria: 'galeria',
@@ -114,7 +114,7 @@
     });
     var mais = document.getElementById('btn-nav-mais');
     var caixaMais = document.getElementById('nav-mais');
-    if (caixaMais && !caixaMais.hidden && principal !== 'mais') alternarMais(false);
+    if (caixaMais && !caixaMais.hidden) alternarMais(false); /* selecionar subitem fecha o flyout */
     /* Mais aberto não é uma segunda tela ativa: só aria-expanded. */
     if (mais) { mais.classList.remove('ativo'); mais.classList.toggle('atual', principal === 'mais' && aba !== 'inicio'); }
   }

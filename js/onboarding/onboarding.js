@@ -19,6 +19,7 @@
   function estadoOnboarding(d) {
     d = d || {};
     if (!d.logado) return { tipo: d.convite ? 'anon-convite' : 'anon' };
+    if (d.campanhasCarregadas === false && !d.campanhaAtual) return { tipo: 'carregando' };
     if (d.campanhaAtual) return { tipo: d.mestre ? 'mestre' : 'player' };
     if (d.pedidoPendente) return { tipo: 'aguardando', campanha: d.pedidoPendente };
     if ((d.quantidadeAcessiveis||0) > 1) return { tipo: 'escolher' };
@@ -197,7 +198,8 @@
       mestre: d.mestre,
       pedidoPendente: d.pendente,
       temCampanhaMembro: !!d.membro,
-      quantidadeAcessiveis: d.acessiveis ? d.acessiveis.length : 0
+      quantidadeAcessiveis: d.acessiveis ? d.acessiveis.length : 0,
+      campanhasCarregadas: d.campanhasCarregadas
     });
     var assinatura = [estado.tipo, d.logado, d.campanhasCarregadas,
       d.acessiveis ? d.acessiveis.map(function(c){return c.id;}).join(',') : '',
@@ -211,7 +213,9 @@
     if (inicioEl) inicioEl.classList.toggle('com-campanha-ativa', estado.tipo === 'player' || estado.tipo === 'mestre');
 
     var html = '';
-    if (estado.tipo === 'anon' || estado.tipo === 'anon-convite') {
+    if (estado.tipo === 'carregando') {
+      html = '<div class="skeleton-lista" aria-busy="true" aria-label="Carregando suas campanhas"><span></span><span></span><span></span></div>';
+    } else if (estado.tipo === 'anon' || estado.tipo === 'anon-convite') {
       html = '<p class="onboarding-eyebrow">RPG de mesa online</p>' +
         '<h2>' + (estado.tipo === 'anon-convite'
           ? 'Você foi convidado para uma mesa.'
