@@ -1,0 +1,10 @@
+const fs=require('fs'),assert=require('assert');
+const css=fs.readFileSync('style.css','utf8'),html=fs.readFileSync('index.html','utf8');
+const v24=css.slice(css.indexOf('design-v24'));
+assert(v24.includes('.logo-mamusboard:hover'),'logo sem bloco hover');
+assert(v24.includes('.estado-galeria::before'),'um losango vazio');
+assert(v24.includes('.builder-etapa.ativo'),'builder aba unica');
+assert(v24.includes('.card-sistema-acoes .btn-sistema-acao:first-child'),'um primario sistemas');
+assert(!/:(#[0-9a-fA-F]{3,8})\b/.test(v24.replace(/\/\*[\s\S]*?\*\//g,'')),'sem cor fixa v24');
+assert(html.includes('style.css?v=design-v24'),'cache bust v24');
+console.log('qa-estrutural-v24 ok');

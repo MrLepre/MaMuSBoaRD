@@ -5370,3 +5370,46 @@ input[type="date"]::-webkit-calendar-picker-indicator,
 input[type="time"]::-webkit-calendar-picker-indicator,
 input[type="datetime-local"]::-webkit-calendar-picker-indicator{filter:none;opacity:.78}
 input[type="range"]::-moz-range-progress{height:6px;border-radius:999px;background:var(--ds-accent)}
+/* design-v24 — auditorias: chrome, vazio, um primario, sem caixa interna. */
+.logo-mamusboard:hover,.btn-recolher-sidebar:hover,.mobile-nav-item:hover{background:transparent;color:var(--ds-text)}
+.logo-mamusboard:active,.nav-item-principal:active,.mobile-nav-item:active{transform:none}
+.logo-mamusboard:focus{outline:none}
+.logo-mamusboard:focus-visible{outline:2px solid var(--ds-accent);outline-offset:4px;border-radius:2px}
+.logo-wordmark small{font-size:.62rem;letter-spacing:.18em}
+body.sem-campanha-ativa .central-acoes-rapidas{display:none}
+body.sem-campanha-ativa #nav-mais button[data-requer-campanha]{display:none}
+.diario-imagens-area,.cofre-importar,.cofre-visibilidade,.cofre-visibilidade label,
+.builder-campo-toggle,.preview-ficha,.preview-secao,.cofre-mapa-selecionada,.cofre-mapa-resultado{
+  background:transparent;border:0;border-radius:0;box-shadow:none;padding-inline:0}
+.diario-imagens-area,.cofre-importar,.cofre-visibilidade{border-top:1px solid var(--ds-linha);padding-block:16px}
+.preview-secao,.cofre-mapa-resultado{border-bottom:1px solid var(--ds-linha);padding-block:16px}
+.cofre-visibilidade label{padding-block:12px;border-bottom:1px solid var(--ds-linha)}
+.cofre-visibilidade label:has(input:checked){box-shadow:inset 3px 0 0 var(--ds-accent);padding-left:12px}
+.chat-msg{background:transparent;border:0;border-radius:0;padding:8px 0;max-width:72ch}
+.chat-msg.minha{background:transparent;border-left:3px solid var(--ds-accent);padding-left:12px;align-self:flex-start}
+.estado-galeria,.cofre-vazio,.estado-vazio-desenhado{border:0;background:transparent}
+.estado-galeria::before,.cofre-vazio::before{content:none}
+.builder-etapa-nav{border-bottom:1px solid var(--ds-linha)}
+.builder-etapa{flex:0 1 auto!important;background:transparent!important;color:var(--ds-muted)!important;
+  border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;box-shadow:none!important}
+.builder-etapa.ativo{background:var(--ds-primary-soft)!important;color:var(--ds-text)!important;
+  border-bottom-color:var(--ds-accent)!important}
+.cofre-chip,.builder-chip,.pasta-galeria{background:transparent;border:1px solid var(--ds-linha);
+  border-radius:2px;color:var(--ds-text)}
+.cofre-chip.ativo,.builder-chip.ativo,.pasta-galeria.ativa{background:var(--ds-primary-soft);
+  border-color:var(--ds-accent);color:var(--ds-text)}
+.card-sistema-acoes .btn-sistema-acao{background:transparent;color:var(--ds-text);
+  border:1px solid var(--ds-border-strong)}
+.card-sistema-acoes .btn-sistema-acao:first-child{background:var(--ds-primary);
+  color:var(--ds-on-primary);border-color:transparent}
+.ficha-grupo-linha>div:last-child .btn-secundario:first-child{background:var(--ds-primary);
+  color:var(--ds-on-primary);border-color:transparent}
+.cofre-mapa-topo{background:transparent;color:var(--ds-text);
+  border:1px solid var(--ds-border-strong);border-radius:2px;min-height:48px}
+.cofre-lista{gap:0}
+.cofre-busca-grande,#cofre-titulo,#cofre-conteudo{border-radius:2px}
+#arquivo-json,#diario-arquivos{color:var(--ds-muted);font-size:.95rem}
+.galeria-item-abrir{border:0}
+.cofre-cor-ponto{width:10px;height:10px;border:0;border-radius:2px;transform:rotate(45deg)}
+#container-ficha-carregada>div{background:transparent!important;border:0!important;
+  border-top:1px solid var(--ds-linha)!important;border-radius:0!important;padding:24px 0!important}

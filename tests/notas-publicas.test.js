@@ -64,7 +64,7 @@ assert.ok(app.includes("nomeAba === 'luvas'") && app.includes('abrirNotasPublica
   "mudarAba('luvas') antigo cai nas notas públicas");
 assert.ok(!app.includes('MAMUS_GUIA_LUVAS'), 'app sem guia');
 assert.ok(!sw.includes('guia-luvas'), 'service worker sem guia');
-assert.ok(sw.includes('mamus-cache-v90'), 'cache renovado');
+assert.ok(sw.includes('mamus-cache-v91'), 'cache renovado');
 
 // Cofre: filtros, 3 níveis, pública sem login, player não edita pública
 for (const trecho of ['data-cofre-nivel="todas"', 'data-cofre-nivel="publicas"', 'data-cofre-nivel="minhas"',
