@@ -73,8 +73,16 @@
     var aberto = typeof abrir === 'boolean' ? abrir : caixa.hidden;
     caixa.hidden = !aberto;
     btn.setAttribute('aria-expanded', String(aberto));
-    if (aberto && typeof global.atualizarGruposNavegacao === 'function') {
-      requestAnimationFrame(global.atualizarGruposNavegacao);
+    if (aberto) {
+      /* Limpa marca antiga de grupo vazio antes de recalcular: grupo
+         escondido não pode se esconder para sempre (bug do Mais vazio). */
+      caixa.querySelectorAll('.nav-grupo.grupo-vazio').forEach(function (grupo) {
+        grupo.classList.remove('grupo-vazio');
+      });
+      if (typeof global.atualizarGruposNavegacao === 'function') {
+        global.atualizarGruposNavegacao();
+        requestAnimationFrame(global.atualizarGruposNavegacao);
+      }
     }
   }
 
@@ -103,7 +111,17 @@
     principal.querySelectorAll('[data-nav-principal]').forEach(function (btn) {
       btn.addEventListener('click', function () { irPrincipal(btn.dataset.navPrincipal); });
     });
-    document.getElementById('btn-nav-mais').addEventListener('click', function () { alternarMais(); });
+    var btnMais = document.getElementById('btn-nav-mais');
+    btnMais.addEventListener('click', function () { alternarMais(); });
+    /* Teclado: Enter/Espaço já são nativos do button; Esc fecha e devolve o foco. */
+    nav.addEventListener('keydown', function (evento) {
+      if (evento.key !== 'Escape') return;
+      var caixa = document.getElementById('nav-mais');
+      if (caixa && !caixa.hidden) {
+        alternarMais(false);
+        btnMais.focus();
+      }
+    });
   }
 
   function montarBarraMobile() {
@@ -298,6 +316,6 @@
   };
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { PRINCIPAIS, destinoJogar, principalDaAba };
+    module.exports = { PRINCIPAIS, destinoJogar, principalDaAba, alternarMais };
   }
 })(typeof window !== 'undefined' ? window : globalThis);

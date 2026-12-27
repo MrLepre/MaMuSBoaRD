@@ -2294,13 +2294,19 @@ function atualizarGruposNavegacao() {
   document.querySelectorAll('.nav-grupo').forEach(grupo => {
     const botoes = [...grupo.querySelectorAll('button[data-nav-group-item]')];
     if (!botoes.length) return;
+    /* Visibilidade do PRÓPRIO botão, nunca offsetParent: os grupos vivem
+       dentro do #nav-mais fechado (hidden) e o offsetParent é null com
+       ancestral display:none. Usar offsetParent marcava todo grupo como
+       vazio com o Mais fechado e, ao abrir, o grupo-vazio (display:none)
+       mantinha offsetParent null para sempre — o Mais abria vazio. */
     const visivel = botoes.some(btn => {
       const st = getComputedStyle(btn);
-      return st.display !== 'none' && st.visibility !== 'hidden' && btn.offsetParent !== null;
+      return st.display !== 'none' && st.visibility !== 'hidden';
     });
     grupo.classList.toggle('grupo-vazio', !visivel);
   });
 }
+window.atualizarGruposNavegacao = atualizarGruposNavegacao;
 
 function atualizarNavegacaoMobile() {
   atualizarGruposNavegacao();
