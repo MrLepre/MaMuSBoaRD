@@ -12,9 +12,10 @@ ok(tts.includes("pasta: 'Mapas'")&&tts.includes("eq('campanha_id', id)"),'guarda
 ok(tts.includes("'mapa-pc:'")&&tts.includes("'mapa-url:'")&&tts.includes('já estava na galeria, sem duplicar'),'sem duplicar PC/URL');
 ok(tts.includes('/^https?:$/')&&tts.includes('Só aceito link http ou https'),'URL valida http/https');
 ok(tts.includes('link direto da imagem, não da página'),'URL inválida erro claro');
-ok(tts.includes('bloqueia recorte'),'CORS avisado, entra inteira');
+ok(tts.includes('bloqueia o recorte')&&tts.includes('Para não esticar, baixe a imagem'),
+  'URL sem CORS e proporcao diferente bloqueada, nao estica');
 ok(tts.includes('comprimirMapaParaJpeg')&&tts.includes('2048 / Math.max'),'compressão até 2048 sem destruir leitura');
 ok(tts.includes('await usarMapaGaleriaTts()'),'guardar já usa na mesa, mesmo recorte/status');
 ok(tts.includes("throw new Error('Só o mestre troca o mapa da mesa.')"),'player não troca');
-ok(idx.includes('tts.js?v=tts-v28'),'versão nova servida');
+ok(idx.includes('tts.js?v=tts-v29'),'versão nova servida');
 console.log(f?`\n${f} falha(s)`:'\nTudo certo.');process.exit(f?1:0);

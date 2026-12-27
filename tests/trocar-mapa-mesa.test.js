@@ -40,7 +40,26 @@ const quadrado = recorte(1000,1000,32,18);
 ok(quadrado.largura === 1000 && quadrado.altura === 563 && quadrado.y === 219, 'imagem quadrada recorta centro 16:9 sem deformar');
 const largo = recorte(2400,1000,32,18);
 ok(largo.largura === 1778 && largo.x === 311, 'imagem larga recorta laterais no centro');
+const retrato = recorte(2048,1152,11.2,18);
+ok(retrato.largura === 717 && retrato.altura === 1152 && retrato.x === 666,
+  'Vila 16:9 em centro retrato recorta centro retrato, nao estica');
+const alta = recorte(900,1600,32,18);
+ok(alta.largura === 900 && alta.altura === 506 && alta.y === 547,
+  'imagem alta em centro paisagem recorta centro sem deformar');
+const quadradoCentro = recorte(2048,1152,18,18);
+ok(quadradoCentro.largura === 1152 && quadradoCentro.altura === 1152 && quadradoCentro.x === 448,
+  'imagem larga em centro quadrado recorta centro quadrado');
 ok(tts.includes('recorteCentralMapa') && tts.includes('sem deformar'), 'recorte central no site');
+ok(tts.includes('carregarImagemMapaParaRecorte') && tts.includes('.download(img.storage_path)'),
+  'galeria baixa pelo storage para recortar, sem fallback CORS');
+ok(!tts.includes('if (/^https:\\/\\//i.test(img._url) && !imagemGaleriaPrivada(img)) return img._url;'),
+  'sem fallback que manda imagem inteira e estica');
+ok(tts.includes('A mesa ainda não sincronizou o tamanho do centro'),
+  'sem dimensoes do centro nao troca no chute');
+ok(tts.includes('tts-mapa-${img.id}-${proporcao}-${Date.now()}.jpg'),
+  'URL nova a cada troca, sem textura velha em cache');
+ok(tts.includes('Cover-crop') && tts.includes('recorteFundo.x'),
+  'site desenha fundo com cover-crop, nunca estica');
 
 // SQL: só mestre, imagem da mesma campanha, tipo novo
 ok(sql.includes("'trocar_mapa'"), 'tipo trocar_mapa na fila');
@@ -57,10 +76,19 @@ ok(lua.includes('loading_custom') && lua.includes('Wait.condition'), 'confirma s
 ok(lua.includes('demorou demais para carregar'), 'timeout nao finge sucesso');
 ok(lua.includes('objeto.locked = true') && lua.includes('objeto.locked = travadoAntes'), 'tabuleiro travado durante reload e estado restaurado');
 ok(lua.includes('objeto.setPosition(posAntes)') && lua.includes('objeto.setRotation(rotAntes)'), 'posição e rotação preservadas');
-ok(lua.includes('escala.x * largAntes / largDepois') && lua.includes('escala.z * altAntes / altDepois'), 'escala corrigida para cobrir o mesmo centro');
+ok(!lua.includes('escala.x * largAntes / largDepois') && !lua.includes('escala.z * altAntes / altDepois'),
+  'sem correcao separada X/Z que esticava o mapa');
+ok(lua.includes('escala uniforme 3.1/3.1/3.1') && lua.includes('rotacao Y 180'),
+  'transform oficial do Custom Board registrado no Lua');
+ok(lua.includes('local posAntes = {x = posBruta.x') && lua.includes('local escalaAntes = {x = escalaBruta.x'),
+  'transform copiado por valor antes do reload');
+ok(lua.includes('objeto.setScale(escalaAntes)'),
+  'escala oficial restaurada exata, sem trocar x/z');
+ok(lua.includes('Troca de mapa: centro %.2fx%.2f'),
+  'console mostra dimensoes, posicao, rotacao e escala finais');
 ok(lua.includes('mostrarPingTabletop') && lua.includes('desenharAreaTabletop') && lua.includes('apagarPlacasFogPincel()'), 'ping, área e limpeza do fog pincel preservados');
 ok(!lua.includes('MaMuSBoaRD-fog-pincel")\n  local objeto = spawnObject'), 'sem placa/moeda nova');
 ok(lua.includes('CAMPANHA_ID = "COLE-O-ID-DA-CAMPANHA"'), 'placeholders, sem código real');
-ok(idx.includes('tts.js?v=tts-v28'), 'versão nova servida');
+ok(idx.includes('tts.js?v=tts-v29'), 'versão nova servida');
 console.log(falhas ? `\n${falhas} falha(s)` : '\nTudo certo.');
 process.exit(falhas ? 1 : 0);

@@ -8,8 +8,11 @@
 --    Ping feito no site aparece aqui como aneis pulsantes na cor de
 --    quem pingou, por alguns segundos, sem objeto nativo.
 --    Trocar mapa pelo site troca a imagem do tabuleiro central e
---    recarrega o objeto na hora (sem rewind), mantendo posicao,
---    rotacao e escala cobrindo o centro.
+--    recarrega o objeto na hora (sem rewind), mantendo exatamente
+--    posicao, rotacao e escala detectadas. Na mesa do Marcelo o
+--    Custom Board oficial esta em posicao (0.213, 1.575, 2.72),
+--    rotacao Y 180 e escala uniforme 3.1/3.1/3.1: nunca corrigir
+--    escala X e Z separadas, porque isso deforma a imagem.
 --    Fog por pincel foi removido a pedido do mestre: este script
 --    apaga as placas MaMuSBoaRD-fog-pincel ja criadas ao carregar,
 --    sem tocar no asset de nevoa do mestre. Script antigo nao conhece esses
@@ -629,9 +632,15 @@ local function trocarMapaTabletop(d, concluirTroca)
     concluirTroca(false, "nenhum tabuleiro central com imagem encontrado")
     return
   end
-  local posAntes = objeto.getPosition()
-  local rotAntes = objeto.getRotation()
-  local escalaAntes = objeto.getScale()
+  -- Copias por valor: reload() renasce o objeto e nao pode alterar
+  -- o transform oficial guardado (na mesa atual, escala uniforme
+  -- 3.1/3.1/3.1 e rotacao Y 180).
+  local posBruta = objeto.getPosition()
+  local rotBruta = objeto.getRotation()
+  local escalaBruta = objeto.getScale()
+  local posAntes = {x = posBruta.x, y = posBruta.y, z = posBruta.z}
+  local rotAntes = {x = rotBruta.x, y = rotBruta.y, z = rotBruta.z}
+  local escalaAntes = {x = escalaBruta.x, y = escalaBruta.y, z = escalaBruta.z}
   local travadoAntes = objeto.locked == true
   local largAntes, _, altAntes = tamanhoDoObjeto(objeto)
   local nome = tostring(d.nome or "Mapa da mesa")
@@ -668,35 +677,36 @@ local function trocarMapaTabletop(d, concluirTroca)
   local function finalizar(carregou, motivo)
     if concluido then return end
     concluido = true
-    restaurarTransformacao()
-    local largDepois, _, altDepois = tamanhoDoObjeto(objeto)
-    if largAntes > 0 and altAntes > 0 and largDepois > 0 and altDepois > 0 then
-      local escala = objeto.getScale()
-      pcall(function()
-        objeto.setScale({
-          x = escala.x * largAntes / largDepois,
-          y = escala.y,
-          z = escala.z * altAntes / altDepois
-        })
-        objeto.setPosition(posAntes)
-        objeto.setRotation(rotAntes)
-      end)
-    end
-    pcall(function() objeto.locked = travadoAntes end)
-    detectarFundo()
-    coletarNevoa()
-    redesenharLinhas()
-    if carregou then
-      broadcastToAll("🗺️ Mapa da mesa: " .. nome, {1, 0.85, 0.4})
-      print("[MaMuSBoaRD] Mapa do centro trocado e recarregado: " .. nome ..
-        " (" .. string.format("%.1fx%.1f", largAntes, altAntes) ..
-        ", mesma posicao/rotacao/escala, sem rewind)")
-      concluirTroca(true, "mapa trocado: " .. nome)
-    else
-      print("[MaMuSBoaRD] Mapa nao confirmou carregamento: " .. tostring(motivo))
-      concluirTroca(false, motivo)
-    end
-    Wait.time(enviar, 0.7)
+    -- Espera curta para os bounds do objeto renascido assentarem,
+    -- restaura o transform oficial exato e so entao confirma.
+    -- SEM correcao separada de escala X/Z: ela forçava o footprint
+    -- antigo sobre imagem de outra proporcao e esticava o mapa.
+    -- Quem garante cobrir o centro sem deformar e o recorte do site
+    -- na proporcao do tabuleiro; aqui a escala fica uniforme/intacta.
+    Wait.time(function()
+      restaurarTransformacao()
+      local largDepois, _, altDepois = tamanhoDoObjeto(objeto)
+      local escalaFinal = objeto.getScale()
+      pcall(function() objeto.locked = travadoAntes end)
+      detectarFundo()
+      coletarNevoa()
+      redesenharLinhas()
+      print(string.format(
+        "[MaMuSBoaRD] Troca de mapa: centro %.2fx%.2f -> %.2fx%.2f, " ..
+        "posicao %.3f/%.3f/%.3f, rotacao %.1f/%.1f/%.1f, escala %.3f/%.3f/%.3f",
+        largAntes, altAntes, largDepois, altDepois,
+        posAntes.x, posAntes.y, posAntes.z,
+        rotAntes.x, rotAntes.y, rotAntes.z,
+        escalaFinal.x, escalaFinal.y, escalaFinal.z))
+      if carregou then
+        broadcastToAll("🗺️ Mapa da mesa: " .. nome, {1, 0.85, 0.4})
+        concluirTroca(true, "mapa trocado: " .. nome)
+      else
+        print("[MaMuSBoaRD] Mapa nao confirmou carregamento: " .. tostring(motivo))
+        concluirTroca(false, motivo)
+      end
+      Wait.time(enviar, 0.7)
+    end, 0.5)
   end
   -- Espera a imagem nova baixar/carregar de verdade antes de dizer
   -- que trocou. loading_custom/spawning sao os sinais oficiais.

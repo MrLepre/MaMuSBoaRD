@@ -264,8 +264,14 @@
       grade = { minX: -larg / 2, maxX: larg / 2, minZ: -alt / 2, maxZ: alt / 2 };
       transformacao = { tipo: 'fundo', escala, escalaBase, zoom: visao.zoom, panX: visao.panX, panY: visao.panY, W, H, cx, cz, cos, sen, px, pz, grade };
       const imgFundo = imagem(fundo.url);
-      if (imgFundo) {
-        ctx.drawImage(imgFundo, px(-larg / 2), pz(-alt / 2), larg * escala, alt * escala);
+      if (imgFundo && imgFundo.naturalWidth > 0 && imgFundo.naturalHeight > 0) {
+        // Cover-crop: mesmo se a imagem atual tiver proporcao diferente
+        // do tabuleiro, o site recorta o centro em vez de esticar.
+        const recorteFundo = recorteCentralMapa(
+          imgFundo.naturalWidth, imgFundo.naturalHeight, larg, alt);
+        ctx.drawImage(imgFundo,
+          recorteFundo.x, recorteFundo.y, recorteFundo.largura, recorteFundo.altura,
+          px(-larg / 2), pz(-alt / 2), larg * escala, alt * escala);
       }
       // Recorte duro na area do tabuleiro: nem placa de nome vaza pra fora.
       ctx.save();
@@ -1693,40 +1699,55 @@
     const altura = Math.round(larguraImg / alvo);
     return { x: 0, y: Math.round((alturaImg - altura) / 2), largura: larguraImg, altura, inteiro: false };
   }
+  async function carregarImagemMapaParaRecorte(img) {
+    const sb = cliente();
+    // Imagem da galeria: baixa pelo storage autenticado. Isso evita o
+    // fallback antigo por CORS, que mandava a imagem inteira e o
+    // Tabletop esticava para cobrir um centro de outra proporcao.
+    if (img.bucket && img.storage_path) {
+      const { data, error } = await sb.storage.from(img.bucket).download(img.storage_path);
+      if (!error && data) {
+        const objetoUrl = URL.createObjectURL(data);
+        try { return await carregarImagemMapa(objetoUrl, false); }
+        finally { setTimeout(() => URL.revokeObjectURL(objetoUrl), 1000); }
+      }
+    }
+    try {
+      return await carregarImagemMapa(img._url, true);
+    } catch (_) {
+      throw new Error('Não consegui recortar esta imagem sem deformar. Baixe-a e use a aba Do meu PC, ou escolha uma imagem da galeria desta campanha.');
+    }
+  }
   async function prepararUrlMapaMesa(img) {
     const sb = cliente(), id = campanhaId();
     const fundo = ultimoEstado?.fundo;
     const larguraMesa = Number(fundo?.largura), alturaMesa = Number(fundo?.altura);
-    let imagemEl;
-    try {
-      imagemEl = await carregarImagemMapa(img._url, true);
-    } catch (_) {
-      // Link externo que bloqueia recorte: usa a imagem inteira.
-      if (/^https:\/\//i.test(img._url) && !imagemGaleriaPrivada(img)) return img._url;
-      throw new Error('Não consegui abrir esta imagem para preparar o mapa.');
+    if (!(larguraMesa > 0) || !(alturaMesa > 0)) {
+      throw new Error('A mesa ainda não sincronizou o tamanho do centro. Abra o Mapa ao vivo, aguarde ficar Ao vivo e tente trocar de novo.');
     }
-    const precisaRecorte = larguraMesa > 0 && alturaMesa > 0 &&
-      !recorteCentralMapa(imagemEl.naturalWidth, imagemEl.naturalHeight, larguraMesa, alturaMesa).inteiro;
-    if (!precisaRecorte && !imagemGaleriaPrivada(img) && /^https:\/\//i.test(img._url)) {
-      return img._url;
-    }
-    const recorte = larguraMesa > 0 && alturaMesa > 0
-      ? recorteCentralMapa(imagemEl.naturalWidth, imagemEl.naturalHeight, larguraMesa, alturaMesa)
-      : { x: 0, y: 0, largura: imagemEl.naturalWidth, altura: imagemEl.naturalHeight };
+    const imagemEl = await carregarImagemMapaParaRecorte(img);
+    const recorte = recorteCentralMapa(
+      imagemEl.naturalWidth, imagemEl.naturalHeight, larguraMesa, alturaMesa);
     const escala = Math.min(1, 2048 / Math.max(recorte.largura, recorte.altura));
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(recorte.largura * escala));
     canvas.height = Math.max(1, Math.round(recorte.altura * escala));
+    const proporcaoAlvo = larguraMesa / alturaMesa;
+    const proporcaoCanvas = canvas.width / canvas.height;
+    if (Math.abs(proporcaoCanvas - proporcaoAlvo) / proporcaoAlvo > 0.01) {
+      throw new Error('Não consegui preparar o mapa na proporção do centro da mesa sem deformar.');
+    }
     canvas.getContext('2d').drawImage(imagemEl,
       recorte.x, recorte.y, recorte.largura, recorte.altura,
       0, 0, canvas.width, canvas.height);
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.88));
     if (!blob) throw new Error('Não consegui preparar a imagem do mapa.');
-    const proporcao = larguraMesa > 0 && alturaMesa > 0
-      ? (larguraMesa / alturaMesa).toFixed(3).replace('.', '-') : 'original';
-    const caminho = `${id}/tts-mapa-${img.id}-${proporcao}.jpg`;
+    const proporcao = proporcaoAlvo.toFixed(3).replace('.', '-');
+    // URL nova a cada troca: nem site nem Tabletop reusam textura velha
+    // esticada guardada em cache no mesmo caminho.
+    const caminho = `${id}/tts-mapa-${img.id}-${proporcao}-${Date.now()}.jpg`;
     const { error } = await sb.storage.from('galeria')
-      .upload(caminho, blob, { cacheControl: '3600', upsert: true, contentType: 'image/jpeg' });
+      .upload(caminho, blob, { cacheControl: '3600', upsert: false, contentType: 'image/jpeg' });
     if (error) throw error;
     return sb.storage.from('galeria').getPublicUrl(caminho).data.publicUrl;
   }
@@ -1973,7 +1994,16 @@
         mapaUrlAtual = { link, cors: true };
       } catch (_) {
         try {
-          await carregarImagemMapa(link, false);
+          const elSemCors = await carregarImagemMapa(link, false);
+          const fundo = ultimoEstado?.fundo;
+          const larguraMesa = Number(fundo?.largura), alturaMesa = Number(fundo?.altura);
+          const mesmaProporcao = larguraMesa > 0 && alturaMesa > 0 &&
+            recorteCentralMapa(elSemCors.naturalWidth, elSemCors.naturalHeight,
+              larguraMesa, alturaMesa).inteiro;
+          if (!mesmaProporcao) {
+            box.innerHTML = '<p>❌ O site desta imagem bloqueia o recorte e o formato dela é diferente do centro da mesa. Para não esticar, baixe a imagem e use a aba 📁 Do meu PC.</p>';
+            return;
+          }
           mapaUrlAtual = { link, cors: false };
         } catch (_) {
           box.innerHTML = '<p>❌ Não consegui abrir imagem neste link. Confira se é o link direto da imagem, não da página.</p>';
@@ -1989,7 +2019,7 @@
       box.innerHTML = '<div class="tts-galeria-mapa-previa"><img src="' + esc(link) + '" alt="">' +
         '<div><p>Vai para o álbum Mapas desta campanha e cobre o centro da mesa' +
         (mapaUrlAtual.cors ? ' sem deformar.' :
-          '. ⚠️ O site da imagem bloqueia recorte: ela entra inteira e pode esticar se o formato for diferente do centro.') + '</p>' +
+          ' sem deformar.') + '</p>' +
         '<button type="button" class="btn-primario" onclick="usarMapaUrlTts()">✅ Guardar e usar este mapa</button>' +
         '<div id="tts-mapa-url-status"></div></div></div>';
     }, 500);
