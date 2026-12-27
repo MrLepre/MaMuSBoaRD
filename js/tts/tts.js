@@ -1602,11 +1602,26 @@
       '<div class="tts-galeria-token-caixa" role="dialog" aria-label="Trocar mapa da mesa">' +
       '<div class="tts-galeria-token-topo"><strong>🗺️ Trocar mapa da mesa</strong>' +
       '<button type="button" class="btn-secundario" onclick="fecharGaleriaMapaTts()">✕ Voltar</button></div>' +
-      '<p class="texto-vazio">Escolha uma imagem da galeria desta campanha. Ela cobre o centro do Tabletop no mesmo tamanho de agora, sem deformar.</p>' +
+      '<p class="texto-vazio">Escolha o mapa. Ele cobre o centro do Tabletop no mesmo tamanho de agora, sem deformar.</p>' +
+      '<div class="tts-galeria-token-pastas" role="tablist" aria-label="De onde vem o mapa">' +
+      '<button type="button" class="btn-secundario ativo" data-mapa-aba="galeria" onclick="abaMapaTts(\'galeria\')">🖼️ Galeria</button>' +
+      '<button type="button" class="btn-secundario" data-mapa-aba="pc" onclick="abaMapaTts(\'pc\')">📁 Do meu PC</button>' +
+      '<button type="button" class="btn-secundario" data-mapa-aba="url" onclick="abaMapaTts(\'url\')">🔗 Por URL</button></div>' +
+      '<div id="tts-mapa-aba-galeria">' +
       '<div id="tts-mapas-fixos-acao"></div>' +
       '<input id="tts-galeria-mapa-busca" type="search" placeholder="🔎 Procurar mapa pelo nome…" aria-label="Procurar mapa">' +
       '<div id="tts-galeria-mapa-pastas" class="tts-galeria-token-pastas"></div>' +
-      '<div id="tts-galeria-mapa-grade" class="tts-galeria-mapa-grade"><p>Carregando galeria…</p></div>' +
+      '<div id="tts-galeria-mapa-grade" class="tts-galeria-mapa-grade"><p>Carregando galeria…</p></div></div>' +
+      '<div id="tts-mapa-aba-pc" hidden>' +
+      '<p class="texto-vazio">Escolha uma imagem do seu computador (PNG, JPG, WEBP ou GIF, até 12 MB). Ela fica guardada na galeria desta campanha, no álbum Mapas, e já entra na mesa.</p>' +
+      '<input id="tts-mapa-pc-arquivo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onchange="previaMapaPcTts(this)">' +
+      '<input id="tts-mapa-pc-nome" maxlength="80" placeholder="Nome do mapa (ex.: Mapa — Taverna)">' +
+      '<div id="tts-mapa-pc-previa"></div></div>' +
+      '<div id="tts-mapa-aba-url" hidden>' +
+      '<p class="texto-vazio">Cole o link direto de uma imagem. Eu mostro a prévia antes; ao confirmar, guardo na galeria desta campanha, no álbum Mapas, e já uso na mesa.</p>' +
+      '<input id="tts-mapa-url-link" type="url" maxlength="1000" placeholder="https://…/mapa.jpg" oninput="previaMapaUrlTts()">' +
+      '<input id="tts-mapa-url-nome" maxlength="80" placeholder="Nome do mapa (ex.: Mapa — Dungeon)">' +
+      '<div id="tts-mapa-url-previa"></div></div>' +
       '<div id="tts-galeria-mapa-confirmar"></div></div>';
     (document.fullscreenElement === wrap ? wrap : document.body).appendChild(modal);
     modal.addEventListener('click', e => { if (e.target === modal) fecharGaleriaMapaTts(); });
@@ -1682,13 +1697,14 @@
     const sb = cliente(), id = campanhaId();
     const fundo = ultimoEstado?.fundo;
     const larguraMesa = Number(fundo?.largura), alturaMesa = Number(fundo?.altura);
-    const imagemEl = await new Promise((resolve, reject) => {
-      const el = new Image();
-      el.crossOrigin = 'anonymous';
-      el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error('Não consegui abrir esta imagem para preparar o mapa.'));
-      el.src = img._url;
-    });
+    let imagemEl;
+    try {
+      imagemEl = await carregarImagemMapa(img._url, true);
+    } catch (_) {
+      // Link externo que bloqueia recorte: usa a imagem inteira.
+      if (/^https:\/\//i.test(img._url) && !imagemGaleriaPrivada(img)) return img._url;
+      throw new Error('Não consegui abrir esta imagem para preparar o mapa.');
+    }
     const precisaRecorte = larguraMesa > 0 && alturaMesa > 0 &&
       !recorteCentralMapa(imagemEl.naturalWidth, imagemEl.naturalHeight, larguraMesa, alturaMesa).inteiro;
     if (!precisaRecorte && !imagemGaleriaPrivada(img) && /^https:\/\//i.test(img._url)) {
@@ -1813,10 +1829,200 @@
       if (acao) acao.innerHTML = '<p>❌ ' + esc(e.message) + '</p>';
     }
   }
+
+  // ---- Mapa do PC ou por URL: guarda na galeria e já usa ----
+  let mapaPcArquivo = null; let mapaUrlAtual = null; let mapaUrlTimer = null;
+  function abaMapaTts(aba) {
+    ['galeria', 'pc', 'url'].forEach(a => {
+      const sec = document.getElementById('tts-mapa-aba-' + a);
+      if (sec) sec.hidden = a !== aba;
+    });
+    document.querySelectorAll('[data-mapa-aba]').forEach(b =>
+      b.classList.toggle('ativo', b.dataset.mapaAba === aba));
+    const box = document.getElementById('tts-galeria-mapa-confirmar');
+    if (box) box.innerHTML = '';
+  }
+  async function hashMapaTexto(texto) {
+    try {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+    } catch (_) {
+      let h = 0; for (const c of texto) h = ((h << 5) - h + c.charCodeAt(0)) | 0;
+      return 'h' + Math.abs(h);
+    }
+  }
+  function carregarImagemMapa(src, cors) {
+    return new Promise((resolve, reject) => {
+      const el = new Image();
+      if (cors) el.crossOrigin = 'anonymous';
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('imagem não carregou'));
+      el.src = src;
+    });
+  }
+  async function comprimirMapaParaJpeg(imagemEl) {
+    const escala = Math.min(1, 2048 / Math.max(imagemEl.naturalWidth, imagemEl.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(imagemEl.naturalWidth * escala));
+    canvas.height = Math.max(1, Math.round(imagemEl.naturalHeight * escala));
+    canvas.getContext('2d').drawImage(imagemEl, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.88));
+    if (!blob) throw new Error('Não consegui preparar esta imagem.');
+    return blob;
+  }
+  async function guardarMapaNaGaleria({ nome, chave, blob, urlExterna }) {
+    const sb = cliente(), id = campanhaId();
+    const { data: existentes, error: erroBusca } = await sb.from('galeria_imagens')
+      .select('*').eq('campanha_id', id).eq('chave_importacao', chave).limit(1);
+    if (erroBusca) throw erroBusca;
+    if (existentes?.length) {
+      const img = existentes[0];
+      img._url = await urlImagemGaleria(img);
+      return { img, jaEstava: true };
+    }
+    const { data: userData } = await sb.auth.getUser();
+    const uid = userData?.user?.id;
+    if (!uid) throw new Error('Faça login de novo para guardar o mapa.');
+    let url = urlExterna || null, caminho = null;
+    if (blob) {
+      caminho = `${id}/Mapas/${chave.replace(/[^a-z0-9-]/gi, '-')}.jpg`;
+      const { error: erroUp } = await sb.storage.from('galeria')
+        .upload(caminho, blob, { cacheControl: '3600', upsert: true, contentType: 'image/jpeg' });
+      if (erroUp) throw erroUp;
+      url = sb.storage.from('galeria').getPublicUrl(caminho).data.publicUrl;
+    }
+    const { data: inserida, error: erroIns } = await sb.from('galeria_imagens').insert({
+      campanha_id: id, nome, pasta: 'Mapas', categoria: 'Mapas',
+      publico: true, url, storage_path: caminho, bucket: caminho ? 'galeria' : null,
+      criado_por: uid, dono_id: uid, chave_importacao: chave,
+      tamanho_bytes: blob ? blob.size : null, mime: blob ? 'image/jpeg' : null
+    }).select('*').single();
+    if (erroIns) throw erroIns;
+    inserida._url = url;
+    return { img: inserida, jaEstava: false };
+  }
+  async function guardarEUsarMapa(guardar, statusEl) {
+    if (!ehMestre()) throw new Error('Só o mestre troca o mapa da mesa.');
+    if (statusEl) statusEl.innerHTML = '<p>⏳ Guardando na galeria desta campanha…</p>';
+    const { img, jaEstava } = await guardar();
+    galeriaMapaEscolhida = img;
+    if (statusEl) statusEl.innerHTML = '<p>' + (jaEstava
+      ? '✅ Este mapa já estava na galeria, sem duplicar. Usando na mesa…'
+      : '✅ Guardado no álbum Mapas. Usando na mesa…') + '</p>';
+    await usarMapaGaleriaTts();
+  }
+  function previaMapaPcTts(input) {
+    const box = document.getElementById('tts-mapa-pc-previa');
+    const arquivo = input.files?.[0];
+    mapaPcArquivo = null;
+    if (!box || !arquivo) return;
+    const tipos = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+    if (!tipos.includes(arquivo.type)) {
+      box.innerHTML = '<p>❌ Este arquivo não é imagem PNG, JPG, WEBP ou GIF.</p>'; return;
+    }
+    if (arquivo.size > 12 * 1024 * 1024) {
+      box.innerHTML = '<p>❌ Imagem maior que 12 MB. Escolha uma menor.</p>'; return;
+    }
+    mapaPcArquivo = arquivo;
+    const nomeEl = document.getElementById('tts-mapa-pc-nome');
+    if (nomeEl && !nomeEl.value) {
+      nomeEl.value = 'Mapa — ' + arquivo.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+    }
+    const url = URL.createObjectURL(arquivo);
+    box.innerHTML = '<div class="tts-galeria-mapa-previa"><img src="' + esc(url) + '" alt="">' +
+      '<div><p>Vai para o álbum Mapas desta campanha e cobre o centro da mesa sem deformar.' +
+      (arquivo.type === 'image/gif' ? ' GIF entra como imagem parada.' : '') + '</p>' +
+      '<button type="button" class="btn-primario" onclick="usarMapaPcTts()">✅ Guardar e usar este mapa</button>' +
+      '<div id="tts-mapa-pc-status"></div></div></div>';
+  }
+  async function usarMapaPcTts() {
+    const box = document.getElementById('tts-mapa-pc-status');
+    try {
+      if (!mapaPcArquivo) throw new Error('Escolha uma imagem do PC primeiro.');
+      const nome = (document.getElementById('tts-mapa-pc-nome')?.value || '').trim() || 'Mapa do PC';
+      const arquivo = mapaPcArquivo;
+      await guardarEUsarMapa(async () => {
+        const chave = 'mapa-pc:' + await hashMapaTexto(
+          arquivo.name + ':' + arquivo.size + ':' + arquivo.lastModified);
+        const el = await carregarImagemMapa(URL.createObjectURL(arquivo), false);
+        const blob = await comprimirMapaParaJpeg(el);
+        return guardarMapaNaGaleria({ nome, chave, blob });
+      }, box);
+    } catch (e) {
+      if (box) box.innerHTML = '<p>❌ ' + esc(e.message) + '</p>';
+    }
+  }
+  function previaMapaUrlTts() {
+    clearTimeout(mapaUrlTimer);
+    mapaUrlTimer = setTimeout(async () => {
+      const box = document.getElementById('tts-mapa-url-previa');
+      const link = (document.getElementById('tts-mapa-url-link')?.value || '').trim();
+      mapaUrlAtual = null;
+      if (!box) return;
+      if (!link) { box.innerHTML = ''; return; }
+      let url;
+      try { url = new URL(link); } catch (_) {
+        box.innerHTML = '<p>❌ Este link não parece um endereço válido.</p>'; return;
+      }
+      if (!/^https?:$/.test(url.protocol)) {
+        box.innerHTML = '<p>❌ Só aceito link http ou https de imagem.</p>'; return;
+      }
+      box.innerHTML = '<p>⏳ Conferindo se o link é uma imagem…</p>';
+      try {
+        await carregarImagemMapa(link, true);
+        mapaUrlAtual = { link, cors: true };
+      } catch (_) {
+        try {
+          await carregarImagemMapa(link, false);
+          mapaUrlAtual = { link, cors: false };
+        } catch (_) {
+          box.innerHTML = '<p>❌ Não consegui abrir imagem neste link. Confira se é o link direto da imagem, não da página.</p>';
+          return;
+        }
+      }
+      const nomeEl = document.getElementById('tts-mapa-url-nome');
+      if (nomeEl && !nomeEl.value) {
+        const base = decodeURIComponent(url.pathname.split('/').pop() || '')
+          .replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+        nomeEl.value = 'Mapa — ' + (base || 'da internet');
+      }
+      box.innerHTML = '<div class="tts-galeria-mapa-previa"><img src="' + esc(link) + '" alt="">' +
+        '<div><p>Vai para o álbum Mapas desta campanha e cobre o centro da mesa' +
+        (mapaUrlAtual.cors ? ' sem deformar.' :
+          '. ⚠️ O site da imagem bloqueia recorte: ela entra inteira e pode esticar se o formato for diferente do centro.') + '</p>' +
+        '<button type="button" class="btn-primario" onclick="usarMapaUrlTts()">✅ Guardar e usar este mapa</button>' +
+        '<div id="tts-mapa-url-status"></div></div></div>';
+    }, 500);
+  }
+  async function usarMapaUrlTts() {
+    const box = document.getElementById('tts-mapa-url-status');
+    try {
+      if (!mapaUrlAtual) throw new Error('Cole um link de imagem e espere a prévia.');
+      const nome = (document.getElementById('tts-mapa-url-nome')?.value || '').trim() || 'Mapa da internet';
+      const { link, cors } = mapaUrlAtual;
+      await guardarEUsarMapa(async () => {
+        const chave = 'mapa-url:' + await hashMapaTexto(link);
+        if (cors) {
+          const el = await carregarImagemMapa(link, true);
+          const blob = await comprimirMapaParaJpeg(el);
+          return guardarMapaNaGaleria({ nome, chave, blob });
+        }
+        return guardarMapaNaGaleria({ nome, chave, urlExterna: link });
+      }, box);
+    } catch (e) {
+      if (box) box.innerHTML = '<p>❌ ' + esc(e.message) + '</p>';
+    }
+  }
+
   global.abrirGaleriaMapaTts = abrirGaleriaMapaTts;
   global.fecharGaleriaMapaTts = fecharGaleriaMapaTts;
   global.usarMapaGaleriaTts = usarMapaGaleriaTts;
   global.guardarMapasFixosLuvasTts = guardarMapasFixosLuvasTts;
+  global.abaMapaTts = abaMapaTts;
+  global.previaMapaPcTts = previaMapaPcTts;
+  global.usarMapaPcTts = usarMapaPcTts;
+  global.previaMapaUrlTts = previaMapaUrlTts;
+  global.usarMapaUrlTts = usarMapaUrlTts;
 
   // ---- Imagem manual do token (mestre) ----
   // Clique num token da mesa ao vivo seleciona; o painel do mestre
