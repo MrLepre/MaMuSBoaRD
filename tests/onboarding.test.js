@@ -47,6 +47,6 @@ assert(onboarding.includes('Conectar Tabletop'));
 assert(!onboarding.includes('service_role'));
 assert(css.includes('.onboarding-btn{min-height:48px'));
 assert(css.includes('@media(max-width:560px)'));
-assert(sw.includes('mamus-cache-v85') && sw.includes('onboarding.js'));
+assert(sw.includes('mamus-cache-v86') && sw.includes('onboarding.js'));
 
 console.log('onboarding: ok');

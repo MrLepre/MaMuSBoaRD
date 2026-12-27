@@ -1,4 +1,4 @@
-/* QA estrutural design-v18: SW update, gate global, sessao mestre,
+/* QA estrutural design-v19: SW update, gate global, sessao mestre,
    sistemas logado, sair visivel, nav, azul domado, 1180, truncamento,
    emoji atividade, galeria, grupo, diario, perfil. */
 const fs=require('fs');const assert=require('assert');
@@ -13,9 +13,9 @@ const social=fs.readFileSync('js/social/social.js','utf8');
 const cofre=fs.readFileSync('js/notas/cofre.js','utf8');
 
 /* SW: network-first no-cache, skipWaiting/claim, registro com update+reload unico */
-assert(sw.includes('mamus-cache-v85')&&sw.includes("cache:'no-cache'")&&sw.includes('skipWaiting')&&sw.includes('clients.claim')&&sw.includes('SKIP_WAITING'),'SW v78');
-assert(html.includes('design-v18')&&html.includes('updateViaCache:"none"')&&html.includes('reg.update()')&&html.includes('controllerchange')&&html.includes('mamus_sw_reload_v15'),'registro SW update');
-assert(html.includes('nav-v12')&&html.includes('cofre-v17')&&html.includes('social-v5'),'assets versionados');
+assert(sw.includes('mamus-cache-v86')&&sw.includes("cache:'no-cache'")&&sw.includes('skipWaiting')&&sw.includes('clients.claim')&&sw.includes('SKIP_WAITING'),'SW v78');
+assert(html.includes('design-v19')&&html.includes('updateViaCache:"none"')&&html.includes('reg.update()')&&html.includes('controllerchange')&&html.includes('mamus_sw_reload_v15'),'registro SW update');
+assert(html.includes('nav-v13')&&html.includes('cofre-v17')&&html.includes('social-v5'),'assets versionados');
 
 /* Sessao: campo certo nos dois consumidores + alias */
 assert(app.includes("nomeAba==='sessoes'&&!estadoGate.mestre"),'sessoes usa estado.mestre');

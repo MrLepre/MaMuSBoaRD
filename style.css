@@ -4821,3 +4821,112 @@ body.sem-campanha-ativa .aviso-sem-campanha{padding:14px 18px;margin:0 0 20px;
 .bestiario-modal-conteudo::-webkit-scrollbar-thumb,.modal-perfil-card::-webkit-scrollbar-thumb,
 .galeria-lightbox-caixa::-webkit-scrollbar-thumb,.tts-galeria-token-caixa::-webkit-scrollbar-thumb,
 .mobile-more-sheet::-webkit-scrollbar-thumb{background:var(--ds-border-strong);border-radius:4px}
+
+/* ============================================================
+   design-v19 — auditoria live v18. Accent modulado: a cor da
+   campanha/sistema continua mandando no matiz, mas entra
+   misturada com a superficie. Nada de bloco saturado chapado,
+   hover que clareia com branco ou skeleton azul. Sem cor fixa
+   nova, sem box-in-box.
+   ============================================================ */
+:root{
+  --ds-primary:color-mix(in srgb,var(--cam-primary) 64%,var(--ds-surface));
+  --ds-primary-soft:color-mix(in srgb,var(--cam-primary) 14%,var(--ds-surface));
+  --ds-danger:color-mix(in srgb,var(--cam-primary) 62%,var(--ds-bg));
+  color-scheme:dark;
+}
+/* Hover nao clareia com branco: aprofunda no acento dourado. */
+button:hover,.btn-ficha-principal:hover,.btn-primario:hover,.btn-acao:hover,
+.btn-nova-campanha:hover,.btn-selecionar-campanha:hover{
+  background:color-mix(in srgb,var(--ds-primary) 84%,var(--ds-accent));
+  color:var(--ds-on-primary);border-color:transparent}
+.btn-secundario:hover,.nav-hub-btn:hover,.btn-social:hover{
+  background:var(--ds-primary-soft);color:var(--ds-text)}
+/* Abas/filtros: ativo e veu + sublinhado, nunca bloco saturado. */
+.cofre-abas button.ativo,.cofre-filtros button.ativo,.cofre-nivel-btn.ativo,
+.cofre-filtros button[aria-selected="true"],.mapa-mobile-barra button.ativo,
+.tts-ferramentas button.ativo{
+  background:var(--ds-primary-soft);color:var(--ds-text);
+  border-bottom:3px solid var(--ds-accent);font-weight:800}
+.cofre-abas button,.cofre-filtros button,.cofre-nivel-btn{
+  background:transparent;color:var(--ds-muted);border-bottom:3px solid transparent}
+.cofre-abas button:hover,.cofre-filtros button:hover,.cofre-nivel-btn:hover{
+  background:var(--ds-primary-soft);color:var(--ds-text)}
+/* Skeleton neutro com shimmer, sem azul e sem flash de modulo. */
+.skeleton-lista span{
+  background:linear-gradient(100deg,var(--ds-sunken) 40%,
+    color-mix(in srgb,var(--ds-raised) 72%,var(--ds-text) 6%) 50%,var(--ds-sunken) 60%);
+  background-size:200% 100%;animation:mamus-skeleton 1.4s ease-in-out infinite}
+/* Mais: altura do conteudo, scrim, X, um ativo so, borda estavel. */
+#nav-mais-scrim{position:fixed;inset:0;z-index:1240;background:var(--ds-overlay)}
+#nav-mais-scrim[hidden]{display:none}
+@media(min-width:901px){
+  #nav-mais{bottom:auto;max-height:calc(100dvh - 64px);border-bottom:1px solid var(--ds-linha);
+    border-radius:0 0 2px 0;box-shadow:18px 18px 40px color-mix(in srgb,var(--ds-bg) 62%,transparent)}
+  #nav-mais-scrim{left:232px;top:64px}
+  body:has(#app-shell.sidebar-recolhida) #nav-mais-scrim{left:76px}
+}
+@media(max-width:900px){#nav-mais-scrim{display:none}}
+.nav-mais-cabecalho{display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:2px 4px 12px;border-bottom:1px solid var(--ds-linha);margin-bottom:8px}
+.nav-mais-cabecalho strong{font-family:var(--ds-font-display);letter-spacing:.06em;
+  text-transform:uppercase;font-size:.92rem;color:var(--ds-text)}
+.nav-mais-fechar{min-width:44px;min-height:44px;padding:8px;background:transparent;
+  color:var(--ds-muted);border:1px solid transparent;border-radius:2px}
+.nav-mais-fechar:hover{background:var(--ds-primary-soft);color:var(--ds-text);border-color:transparent}
+.nav-mais-fechar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#nav-mais .nav-grupo button{background:transparent;color:var(--ds-muted);
+  border:none;border-bottom:1px solid var(--ds-linha);border-radius:0;box-shadow:none}
+#nav-mais .nav-grupo button:hover{background:var(--ds-primary-soft);color:var(--ds-text)}
+#nav-mais .nav-grupo button.atual{background:var(--ds-primary-soft);color:var(--ds-text);
+  box-shadow:inset 3px 0 0 var(--ds-accent);font-weight:800}
+#btn-nav-mais.aberto,#btn-nav-mais.atual{background:transparent;color:var(--ds-accent);box-shadow:none}
+#btn-nav-mais.atual{box-shadow:inset 3px 0 0 var(--ds-accent)}
+/* Tooltip so onde falta rotulo: sidebar recolhida e desabilitado. */
+.sidebar-navegacao [data-tooltip]:hover::after,.sidebar-navegacao [data-tooltip]:focus-visible::after{content:none}
+#app-shell.sidebar-recolhida .sidebar-navegacao [data-tooltip]:hover::after,
+#app-shell.sidebar-recolhida .sidebar-navegacao [data-tooltip]:focus-visible::after{
+  content:attr(data-tooltip);left:calc(100% + 12px);top:50%;transform:translateY(-50%);
+  max-width:220px;white-space:nowrap;text-align:left}
+button:disabled[data-tooltip]:hover::after,button:disabled[data-tooltip]:focus-visible::after{
+  max-width:220px;white-space:normal;text-align:center}
+/* Ficha: chips com respiro e scrollbar no tema em todo modal. */
+.ficha-chip,.chip-classe,.builder-chip,.cofre-chip{display:inline-flex;align-items:center;
+  gap:6px;margin:0 8px 8px 0}
+.modal-ficha-completa-conteudo,.modal-ficha-grupo-conteudo,.modal-ficha-grupo-body,
+.modal-criador-ficha,.ficha-modal-corpo{scrollbar-width:thin;
+  scrollbar-color:var(--ds-border-strong) transparent}
+.modal-ficha-completa-conteudo::-webkit-scrollbar,.modal-ficha-grupo-body::-webkit-scrollbar{width:8px}
+.modal-ficha-completa-conteudo::-webkit-scrollbar-thumb,.modal-ficha-grupo-body::-webkit-scrollbar-thumb{
+  background:var(--ds-border-strong);border-radius:4px}
+/* Galeria: arquivo numa linha, recorte unico retangular, fundo do tema. */
+.campo-galeria input[type="file"]{height:52px;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;line-height:1.2}
+.galeria-item img,.galeria-item-abrir img,.card-imagem-galeria img,.thumb-galeria img{
+  border-radius:2px;object-fit:cover;object-position:top center;background:var(--ds-sunken)}
+.thumb-galeria{border-radius:2px;background:var(--ds-sunken);overflow:hidden}
+/* Campanha: numero livre do losango; eyebrow alinhado na linha. */
+.card-campanha{padding-left:clamp(28px,3vw,44px)}
+.card-campanha .card-campanha-indice,.card-campanha .campanha-indice{margin-left:10px}
+.eyebrow-galeria::before,.onboarding-eyebrow::before{content:"◆";display:inline-block;
+  margin-right:9px;font-size:.58em;line-height:1;vertical-align:middle;
+  color:var(--ds-accent);transform:translateY(-1px)}
+.eyebrow-galeria,.onboarding-eyebrow{display:flex;align-items:center;gap:0}
+/* Header opaco: nada vaza por baixo; logo sem retangulo. */
+#topo-geral{background:var(--ds-bg);border-bottom:1px solid var(--ds-linha)}
+.topo-mesa{background:transparent}
+.logo-mamusboard,.logo-marca-imagem{background:transparent;box-shadow:none;border:none}
+/* Controles nativos no tema. */
+input[type="checkbox"],input[type="radio"]{accent-color:var(--ds-accent)}
+input[type="date"],input[type="time"],input[type="datetime-local"],select{color-scheme:dark}
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator{filter:invert(.82) sepia(.4);cursor:pointer}
+/* Vazios/alinhamento: mesa no eixo, linhas com acao perto, rodape par. */
+.tts-mesa-ao-vivo,#tts-mesa-ao-vivo,.mesa-ao-vivo-card{width:min(1200px,100%);
+  margin-inline:0;text-align:left}
+.ficha-grupo-linha{display:grid;grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;gap:8px 24px}
+.comunidade-grid{align-items:start}
+.central-rodape{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:24px;align-items:start}

@@ -1,0 +1,13 @@
+const fs=require('fs'),assert=require('assert');
+const css=fs.readFileSync('style.css','utf8'),nav=fs.readFileSync('js/nav/nav.js','utf8'),html=fs.readFileSync('index.html','utf8');
+const v19=css.slice(css.indexOf('design-v19'));
+assert(v19.includes('--ds-primary:color-mix(in srgb,var(--cam-primary) 64%'),'accent modulado');
+assert(!/button:hover[^}]*#fff/.test(v19),'hover sem clarear com branco');
+assert(v19.includes('.skeleton-lista span')&&!v19.split('.skeleton-lista span')[1].split('}')[0].includes('primary'),'skeleton neutro');
+assert(nav.includes('nav-mais-scrim')&&nav.includes('nav-mais-fechar'),'Mais com scrim e X');
+assert(v19.includes('#nav-mais{bottom:auto;max-height'),'Mais altura do conteudo');
+assert(v19.includes('#btn-nav-mais.aberto,#btn-nav-mais.atual{background:transparent'),'um ativo so');
+assert(v19.includes('color-scheme:dark'),'controles nativos no tema');
+assert(!/#[0-9a-f]{6}/i.test(v19.replace(/#nav-mais|#btn-nav-mais|#topo-geral|#tts-mesa-ao-vivo/g,'')),'sem cor fixa nova');
+assert(html.includes('design-v19')&&html.includes('nav-v13'),'cache bust v19');
+console.log('qa-estrutural-v19 ok');

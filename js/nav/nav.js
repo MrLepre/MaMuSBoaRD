@@ -125,6 +125,8 @@
     if (!caixa || !btn) return;
     var aberto = typeof abrir === 'boolean' ? abrir : caixa.hidden;
     caixa.hidden = !aberto;
+    var scrim = document.getElementById('nav-mais-scrim');
+    if (scrim) scrim.hidden = !aberto;
     btn.classList && btn.classList.toggle('aberto', aberto);
     btn.setAttribute('aria-expanded', String(aberto));
     if (aberto) {
@@ -148,10 +150,10 @@
     principal.id = 'nav-principal';
     principal.className = 'nav-principal-lista';
     principal.innerHTML = PRINCIPAIS.map(function (item) {
-      return '<button type="button" class="nav-item-principal" data-nav-principal="' + item.id + '" data-rotulo="' + item.nome + '" aria-label="' + item.nome + '">' +
+      return '<button type="button" class="nav-item-principal" data-nav-principal="' + item.id + '" data-rotulo="' + item.nome + '" data-tooltip="' + item.nome + '" aria-label="' + item.nome + '">' +
         '<span class="nav-icone">' + ICONES[item.id] + '</span><span>' + item.nome + '</span></button>';
     }).join('') +
-      '<button type="button" id="btn-nav-mais" class="nav-item-principal nav-item-mais" data-rotulo="Mais" aria-label="Mais" aria-expanded="false" aria-controls="nav-mais">' +
+      '<button type="button" id="btn-nav-mais" class="nav-item-principal nav-item-mais" data-rotulo="Mais" data-tooltip="Mais" aria-label="Mais" aria-expanded="false" aria-controls="nav-mais">' +
       '<span class="nav-icone">' + ICONES.mais + '</span><span>Mais</span></button>';
     nav.insertBefore(principal, nav.firstChild);
 
@@ -160,6 +162,23 @@
     mais.id = 'nav-mais';
     mais.hidden = true;
     nav.querySelectorAll(':scope > .nav-grupo').forEach(function (grupo) { mais.appendChild(grupo); });
+    /* Cabecalho do flyout: titulo + fechar explicito (design-v19). */
+    var cabecalho = document.createElement('div');
+    cabecalho.className = 'nav-mais-cabecalho';
+    cabecalho.innerHTML = '<strong>Mais</strong>' +
+      '<button type="button" class="nav-mais-fechar" aria-label="Fechar menu Mais">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+    mais.insertBefore(cabecalho, mais.firstChild);
+    cabecalho.querySelector('.nav-mais-fechar').addEventListener('click', function () {
+      alternarMais(false);
+      var b = document.getElementById('btn-nav-mais'); if (b) b.focus();
+    });
+    /* Scrim: escurece o conteudo e fecha no clique, sem cobrir a sidebar. */
+    var scrim = document.createElement('div');
+    scrim.id = 'nav-mais-scrim';
+    scrim.hidden = true;
+    scrim.addEventListener('click', function () { alternarMais(false); });
+    document.body.appendChild(scrim);
     document.body.appendChild(mais); /* flyout fora da sidebar: overflow dela prendia os subitens */
     trocarEmojisDoMais(nav);
 
