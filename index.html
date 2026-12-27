@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=design-v3">
+  <link rel="stylesheet" href="style.css?v=design-v4">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -34,8 +34,7 @@
     <header class="topo-mesa">
       <div class="topo-marca">
         <button type="button" id="btn-menu-mobile" class="btn-menu-mobile" aria-label="Abrir menu de navegação" aria-expanded="false" aria-controls="sidebar-navegacao" onclick="alternarMenuNavegacao(event)">☰</button>
-        <button type="button" class="logo-mamusboard" onclick="mudarAba('inicio')" aria-label="Ir para a Central da Campanha">
-          <span class="logo-marca-imagem" aria-label="Logo MaMuS">
+        <button type="button" class="logo-mamusboard" onclick="mudarAba('inicio')" aria-label="Ir para a Central da Campanha"><span class="logo-marca-imagem" aria-label="Logo MaMuS">
             <img class="logo-layer logo-layer-original" src="assets/mamus-logo-512.webp" width="64" height="64" decoding="async" alt="Logo MaMuS">
             <span class="logo-layer logo-layer-base" aria-hidden="true"></span>
             <span class="logo-layer logo-layer-red" aria-hidden="true"></span>
@@ -52,8 +51,8 @@
           <button onclick="fazerCadastro()" class="btn-secundario">Criar Conta</button>
         </div>
         <div id="status-usuario" style="display: none; align-items: center; gap: 10px;">
-          <span class="status-usuario-texto">🟢 <strong id="user-nick-display"></strong></span><span id="badge-master-global" class="badge-master-global" style="display:none;">👑 MASTER</span>
-          <button type="button" id="btn-notificacoes" class="btn-notificacoes" onclick="mudarAba('comunidade')" aria-label="Novidades">🔔<span id="notif-badge" class="notif-badge" style="display:none;">0</span></button>         <button onclick="fazerLogout()" class="btn-perigo btn-sair">Sair</button>
+          <span class="status-usuario-texto"><strong id="user-nick-display"></strong></span><span id="badge-master-global" class="badge-master-global" style="display:none;">MASTER</span>
+          <button type="button" id="btn-notificacoes" class="btn-notificacoes" onclick="mudarAba('comunidade')" aria-label="Novidades">◆<span id="notif-badge" class="notif-badge" style="display:none;">0</span></button>         <button onclick="fazerLogout()" class="btn-perigo btn-sair">Sair</button>
         </div>
       </div>
     </header>
@@ -128,7 +127,7 @@
       </div>
 
       <main>
-        <section id="aba-inicio" class="painel ativo painel-central"><section id="onboarding-inicio" class="onboarding-inicio" aria-live="polite"></section>       <div id="vitrine" class="card-secao vitrine" style="display:none;"></div>        <section id="primeiros-passos" class="vitrine-card" style="display:none"></section><section id="agenda-card" class="vitrine-card"><h3>📅 Próximas sessões</h3><div id="agenda-lista"></div><div class="nota-form"><input id="agenda-titulo" placeholder="Título (ex.: Sessão 12)"><input id="agenda-quando" type="datetime-local"><button type="button" class="btn-ficha-principal" onclick="agendarSessao()">Agendar (mestre)</button></div></section><p><button type="button" class="btn-secundario" onclick="navigator.clipboard.writeText(location.href);this.textContent='✅ Link copiado!'">🔗 Copiar link pra convidar</button></p>
+        <section id="aba-inicio" class="painel ativo painel-central"><section id="onboarding-inicio" class="onboarding-inicio" aria-live="polite"></section>       <div id="vitrine" class="card-secao vitrine" style="display:none;"></div>        <section id="primeiros-passos" class="vitrine-card" style="display:none"></section><section id="agenda-card" class="vitrine-card"><h3>Próximas sessões</h3><div id="agenda-lista"></div><div class="nota-form"><input id="agenda-titulo" placeholder="Título (ex.: Sessão 12)"><input id="agenda-quando" type="datetime-local"><button type="button" class="btn-ficha-principal" onclick="agendarSessao()">Agendar (mestre)</button></div></section><p><button type="button" class="btn-secundario" onclick="navigator.clipboard.writeText(location.href);this.textContent='Link copiado'">Copiar link pra convidar</button></p>
           <div class="central-hero">
             <div class="central-hero-texto">
               <span class="eyebrow-galeria">CENTRAL DA CAMPANHA</span>
@@ -136,8 +135,8 @@
               <p id="central-subtitulo">Selecione uma campanha para abrir sua mesa virtual.</p>
             </div>
             <div class="central-hero-acoes">
-              <button type="button" id="central-btn-mapa" class="btn-ficha-principal" onclick="mudarAba('mapa')">🗺️ Abrir Mapa</button>
-              <button type="button" id="central-btn-rolagem" class="btn-secundario" onclick="mudarAba('rolagens')">🎲 Rolar Dados</button>
+              <button type="button" id="central-btn-mapa" class="btn-ficha-principal" onclick="mudarAba('mapa')">Abrir Mapa</button>
+              <button type="button" id="central-btn-rolagem" class="btn-secundario" onclick="mudarAba('rolagens')">Rolar Dados</button>
             </div>
           </div>
 
@@ -153,14 +152,14 @@
                   <div><strong>Você ainda não possui uma ficha nesta campanha.</strong><p>Importe uma ficha existente ou crie seu personagem diretamente pela mesa.</p></div>
                 </div>
                 <div class="central-personagem-acoes">
-                  <button type="button" class="btn-ficha-principal" onclick="mudarAba('ficha')">👤 Abrir Minha Ficha</button>
+                  <button type="button" class="btn-ficha-principal" onclick="mudarAba('ficha')">Abrir Minha Ficha</button>
                 </div>
               </div>
             </section>
 
             <section class="central-mestre-card" id="central-mestre-card" style="display:none;">
               <div class="central-card-titulo">
-                <div><span class="eyebrow-galeria">MESTRE</span><h3>👑 Painel da Mesa</h3></div>
+                <div><span class="eyebrow-galeria">MESTRE</span><h3>Painel da Mesa</h3></div>
               </div>
               <div class="central-mestre-resumo" id="central-mestre-resumo">
                 <div><strong id="central-mestre-jogadores">—</strong><small>Personagens</small></div>
@@ -168,9 +167,9 @@
                 <div><strong id="central-mestre-mapa">—</strong><small>Mapa</small></div>
               </div>
               <div class="central-mestre-acoes">
-                <button type="button" onclick="mudarAba('sessoes')">🎬 Sessões</button>
-                <button type="button" onclick="mudarAba('mapa')">🗺️ Mapa</button>
-                <button type="button" onclick="mudarAba('grupo')">👥 Grupo</button>
+                <button type="button" onclick="mudarAba('sessoes')">Sessões</button>
+                <button type="button" onclick="mudarAba('mapa')">Mapa</button>
+                <button type="button" onclick="mudarAba('grupo')">Grupo</button>
               </div>
             </section>
           </div>
@@ -211,17 +210,17 @@
           </div>
 
           <section class="central-painel-card central-atividade-card">
-            <div class="central-card-titulo"><div><span class="eyebrow-galeria">TEMPO REAL</span><h3>⚡ Atividade recente</h3></div><button type="button" class="btn-pequeno" onclick="limparAtividadeCentral()">Limpar</button></div>
+            <div class="central-card-titulo"><div><span class="eyebrow-galeria">TEMPO REAL</span><h3>Atividade recente</h3></div><button type="button" class="btn-pequeno" onclick="limparAtividadeCentral()">Limpar</button></div>
             <div id="central-atividade" class="central-atividade-lista"><p class="texto-vazio">Nenhuma atividade recente nesta campanha.</p></div>
           </section>
 
           <div class="central-grid-inferior">
             <section class="central-painel-card">
-              <div class="central-card-titulo"><div><span class="eyebrow-galeria">NOVIDADE</span><h3>📰 Últimos acontecimentos</h3></div><button type="button" class="btn-pequeno" onclick="mudarAba('jornais')">Ver jornal</button></div>
+              <div class="central-card-titulo"><div><span class="eyebrow-galeria">NOVIDADE</span><h3>Últimos acontecimentos</h3></div><button type="button" class="btn-pequeno" onclick="mudarAba('jornais')">Ver jornal</button></div>
               <div id="central-ultima-noticia" class="central-noticia"><p class="texto-vazio">Selecione uma campanha para carregar as novidades.</p></div>
             </section>
             <section class="central-painel-card">
-              <div class="central-card-titulo"><div><span class="eyebrow-galeria">ACESSO RÁPIDO</span><h3>⚡ Atalhos da mesa</h3></div></div>
+              <div class="central-card-titulo"><div><span class="eyebrow-galeria">ACESSO RÁPIDO</span><h3>Atalhos da mesa</h3></div></div>
               <div class="central-lista-atalhos">
                 <button type="button" onclick="mudarAba('calendario')"><span>🗓️</span><div><strong>Calendário</strong><small>Tempo e eventos do mundo</small></div></button>
                 <button type="button" onclick="mudarAba('bestiario')"><span>📖</span><div><strong>Bestiário</strong><small>Criaturas e criação de tokens</small></div></button>
@@ -232,34 +231,27 @@
 
           <div id="central-sem-campanha" class="central-sem-campanha">
             <div><span>🏰</span><div><strong>Nenhuma campanha ativa</strong><p>Entre em uma campanha existente ou crie uma nova para liberar os módulos da mesa.</p></div></div>
-            <button type="button" class="btn-ficha-principal" onclick="mudarAba('campanhas')">🏰 Escolher campanha</button>
+            <button type="button" class="btn-ficha-principal" onclick="mudarAba('campanhas')">Escolher campanha</button>
           </div>
         </section>
 
 
   <div id="acoes-rapidas" class="acoes-rapidas" aria-label="Ações rápidas">
-    <button type="button" id="btn-acoes-rapidas" class="btn-acoes-rapidas" aria-expanded="false" aria-controls="menu-acoes-rapidas" aria-label="Abrir ações rápidas" onclick="alternarAcoesRapidas(event)">
-      <span class="acoes-rapidas-icone">＋</span>
+    <button type="button" id="btn-acoes-rapidas" class="btn-acoes-rapidas" aria-expanded="false" aria-controls="menu-acoes-rapidas" aria-label="Abrir ações rápidas" onclick="alternarAcoesRapidas(event)"><span class="acoes-rapidas-icone">＋</span>
     </button>
 
     <div id="menu-acoes-rapidas" class="menu-acoes-rapidas" aria-hidden="true">
-      <button type="button" class="acao-rapida acao-rolagem" onclick="acaoRapida('rolagem')">
-        <span class="acao-icone">🎲</span><span><strong>Rolar</strong><small>Dados e expressões</small></span>
+      <button type="button" class="acao-rapida acao-rolagem" onclick="acaoRapida('rolagem')"><span class="acao-icone">🎲</span><span><strong>Rolar</strong><small>Dados e expressões</small></span>
       </button>
-      <button type="button" class="acao-rapida acao-ataque" onclick="acaoRapida('ataque')">
-        <span class="acao-icone">⚔️</span><span><strong>Ação / Ataque</strong><small>Rolar uma ação rápida</small></span>
+      <button type="button" class="acao-rapida acao-ataque" onclick="acaoRapida('ataque')"><span class="acao-icone">⚔️</span><span><strong>Ação / Ataque</strong><small>Rolar uma ação rápida</small></span>
       </button>
-      <button type="button" class="acao-rapida acao-vida" onclick="acaoRapida('vida')">
-        <span class="acao-icone">❤️</span><span><strong>Alterar Vida</strong><small>Último token tocado</small></span>
+      <button type="button" class="acao-rapida acao-vida" onclick="acaoRapida('vida')"><span class="acao-icone">❤️</span><span><strong>Alterar Vida</strong><small>Último token tocado</small></span>
       </button>
-      <button type="button" class="acao-rapida acao-chat" onclick="acaoRapida('chat')">
-        <span class="acao-icone">💬</span><span><strong>Chat & Galeria</strong><small>Ir para comunicação</small></span>
+      <button type="button" class="acao-rapida acao-chat" onclick="acaoRapida('chat')"><span class="acao-icone">💬</span><span><strong>Chat & Galeria</strong><small>Ir para comunicação</small></span>
       </button>
-      <button type="button" class="acao-rapida acao-nota" onclick="acaoRapida('nota')">
-        <span class="acao-icone">📝</span><span><strong>Nota rápida</strong><small>Salvar uma anotação</small></span>
+      <button type="button" class="acao-rapida acao-nota" onclick="acaoRapida('nota')"><span class="acao-icone">📝</span><span><strong>Nota rápida</strong><small>Salvar uma anotação</small></span>
       </button>
-      <button type="button" class="acao-rapida acao-mapa" onclick="acaoRapida('mapa')">
-        <span class="acao-icone">🗺️</span><span><strong>Ir para o Mapa</strong><small>Abrir a mesa tática</small></span>
+      <button type="button" class="acao-rapida acao-mapa" onclick="acaoRapida('mapa')"><span class="acao-icone">🗺️</span><span><strong>Ir para o Mapa</strong><small>Abrir a mesa tática</small></span>
       </button>
     </div>
   </div>
@@ -268,7 +260,7 @@
     <section id="aba-guias" class="painel">
       <div class="cabecalho-campanhas">
         <div>
-          <span class="eyebrow-galeria">📚 Biblioteca da Mesa</span>
+          <span class="eyebrow-galeria">Biblioteca da Mesa</span>
           <h2 style="margin:4px 0 0;">Guia da Campanha</h2>
           <p id="guias-subtitulo" class="texto-vazio">Entre em uma campanha para carregar os materiais do sistema.</p>
         </div>
@@ -276,7 +268,7 @@
       <div id="guias-lista" class="guias-lista"><div class="estado-galeria">Nenhum guia carregado.</div></div>
       <div id="guia-leitor" class="guia-leitor" style="display:none;">
         <div class="guia-leitor-barra">
-          <button type="button" class="btn-secundario" onclick="fecharLeitorGuia()">← Voltar aos guias</button>
+          <button type="button" class="btn-secundario" onclick="fecharLeitorGuia()">Voltar aos guias</button>
           <strong id="guia-leitor-titulo">Guia</strong>
           <a id="guia-abrir-original" class="btn-secundario guia-link-original" href="#" target="_blank" rel="noopener">Abrir</a>
         </div>
@@ -287,7 +279,7 @@
     <section id="aba-comunidade" class="painel painel-comunidade">
       <div class="cabecalho-campanhas comunidade-cabecalho">
         <div>
-          <span class="eyebrow-galeria">🌐 REDE RPG</span>
+          <span class="eyebrow-galeria">REDE RPG</span>
           <h2>Comunidade MaMuS</h2>
           <p class="subtexto-galeria">Encontre amigos, acompanhe suas mesas e descubra campanhas procurando jogadores.</p>
         </div>
@@ -336,7 +328,7 @@
           <div id="social-amigos" class="social-lista"><p class="texto-vazio">Você ainda não adicionou amigos.</p></div>
         </section>
 
-        <section class="card-secao comunidade-card comunidade-posts-card">           <div class="comunidade-card-titulo"><div><span class="eyebrow-galeria">HISTÓRIAS</span><h3>Posts das campanhas</h3></div></div>           <label><input type="checkbox" id="posts-so-seguindo" onchange="carregarPosts()"> Só de quem eu sigo</label><div id="posts-lista"><p class="texto-vazio">Carregando posts...</p></div>           <div class="post-form">             <input id="post-titulo" maxlength="140" placeholder="Título do post (mestre da campanha selecionada)">             <textarea id="post-texto" rows="3" maxlength="5000" placeholder="O que rolou na sessão?"></textarea>             <button type="button" class="btn-ficha-principal" onclick="publicarPost()">📣 Publicar no mural</button>           </div>         </section>          <section class="card-secao comunidade-card comunidade-novidades-card">
+        <section class="card-secao comunidade-card comunidade-posts-card">           <div class="comunidade-card-titulo"><div><span class="eyebrow-galeria">HISTÓRIAS</span><h3>Posts das campanhas</h3></div></div>           <label><input type="checkbox" id="posts-so-seguindo" onchange="carregarPosts()"> Só de quem eu sigo</label><div id="posts-lista"><p class="texto-vazio">Carregando posts...</p></div>           <div class="post-form">             <input id="post-titulo" maxlength="140" placeholder="Título do post (mestre da campanha selecionada)">             <textarea id="post-texto" rows="3" maxlength="5000" placeholder="O que rolou na sessão?"></textarea>             <button type="button" class="btn-ficha-principal" onclick="publicarPost()">Publicar no mural</button>           </div>         </section>          <section class="card-secao comunidade-card comunidade-novidades-card">
           <div class="comunidade-card-titulo"><div><span class="eyebrow-galeria">MURAL</span><h3>Novidades da comunidade</h3></div></div>
           <div id="social-novidades" class="social-lista"><p class="texto-vazio">Carregando novidades...</p></div>
         </section>
@@ -383,11 +375,11 @@
     <section id="aba-campanhas" class="painel">
       <div class="cabecalho-campanhas">
         <div>
-          <span class="eyebrow-galeria">🏰 Távola de Campanhas</span>
+          <span class="eyebrow-galeria">Távola de Campanhas</span>
           <h2>Campanhas</h2>
           <p class="subtexto-galeria">Cada campanha possui seus próprios personagens, mapas, imagens e recursos. Nada é misturado entre mesas.</p>
         </div>
-        <button id="btn-nova-campanha" class="btn-nova-campanha" style="display:none;" onclick="abrirNovaCampanha()">＋ Nova Campanha</button>
+        <button id="btn-nova-campanha" class="btn-nova-campanha" style="display:none;" onclick="abrirNovaCampanha()">Nova Campanha</button>
       </div>
 
       <div id="painel-nova-campanha" class="card-secao card-nova-campanha" style="display:none;">
@@ -397,13 +389,13 @@
           <input id="nova-campanha-nome" type="text" maxlength="80" placeholder="Ex.: A Queda de Avalon">
           <input id="nova-campanha-descricao" type="text" maxlength="180" placeholder="Descrição curta (opcional)">
           <label class="campo-formulario-campanha"><span>⚙️ Sistema RPG</span><select id="nova-campanha-sistema"><option value="">Carregando sistemas...</option></select></label>
-          <button id="btn-salvar-campanha" type="button" onclick="criarNovaCampanha()" class="btn-ficha-principal">⚔️ Criar Campanha</button>
+          <button id="btn-salvar-campanha" type="button" onclick="criarNovaCampanha()" class="btn-ficha-principal">Criar Campanha</button>
           <button type="button" onclick="fecharNovaCampanha()" class="btn-secundario">Cancelar</button>
         </div>
       </div>
 
       <div id="painel-pedidos-campanha" class="card-secao card-nova-campanha" style="display:none;">
-        <h3>👑 Pedidos de entrada</h3>
+        <h3>Pedidos de entrada</h3>
         <p>Gerencie quem pediu acesso às suas campanhas.</p>
         <div id="lista-pedidos-campanha" class="lista-campanhas"><div class="estado-galeria">Nenhum pedido pendente.</div></div>
       </div>
@@ -417,11 +409,11 @@
     <section id="aba-sistemas" class="painel">
       <div class="cabecalho-campanhas">
         <div>
-          <span class="eyebrow-galeria">⚙️ Forja das Regras</span>
+          <span class="eyebrow-galeria">Forja das Regras</span>
           <h2>Sistemas RPG</h2>
           <p class="subtexto-galeria">Crie sistemas reutilizáveis. O sistema define a estrutura da ficha; a campanha guarda os personagens.</p>
         </div>
-        <button id="btn-novo-sistema" class="btn-nova-campanha" style="display:none;" onclick="abrirNovoSistema()">＋ Novo Sistema</button>
+        <button id="btn-novo-sistema" class="btn-nova-campanha" style="display:none;" onclick="abrirNovoSistema()">Novo Sistema</button>
       </div>
       <div id="painel-novo-sistema" class="card-secao card-nova-campanha" style="display:none;">
         <h3 id="titulo-editor-sistema">👑 Criar novo sistema</h3>
@@ -451,26 +443,26 @@
               <div id="builder-dados" class="builder-chips"></div>
             </div>
             <div class="builder-bloco">
-              <div class="builder-titulo"><strong>🛡️ Atributos</strong><button type="button" class="btn-pequeno" onclick="adicionarCampoSistema('atributos')">＋ Adicionar</button></div>
+              <div class="builder-titulo"><strong>🛡️ Atributos</strong><button type="button" class="btn-pequeno" onclick="adicionarCampoSistema('atributos')">Adicionar</button></div>
               <div id="builder-atributos" class="builder-lista"></div>
             </div>
             <div class="builder-bloco">
-              <div class="builder-titulo"><strong>❤️ Recursos</strong><button type="button" class="btn-pequeno" onclick="adicionarCampoSistema('recursos')">＋ Adicionar</button></div>
+              <div class="builder-titulo"><strong>❤️ Recursos</strong><button type="button" class="btn-pequeno" onclick="adicionarCampoSistema('recursos')">Adicionar</button></div>
               <div id="builder-recursos" class="builder-lista"></div>
             </div>
             <div class="builder-bloco">
-              <div class="builder-titulo"><strong>🎯 Perícias</strong><button type="button" class="btn-pequeno" onclick="adicionarCampoSistema('pericias')">＋ Adicionar</button></div>
+              <div class="builder-titulo"><strong>🎯 Perícias</strong><button type="button" class="btn-pequeno" onclick="adicionarCampoSistema('pericias')">Adicionar</button></div>
               <div id="builder-pericias" class="builder-lista"></div>
             </div>
             <div class="builder-bloco">
-              <div class="builder-titulo"><strong>📜 Campos livres da ficha</strong><button type="button" class="btn-pequeno" onclick="adicionarCampoSistema('campos')">＋ Adicionar</button></div>
+              <div class="builder-titulo"><strong>📜 Campos livres da ficha</strong><button type="button" class="btn-pequeno" onclick="adicionarCampoSistema('campos')">Adicionar</button></div>
               <div id="builder-campos" class="builder-lista"></div>
             </div>
           </div>
 
           <div id="builder-etapa-2" class="builder-etapa-conteudo">
             <div class="builder-bloco">
-              <div class="builder-titulo"><strong>🧱 Seções da ficha</strong><button type="button" class="btn-pequeno" onclick="adicionarSecaoSistema()">＋ Nova seção</button></div>
+              <div class="builder-titulo"><strong>🧱 Seções da ficha</strong><button type="button" class="btn-pequeno" onclick="adicionarSecaoSistema()">Nova seção</button></div>
               <p class="builder-ajuda">Crie a ordem visual da ficha. Cada seção pode receber componentes do sistema e uma largura de coluna.</p>
               <div id="builder-secoes" class="builder-secoes"></div>
             </div>
@@ -484,7 +476,7 @@
           </div>
 
           <div class="builder-acoes">
-            <button onclick="salvarSistema()" class="btn-ficha-principal">⚒️ Salvar Sistema</button>
+            <button onclick="salvarSistema()" class="btn-ficha-principal">Salvar Sistema</button>
             <button onclick="fecharNovoSistema()" class="btn-secundario">Cancelar</button>
           </div>
         </div>
@@ -495,16 +487,16 @@
     <section id="aba-noctavell" class="painel">
       <div class="cabecalho-campanhas">
         <div>
-          <span class="eyebrow-galeria">🕯️ NOCTAVELL</span>
+          <span class="eyebrow-galeria">NOCTAVELL</span>
           <h2>Central do Véu</h2>
           <p class="subtexto-galeria">Quadro de trabalhos, batidas narrativas e ferramentas do submundo.</p>
         </div>
       </div>
       <div class="grid-campanhas">
-        <div class="card-secao"><h3>🎲 Dado do Véu</h3><p>1d6 simbólico: Equilíbrio · Ruptura · Silêncio · Eco · Verdade · Olho do Véu.</p><button type="button" class="btn-ficha-principal" onclick="rolarDadoNoctavell()">Rolar 1d6</button><div id="noctavell-resultado-dado" style="margin-top:10px;font-size:1.1rem;"></div></div>
-        <div class="card-secao"><h3>🕯️ Batidas da Cena</h3><div class="toolbar-noctavell"><button type="button" class="btn-secundario" onclick="batidaNoctavell('Preparação')">Preparação</button><button type="button" class="btn-secundario" onclick="batidaNoctavell('Confronto')">Confronto</button><button type="button" class="btn-secundario" onclick="batidaNoctavell('Clímax')">Clímax</button><button type="button" class="btn-secundario" onclick="batidaNoctavell('Desfecho')">Desfecho</button></div><p class="texto-vazio">Preparação → Confronto → Clímax → Desfecho. Detalhes sensoriais podem render Ponto de Imersão.</p></div>
-        <div class="card-secao"><h3>📜 Quadro de Trabalhos</h3><div id="noctavell-trabalhos-lista"><p class="texto-vazio">Carregando trabalhos...</p></div><button type="button" class="btn-secundario" onclick="novoTrabalhoNoctavell()">＋ Novo trabalho</button></div>
-        <div class="card-secao"><h3>⚖️ Consequências de Contratos</h3><p><b>Leve:</b> Marca do Véu / perda de influência.</p><p><b>Média:</b> maldição menor / dívida com Arcântria.</p><p><b>Grave:</b> caçado pela Corte de Cera ou entidade.</p><p><b>Total:</b> perda do Nome Verdadeiro ou alma selada.</p></div>
+        <div class="card-secao"><h3>Dado do Véu</h3><p>1d6 simbólico: Equilíbrio · Ruptura · Silêncio · Eco · Verdade · Olho do Véu.</p><button type="button" class="btn-ficha-principal" onclick="rolarDadoNoctavell()">Rolar 1d6</button><div id="noctavell-resultado-dado" style="margin-top:10px;font-size:1.1rem;"></div></div>
+        <div class="card-secao"><h3>Batidas da Cena</h3><div class="toolbar-noctavell"><button type="button" class="btn-secundario" onclick="batidaNoctavell('Preparação')">Preparação</button><button type="button" class="btn-secundario" onclick="batidaNoctavell('Confronto')">Confronto</button><button type="button" class="btn-secundario" onclick="batidaNoctavell('Clímax')">Clímax</button><button type="button" class="btn-secundario" onclick="batidaNoctavell('Desfecho')">Desfecho</button></div><p class="texto-vazio">Preparação → Confronto → Clímax → Desfecho. Detalhes sensoriais podem render Ponto de Imersão.</p></div>
+        <div class="card-secao"><h3>Quadro de Trabalhos</h3><div id="noctavell-trabalhos-lista"><p class="texto-vazio">Carregando trabalhos...</p></div><button type="button" class="btn-secundario" onclick="novoTrabalhoNoctavell()">Novo trabalho</button></div>
+        <div class="card-secao"><h3>Consequências de Contratos</h3><p><b>Leve:</b> Marca do Véu / perda de influência.</p><p><b>Média:</b> maldição menor / dívida com Arcântria.</p><p><b>Grave:</b> caçado pela Corte de Cera ou entidade.</p><p><b>Total:</b> perda do Nome Verdadeiro ou alma selada.</p></div>
       </div>
     </section>
 
@@ -518,7 +510,7 @@
       <div class="card-secao" style="margin-top: 15px;">
         <h3>2. Criar Ficha Diretamente na Mesa</h3>
         <p>Crie um novo personagem usando a ficha do sistema da campanha ativa, sem precisar sair da mesa.</p>
-        <button onclick="abrirCriadorFicha()" class="btn-ficha-principal">⚔️ Criar Ficha da Campanha</button>
+        <button onclick="abrirCriadorFicha()" class="btn-ficha-principal">Criar Ficha da Campanha</button>
       </div>
       <div class="card-secao" style="margin-top: 15px;">
         <h3>3. Evolução e Sincronização</h3>
@@ -566,34 +558,34 @@
     <section id="aba-economia" class="painel">
       <div class="cabecalho-campanhas">
         <div>
-          <span class="eyebrow-galeria">💰 Mercado Vivo</span>
+          <span class="eyebrow-galeria">Mercado Vivo</span>
           <h2>Economia do Mundo</h2>
           <p class="subtexto-galeria">Os preços, a oferta e a demanda pertencem à campanha. O Mestre pode transformar acontecimentos em mudanças econômicas reais.</p>
         </div>
         <div class="economia-acoes-mestre" id="economia-acoes-mestre" style="display:none;">
-          <button class="btn-nova-campanha" type="button" onclick="abrirEditorMercado()">＋ Mercado</button>
-          <button class="btn-nova-campanha" type="button" onclick="abrirEditorMercadoria()">＋ Mercadoria</button>
-          <button class="btn-nova-campanha" type="button" onclick="abrirEditorEventoEconomico()">＋ Evento</button>
+          <button class="btn-nova-campanha" type="button" onclick="abrirEditorMercado()">Mercado</button>
+          <button class="btn-nova-campanha" type="button" onclick="abrirEditorMercadoria()">Mercadoria</button>
+          <button class="btn-nova-campanha" type="button" onclick="abrirEditorEventoEconomico()">Evento</button>
         </div>
       </div>
 
       <div id="economia-sem-campanha" class="estado-galeria">Selecione uma campanha para carregar a economia.</div>
       <div id="economia-painel-mestre" class="card-secao economia-mestre" style="display:none;">
-        <div class="economia-mestre-cabecalho"><div><h3>👑 Painel do Mestre</h3><p>Altere mercados, mercadorias e choques econômicos sem misturar dados de outras campanhas.</p></div><button type="button" class="btn-secundario" onclick="recarregarEconomiaAtual()">↻ Atualizar</button></div>
+        <div class="economia-mestre-cabecalho"><div><h3>Painel do Mestre</h3><p>Altere mercados, mercadorias e choques econômicos sem misturar dados de outras campanhas.</p></div><button type="button" class="btn-secundario" onclick="recarregarEconomiaAtual()">Atualizar</button></div>
         <div id="economia-formulario" class="economia-formulario" style="display:none;"></div>
       </div>
       <div id="economia-resumo" class="economia-grid"></div>
-      <div class="economia-secao"><div class="economia-secao-titulo"><h3>🪙 Moedas do mundo</h3><span>Valores-base do Éter & Brasas</span></div><div id="lista-moedas-economia" class="economia-grid"></div></div>
+      <div class="economia-secao"><div class="economia-secao-titulo"><h3>Moedas do mundo</h3><span>Valores-base do Éter & Brasas</span></div><div id="lista-moedas-economia" class="economia-grid"></div></div>
       <div class="economia-secao">
-        <div class="economia-secao-titulo"><h3>🏪 Mercados</h3><span id="economia-contagem-mercados"></span></div>
+        <div class="economia-secao-titulo"><h3>Mercados</h3><span id="economia-contagem-mercados"></span></div>
         <div id="lista-mercados-economia" class="economia-grid"></div>
       </div>
       <div class="economia-secao">
-        <div class="economia-secao-titulo"><h3>📦 Mercadorias</h3><span id="economia-contagem-itens"></span></div>
+        <div class="economia-secao-titulo"><h3>Mercadorias</h3><span id="economia-contagem-itens"></span></div>
         <div id="lista-itens-economia" class="economia-grid"></div>
       </div>
       <div class="economia-secao">
-        <div class="economia-secao-titulo"><h3>🌪️ Eventos econômicos</h3><span>Histórico da campanha</span></div>
+        <div class="economia-secao-titulo"><h3>Eventos econômicos</h3><span>Histórico da campanha</span></div>
         <div id="lista-eventos-economia" class="lista-campanhas"></div>
       </div>
     </section>
@@ -601,11 +593,11 @@
     <section id="aba-jornais" class="painel">
       <div class="cabecalho-campanhas">
         <div>
-          <span class="eyebrow-galeria">📰 Notícias do mundo</span>
+          <span class="eyebrow-galeria">Notícias do mundo</span>
           <h2>Jornais</h2>
           <p class="subtexto-galeria">O Mestre registra acontecimentos, rumores, guerras, crises e descobertas. Os jogadores acompanham apenas as notícias publicadas para a campanha.</p>
         </div>
-        <button id="btn-novo-jornal" class="btn-nova-campanha" type="button" style="display:none;" onclick="abrirEditorJornal()">＋ Nova notícia</button>
+        <button id="btn-novo-jornal" class="btn-nova-campanha" type="button" style="display:none;" onclick="abrirEditorJornal()">Nova notícia</button>
       </div>
       <div id="jornais-sem-campanha" class="estado-galeria">Selecione uma campanha para ler o jornal.</div>
       <div id="painel-editor-jornal" class="card-secao jornal-editor" style="display:none;"></div>
@@ -620,7 +612,7 @@
     <section id="aba-calendario" class="painel">
       <div class="cabecalho-campanhas">
         <div>
-          <span class="eyebrow-galeria">🗓️ Calendário das Brasas</span>
+          <span class="eyebrow-galeria">Calendário das Brasas</span>
           <h2>Calendário de Éter & Brasas</h2>
           <p class="subtexto-galeria">365 dias por ano: 10 meses de 36 dias e 5 Dias Livres. O Dia do Eclipse ocorre a cada 4 anos.</p>
         </div>
@@ -634,14 +626,14 @@
             <span id="calendario-data-detalhe">Aurora • Brasal, dia 1</span>
           </div>
           <div class="calendario-controles-mestre" id="calendario-controles-mestre" style="display:none;">
-            <button type="button" class="btn-secundario" onclick="alterarDiaCalendario(-1)">◀ Dia anterior</button>
+            <button type="button" class="btn-secundario" onclick="alterarDiaCalendario(-1)">Dia anterior</button>
             <button type="button" class="btn-acao" onclick="alterarDiaCalendario(1)">Dia seguinte ▶</button>
           </div>
         </div>
         <div class="calendario-resumo" id="calendario-resumo"></div>
         <div class="calendario-legenda" id="calendario-legenda"></div>
         <div class="calendario-ano-controles">
-          <button type="button" class="btn-secundario" onclick="mudarAnoCalendario(-1)">◀ Ano anterior</button>
+          <button type="button" class="btn-secundario" onclick="mudarAnoCalendario(-1)">Ano anterior</button>
           <strong id="calendario-ano-titulo">Ano 1</strong>
           <button type="button" class="btn-secundario" onclick="mudarAnoCalendario(1)">Ano seguinte ▶</button>
         </div>
@@ -653,8 +645,7 @@
     <section id="aba-mapa" class="painel">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
         <h2 style="margin: 0;">Mapa Tático e Mini-VTT</h2>
-        <button onclick="alternarModoImersivoMapa()" id="btn-modo-imersivo" style="background: #8257e5; color: #fff; border: none; padding: 6px 14px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.85rem;">
-          ⛶ Tela cheia
+        <button onclick="alternarModoImersivoMapa()" id="btn-modo-imersivo" style="background: #8257e5; color: #fff; border: none; padding: 6px 14px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.85rem;">Tela cheia
         </button>
       </div>
 
@@ -683,38 +674,38 @@
         <button type="button" class="btn-dado" data-lados="100">d100</button>
       </div>
       <section class="card-secao tts-card">
-        <div class="comunidade-card-titulo"><div><span class="eyebrow-galeria">TABLETOP SIMULATOR</span><h3>🎲 Mesa ao vivo</h3></div><button type="button" class="btn-secundario btn-social" onclick="ligarMesaAoVivo()">↻ Atualizar</button></div>
+        <div class="comunidade-card-titulo"><div><span class="eyebrow-galeria">TABLETOP SIMULATOR</span><h3>Mesa ao vivo</h3></div><button type="button" class="btn-secundario btn-social" onclick="ligarMesaAoVivo()">Atualizar</button></div>
         <p id="tts-status" class="texto-vazio">A mesa ao vivo carrega automaticamente ao abrir o Mapa com uma campanha selecionada.</p>
         <p id="tts-dica-arrasto" class="texto-vazio">Arraste qualquer token visível para mover a miniatura no Tabletop. Arraste o fundo para mover a visão.</p>
         <p id="tts-movimento-status" class="texto-vazio" aria-live="polite"></p>
         <div id="tts-mapa-wrap">
           <canvas id="tts-canvas" width="900" height="560" aria-label="Mesa do Tabletop ao vivo"></canvas>
-          <button type="button" id="tts-btn-tela-cheia" class="btn-secundario btn-social" onclick="telaCheiaMesaAoVivo()">⛶ Tela cheia do mapa ao vivo</button>
+          <button type="button" id="tts-btn-tela-cheia" class="btn-secundario btn-social" onclick="telaCheiaMesaAoVivo()">Tela cheia do mapa ao vivo</button>
         </div>
         <h4 class="perfil-publico-subtitulo">🎲 Rolagens da mesa</h4>
         <div id="tts-rolagens"><p class="texto-vazio">Nenhuma rolagem compartilhada ainda.</p></div>
         <div id="tts-painel-mestre" style="display:none;">
           <div class="tts-conectar">
-            <button type="button" class="btn-ficha-principal tts-conectar-btn" onclick="abrirConectarTabletop()">🔌 Conectar Tabletop</button>
+            <button type="button" class="btn-ficha-principal tts-conectar-btn" onclick="abrirConectarTabletop()">Conectar Tabletop</button>
             <p id="tts-conexao-status" class="tts-conexao-status" aria-live="polite">Confira o estado da conexão. Abrir isto não gera código nem derruba a mesa atual.</p>
             <div id="tts-conectar-passos" class="tts-conectar-passos" hidden>
               <div class="tts-passo"><strong>1. Pegue o arquivo pronto</strong><span>Você não precisa entender Lua. O arquivo já vai com esta campanha e o código novo.</span><button type="button" class="btn-ficha-principal tts-conectar-btn" onclick="gerarCodigoTts()">Gerar código e preparar arquivo</button><small>⚠️ Gerar código novo invalida o anterior na hora. Só faça se for trocar o arquivo no Tabletop agora.</small></div>
-              <div class="tts-passo"><strong>2. Copie ou baixe</strong><span>Use um dos dois. Não edite nada dentro do arquivo.</span><div class="tts-conectar-acoes"><button type="button" class="btn-secundario tts-conectar-btn" id="tts-copiar-lua" onclick="copiarLuaTabletop()" disabled>📋 Copiar Lua inteiro</button><button type="button" class="btn-secundario tts-conectar-btn" id="tts-baixar-lua" onclick="baixarLuaTabletop()" disabled>⬇️ Baixar arquivo .lua</button></div><p id="tts-codigo"></p></div>
-              <div class="tts-passo"><strong>3. Cole no Tabletop</strong><span class="tts-caminho">Modding → Scripting → Global → apague o antigo → cole tudo → Save &amp; Play</span><span>Volte aqui: em poucos segundos o estado muda para conectado.</span><button type="button" class="btn-secundario tts-conectar-btn" onclick="testarConexaoTabletop()">🩺 Testar conexão</button></div>
+              <div class="tts-passo"><strong>2. Copie ou baixe</strong><span>Use um dos dois. Não edite nada dentro do arquivo.</span><div class="tts-conectar-acoes"><button type="button" class="btn-secundario tts-conectar-btn" id="tts-copiar-lua" onclick="copiarLuaTabletop()" disabled>Copiar Lua inteiro</button><button type="button" class="btn-secundario tts-conectar-btn" id="tts-baixar-lua" onclick="baixarLuaTabletop()" disabled>Baixar arquivo .lua</button></div><p id="tts-codigo"></p></div>
+              <div class="tts-passo"><strong>3. Cole no Tabletop</strong><span class="tts-caminho">Modding → Scripting → Global → apague o antigo → cole tudo → Save &amp; Play</span><span>Volte aqui: em poucos segundos o estado muda para conectado.</span><button type="button" class="btn-secundario tts-conectar-btn" onclick="testarConexaoTabletop()">Testar conexão</button></div>
             </div>
           </div>
           <div class="tts-spawn">
             <strong>Montar na mesa:</strong>
             <input id="tts-token-nome" maxlength="60" placeholder="Nome do token">
             <input id="tts-token-imagem" maxlength="500" placeholder="URL da imagem (opcional)">
-            <button type="button" class="btn-secundario" onclick="spawnTokenTts()">＋ Criar token no Tabletop</button>
+            <button type="button" class="btn-secundario" onclick="spawnTokenTts()">Criar token no Tabletop</button>
             <p id="tts-comando-status"></p>
           </div>
         </div>
       </section>
     </section>
 
-    <section id="aba-notas" class="painel">       <h2>📝 Minhas Notas</h2>       <p class="texto-vazio">Seu cofre simples: NPCs, lugares, itens e ideias, sem sintaxe. Só você vê.</p>       <div class="card-secao">         <input type="hidden" id="nota-id">         <input id="nota-titulo" maxlength="120" placeholder="Título da nota" style="width:100%;margin-bottom:8px;">         <select id="nota-tipo" style="margin-bottom:8px;">           <option value="ideia">💡 Ideia</option><option value="npc">🧑 NPC</option>           <option value="lugar">📍 Lugar</option><option value="item">🎒 Item</option>           <option value="sessao">🎬 Sessão</option><option value="campanha">🏰 Campanha</option>         </select>         <textarea id="nota-conteudo" rows="6" maxlength="20000" placeholder="Escreva do seu jeito..." style="width:100%;"></textarea>         <div style="display:flex;gap:8px;margin-top:8px;">           <button type="button" class="btn-ficha-principal" onclick="salvarNota()">Salvar nota</button><label><input type="checkbox" id="nota-compartilhar"> Compartilhar com a campanha ativa</label>           <button type="button" class="btn-secundario" onclick="limparNota()">Nova</button>         </div>       </div>       <input id="notas-busca" placeholder="Buscar nas notas..." oninput="carregarNotas()" style="width:100%;margin:10px 0;">       <div id="notas-lista"><p class="texto-vazio">Carregando...</p></div><h3>📚 Notas da campanha</h3><div id="notas-campanha-lista"></div><button type="button" class="btn-secundario" onclick="carregarNotasCampanha()">Atualizar</button>     </section>      <section id="aba-rolagens" class="painel">
+    <section id="aba-notas" class="painel">       <h2>Minhas Notas</h2>       <p class="texto-vazio">Seu cofre simples: NPCs, lugares, itens e ideias, sem sintaxe. Só você vê.</p>       <div class="card-secao">         <input type="hidden" id="nota-id">         <input id="nota-titulo" maxlength="120" placeholder="Título da nota" style="width:100%;margin-bottom:8px;">         <select id="nota-tipo" style="margin-bottom:8px;">           <option value="ideia">💡 Ideia</option><option value="npc">🧑 NPC</option>           <option value="lugar">📍 Lugar</option><option value="item">🎒 Item</option>           <option value="sessao">🎬 Sessão</option><option value="campanha">🏰 Campanha</option>         </select>         <textarea id="nota-conteudo" rows="6" maxlength="20000" placeholder="Escreva do seu jeito..." style="width:100%;"></textarea>         <div style="display:flex;gap:8px;margin-top:8px;">           <button type="button" class="btn-ficha-principal" onclick="salvarNota()">Salvar nota</button><label><input type="checkbox" id="nota-compartilhar"> Compartilhar com a campanha ativa</label>           <button type="button" class="btn-secundario" onclick="limparNota()">Nova</button>         </div>       </div>       <input id="notas-busca" placeholder="Buscar nas notas..." oninput="carregarNotas()" style="width:100%;margin:10px 0;">       <div id="notas-lista"><p class="texto-vazio">Carregando...</p></div><h3>Notas da campanha</h3><div id="notas-campanha-lista"></div><button type="button" class="btn-secundario" onclick="carregarNotasCampanha()">Atualizar</button>     </section>      <section id="aba-rolagens" class="painel">
       <h2>Salão de Rolagens de Dados</h2>
       <div style="background: #202024; padding: 15px; border-radius: 6px; margin-bottom: 15px;">
         <h3>Rolagem Rápida</h3>
@@ -746,14 +737,14 @@
     <section id="aba-diario" class="painel">
       <div class="cabecalho-campanhas">
         <div>
-          <span class="eyebrow-galeria">📔 Diário da sessão</span>
+          <span class="eyebrow-galeria">Diário da sessão</span>
           <h2>Meu Bloco de Notas</h2>
           <p class="subtexto-galeria">Anote descobertas, pistas, falas e momentos importantes. O conteúdo fica catalogado na sessão atual e pode receber imagens.</p>
         </div>
         <div id="status-diario-sessao" class="status-galeria">Sem sessão aberta</div>
       </div>
       <div id="diario-sem-sessao" class="card-secao" style="display:none;">
-        <h3>🕯️ Nenhuma sessão está aberta</h3>
+        <h3>Nenhuma sessão está aberta</h3>
         <p>Quando o Mestre iniciar uma sessão, seu diário ficará vinculado automaticamente a ela.</p>
       </div>
       <div id="painel-diario-editor" class="card-secao" style="display:none;">
@@ -770,12 +761,12 @@
           <div id="diario-imagens-preview" class="diario-imagens-grid"></div>
         </div>
         <div class="diario-acoes">
-          <button type="button" class="btn-ficha-principal" onclick="salvarDiarioAtual()">💾 Salvar Diário</button>
+          <button type="button" class="btn-ficha-principal" onclick="salvarDiarioAtual()">Salvar Diário</button>
           <span id="diario-ultima-salvacao">Ainda não salvo nesta sessão.</span>
         </div>
       </div>
       <div id="diario-historico-pessoal" class="card-secao" style="display:none;">
-        <h3>📚 Meus registros anteriores</h3>
+        <h3>Meus registros anteriores</h3>
         <div id="lista-diario-historico"></div>
       </div>
     </section>
@@ -783,7 +774,7 @@
     <section id="aba-sessoes" class="painel">
       <div class="cabecalho-campanhas">
         <div>
-          <span class="eyebrow-galeria">🎬 Controle da mesa</span>
+          <span class="eyebrow-galeria">Controle da mesa</span>
           <h2>Sessões da Campanha</h2>
           <p class="subtexto-galeria">Cada sessão guarda as rolagens e os diários separadamente, criando um histórico completo da campanha.</p>
         </div>
@@ -792,7 +783,7 @@
       <div id="painel-controle-sessao" class="card-secao" style="display:none;"></div>
       <div id="painel-resumo-sessao" class="card-secao" style="display:none;"></div>
       <div class="card-secao">
-        <h3>📜 Histórico de sessões</h3>
+        <h3>Histórico de sessões</h3>
         <div id="lista-sessoes-campanha"><div class="estado-galeria">Selecione uma campanha para carregar as sessões.</div></div>
       </div>
       <div id="painel-detalhes-sessao" class="card-secao" style="display:none;"></div>
@@ -801,7 +792,7 @@
     <section id="aba-galeria" class="painel">
       <div class="cabecalho-galeria">
         <div>
-          <span class="eyebrow-galeria">📚 Biblioteca visual da campanha</span>
+          <span class="eyebrow-galeria">Biblioteca visual da campanha</span>
           <h2>Galeria e Recursos Visuais</h2>
           <p class="subtexto-galeria">Organize imagens por pastas e escolha o que fica visível para o grupo.</p>
         </div>
@@ -810,8 +801,8 @@
 
       <div class="chat-campanha">
         <div class="chat-cabecalho">
-          <span class="eyebrow-galeria">💬 Chat da campanha</span>
-          <button type="button" class="btn-atualizar-galeria" onclick="carregarChatCampanha(true)">↻ Atualizar</button>
+          <span class="eyebrow-galeria">Chat da campanha</span>
+          <button type="button" class="btn-atualizar-galeria" onclick="carregarChatCampanha(true)">Atualizar</button>
         </div>
         <div id="chat-lista" class="chat-lista">
           <div class="estado-galeria">Faça login e selecione uma campanha para conversar com a mesa.</div>
@@ -848,7 +839,7 @@
               <option value="oculta">🔒 Oculta para os jogadores</option>
             </select>
           </label>
-          <button onclick="fazerUploadImagem()" class="btn-publicar-galeria">📤 Adicionar à Biblioteca</button>
+          <button onclick="fazerUploadImagem()" class="btn-publicar-galeria">Adicionar à Biblioteca</button>
         </div>
       </div>
 
@@ -856,10 +847,10 @@
         <div>
           <span class="rotulo-pastas">PASTAS</span>
           <div id="galeria-pastas" class="galeria-pastas">
-            <button class="pasta-galeria ativa" onclick="filtrarGaleriaPasta('Todas', event)">📚 Todas</button>
+            <button class="pasta-galeria ativa" onclick="filtrarGaleriaPasta('Todas', event)">Todas</button>
           </div>
         </div>
-        <button id="btn-atualizar-galeria" class="btn-atualizar-galeria" onclick="carregarGaleria(true)">↻ Atualizar</button>
+        <button id="btn-atualizar-galeria" class="btn-atualizar-galeria" onclick="carregarGaleria(true)">Atualizar</button>
       </div>
 
       <div id="galeria-grid" class="galeria-grid-profissional">
@@ -889,7 +880,7 @@
     <div class="modal-ficha-grupo-conteudo">
       <div style="background: #1a1d26; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #c5a059;">
         <h2 id="modal-titulo-personagem" style="color: #f3d075; font-size: 1.2rem; margin: 0;">Ficha do Cavaleiro</h2>
-        <button onclick="fecharModalFichaGrupo()" style="background: #ff5252; color: #fff; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-weight: bold;">✕ Fechar</button>
+        <button onclick="fecharModalFichaGrupo()" style="background: #ff5252; color: #fff; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-weight: bold;">Fechar</button>
       </div>
       <div id="modal-conteudo-ficha" class="modal-ficha-grupo-body"></div>
     </div>
@@ -899,8 +890,8 @@
   <div id="modal-criador-ficha" class="modal-ficha-completa" style="display:none;">
     <div class="modal-ficha-completa-conteudo">
       <div class="modal-ficha-cabecalho">
-        <h2>⚔️ Criar Nova Ficha — MaMuSBoaRD</h2>
-        <button onclick="fecharCriadorFicha()" class="btn-fechar-modal">✕ Fechar</button>
+        <h2>Criar Nova Ficha — MaMuSBoaRD</h2>
+        <button onclick="fecharCriadorFicha()" class="btn-fechar-modal">Fechar</button>
       </div>
       <iframe id="iframe-criador-ficha" title="Criador de Ficha MaMuSBoaRD" src="about:blank"></iframe>
     </div>

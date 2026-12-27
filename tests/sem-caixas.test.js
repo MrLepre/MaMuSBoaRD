@@ -1,8 +1,8 @@
-// Sem box-in-box (design-v3): canvas contínuo, divisor fino, card só mídia.
+// Sem box-in-box (design-v4): canvas contínuo, divisor fino, card só mídia.
 const fs=require('fs'),assert=require('assert');
 const css=fs.readFileSync('style.css','utf8'),html=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('service-worker.js','utf8');
 const camada=css.slice(css.indexOf('Sem caixas (design-v2)'),css.indexOf('Identidade visual (design-v3)'));
-assert(camada.length>2000,'camada design-v3 presente');
+assert(camada.length>2000,'camada design-v4 presente');
 // nenhuma cor fixa nova
 const hexes=[...camada.matchAll(/#[0-9a-fA-F]{3,8}\b/g)].map(m=>m[0].toLowerCase());
 assert(hexes.every(h=>['#000','#fff'].includes(h)),'cor fixa nova: '+[...new Set(hexes)].join(','));
@@ -19,6 +19,6 @@ assert(sombras.every(s=>s==='none'||s.startsWith('inset')||s==='var(--ds-shadow)
 // tema continua mandando
 assert(camada.includes('var(--ds-primary)')&&camada.includes('var(--ds-bg)'),'variáveis do tema');
 // versões
-assert(html.includes('style.css?v=design-v3'),'style design-v3');
-assert(sw.includes('mamus-cache-v70'),'cache v70');
+assert(html.includes('style.css?v=design-v4'),'style design-v4');
+assert(sw.includes('mamus-cache-v71'),'cache v71');
 console.log('sem-caixas OK');

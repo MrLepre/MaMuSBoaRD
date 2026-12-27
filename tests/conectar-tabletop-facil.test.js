@@ -7,7 +7,7 @@ const idx = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(raiz, 'style.css'), 'utf8');
 let falhas = 0; const ok = (c,n)=>{ console.log((c?'✅ ':'❌ ')+n); if(!c) falhas++; };
 
-ok(idx.includes('🔌 Conectar Tabletop') && idx.includes('1. Pegue o arquivo pronto')
+ok(idx.includes('Conectar Tabletop') && idx.includes('1. Pegue o arquivo pronto')
   && idx.includes('2. Copie ou baixe') && idx.includes('3. Cole no Tabletop'), 'botao grande e 3 passos simples');
 ok(idx.includes('Modding → Scripting → Global → apague o antigo → cole tudo → Save &amp; Play'), 'caminho visual curto no Tabletop');
 ok(idx.includes('Abrir isto não gera código nem derruba a mesa atual'), 'abrir painel nao gera codigo');
@@ -27,8 +27,8 @@ ok(tts.includes('✅ Conectado') && tts.includes('⏳ Aguardando o Tabletop publ
   && tts.includes('🔌 Desconectado') && tts.includes('Último sinal há'), 'status aguardando/conectado/desconectado com ultimo sinal');
 ok(tts.includes('código de conexão inválido') && tts.includes('arquivo antigo'), 'diagnostico codigo invalido e Lua antigo');
 ok(lua.includes('VERSAO_LUA = 34') && lua.includes('"versao_lua":') && tts.includes('VERSAO_LUA_ATUAL = 34'), 'versao do Lua publicada no estado');
-ok(tts.includes('testarConexaoTabletop') && idx.includes('🩺 Testar conexão'), 'botao testar conexao');
+ok(tts.includes('testarConexaoTabletop') && idx.includes('Testar conexão'), 'botao testar conexao');
 ok(css.includes('.tts-conectar-btn{min-height:52px') && css.includes('@media(max-width:560px){.tts-conectar-acoes{grid-template-columns:1fr}'), 'mobile botoes grandes');
-ok(idx.includes('tts.js?v=tts-v34') && idx.includes('style.css?v=design-v3'), 'versoes novas no index');
+ok(idx.includes('tts.js?v=tts-v34') && idx.includes('style.css?v=design-v4'), 'versoes novas no index');
 console.log(falhas ? `\n${falhas} falha(s)` : '\nTudo certo.');
 process.exit(falhas ? 1 : 0);
