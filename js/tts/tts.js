@@ -15,6 +15,7 @@
   let imagensPorGuid = {};
   let tokenSelecionado = null; // {guid, nome} escolhido pelo mestre
   let galeriaTokenCache = []; let galeriaTokenEscolhida = null;
+  let galeriaMapaCache = []; let galeriaMapaEscolhida = null; let vigiaTrocaMapa = null;
   let atualizando = false;
   let atualizacaoPendente = false;
   let mesaAtiva = false;
@@ -796,7 +797,7 @@
       dicaArrasto.style.display = '';
       dicaArrasto.textContent = 'Arraste qualquer token visível para mover a miniatura no Tabletop. Arraste o fundo para mover a visão.';
     }
-    if (mestre) montarPainelImagemToken();
+    if (mestre) { montarPainelMapaMesa(); montarPainelImagemToken(); }
   }
   function formatarTempoDecorrido(segundos) {
     if (segundos < 60) return `${segundos}s`;
@@ -1562,6 +1563,260 @@
     canvas.addEventListener('pointerup', soltar);
     canvas.addEventListener('pointercancel', soltar);
   }
+
+
+  // ---- Trocar o mapa do centro da mesa (mestre) ----
+  // Escolhe na galeria da campanha ativa. Se a proporcao da imagem for
+  // diferente da do tabuleiro central, o site recorta o centro da
+  // imagem na proporcao exata do tabuleiro antes de enviar: cobre o
+  // centro inteiro, sem esticar nem deformar. Mapas 16:9 num centro
+  // 16:9 vao inteiros. O Lua mantem posicao, rotacao e escala.
+  function montarPainelMapaMesa() {
+    const painel = document.getElementById('tts-painel-mestre');
+    if (!painel || document.getElementById('tts-trocar-mapa')) return;
+    const div = document.createElement('div');
+    div.id = 'tts-trocar-mapa';
+    div.className = 'tts-spawn';
+    div.innerHTML =
+      '<strong>Mapa da mesa:</strong>' +
+      '<p class="texto-vazio">Troca a imagem do centro do Tabletop mantendo o tamanho que cobre o centro. Se a imagem tiver outro formato, recorto o centro dela sem deformar.</p>' +
+      '<button type="button" class="btn-primario" onclick="abrirGaleriaMapaTts()">🗺️ Trocar mapa da mesa</button>' +
+      '<p id="tts-mapa-status" aria-live="polite"></p>';
+    painel.appendChild(div);
+  }
+  function fecharGaleriaMapaTts() {
+    document.getElementById('tts-galeria-mapa')?.remove();
+    galeriaMapaEscolhida = null;
+  }
+  async function abrirGaleriaMapaTts() {
+    const sb = cliente(), id = campanhaId();
+    const status = document.getElementById('tts-mapa-status');
+    if (!ehMestre()) { if (status) status.textContent = '❌ Só o mestre troca o mapa da mesa.'; return; }
+    if (!sb || !id) { if (status) status.textContent = 'Selecione uma campanha primeiro.'; return; }
+    fecharGaleriaMapaTts();
+    const wrap = document.getElementById('tts-mapa-wrap');
+    const modal = document.createElement('div');
+    modal.id = 'tts-galeria-mapa';
+    modal.className = 'tts-galeria-token';
+    modal.innerHTML =
+      '<div class="tts-galeria-token-caixa" role="dialog" aria-label="Trocar mapa da mesa">' +
+      '<div class="tts-galeria-token-topo"><strong>🗺️ Trocar mapa da mesa</strong>' +
+      '<button type="button" class="btn-secundario" onclick="fecharGaleriaMapaTts()">✕ Voltar</button></div>' +
+      '<p class="texto-vazio">Escolha uma imagem da galeria desta campanha. Ela cobre o centro do Tabletop no mesmo tamanho de agora, sem deformar.</p>' +
+      '<div id="tts-mapas-fixos-acao"></div>' +
+      '<input id="tts-galeria-mapa-busca" type="search" placeholder="🔎 Procurar mapa pelo nome…" aria-label="Procurar mapa">' +
+      '<div id="tts-galeria-mapa-pastas" class="tts-galeria-token-pastas"></div>' +
+      '<div id="tts-galeria-mapa-grade" class="tts-galeria-mapa-grade"><p>Carregando galeria…</p></div>' +
+      '<div id="tts-galeria-mapa-confirmar"></div></div>';
+    (document.fullscreenElement === wrap ? wrap : document.body).appendChild(modal);
+    modal.addEventListener('click', e => { if (e.target === modal) fecharGaleriaMapaTts(); });
+    const { data, error } = await sb.from('galeria_imagens').select('*')
+      .eq('campanha_id', id).order('criado_em', { ascending: false }).limit(600);
+    const grade = document.getElementById('tts-galeria-mapa-grade');
+    if (!grade) return;
+    if (error) { grade.innerHTML = '<p>❌ Não consegui carregar a galeria desta campanha.</p>'; return; }
+    galeriaMapaCache = data || [];
+    await Promise.all(galeriaMapaCache.slice(0, 160).map(async img => { img._url = await urlImagemGaleria(img); }));
+    galeriaMapaCache = galeriaMapaCache.filter(img => img._url);
+    const acao = document.getElementById('tts-mapas-fixos-acao');
+    const fixos = galeriaMapaCache.filter(i => i.pasta === 'Mapas fixos');
+    if (acao && nomeCampanhaAtual() === 'Luvas & Dragões' && fixos.length < 8) {
+      acao.innerHTML = '<button type="button" class="btn-primario" onclick="guardarMapasFixosLuvasTts()">🗺️ Guardar os 8 mapas fixos nesta galeria</button>' +
+        '<p class="texto-vazio">Vila dos Caçadores e os 7 reinos, cada um com nome, no álbum Mapas fixos. Só nesta campanha, sem duplicar.</p>';
+    }
+    const pastas = ['Todas', ...new Set(galeriaMapaCache.map(i => i.pasta || 'Geral'))];
+    const pastasEl = document.getElementById('tts-galeria-mapa-pastas');
+    let pastaAtual = pastas.includes('Mapas fixos') ? 'Mapas fixos' : 'Todas';
+    pastasEl.innerHTML = pastas.map(p =>
+      '<button type="button" class="btn-secundario' + (p === pastaAtual ? ' ativo' : '') + '" data-pasta="' + esc(p) + '">' + esc(p) + '</button>').join('');
+    const desenharGrade = () => {
+      const busca = normalizarNome(document.getElementById('tts-galeria-mapa-busca')?.value || '');
+      const lista = galeriaMapaCache.filter(img =>
+        (pastaAtual === 'Todas' || (img.pasta || 'Geral') === pastaAtual) &&
+        (!busca || normalizarNome(img.nome || '').includes(busca)));
+      grade.innerHTML = lista.length ? lista.map(img =>
+        '<button type="button" class="tts-galeria-mapa-item" data-imagem-id="' + esc(img.id) + '">' +
+        '<img src="' + esc(img._url) + '" alt="" loading="lazy">' +
+        '<small>' + esc(img.nome || 'Imagem da campanha') + '</small>' +
+        '<small>' + esc(img.pasta || 'Geral') + (imagemGaleriaPrivada(img) ? ' · 🔒 privada' : '') + '</small></button>').join('')
+        : '<p>Nenhuma imagem aqui. Envie pela galeria desta campanha primeiro.</p>';
+      grade.querySelectorAll('[data-imagem-id]').forEach(b => b.addEventListener('click', () => {
+        const img = galeriaMapaCache.find(i => String(i.id) === b.dataset.imagemId);
+        if (img) confirmarMapaGaleria(img);
+      }));
+    };
+    pastasEl.querySelectorAll('[data-pasta]').forEach(b => b.addEventListener('click', () => {
+      pastaAtual = b.dataset.pasta;
+      pastasEl.querySelectorAll('button').forEach(x => x.classList.toggle('ativo', x === b));
+      desenharGrade();
+    }));
+    document.getElementById('tts-galeria-mapa-busca')?.addEventListener('input', desenharGrade);
+    desenharGrade();
+  }
+  function confirmarMapaGaleria(img) {
+    galeriaMapaEscolhida = img;
+    const box = document.getElementById('tts-galeria-mapa-confirmar');
+    if (!box) return;
+    box.innerHTML =
+      '<div class="tts-galeria-mapa-previa"><img src="' + esc(img._url) + '" alt="">' +
+      '<div><strong>' + esc(img.nome || 'Imagem da campanha') + '</strong>' +
+      '<p>Vai cobrir o centro do Tabletop no mesmo tamanho de agora. Se o formato for diferente, recorto o centro da imagem sem deformar.</p>' +
+      (imagemGaleriaPrivada(img) ? '<p>🔒 Imagem privada: uma cópia fica visível para quem vê a mesa nesta campanha. A original continua privada.</p>' : '') +
+      '<button type="button" class="btn-primario" onclick="usarMapaGaleriaTts()">✅ Usar este mapa na mesa</button></div></div>';
+    box.scrollIntoView({ block: 'nearest' });
+  }
+  function recorteCentralMapa(larguraImg, alturaImg, larguraMesa, alturaMesa) {
+    const alvo = larguraMesa / alturaMesa;
+    const atual = larguraImg / alturaImg;
+    if (Math.abs(atual - alvo) / alvo < 0.01) {
+      return { x: 0, y: 0, largura: larguraImg, altura: alturaImg, inteiro: true };
+    }
+    if (atual > alvo) {
+      const largura = Math.round(alturaImg * alvo);
+      return { x: Math.round((larguraImg - largura) / 2), y: 0, largura, altura: alturaImg, inteiro: false };
+    }
+    const altura = Math.round(larguraImg / alvo);
+    return { x: 0, y: Math.round((alturaImg - altura) / 2), largura: larguraImg, altura, inteiro: false };
+  }
+  async function prepararUrlMapaMesa(img) {
+    const sb = cliente(), id = campanhaId();
+    const fundo = ultimoEstado?.fundo;
+    const larguraMesa = Number(fundo?.largura), alturaMesa = Number(fundo?.altura);
+    const imagemEl = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.crossOrigin = 'anonymous';
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Não consegui abrir esta imagem para preparar o mapa.'));
+      el.src = img._url;
+    });
+    const precisaRecorte = larguraMesa > 0 && alturaMesa > 0 &&
+      !recorteCentralMapa(imagemEl.naturalWidth, imagemEl.naturalHeight, larguraMesa, alturaMesa).inteiro;
+    if (!precisaRecorte && !imagemGaleriaPrivada(img) && /^https:\/\//i.test(img._url)) {
+      return img._url;
+    }
+    const recorte = larguraMesa > 0 && alturaMesa > 0
+      ? recorteCentralMapa(imagemEl.naturalWidth, imagemEl.naturalHeight, larguraMesa, alturaMesa)
+      : { x: 0, y: 0, largura: imagemEl.naturalWidth, altura: imagemEl.naturalHeight };
+    const escala = Math.min(1, 2048 / Math.max(recorte.largura, recorte.altura));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(recorte.largura * escala));
+    canvas.height = Math.max(1, Math.round(recorte.altura * escala));
+    canvas.getContext('2d').drawImage(imagemEl,
+      recorte.x, recorte.y, recorte.largura, recorte.altura,
+      0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.88));
+    if (!blob) throw new Error('Não consegui preparar a imagem do mapa.');
+    const proporcao = larguraMesa > 0 && alturaMesa > 0
+      ? (larguraMesa / alturaMesa).toFixed(3).replace('.', '-') : 'original';
+    const caminho = `${id}/tts-mapa-${img.id}-${proporcao}.jpg`;
+    const { error } = await sb.storage.from('galeria')
+      .upload(caminho, blob, { cacheControl: '3600', upsert: true, contentType: 'image/jpeg' });
+    if (error) throw error;
+    return sb.storage.from('galeria').getPublicUrl(caminho).data.publicUrl;
+  }
+  async function usarMapaGaleriaTts() {
+    const sb = cliente(), id = campanhaId();
+    const img = galeriaMapaEscolhida;
+    const status = document.getElementById('tts-mapa-status');
+    if (!ehMestre() || !img || !sb || !id) return;
+    try {
+      if (status) status.textContent = '⏳ Preparando o mapa no tamanho do centro da mesa…';
+      const url = await prepararUrlMapaMesa(img);
+      const { data: comandoId, error } = await sb.rpc('tts_trocar_mapa', {
+        p_campanha: id, p_imagem_id: img.id, p_url: url,
+        p_nome: img.nome || 'Mapa da mesa'
+      });
+      if (error) throw error;
+      fecharGaleriaMapaTts();
+      if (status) status.textContent = `⏳ “${img.nome || 'Mapa'}” enviado, aguardando o Tabletop trocar o centro da mesa…`;
+      vigiarTrocaMapa(comandoId, img.nome || 'Mapa', url);
+    } catch (e) {
+      const box = document.getElementById('tts-galeria-mapa-confirmar');
+      if (box) box.insertAdjacentHTML('beforeend', '<p>❌ ' + esc(e.message) + '</p>');
+      if (status) status.textContent = '❌ ' + e.message;
+    }
+  }
+  function vigiarTrocaMapa(comandoId, nome, url) {
+    const sb = cliente(), id = campanhaId();
+    const status = document.getElementById('tts-mapa-status');
+    if (vigiaTrocaMapa) clearInterval(vigiaTrocaMapa);
+    let tentativas = 0;
+    vigiaTrocaMapa = setInterval(async () => {
+      tentativas++;
+      const { data, error } = await sb.from('tts_comandos')
+        .select('status,resultado').eq('id', comandoId).eq('campanha_id', id).single();
+      if (!error && data?.status === 'executado') {
+        clearInterval(vigiaTrocaMapa); vigiaTrocaMapa = null;
+        if (ultimoEstado?.fundo) { ultimoEstado.fundo.url = url; redesenhar(); }
+        if (status) status.textContent = `✅ Mapa trocado no Tabletop: “${nome}”, cobrindo o centro no mesmo tamanho.`;
+        atualizarMesaAoVivo(true);
+      } else if (!error && data?.status === 'erro') {
+        clearInterval(vigiaTrocaMapa); vigiaTrocaMapa = null;
+        if (status) status.textContent = '❌ O Tabletop não trocou o mapa: ' + (data.resultado || 'erro desconhecido');
+      } else if (tentativas >= 20) {
+        clearInterval(vigiaTrocaMapa); vigiaTrocaMapa = null;
+        if (status) status.textContent = '⏳ Mapa enviado, mas o Tabletop ainda não confirmou. Confira se a mesa está ligada com o Lua novo; o site atualiza sozinho quando ele trocar.';
+      }
+    }, 1000);
+  }
+  async function guardarMapasFixosLuvasTts() {
+    const sb = cliente(), id = campanhaId();
+    const acao = document.getElementById('tts-mapas-fixos-acao');
+    if (!ehMestre() || !sb || !id || nomeCampanhaAtual() !== 'Luvas & Dragões') return;
+    try {
+      if (acao) acao.innerHTML = '<p>⏳ Carregando os 8 mapas fixos…</p>';
+      if (!global.MAMUS_MAPAS_FIXOS_LUVAS || global.MAMUS_MAPAS_FIXOS_LUVAS.length < 8) {
+        global.MAMUS_MAPAS_FIXOS_LUVAS = [];
+        for (let parte = 1; parte <= 4; parte++) {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = `js/tts/mapas-fixos-luvas-${parte}.js?v=mapas-fixos-v1`;
+            script.onload = resolve;
+            script.onerror = () => reject(new Error('Não consegui carregar os mapas fixos.'));
+            document.head.appendChild(script);
+          });
+        }
+      }
+      const { data: userData } = await sb.auth.getUser();
+      const uid = userData?.user?.id;
+      if (!uid) throw new Error('Faça login de novo para guardar os mapas.');
+      const { data: existentes, error: erroExistentes } = await sb.from('galeria_imagens')
+        .select('id,nome,chave_importacao').eq('campanha_id', id).eq('pasta', 'Mapas fixos');
+      if (erroExistentes) throw erroExistentes;
+      const chaves = new Set((existentes || []).map(i => i.chave_importacao));
+      const nomes = new Set((existentes || []).map(i => normalizarNome(i.nome)));
+      let guardados = 0, jaEstavam = 0;
+      for (const mapa of global.MAMUS_MAPAS_FIXOS_LUVAS) {
+        if (chaves.has(mapa.chave) || nomes.has(normalizarNome(mapa.nome))) { jaEstavam++; continue; }
+        if (acao) acao.innerHTML = `<p>⏳ Guardando ${esc(mapa.nome)}…</p>`;
+        const binario = atob(mapa.base64);
+        const bytes = new Uint8Array(binario.length);
+        for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
+        const blob = new Blob([bytes], { type: 'image/jpeg' });
+        const caminho = `${id}/Mapas fixos/${mapa.chave.replace('mapa-fixo:', '')}.jpg`;
+        const { error: erroUp } = await sb.storage.from('galeria')
+          .upload(caminho, blob, { cacheControl: '3600', upsert: true, contentType: 'image/jpeg' });
+        if (erroUp) throw erroUp;
+        const url = sb.storage.from('galeria').getPublicUrl(caminho).data.publicUrl;
+        const { error: erroIns } = await sb.from('galeria_imagens').insert({
+          campanha_id: id, nome: mapa.nome, pasta: 'Mapas fixos', categoria: 'Mapas fixos',
+          publico: true, url, storage_path: caminho, bucket: 'galeria',
+          criado_por: uid, dono_id: uid, chave_importacao: mapa.chave,
+          tamanho_bytes: mapa.tamanho, mime: 'image/jpeg'
+        });
+        if (erroIns) throw erroIns;
+        guardados++;
+      }
+      if (acao) acao.innerHTML = `<p>✅ Mapas fixos na galeria de Luvas &amp; Dragões: ${guardados} guardado(s) agora, ${jaEstavam} já estava(m). Álbum <strong>Mapas fixos</strong>.</p>`;
+      await abrirGaleriaMapaTts();
+    } catch (e) {
+      if (acao) acao.innerHTML = '<p>❌ ' + esc(e.message) + '</p>';
+    }
+  }
+  global.abrirGaleriaMapaTts = abrirGaleriaMapaTts;
+  global.fecharGaleriaMapaTts = fecharGaleriaMapaTts;
+  global.usarMapaGaleriaTts = usarMapaGaleriaTts;
+  global.guardarMapasFixosLuvasTts = guardarMapasFixosLuvasTts;
 
   // ---- Imagem manual do token (mestre) ----
   // Clique num token da mesa ao vivo seleciona; o painel do mestre

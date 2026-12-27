@@ -7,6 +7,8 @@
 --    cone, linha de area) aparece aqui como contorno sobre o mapa.
 --    Ping feito no site aparece aqui como aneis pulsantes na cor de
 --    quem pingou, por alguns segundos, sem objeto nativo.
+--    Trocar mapa pelo site troca a imagem do tabuleiro central
+--    mantendo posicao, rotacao e escala cobrindo o centro.
 --    Fog por pincel foi removido a pedido do mestre: este script
 --    apaga as placas MaMuSBoaRD-fog-pincel ja criadas ao carregar,
 --    sem tocar no asset de nevoa do mestre. Script antigo nao conhece esses
@@ -39,6 +41,7 @@ local function imagemDoObjeto(objeto)
 end
 
 local fundoGuid = nil
+local fundoObjeto = nil
 local ancoraAreaGuid = nil -- ancora da area de efeito (definida abaixo)
 local fundoInfo = nil
 local ultimoFundoUrl = nil
@@ -258,6 +261,7 @@ local function detectarFundo()
   end
   if melhor == nil then
     fundoGuid = nil
+    fundoObjeto = nil
     fundoInfo = nil
     if ultimoFundoUrl ~= "" then
       print("[MaMuSBoaRD] Nenhum fundo encontrado (nenhum tabuleiro grande com imagem).")
@@ -266,6 +270,7 @@ local function detectarFundo()
     return
   end
   fundoGuid = melhor.guid
+  fundoObjeto = melhor
   if ultimoFundoUrl ~= melhorUrl then
     print("[MaMuSBoaRD] Fundo da mesa: " .. melhorUrl)
     ultimoFundoUrl = melhorUrl
@@ -598,6 +603,71 @@ local function concluir(id, ok, resultado)
     function() end)
 end
 
+
+-- Trocar mapa do centro: troca so a imagem do tabuleiro detectado,
+-- mantendo posicao, rotacao e escala. O site ja recorta o centro da
+-- imagem na proporcao do tabuleiro, entao nao deforma. Depois de
+-- trocar, restaura a transformacao e corrige a escala se o objeto
+-- mudar de tamanho ao carregar a imagem nova, para cobrir exatamente
+-- o mesmo centro de antes. Tokens, fog do asset, area e ping ficam.
+local function trocarMapaTabletop(d, concluirTroca)
+  local url = tostring(d.url or "")
+  if not string.match(url, "^https://") then
+    concluirTroca(false, "url do mapa invalida")
+    return
+  end
+  detectarFundo()
+  local objeto = fundoObjeto
+  if objeto == nil or fundoInfo == nil then
+    concluirTroca(false, "nenhum tabuleiro central com imagem encontrado")
+    return
+  end
+  local posAntes = objeto.getPosition()
+  local rotAntes = objeto.getRotation()
+  local escalaAntes = objeto.getScale()
+  local largAntes, _, altAntes = tamanhoDoObjeto(objeto)
+  local nome = tostring(d.nome or "Mapa da mesa")
+  local okCustom, custom = pcall(function() return objeto.getCustomObject() end)
+  if not okCustom or type(custom) ~= "table" then custom = {} end
+  custom.image = url
+  if custom.image_secondary ~= nil then custom.image_secondary = url end
+  if custom.diffuse ~= nil then custom.diffuse = url end
+  local ok, erro = pcall(function() objeto.setCustomObject(custom) end)
+  if not ok then
+    concluirTroca(false, "nao consegui trocar a imagem do tabuleiro: " .. tostring(erro))
+    return
+  end
+  Wait.time(function()
+    pcall(function()
+      objeto.setPosition(posAntes)
+      objeto.setRotation(rotAntes)
+      objeto.setScale(escalaAntes)
+    end)
+    local largDepois, _, altDepois = tamanhoDoObjeto(objeto)
+    if largAntes > 0 and altAntes > 0 and largDepois > 0 and altDepois > 0 then
+      local escala = objeto.getScale()
+      pcall(function()
+        objeto.setScale({
+          x = escala.x * largAntes / largDepois,
+          y = escala.y,
+          z = escala.z * altAntes / altDepois
+        })
+        objeto.setPosition(posAntes)
+        objeto.setRotation(rotAntes)
+      end)
+    end
+    detectarFundo()
+    coletarNevoa()
+    redesenharLinhas()
+    broadcastToAll("🗺️ Mapa da mesa: " .. nome, {1, 0.85, 0.4})
+    print("[MaMuSBoaRD] Mapa do centro trocado: " .. nome ..
+      " (" .. string.format("%.1fx%.1f", largAntes, altAntes) ..
+      ", mesma posicao/rotacao/escala)")
+    concluirTroca(true, "mapa trocado: " .. nome)
+    Wait.time(enviar, 0.7)
+  end, 0.6)
+end
+
 local function executar(comando)
   local d = comando.dados or {}
   if comando.tipo == "anunciar" and type(d.fog_pincel) == "table" then
@@ -639,6 +709,10 @@ local function executar(comando)
   elseif comando.tipo == "ping_mesa" then
     local ok, resultado = mostrarPingTabletop(d)
     concluir(comando.id, ok, resultado)
+  elseif comando.tipo == "trocar_mapa" then
+    trocarMapaTabletop(d, function(ok, resultado)
+      concluir(comando.id, ok, resultado)
+    end)
   elseif comando.tipo == "limpar_area" then
     limparAreaTabletop()
     concluir(comando.id, true, "area limpa")
