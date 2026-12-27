@@ -51,6 +51,11 @@ ok(sql.includes('grant execute on function public.tts_trocar_mapa') && sql.inclu
 // Lua: mantém transformacao/escala, preserva o resto, sem moeda
 ok(lua.includes('comando.tipo == "trocar_mapa"'), 'Lua executa trocar_mapa');
 ok(lua.includes('objeto.setCustomObject(custom)'), 'troca imagem do tabuleiro central');
+ok(lua.includes('objeto.reload()'), 'reload apos setCustomObject: textura aparece sem rewind');
+ok(lua.includes('objeto = novoObjeto') && lua.includes('fundoGuid = objeto.guid'), 'referencia nova do tabuleiro apos reload');
+ok(lua.includes('loading_custom') && lua.includes('Wait.condition'), 'confirma so apos imagem carregar');
+ok(lua.includes('demorou demais para carregar'), 'timeout nao finge sucesso');
+ok(lua.includes('objeto.locked = true') && lua.includes('objeto.locked = travadoAntes'), 'tabuleiro travado durante reload e estado restaurado');
 ok(lua.includes('objeto.setPosition(posAntes)') && lua.includes('objeto.setRotation(rotAntes)'), 'posição e rotação preservadas');
 ok(lua.includes('escala.x * largAntes / largDepois') && lua.includes('escala.z * altAntes / altDepois'), 'escala corrigida para cobrir o mesmo centro');
 ok(lua.includes('mostrarPingTabletop') && lua.includes('desenharAreaTabletop') && lua.includes('apagarPlacasFogPincel()'), 'ping, área e limpeza do fog pincel preservados');

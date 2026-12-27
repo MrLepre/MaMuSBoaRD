@@ -7,8 +7,9 @@
 --    cone, linha de area) aparece aqui como contorno sobre o mapa.
 --    Ping feito no site aparece aqui como aneis pulsantes na cor de
 --    quem pingou, por alguns segundos, sem objeto nativo.
---    Trocar mapa pelo site troca a imagem do tabuleiro central
---    mantendo posicao, rotacao e escala cobrindo o centro.
+--    Trocar mapa pelo site troca a imagem do tabuleiro central e
+--    recarrega o objeto na hora (sem rewind), mantendo posicao,
+--    rotacao e escala cobrindo o centro.
 --    Fog por pincel foi removido a pedido do mestre: este script
 --    apaga as placas MaMuSBoaRD-fog-pincel ja criadas ao carregar,
 --    sem tocar no asset de nevoa do mestre. Script antigo nao conhece esses
@@ -606,10 +607,16 @@ end
 
 -- Trocar mapa do centro: troca so a imagem do tabuleiro detectado,
 -- mantendo posicao, rotacao e escala. O site ja recorta o centro da
--- imagem na proporcao do tabuleiro, entao nao deforma. Depois de
--- trocar, restaura a transformacao e corrige a escala se o objeto
--- mudar de tamanho ao carregar a imagem nova, para cobrir exatamente
--- o mesmo centro de antes. Tokens, fog do asset, area e ping ficam.
+-- imagem na proporcao do tabuleiro, entao nao deforma.
+-- IMPORTANTE (API oficial do TTS): setCustomObject em objeto ja
+-- existente NAO atualiza o visual sozinho; e obrigatorio chamar
+-- reload() depois, senao a textura nova so aparece apos rewind ou
+-- recarregar a mesa. reload() apaga e renasce o objeto no mesmo
+-- lugar e devolve a referencia nova (a antiga fica invalida), entao
+-- guardamos a transformacao antes, travamos o tabuleiro novo durante
+-- o carregamento para nao derrubar tokens, esperamos loading_custom
+-- terminar e so entao confirmamos sucesso ao site. Tokens, fog do
+-- asset, area e ping ficam onde estavam; nada de rewind.
 local function trocarMapaTabletop(d, concluirTroca)
   local url = tostring(d.url or "")
   if not string.match(url, "^https://") then
@@ -625,6 +632,7 @@ local function trocarMapaTabletop(d, concluirTroca)
   local posAntes = objeto.getPosition()
   local rotAntes = objeto.getRotation()
   local escalaAntes = objeto.getScale()
+  local travadoAntes = objeto.locked == true
   local largAntes, _, altAntes = tamanhoDoObjeto(objeto)
   local nome = tostring(d.nome or "Mapa da mesa")
   local okCustom, custom = pcall(function() return objeto.getCustomObject() end)
@@ -637,12 +645,30 @@ local function trocarMapaTabletop(d, concluirTroca)
     concluirTroca(false, "nao consegui trocar a imagem do tabuleiro: " .. tostring(erro))
     return
   end
-  Wait.time(function()
+  -- Forca a textura nova a aparecer agora, sem rewind.
+  local okReload, novoObjeto = pcall(function() return objeto.reload() end)
+  if not okReload or novoObjeto == nil then
+    concluirTroca(false, "nao consegui recarregar o tabuleiro com o mapa novo: " ..
+      tostring(novoObjeto))
+    return
+  end
+  objeto = novoObjeto
+  fundoObjeto = objeto
+  fundoGuid = objeto.guid
+  local function restaurarTransformacao()
     pcall(function()
       objeto.setPosition(posAntes)
       objeto.setRotation(rotAntes)
       objeto.setScale(escalaAntes)
     end)
+  end
+  pcall(function() objeto.locked = true end)
+  restaurarTransformacao()
+  local concluido = false
+  local function finalizar(carregou, motivo)
+    if concluido then return end
+    concluido = true
+    restaurarTransformacao()
     local largDepois, _, altDepois = tamanhoDoObjeto(objeto)
     if largAntes > 0 and altAntes > 0 and largDepois > 0 and altDepois > 0 then
       local escala = objeto.getScale()
@@ -656,16 +682,46 @@ local function trocarMapaTabletop(d, concluirTroca)
         objeto.setRotation(rotAntes)
       end)
     end
+    pcall(function() objeto.locked = travadoAntes end)
     detectarFundo()
     coletarNevoa()
     redesenharLinhas()
-    broadcastToAll("🗺️ Mapa da mesa: " .. nome, {1, 0.85, 0.4})
-    print("[MaMuSBoaRD] Mapa do centro trocado: " .. nome ..
-      " (" .. string.format("%.1fx%.1f", largAntes, altAntes) ..
-      ", mesma posicao/rotacao/escala)")
-    concluirTroca(true, "mapa trocado: " .. nome)
+    if carregou then
+      broadcastToAll("🗺️ Mapa da mesa: " .. nome, {1, 0.85, 0.4})
+      print("[MaMuSBoaRD] Mapa do centro trocado e recarregado: " .. nome ..
+        " (" .. string.format("%.1fx%.1f", largAntes, altAntes) ..
+        ", mesma posicao/rotacao/escala, sem rewind)")
+      concluirTroca(true, "mapa trocado: " .. nome)
+    else
+      print("[MaMuSBoaRD] Mapa nao confirmou carregamento: " .. tostring(motivo))
+      concluirTroca(false, motivo)
+    end
     Wait.time(enviar, 0.7)
-  end, 0.6)
+  end
+  -- Espera a imagem nova baixar/carregar de verdade antes de dizer
+  -- que trocou. loading_custom/spawning sao os sinais oficiais.
+  Wait.time(function()
+    Wait.condition(
+      function()
+        local okVivo, destruido = pcall(function() return objeto.isDestroyed() end)
+        if objeto == nil or (okVivo and destruido) then
+          finalizar(false, "o tabuleiro sumiu ao recarregar o mapa")
+        else
+          finalizar(true)
+        end
+      end,
+      function()
+        if objeto == nil then return true end
+        local okVivo, destruido = pcall(function() return objeto.isDestroyed() end)
+        if okVivo and destruido then return true end
+        return objeto.loading_custom ~= true and objeto.spawning ~= true
+          and imagemDoObjeto(objeto) == url
+      end,
+      25,
+      function()
+        finalizar(false, "o Tabletop demorou demais para carregar a imagem do mapa")
+      end)
+  end, 0.3)
 end
 
 local function executar(comando)
