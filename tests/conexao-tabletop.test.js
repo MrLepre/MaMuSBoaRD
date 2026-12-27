@@ -15,6 +15,6 @@ ok(lua.includes('CODIGO == "COLE-O-CODIGO-GERADO"'), 'placeholder nao publica ne
 ok(lua.includes('detectarFundo()') && lua.includes('fundoJson()'), 'troca manual do fundo publica no ciclo');
 ok(tts.includes('idadeEstado < 15000') && tts.includes('não vou trocar usando o tamanho velho'), 'troca bloqueada com mesa desconectada/velha');
 ok(lua.includes('readquirirTabuleiro') && lua.includes('tabuleiro nao reapareceu apos reload'), 'reload readquire tabuleiro renascido');
-ok(idx.includes('tts.js?v=tts-v37'), 'versao nova servida');
+ok(idx.includes('tts.js?v=tts-v38'), 'versao nova servida');
 console.log(falhas ? `\n${falhas} falha(s)` : '\nTudo certo.');
 process.exit(falhas ? 1 : 0);

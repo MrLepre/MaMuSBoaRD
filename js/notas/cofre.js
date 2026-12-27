@@ -1455,7 +1455,7 @@
       galeriaCache=[]; galeriaBusca=''; galeriaPasta='Todas';
       const status=document.getElementById('status-galeria'); if(status)status.textContent='Selecione uma campanha';
       const pastas=document.getElementById('galeria-pastas'); if(pastas)pastas.innerHTML='<button type="button" class="pasta-galeria ativa" disabled>Todas</button><input id="galeria-busca" class="cofre-busca-grande" placeholder="Procurar imagem" aria-label="Procurar imagem" disabled>';
-      grid.innerHTML='<div class="estado-galeria"><p>Escolha uma campanha para ver a galeria dela.</p><button type="button" class="btn-ficha-principal" onclick="mudarAba(\'campanhas\')">Escolher campanha</button></div>';
+      grid.innerHTML='<div class="estado-galeria estado-vazio-desenhado"><span class="estado-vazio-losango" aria-hidden="true"></span><p>Escolha uma campanha para ver a galeria dela.</p><button type="button" class="btn-ficha-principal" onclick="mudarAba(\'campanhas\')">Escolher campanha</button></div>';
       window.aplicarEstadoCampanhaUI?.();
       return;
     }
@@ -1535,12 +1535,15 @@
     const lista=galeriaCache.filter(g=>
       (galeriaPasta==='Todas'||(g.pasta||'Geral')===galeriaPasta)
       &&(!busca||norm(g.nome||'').includes(busca)||(g._notas||[]).some(n=>norm(n.titulo).includes(busca))));
-    if(!lista.length){ const mestre=typeof window.ehMestreDaCampanhaAtual==='function'&&window.ehMestreDaCampanhaAtual(); grid.innerHTML='<div class="estado-galeria">'+(galeriaCache.length?'Nenhuma imagem encontrada com essa busca ou pasta.':(mestre?'Nenhuma imagem aqui ainda. Envie a primeira imagem ou importe das notas.':'Nenhuma imagem aqui ainda. O mestre ainda não publicou imagens nesta campanha.'))+'</div>'; return; }
+    if(!lista.length){ const mestre=typeof window.ehMestreDaCampanhaAtual==='function'&&window.ehMestreDaCampanhaAtual();
+      grid.innerHTML='<div class="estado-galeria estado-vazio-desenhado"><span class="estado-vazio-losango" aria-hidden="true"></span><p>'+(galeriaCache.length?'Nenhuma imagem encontrada com essa busca ou pasta.':(mestre?'Nenhuma imagem aqui ainda. Envie a primeira imagem ou importe das notas.':'Nenhuma imagem aqui ainda. O mestre ainda não publicou imagens nesta campanha.'))+'</p>'+(galeriaCache.length?'<button type="button" class="btn-secundario" data-galeria-limpar>Limpar busca e pasta</button>':'')+'</div>';
+      grid.querySelector('[data-galeria-limpar]')?.addEventListener('click',()=>{ galeriaBusca=''; galeriaPasta='Todas'; renderGaleria(); });
+      return; }
     grid.innerHTML=lista.map(g=>{
       const url=g._url||g.url||'';
       const nivel=g.chave_importacao?((g._notas||[]).some(n=>n.publica)?'Pública':(g._notas||[]).some(n=>n.compartilhada)?'Campanha':'Só você'):(g.publico?'Jogadores':'Oculta');
       return `<figure class="galeria-item${galeriaDestaque===g.id?' galeria-destaque':''}" data-galeria-imagem="${esc(g.id)}">
-        ${url?`<button type="button" class="galeria-item-abrir" data-galeria-ampliar="${esc(g.id)}" aria-label="Ampliar ${esc(g.nome||'imagem')}"><img src="${esc(url)}" alt="${esc(g.nome||'Imagem da campanha')}" loading="lazy" onerror="this.outerHTML='<span class=&quot;galeria-sem-previa&quot;>Imagem indisponível</span>'"></button>`:'<div class="estado-galeria">Sem prévia</div>'}
+        ${url?`<button type="button" class="galeria-item-abrir" data-galeria-ampliar="${esc(g.id)}" aria-label="Ampliar ${esc(g.nome||'imagem')}"><img src="${esc(url)}" alt="${esc(g.nome||'Imagem da campanha')}" loading="lazy" onerror="this.outerHTML='<span class=&quot;galeria-sem-previa&quot;>Imagem indisponível</span>'"></button>`:'<span class="galeria-sem-previa">Imagem indisponível</span>'}
  <figcaption><strong>${esc(g.nome||'Imagem da campanha')}</strong><br><small>${esc(g.pasta||'Geral')} · ${nivel}</small>
         ${(g._notas||[]).length?`<br><small>Aparece em:</small> ${g._notas.map(n=>`<button type="button" class="cofre-chip" data-galeria-nota="${esc(n.id)}">${esc(n.titulo)}</button>`).join(' ')}`:''}
  </figcaption></figure>`;

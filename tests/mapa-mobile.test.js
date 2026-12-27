@@ -48,6 +48,6 @@ assert.ok(tts.includes("classList.contains('mapa-mobile')"), 'canvas ajusta no m
 
 /* Publicação: script no index e cache novo. */
 assert.ok(index.includes('js/mapa-mobile/mapa-mobile.js?v=mapa-mobile-v3'), 'script publicado');
-assert.ok(sw.includes('mamus-cache-v76'), 'cache v75');
+assert.ok(sw.includes('mamus-cache-v77'), 'cache v75');
 
 console.log('mapa-mobile: OK');

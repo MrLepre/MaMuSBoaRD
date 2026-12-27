@@ -112,7 +112,8 @@
       if(atual) b.setAttribute('aria-current','page'); else if(b.getAttribute('aria-current')==='page') b.removeAttribute('aria-current');
     });
     var mais = document.getElementById('btn-nav-mais');
-    if (mais) mais.classList.toggle('ativo', principal === 'mais');
+    /* Mais aberto não é uma segunda tela ativa: só aria-expanded. */
+    if (mais) { mais.classList.remove('ativo'); mais.classList.toggle('atual', principal === 'mais'); }
   }
 
   function alternarMais(abrir) {
@@ -121,6 +122,7 @@
     if (!caixa || !btn) return;
     var aberto = typeof abrir === 'boolean' ? abrir : caixa.hidden;
     caixa.hidden = !aberto;
+    btn.classList && btn.classList.toggle('aberto', aberto);
     btn.setAttribute('aria-expanded', String(aberto));
     if (aberto) {
       /* Limpa marca antiga de grupo vazio antes de recalcular: grupo

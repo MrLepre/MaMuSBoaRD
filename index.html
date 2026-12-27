@@ -15,7 +15,7 @@
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
- <link rel="stylesheet" href="style.css?v=design-v9">
+ <link rel="stylesheet" href="style.css?v=design-v10">
  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -24,8 +24,8 @@
  <script src="js/core/bootstrap.js?v=marco1-core-v1"></script>
  <script src="js/realtime.js?v=tts-ping-v1"></script>
  <script src="js/auth/auth.js?v=onboarding-v3"></script>
- <script src="js/campaigns/campaigns.js?v=campaigns-v2"></script>
- <script src="js/social/social.js?v=social-v3"></script>
+ <script src="js/campaigns/campaigns.js?v=campaigns-v3"></script>
+ <script src="js/social/social.js?v=social-v4"></script>
  <script src="js/systems/systems.js?v=marco5-systems-v1"></script>
 </head>
 <body>
@@ -52,7 +52,7 @@
  </div>
  <div id="status-usuario" style="display: none; align-items: center; gap: 10px;">
  <span class="status-usuario-texto"><strong id="user-nick-display"></strong></span><span id="badge-master-global" class="badge-master-global" style="display:none;">MASTER</span>
- <button type="button" id="btn-notificacoes" class="btn-notificacoes" onclick="mudarAba('comunidade')" aria-label="Novidades">◆<span id="notif-badge" class="notif-badge" style="display:none;">0</span></button> <button onclick="fazerLogout()" class="btn-perigo btn-sair">Sair</button>
+ <button type="button" id="btn-notificacoes" class="btn-notificacoes" onclick="mudarAba('comunidade')" aria-label="Novidades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15L6 16z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg><span id="notif-badge" class="notif-badge" style="display:none;">0</span></button> <button onclick="fazerLogout()" class="btn-perigo btn-sair">Sair</button>
  </div>
  </div>
  </header>
@@ -114,6 +114,7 @@
  <span class="contexto-campanha-sistema" id="campanha-ativa-sistema">Sistema: —</span>
  <span class="contexto-campanha-sistema" id="campanha-ativa-papel">Papel: —</span>
  <button type="button" class="btn-contexto-trocar" onclick="mudarAba('campanhas')">Trocar campanha</button>
+ <button type="button" class="btn-contexto-sair" onclick="desselecionarCampanha()">Sair da campanha</button>
  </div>
 
  <main>
@@ -912,13 +913,13 @@
  <script src="js/systems-modules/registry.js?v=marco8-modules-v1"></script>
  <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
  <script src="js/chat/chat.js?v=fase1-chat-v2"></script>
-<script src="js/tts/tts.js?v=tts-v37"></script>
- <script src="app.js?v=design-v9"></script>
+<script src="js/tts/tts.js?v=tts-v38"></script>
+ <script src="app.js?v=design-v10"></script>
  <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
 <script src="js/vida/vida.js?v=vida-v7"></script>
-<script src="js/notas/cofre.js?v=cofre-v13"></script>
+<script src="js/notas/cofre.js?v=cofre-v14"></script>
 <script src="js/onboarding/onboarding.js?v=onboarding-v3"></script>
-<script src="js/nav/nav.js?v=nav-v7"></script>
+<script src="js/nav/nav.js?v=nav-v8"></script>
 <script src="js/mapa-mobile/mapa-mobile.js?v=mapa-mobile-v3"></script>
 </body>
 </html>

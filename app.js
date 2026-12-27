@@ -167,57 +167,108 @@ function estadoCampanha() {
   const acessiveis = disponiveis.filter(c => ehMestreGlobal() || c.mestre_id === window.usuarioAtualId || membroIds.has(c.id));
   const pendentes = (Array.isArray(window.pedidosCampanhaUsuario) ? window.pedidosCampanhaUsuario : [])
     .filter(p => p.status === 'pendente');
+  const carregando = !!window.__mamusCampanhasCarregando;
   let fase = 'ativa';
   if (!logado) fase = 'anon';
+  else if (!campanha && carregando) fase = 'carregando';
   else if (!campanha && pendentes.length && !acessiveis.length) fase = 'aguardando';
   else if (!campanha && acessiveis.length > 1) fase = 'escolher';
   else if (!campanha && acessiveis.length === 1) fase = 'continuar';
   else if (!campanha) fase = 'sem-campanha';
   return {
-    fase, logado, campanha, sistema: MAMUS_STATE.system.current || null,
+    fase, logado, carregando, campanha, sistema: MAMUS_STATE.system.current || null,
     temCampanha: !!campanha, acessiveis, pendentes,
     mestre: ehMestreDaCampanhaAtual(), mestreGlobal: ehMestreGlobal()
   };
 }
 
+const MOTIVOS_GATE = new Set([
+  'Selecione uma campanha primeiro','Faça login primeiro',
+  'Só o mestre desta campanha','Só o master global',
+  'Carregando suas campanhas…'
+]);
+function capturarTituloOriginal(el) {
+  if (el.dataset.tituloOriginalCapturado) return;
+  const atual = el.getAttribute('title') || '';
+  el.dataset.tituloOriginal = MOTIVOS_GATE.has(atual) ? '' : atual;
+  el.dataset.tituloOriginalCapturado = '1';
+}
+function aplicarTituloGate(el, liberado, motivo) {
+  capturarTituloOriginal(el);
+  if (liberado) {
+    if (el.dataset.tituloOriginal) el.setAttribute('title', el.dataset.tituloOriginal);
+    else el.removeAttribute('title');
+  } else {
+    el.setAttribute('title', motivo);
+  }
+}
+function requisitoGate(el, estado) {
+  // Um elemento pode acumular requisitos (ex.: mestre dentro de
+  // container de campanha). O motivo mais específico vence e
+  // nenhum título de gate sobrevive quando tudo libera.
+  if (el.hasAttribute('data-requer-mestre-global') && !estado.mestreGlobal)
+    return 'Só o master global';
+  if (el.hasAttribute('data-requer-mestre-campanha') && !estado.mestre)
+    return estado.carregando ? 'Carregando suas campanhas…'
+      : estado.temCampanha ? 'Só o mestre desta campanha' : 'Selecione uma campanha primeiro';
+  if (el.hasAttribute('data-requer-campanha') && !estado.temCampanha)
+    return estado.carregando ? 'Carregando suas campanhas…' : 'Selecione uma campanha primeiro';
+  if (el.hasAttribute('data-requer-login') && !estado.logado)
+    return 'Faça login primeiro';
+  return '';
+}
+function motivoGateDoControle(el, estado) {
+  let atual = el;
+  while (atual && atual !== document.body) {
+    if (atual.hasAttribute && (atual.hasAttribute('data-requer-campanha') ||
+        atual.hasAttribute('data-requer-login') ||
+        atual.hasAttribute('data-requer-mestre-campanha') ||
+        atual.hasAttribute('data-requer-mestre-global'))) {
+      const motivo = requisitoGate(atual, estado);
+      if (motivo) return motivo;
+    }
+    atual = atual.parentElement;
+  }
+  return '';
+}
+let aplicandoGate = false;
 function aplicarEstadoCampanhaUI() {
+  if (aplicandoGate) return estadoCampanha();
+  aplicandoGate = true;
+  try {
   const estado = estadoCampanha();
   const body = document.body;
   if (body) {
     body.classList.toggle('sem-campanha-ativa', !estado.temCampanha);
     body.classList.toggle('com-campanha-ativa', estado.temCampanha);
     body.classList.toggle('anonimo', !estado.logado);
+    body.classList.toggle('carregando-campanhas', !!estado.carregando);
     body.dataset.faseCampanha = estado.fase;
   }
   document.getElementById('aba-inicio')?.classList.toggle('sem-campanha', !estado.temCampanha);
+  document.getElementById('aba-inicio')?.classList.toggle('com-campanha-ativa', estado.temCampanha);
 
-  const regras = [
-    ['[data-requer-campanha]', estado.temCampanha, 'Selecione uma campanha primeiro'],
-    ['[data-requer-login]', estado.logado, 'Faça login primeiro'],
-    ['[data-requer-mestre-campanha]', estado.mestre, estado.temCampanha ? 'Só o mestre desta campanha' : 'Selecione uma campanha primeiro'],
-    ['[data-requer-mestre-global]', estado.mestreGlobal, 'Só o master global']
-  ];
-  regras.forEach(([seletor, liberado, motivo]) => {
-    document.querySelectorAll(seletor).forEach(el => {
-      el.classList.toggle('gate-desabilitado', !liberado);
-      el.setAttribute('aria-disabled', liberado ? 'false' : 'true');
-      if (!liberado && !el.dataset.tituloOriginal) el.dataset.tituloOriginal = el.getAttribute('title') || '';
-      if (liberado) {
-        if (el.dataset.tituloOriginal) el.setAttribute('title', el.dataset.tituloOriginal);
-        else el.removeAttribute('title');
-      } else {
-        el.setAttribute('title', motivo);
-      }
-      if ('disabled' in el) el.disabled = !liberado;
-      if (!('disabled' in el)) {
-        el.querySelectorAll('button,input,select,textarea').forEach(controle => {
-          if (controle.closest('[data-gate-excecao]')) return;
-          controle.disabled = !liberado;
-          controle.setAttribute('aria-disabled', liberado ? 'false' : 'true');
-          if (!liberado) controle.title = motivo;
-        });
-      }
-    });
+  document.querySelectorAll('[data-requer-campanha],[data-requer-login],[data-requer-mestre-campanha],[data-requer-mestre-global]').forEach(el => {
+    const motivo = requisitoGate(el, estado);
+    const liberado = !motivo;
+    el.classList.toggle('gate-desabilitado', !liberado);
+    el.setAttribute('aria-disabled', liberado ? 'false' : 'true');
+    aplicarTituloGate(el, liberado, motivo);
+    if ('disabled' in el) el.disabled = !liberado;
+  });
+  // Controles dentro de container gated: disabled E título seguem
+  // o container; ao liberar, o título de gate some (bug v9).
+  document.querySelectorAll('[data-requer-campanha] button,[data-requer-campanha] input,[data-requer-campanha] select,[data-requer-campanha] textarea,[data-requer-login] button,[data-requer-login] input,[data-requer-mestre-campanha] button,[data-requer-mestre-campanha] input,[data-requer-mestre-campanha] select,[data-requer-mestre-campanha] textarea,[data-requer-mestre-global] button,[data-requer-mestre-global] input').forEach(controle => {
+    if (controle.closest('[data-gate-excecao]')) return;
+    const motivo = motivoGateDoControle(controle, estado);
+    controle.disabled = !!motivo;
+    controle.setAttribute('aria-disabled', motivo ? 'true' : 'false');
+    aplicarTituloGate(controle, !motivo, motivo);
+  });
+  // Varredura final: nenhum título de gate pode ficar num controle liberado.
+  document.querySelectorAll('button[title],input[title],select[title],textarea[title]').forEach(el => {
+    if (!MOTIVOS_GATE.has(el.getAttribute('title'))) return;
+    if (!motivoGateDoControle(el, estado) && !el.disabled) aplicarTituloGate(el, true, '');
   });
 
   document.querySelectorAll('[data-nav-principal]').forEach(btn => {
@@ -227,14 +278,34 @@ function aplicarEstadoCampanhaUI() {
       : estado.logado;
     btn.disabled = !liberado;
     btn.setAttribute('aria-disabled', liberado ? 'false' : 'true');
-    btn.title = liberado ? '' : (id === 'notas' || id === 'galeria'
-      ? 'Selecione uma campanha primeiro' : 'Faça login primeiro');
+    if (liberado) btn.removeAttribute('title');
+    else btn.title = estado.carregando ? 'Carregando suas campanhas…'
+      : (id === 'notas' || id === 'galeria' ? 'Selecione uma campanha primeiro' : 'Faça login primeiro');
   });
 
   atualizarInterfacePapelCampanha();
   atualizarVisibilidadeAcoesRapidas();
   if (typeof atualizarGruposNavegacao === 'function') atualizarGruposNavegacao();
   return estado;
+  } finally { aplicandoGate = false; }
+}
+/* Conteúdo dinâmico (hub, galeria, notas, central) nasce depois do
+   gate: reaplica quando nó gated entra no DOM, sem loop. */
+let gateAgendado = false;
+function agendarGate() {
+  if (gateAgendado) return;
+  gateAgendado = true;
+  requestAnimationFrame(() => { gateAgendado = false; aplicarEstadoCampanhaUI(); });
+}
+if (typeof MutationObserver === 'function' && document.body) {
+  new MutationObserver(muts => {
+    for (const m of muts) for (const n of m.addedNodes) {
+      if (n.nodeType === 1 && (n.matches?.('[data-requer-campanha],[data-requer-login],[data-requer-mestre-campanha],[data-requer-mestre-global]') ||
+          n.querySelector?.('[data-requer-campanha],[data-requer-login],[data-requer-mestre-campanha],[data-requer-mestre-global]'))) {
+        agendarGate(); return;
+      }
+    }
+  }).observe(document.body, { childList: true, subtree: true });
 }
 window.estadoCampanha = estadoCampanha;
 window.aplicarEstadoCampanhaUI = aplicarEstadoCampanhaUI;
@@ -901,6 +972,7 @@ async function selecionarCampanha(campanhaId, mostrarFeedback = true) {
   }
 
   window.__mamusCampanhaSemAcesso = null;
+  try { localStorage.removeItem('mamus_sem_campanha_explicito'); } catch (err) {}
   MAMUS_STATE.campaign.current = campanha;
   aplicarEstadoCampanhaUI();
 
@@ -980,6 +1052,32 @@ async function selecionarCampanha(campanhaId, mostrarFeedback = true) {
   if (mostrarFeedback) mostrarPopup(`Campanha ativa: ${campanha.nome}`);
 }
 
+function desselecionarCampanha() {
+  if (!MAMUS_STATE.campaign.current) return;
+  const nome = MAMUS_STATE.campaign.current.nome || 'campanha';
+  MAMUS_STATE.campaign.current = null;
+  MAMUS_STATE.system.current = null;
+  MAMUS_STATE.character.current = null;
+  MAMUS_STATE.session.current = null;
+  diarioAtual = null; diarioImagens = []; sessoesCampanha = []; centralAtividades = [];
+  abasCarregadas = { mapa: false, galeria: false };
+  dadosGaleriaAtual = []; pastaGaleriaAtual = 'Todas';
+  centralResumoCache = { campanhaId: null, atualizadoEm: 0, dados: null };
+  try {
+    localStorage.removeItem('cronicas_camelot_campanha');
+    localStorage.setItem('mamus_sem_campanha_explicito', '1');
+  } catch (err) {}
+  aplicarTemaMesa();
+  atualizarContextoCampanha();
+  renderizarCentralCampanha();
+  renderizarListaCampanhas();
+  if (typeof atualizarGruposNavegacao === 'function') atualizarGruposNavegacao();
+  window.sincronizarMesaAoVivo?.();
+  mostrarPopup(`Você saiu de ${nome}. Escolha outra campanha quando quiser.`);
+  mudarAba('campanhas');
+}
+window.desselecionarCampanha = desselecionarCampanha;
+
 function renderizarListaCampanhas() {
   const lista = document.getElementById('lista-campanhas');
   if (!lista) return;
@@ -999,7 +1097,7 @@ function renderizarListaCampanhas() {
     const membroConhecido = MAMUS_STATE.campaign.current?.id === campanha.id || souMestre || (window.campanhasMembroIds instanceof Set && window.campanhasMembroIds.has(campanha.id));
     let acao = 'solicitarEntradaCampanha';
     let textoBotao = 'Solicitar entrada';
-    if (MAMUS_STATE.campaign.current?.id === campanha.id) { acao = 'selecionarCampanha'; textoBotao = encerrada ? '✓ Visualizando encerrada' : '✓ Campanha ativa'; }
+    if (MAMUS_STATE.campaign.current?.id === campanha.id) { acao = 'desselecionarCampanha'; textoBotao = encerrada ? 'Sair da visualização' : 'Sair desta campanha'; }
     else if (pedido) { acao = null; textoBotao = 'Pedido pendente'; }
     else if (membroConhecido) { acao = 'selecionarCampanha'; textoBotao = encerrada ? 'Visualizar campanha encerrada' : 'Entrar nesta campanha'; }
     card.innerHTML = `
@@ -1010,7 +1108,8 @@ function renderizarListaCampanhas() {
  <span class="card-campanha-meta">${escaparHTML(sistema)} · ${membroConhecido ? 'Você tem acesso' : 'Acesso mediante aprovação do Mestre'}</span></div>
  </div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        ${acao ? `<button type="button" class="btn-selecionar-campanha" onclick="${acao}('${campanha.id}')">${textoBotao}</button>` : `<button type="button" class="btn-selecionar-campanha" disabled>${textoBotao}</button>`}
+        ${MAMUS_STATE.campaign.current?.id === campanha.id ? '<span class="status-campanha-ativa" aria-current="true">Campanha ativa</span>' : ''}
+        ${acao ? `<button type="button" class="${acao === 'desselecionarCampanha' ? 'btn-secundario' : 'btn-selecionar-campanha'}" onclick="${acao === 'desselecionarCampanha' ? 'desselecionarCampanha()' : `${acao}('${campanha.id}')`}">${textoBotao}</button>` : `<button type="button" class="btn-selecionar-campanha" disabled>${textoBotao}</button>`}
         ${souMestre ? `${!encerrada ? `<button type="button" class="btn-secundario" onclick="abrirEditarCampanha('${campanha.id}', event)">Editar</button>` : ''}${encerrada ? `<button type="button" class="btn-perigo-campanha" onclick="apagarCampanha('${campanha.id}', event)">Apagar</button>` : `<button type="button" class="btn-encerrar-campanha" onclick="encerrarCampanha('${campanha.id}', event)">Encerrar</button><button type="button" class="btn-perigo-campanha" onclick="apagarCampanha('${campanha.id}', event)">Apagar</button>`}` : ''}
  </div>`;
     lista.appendChild(card);
@@ -2338,12 +2437,13 @@ function aplicarEstadoSidebar(recolhida, persistir = true) {
 
   sidebar.querySelectorAll('.abas-navegacao button').forEach(btn => {
     const label = btn.querySelector('span:nth-child(2)')?.textContent?.trim();
-    if (label) btn.title = usarRecolhida ? label : '';
+    if (label && usarRecolhida) btn.title = label;
   });
 
   if (persistir) {
     try { localStorage.setItem('mamusboard_sidebar_recolhida', usarRecolhida ? '1' : '0'); } catch (err) {}
   }
+  if (!usarRecolhida && typeof aplicarEstadoCampanhaUI === 'function') aplicarEstadoCampanhaUI();
 }
 
 function alternarSidebarNavegacao(event) {
@@ -2701,7 +2801,7 @@ function renderizarAtividadesCentral() {
   }
   box.innerHTML = centralAtividades.slice(0, 10).map(a => `
  <div class="central-atividade-item">
- <span class="central-atividade-icone">${escaparHTML(a.icone)}</span>
+ <span class="central-atividade-icone" aria-hidden="true"></span>
  <div class="central-atividade-texto">${escaparHTML(a.texto)}${a.meta ? ` <strong>· ${escaparHTML(a.meta)}</strong>` : ''}</div>
  <span class="central-atividade-tempo">${escaparHTML(centralTempoRelativo(a.quando))}</span>
  </div>
@@ -2770,6 +2870,7 @@ function renderizarCentralCampanha(dados = centralResumoCache.dados || {}) {
   if (!MAMUS_STATE.campaign.current) {
     const estado=typeof estadoCampanha==='function'?estadoCampanha():{fase:usuarioAutenticado()?'sem-campanha':'anon'};
     const textos={
+      carregando:['Carregando suas campanhas','Um instante: estamos abrindo sua mesa.','Carregando','Suas campanhas estão a caminho.'],
       anon:['Bem-vindo ao MaMuSBoaRD','Entre ou crie sua conta para abrir uma mesa.','Nenhuma campanha ativa','Entre para criar uma campanha ou aceitar um convite.'],
       aguardando:['Pedido enviado','Assim que o mestre aprovar, sua campanha abre aqui.','Aguardando aprovação','Você ainda não entrou nesta campanha.'],
       escolher:['Escolher campanha','Você participa de mais de uma campanha. Escolha qual mesa abrir.','Nenhuma campanha selecionada','Escolha uma campanha para liberar mapa, notas e galeria.'],
@@ -2937,16 +3038,24 @@ function mudarAba(nomeAba, evento) {
   }
   /* Trocar de tela comeca no topo em qualquer largura: scroll da
      tela anterior nao vaza para a proxima. */
-  requestAnimationFrame(() => {
-    window.scrollTo({ top: 0, behavior: 'auto' });
+  const aoTopo = () => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
     document.getElementById('conteudo-aplicacao')?.scrollTo?.({ top: 0, behavior: 'auto' });
-  });
+    document.querySelector('#conteudo-aplicacao main')?.scrollTo?.({ top: 0, behavior: 'auto' });
+    abaAlvo?.scrollTo?.({ top: 0, behavior: 'auto' });
+  };
+  aoTopo();
+  requestAnimationFrame(aoTopo);
+  setTimeout(aoTopo, 60);
   MAMUS_STATE.ui.currentTab = nomeAba;
   atualizarNavegacaoMobile();
   try { localStorage.setItem('cronicas_camelot_aba', nomeAba); } catch (err) {}
 
   if (nomeAba === 'inicio') { renderizarCentralCampanha(); carregarResumoCentralCampanha(); }
   if (nomeAba === 'comunidade') { window.MAMUS_SOCIAL?.load?.(); }
+  if (nomeAba === 'grupo' && typeof carregarFichasDoGrupo === 'function') carregarFichasDoGrupo();
 
   // Carregamento sob demanda: a mesa abre mais rápido e cada recurso é
   // consultado somente quando realmente é necessário.
@@ -2973,6 +3082,7 @@ function mudarAba(nomeAba, evento) {
   }
   // Mesa ao vivo: carrega sozinha ao abrir o Mapa e para fora dele.
   window.sincronizarMesaAoVivo?.();
+  aplicarEstadoCampanhaUI();
 }
 
 // --- MAPA / VTT ---

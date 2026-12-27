@@ -4223,3 +4223,108 @@ button:disabled,input:disabled,select:disabled,textarea:disabled{
 .central-sistema-widget{background:transparent!important;border:none!important;
   border-bottom:1px solid var(--ds-linha)!important;border-radius:0!important;box-shadow:none!important}
 .central-sistema-widget-icone{background:transparent!important;border:none!important}
+
+/* ============================================================
+   Estrutural (design-v10) — auditoria live v9.
+   Uma medida de container, um ativo, botao contido, cor do
+   tema domada nas superficies grandes, vazio desenhado.
+   Sem cor fixa nova: so variaveis do tema sistema/campanha.
+   ============================================================ */
+#conteudo-aplicacao main,#contexto-campanha{
+  width:min(1180px,100%);max-width:1180px;margin-inline:auto;box-sizing:border-box}
+#conteudo-aplicacao main{padding:clamp(24px,4vw,52px) clamp(18px,4vw,44px) 76px}
+#contexto-campanha{padding-inline:clamp(18px,4vw,44px);flex-wrap:wrap;gap:8px 18px}
+.contexto-campanha-identidade{min-width:0;flex:1 1 220px}
+#campanha-ativa-nome{overflow-wrap:anywhere}
+.btn-contexto-trocar,.btn-contexto-sair{flex:none;background:transparent;
+  color:var(--ds-text);border:1px solid var(--ds-border);border-radius:2px;
+  min-height:44px;padding:9px 14px;font-weight:700}
+.btn-contexto-sair{color:var(--ds-muted);border-color:transparent;
+  text-decoration:underline;text-underline-offset:3px}
+.btn-contexto-trocar:hover,.btn-contexto-sair:hover{border-color:var(--ds-accent);color:var(--ds-text)}
+
+/* Botao generico nao e primario: primario e classe explicita. */
+button{background:transparent;color:var(--ds-text)}
+.btn-ficha-principal,.btn-primario,.btn-acao,.btn-nova-campanha,
+.cofre-nova-grande,.btn-selecionar-campanha,.btn-publicar-galeria,
+.onboarding-btn.btn-ficha-principal{
+  width:auto;max-width:min(360px,100%);min-height:48px;padding:11px 20px;
+  background:color-mix(in srgb,var(--ds-primary) 72%,var(--ds-bg));
+  color:var(--ds-on-primary);border:1px solid transparent;border-radius:2px;
+  font-weight:800;text-align:center}
+.btn-ficha-principal:hover,.btn-primario:hover,.btn-acao:hover,
+.btn-nova-campanha:hover,.cofre-nova-grande:hover,
+.btn-selecionar-campanha:hover,.btn-publicar-galeria:hover{
+  background:color-mix(in srgb,var(--ds-primary) 82%,var(--ds-bg));
+  color:var(--ds-on-primary)}
+.card-campanha .btn-selecionar-campanha{min-width:min(220px,100%)}
+.card-campanha.ativa .btn-selecionar-campanha{background:transparent;color:var(--ds-accent)}
+.status-campanha-ativa{color:var(--ds-accent);font-weight:800;
+  letter-spacing:.06em;text-transform:uppercase;font-size:.78rem}
+.cofre-mapa-topo{width:auto;max-width:min(360px,100%)}
+input[type="range"]{accent-color:var(--ds-accent)}
+.nav-item-principal.ativo,.abas-navegacao button.ativo,.mobile-nav-item.ativo{
+  background:color-mix(in srgb,var(--ds-primary) 14%,transparent);
+  color:var(--ds-text);box-shadow:inset 3px 0 0 var(--ds-accent)}
+#btn-nav-mais.aberto{background:transparent;color:var(--ds-text);
+  box-shadow:inset 0 0 0 1px var(--ds-border)}
+#btn-nav-mais.atual{color:var(--ds-accent)}
+.btn-notificacoes svg{width:20px;height:20px;display:block;fill:none;
+  stroke:var(--ds-accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.btn-notificacoes{color:var(--ds-accent);background:transparent}
+.tts-ferramentas button svg{width:20px;height:20px;fill:none;stroke:currentColor;
+  stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* Hero/dashboard ocupam a medida; vazio a direita nao e buraco. */
+.central-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;
+  gap:20px 40px;align-items:end}
+.central-hero-texto{min-width:0;max-width:68ch}
+.central-hero-acoes{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.central-dashboard-principal{display:grid;
+  grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gap:clamp(28px,5vw,64px)}
+@media(max-width:900px){.central-hero{grid-template-columns:minmax(0,1fr)}
+  .central-hero-acoes{justify-content:flex-start}
+  .central-dashboard-principal{grid-template-columns:minmax(0,1fr)}}
+
+/* Truncamento: selo, indice, status e contagem inteiros. */
+.central-system-badge,.central-session-badge,.status-campanha,
+.status-galeria,.card-campanha-indice{white-space:normal;overflow:visible;
+  text-overflow:clip;overflow-wrap:anywhere;max-width:100%}
+.card-campanha-conteudo{padding-left:4px}
+.card-campanha-indice{margin-right:14px}
+.cabecalho-galeria{display:grid;grid-template-columns:minmax(0,1fr) auto;
+  gap:12px 24px;align-items:end}
+#status-galeria{text-align:right;min-width:0}
+@media(max-width:640px){.cabecalho-galeria{grid-template-columns:minmax(0,1fr)}
+  #status-galeria{text-align:left}}
+
+/* Vazio desenhado: losango da identidade, frase, uma acao. */
+.estado-vazio-desenhado{display:grid;justify-items:start;gap:14px;
+  padding:36px 0;border-top:1px solid var(--ds-linha);border-bottom:1px solid var(--ds-linha)}
+.estado-vazio-desenhado p{margin:0;color:var(--ds-muted);max-width:58ch}
+.estado-vazio-losango{width:14px;height:14px;transform:rotate(45deg);
+  border:2px solid var(--ds-accent);background:transparent}
+.central-atividade-icone{width:10px;height:10px;flex:none;transform:rotate(45deg);
+  border:2px solid var(--ds-accent);background:transparent}
+#container-mapa:has(>p:only-child){min-height:220px;display:grid;place-items:center;
+  background:var(--ds-sunken);border:1px dashed var(--ds-border);border-radius:2px}
+#container-mapa>p:only-child{max-width:52ch;text-align:center;padding:24px}
+#tts-mapa-wrap{width:100%;max-width:min(100%,980px)}
+.galeria-item-abrir{display:block;width:100%;aspect-ratio:4/3;overflow:hidden;
+  border-radius:2px;background:var(--ds-sunken)}
+.galeria-item-abrir img,.galeria-item-abrir .galeria-sem-previa{
+  width:100%;height:100%;aspect-ratio:auto;border-radius:2px}
+.galeria-sem-previa{display:grid;place-items:center;width:100%;aspect-ratio:4/3;
+  background:var(--ds-sunken);color:var(--ds-muted);font-weight:700;
+  border:1px dashed var(--ds-border);border-radius:2px;text-align:center;padding:12px}
+.barra-pastas-galeria{align-items:end}
+.galeria-pastas{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#galeria-busca{flex:1 1 220px;min-width:min(220px,100%)}
+
+/* Perfil: avatar inicial digno, campos no tema, rede legivel. */
+.social-avatar-fallback{width:72px;height:72px;flex:none;font-size:1.8rem;
+  display:grid;place-items:center;border-radius:50%}
+.social-form input,.social-form select,.social-form textarea{
+  background:color-mix(in srgb,var(--ds-surface) 88%,var(--ds-bg));color:var(--ds-text)}
+body.carregando-campanhas .central-hero-acoes button{opacity:.62}
+@media(prefers-reduced-motion:reduce){.estado-vazio-losango{transition:none}}

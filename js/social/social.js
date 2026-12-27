@@ -461,6 +461,9 @@
       social.loading=false;
       return;
     }
+    const amigosEl=document.getElementById('social-amigos'), contador=document.getElementById('social-amigos-count');
+    if(amigosEl && !(social.friends||[]).length) amigosEl.innerHTML='<p class="texto-vazio" aria-live="polite">Carregando sua rede…</p>';
+    if(contador && !(social.friends||[]).length) contador.textContent='…';
     try{
       assinarMensagensDiretas();
       const results=await Promise.allSettled([ensureProfile(),loadFriends(),loadRequests(),carregarDescobertaSocial(),carregarNovidadesSocial(),carregarPublicacaoAtual(),carregarConversas()]);

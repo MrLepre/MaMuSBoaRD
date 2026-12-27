@@ -59,12 +59,12 @@ assert.ok(!index.includes('id="aba-luvas"'), 'sem aba do guia');
 assert.ok(!fs.existsSync(path.join(raiz, 'js/guia-luvas/guia-luvas.js')), 'arquivo do guia apagado');
 assert.ok(!index.includes('btn-aba-luvas') && !index.includes('abrirNotasPublicasLuvas()'), 'sem botão Luvas & Dragões no menu (Marcelo mandou tirar)');
 assert.ok(!app.includes("aba:'luvas'"), 'sem Luvas no menu mobile');
-assert.ok(index.includes('cofre.js?v=cofre-v13'), 'cofre-v13');
+assert.ok(index.includes('cofre.js?v=cofre-v14'), 'cofre-v14');
 assert.ok(app.includes("nomeAba === 'luvas'") && app.includes('abrirNotasPublicasLuvas'),
   "mudarAba('luvas') antigo cai nas notas públicas");
 assert.ok(!app.includes('MAMUS_GUIA_LUVAS'), 'app sem guia');
 assert.ok(!sw.includes('guia-luvas'), 'service worker sem guia');
-assert.ok(sw.includes('mamus-cache-v76'), 'cache renovado');
+assert.ok(sw.includes('mamus-cache-v77'), 'cache renovado');
 
 // Cofre: filtros, 3 níveis, pública sem login, player não edita pública
 for (const trecho of ['data-cofre-nivel="todas"', 'data-cofre-nivel="publicas"', 'data-cofre-nivel="minhas"',
@@ -78,7 +78,7 @@ assert.ok(css.includes('.cofre-niveis') && css.includes('.cofre-visibilidade'), 
 assert.ok(!css.includes('.guia-mapa'), 'css do guia removido');
 
 // Regressões: mesa tts-v24, bestiário e guia da campanha intactos
-assert.ok(index.includes('tts.js?v=tts-v37'), 'tts-v31 com ping no Tabletop');
+assert.ok(index.includes('tts.js?v=tts-v38'), 'tts-v31 com ping no Tabletop');
 assert.ok(index.includes('btn-aba-bestiario'), 'bestiário preservado');
 assert.ok(index.includes('btn-aba-guias'), 'guia da campanha preservado');
 assert.ok(!/fog-pincel/.test(cofre), 'sem fog pincel de volta');

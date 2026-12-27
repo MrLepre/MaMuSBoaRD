@@ -3,20 +3,23 @@
   const state=()=>window.MAMUS_STATE; const db=()=>window.MAMUS_SUPABASE;
   async function carregarCampanhasDoUsuario(userId){
     const supabase=db(); if(!supabase||!userId) return;
+    window.__mamusCampanhasCarregando=true; window.aplicarEstadoCampanhaUI?.();
     const lista=document.getElementById('lista-campanhas'); if(lista) lista.innerHTML='<div class="estado-galeria">Carregando campanhas disponíveis...</div>';
     const {data,error}=await supabase.from('campanhas').select('id,nome,descricao,sistema_id,mestre_id,status,encerrada_at,created_at,updated_at,sistemas(id,nome,descricao,configuracao)').order('created_at',{ascending:true});
-    if(error){ console.error('Erro ao carregar campanhas:',error); if(lista) lista.innerHTML='<div class="estado-galeria">Não foi possível carregar as campanhas. Execute a migração de acesso por solicitação no Supabase.</div>'; return; }
+    if(error){ console.error('Erro ao carregar campanhas:',error); window.__mamusCampanhasCarregando=false; if(lista) lista.innerHTML='<div class="estado-galeria">Não foi possível carregar as campanhas. <button type="button" class="btn-secundario" onclick="carregarCampanhasDoUsuario(window.usuarioAtualId)">Tentar de novo</button></div>'; window.aplicarEstadoCampanhaUI?.(); return; }
     const pedidos=await supabase.from('campanha_pedidos').select('id,campanha_id,status,created_at,resolved_at').eq('user_id',userId).order('created_at',{ascending:false});
     const membros=await supabase.from('campanha_membros').select('campanha_id,papel').eq('user_id',userId);
     if(pedidos.error) console.warn('Pedidos de entrada indisponíveis:',pedidos.error); if(membros.error) console.warn('Vínculos de campanha indisponíveis:',membros.error);
     state().campaign.available=data||[]; window.pedidosCampanhaUsuario=pedidos.data||[]; window.campanhasMembroIds=new Set((membros.data||[]).map(m=>m.campanha_id));
     const acessiveis=(data||[]).filter(c=>window.campanhasMembroIds.has(c.id)||c.mestre_id===userId||window.ehMestreGlobal?.());
     let salva=null; try{ salva=localStorage.getItem('cronicas_camelot_campanha'); }catch(e){}
-    const restaurar=acessiveis.find(c=>c.id===salva)||(acessiveis.length===1?acessiveis[0]:null);
+    let semExplicito=false; try{ semExplicito=localStorage.getItem('mamus_sem_campanha_explicito')==='1'; }catch(e){}
+    const restaurar=semExplicito?null:(acessiveis.find(c=>c.id===salva)||(acessiveis.length===1?acessiveis[0]:null));
     state().campaign.current=null; state().system.current=null;
     window.atualizarContextoCampanha?.(); window.atualizarVisibilidadeAcoesRapidas?.(); window.renderizarListaCampanhas?.();
     if(restaurar&&window.selecionarCampanha) await window.selecionarCampanha(restaurar.id,false);
-    window.aplicarEstadoCampanhaUI?.(); window.renderizarListaCampanhas?.();
+    window.__mamusCampanhasCarregando=false;
+    window.aplicarEstadoCampanhaUI?.(); window.renderizarCentralCampanha?.(); window.renderizarListaCampanhas?.();
     const btn=document.getElementById('btn-nova-campanha'); if(btn) btn.style.display=window.usuarioAutenticado?.()?'inline-flex':'none';
   }
   async function carregarPedidosComoMestre(){

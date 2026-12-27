@@ -846,7 +846,7 @@
     }
     document.querySelectorAll('#tts-ferramentas button, #tts-regua-modos button').forEach(botao=>{
       botao.disabled=!campanhaId();
-      botao.title=campanhaId()?(botao.dataset.tituloOriginal||botao.title||''):'Selecione uma campanha primeiro';
+      if(campanhaId()){ const orig=botao.dataset.tituloOriginal||''; if(orig&&orig!=='Selecione uma campanha primeiro')botao.title=orig; else botao.removeAttribute('title'); } else botao.title='Selecione uma campanha primeiro';
       botao.classList.toggle('gate-desabilitado',!campanhaId());
     });
     const dicaFerramentas=document.getElementById('tts-ferramentas-dica');
@@ -1488,7 +1488,7 @@
       '<button type="button" data-tts-acao="zoom-menos" aria-label="Diminuir zoom" title="Diminuir zoom">−</button>' +
       '<span id="tts-zoom-rotulo" aria-live="polite">100%</span>' +
       '<button type="button" data-tts-acao="zoom-mais" aria-label="Aumentar zoom" title="Aumentar zoom">+</button>' +
-      '<button type="button" data-tts-acao="centralizar" aria-label="Centralizar mapa" title="Centralizar (0)"></button>';
+      '<button type="button" data-tts-acao="centralizar" aria-label="Centralizar mapa" title="Centralizar (0)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg></button>';
     wrap.appendChild(barra);
     const modos = document.createElement('div');
     modos.id = 'tts-regua-modos';
