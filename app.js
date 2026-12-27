@@ -904,22 +904,25 @@ function aplicarTemaMesa() {
     body.classList.remove('tema-sistema');
     body.classList.add('tema-base');
     body.removeAttribute('data-sistema-tipo');
-    root.style.setProperty('--cam-bg', '#100609');
-    root.style.setProperty('--cam-panel', '#16090d');
-    root.style.setProperty('--cam-panel-alt', '#211016');
+    /* Sem campanha = identidade MaMuSBoaRD (dourado sobre escuro
+       neutro), nao um tema vermelho que parece outro produto.
+       Vermelho fica reservado ao perigo semantico. */
+    root.style.setProperty('--cam-bg', '#0d0b09');
+    root.style.setProperty('--cam-panel', '#161310');
+    root.style.setProperty('--cam-panel-alt', '#201a15');
     root.style.setProperty('--cam-gold', '#d4af37');
     root.style.setProperty('--cam-gold-light', '#f3d075');
     root.style.setProperty('--cam-gold-dark', '#8c6d1e');
-    root.style.setProperty('--cam-border', '#5b252b');
-    root.style.setProperty('--cam-primary', '#c21f32');
-    root.style.setProperty('--cam-primary-rgb', '194,31,50');
+    root.style.setProperty('--cam-border', '#4a3b28');
+    root.style.setProperty('--cam-primary', '#c5a059');
+    root.style.setProperty('--cam-primary-rgb', '197,160,89');
     root.style.setProperty('--cam-text', '#eadfd0');
-    root.style.setProperty('--cam-on-primary', textoSobreTema('#c21f32'));
+    root.style.setProperty('--cam-on-primary', textoSobreTema('#c5a059'));
     ['--tema-primaria','--tema-secundaria','--tema-fundo','--tema-painel','--tema-painel-2','--tema-primary-rgb'].forEach(v=>root.style.removeProperty(v));
     root.style.setProperty('--cam-gold-rgb', '212,175,55');
     root.style.setProperty('--tema-secondary', '#d4af37');
-    aplicarCoresLogoMamus('#c41624', '#d9a52e');
-    atualizarMetaThemeColor('#100609');
+    aplicarCoresLogoMamus('#c5a059', '#d9a52e');
+    atualizarMetaThemeColor('#0d0b09');
     return;
   }
 

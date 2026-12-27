@@ -4930,3 +4930,118 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator{filter:invert(.8
 .comunidade-grid{align-items:start}
 .central-rodape{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
   gap:24px;align-items:start}
+
+/* ============================================================
+   design-v20 — auditoria live v19. Uma hierarquia so:
+   primario = accent modulado do tema, secundario = contorno,
+   perigo = vermelho semantico (nao muda com a campanha).
+   Sem campanha a identidade e dourada (app.js). Sem cor fixa
+   nova alem do perigo semantico, sem box-in-box.
+   ============================================================ */
+:root{
+  --ds-danger:color-mix(in srgb,crimson 64%,var(--ds-bg));
+  --ds-danger-text:color-mix(in srgb,crimson 42%,var(--ds-text));
+  --ds-medida:1520px;
+}
+/* Primario unico em toda tela. */
+.btn-ficha-principal,.btn-primario,.btn-nova-campanha,.btn-selecionar-campanha,
+.btn-acao,.btn-publicar-galeria,.cofre-nova-grande,.btn-sistema-acao{
+  background:var(--ds-primary);color:var(--ds-on-primary);
+  border:1px solid transparent;border-radius:2px;font-weight:800;
+  text-decoration:none;box-shadow:none}
+.btn-ficha-principal:hover,.btn-primario:hover,.btn-nova-campanha:hover,
+.btn-selecionar-campanha:hover,.btn-acao:hover,.btn-publicar-galeria:hover,
+.cofre-nova-grande:hover,.btn-sistema-acao:hover{
+  background:color-mix(in srgb,var(--ds-primary) 82%,var(--ds-accent));
+  color:var(--ds-on-primary);border-color:transparent}
+/* Secundario unico: contorno discreto, sem sublinhado nem bloco. */
+.btn-secundario,.btn-contexto-trocar,.btn-contexto-sair,.btn-sair,
+.btn-atualizar-galeria,.btn-pequeno,.nav-hub-btn{
+  background:transparent;color:var(--ds-text);
+  border:1px solid var(--ds-border-strong);border-radius:2px;
+  font-weight:700;text-decoration:none;box-shadow:none}
+.btn-secundario:hover,.btn-contexto-trocar:hover,.btn-contexto-sair:hover,
+.btn-sair:hover,.btn-atualizar-galeria:hover,.btn-pequeno:hover,.nav-hub-btn:hover{
+  background:var(--ds-primary-soft);color:var(--ds-text);
+  border-color:var(--ds-accent)}
+/* Perigo: texto vermelho semantico, bloco so no hover. */
+.btn-perigo,.btn-perigo-campanha,.btn-encerrar-campanha,.cofre-apagar{
+  background:transparent;color:var(--ds-danger-text);
+  border:1px solid transparent;border-radius:2px;font-weight:700;box-shadow:none}
+.btn-perigo:hover,.btn-perigo-campanha:hover,.btn-encerrar-campanha:hover,
+.cofre-apagar:hover{background:var(--ds-danger);color:var(--ds-text);
+  border-color:transparent}
+/* Header, barra de campanha e conteudo na mesma medida e eixo. */
+#topo-geral{background:var(--ds-bg)}
+#topo-geral .topo-mesa,#contexto-campanha,#conteudo-aplicacao main{
+  width:min(var(--ds-medida),100%);max-width:var(--ds-medida);
+  margin-inline:auto;box-sizing:border-box;
+  padding-inline:clamp(20px,3vw,44px)}
+.logo-mamusboard,.logo-marca-imagem,.logo-layer{background:transparent;
+  box-shadow:none;border:none}
+.logo-marca-imagem img{background:transparent}
+/* Eyebrow sem losango orfao: assinatura fica no titulo/regua. */
+.eyebrow-galeria::before,.onboarding-eyebrow::before{content:none}
+.eyebrow-galeria,.onboarding-eyebrow{display:block}
+/* Central: Jogar marca a secao, nao finge ser a tela. */
+.nav-item-principal.atual{background:transparent;color:var(--ds-text);
+  box-shadow:inset 3px 0 0 var(--ds-accent)}
+.nav-item-principal.atual .nav-icone{color:var(--ds-accent)}
+/* Mais: icones visiveis, sem sublinhado em tudo, largura da sidebar. */
+@media(min-width:901px){#nav-mais{width:264px}}
+#nav-mais .nav-grupo button{border-bottom:1px solid var(--ds-linha);
+  text-decoration:none}
+#nav-mais .nav-grupo button .nav-icone{display:inline-flex;flex:0 0 22px;
+  color:var(--ds-muted)}
+#nav-mais .nav-grupo button .nav-icone svg{width:20px;height:20px;display:block;
+  fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;
+  stroke-linejoin:round}
+#nav-mais .nav-grupo button:hover .nav-icone,
+#nav-mais .nav-grupo button.atual .nav-icone{color:var(--ds-accent)}
+/* Alinhamento: Central/Jogar usam a largura, sem metade morta. */
+.central-hero{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.central-dashboard-principal,.central-grid-inferior{align-items:start}
+.tts-mesa-ao-vivo,.mesa-ao-vivo-card{width:100%;
+  max-width:none;margin-inline:0}
+#lista-sistemas{align-items:stretch}
+#lista-sistemas>*{display:flex;flex-direction:column}
+#lista-sistemas .btn-sistema-acao{margin-top:auto;align-self:flex-start}
+.diario-status,.diario-sessao-status{display:inline-flex;align-items:center;
+  gap:8px;padding:6px 12px;border:1px solid var(--ds-linha);border-radius:2px;
+  color:var(--ds-muted);font-weight:700}
+/* Ficha: chips separados e iguais, sem redundancia visual. */
+.ficha-chip,.chip-classe,.builder-chip,.cofre-chip{display:inline-flex;
+  align-items:center;gap:6px;margin:0 8px 8px 0;padding:6px 12px;
+  border:1px solid var(--ds-border-strong);border-radius:2px;
+  background:var(--ds-primary-soft);color:var(--ds-text);
+  font-weight:700;white-space:nowrap}
+.builder-chips{display:flex;flex-wrap:wrap;gap:8px}
+.builder-chips .builder-chip{margin:0}
+/* Galeria: ritmo unico 4/3, imagem inteira sobre superficie. */
+.galeria-item-abrir{aspect-ratio:4/3;background:var(--ds-raised);
+  display:grid;place-items:center;overflow:hidden}
+.galeria-item img,.galeria-item-abrir img,.card-imagem-galeria img,
+.thumb-galeria img{width:100%;height:100%;object-fit:contain;
+  object-position:center;background:var(--ds-raised);border-radius:2px}
+.galeria-sem-previa{display:grid;place-items:center;width:100%;height:100%;
+  min-height:160px;background:var(--ds-raised);color:var(--ds-muted);
+  font-weight:700;text-align:center;padding:16px;box-sizing:border-box}
+/* Arquivo: botao nativo no tema, nome fora do input truncado. */
+.campo-galeria input[type="file"]{color:transparent;font-size:0;height:auto;
+  min-height:48px}
+.campo-galeria input[type="file"]::file-selector-button{
+  font-size:.95rem;font-weight:700;padding:10px 16px;margin-right:0;
+  background:transparent;color:var(--ds-text);
+  border:1px solid var(--ds-border-strong);border-radius:2px;cursor:pointer}
+.campo-galeria input[type="file"]::file-selector-button:hover{
+  background:var(--ds-primary-soft);border-color:var(--ds-accent)}
+.arquivo-escolhido{display:block;margin-top:6px;color:var(--ds-muted);
+  overflow-wrap:anywhere}
+/* Skeleton visivel sobre fundo escuro, sem vazio falso. */
+.skeleton-lista span{
+  background:linear-gradient(100deg,
+    color-mix(in srgb,var(--ds-text) 13%,var(--ds-bg)) 40%,
+    color-mix(in srgb,var(--ds-text) 24%,var(--ds-bg)) 50%,
+    color-mix(in srgb,var(--ds-text) 13%,var(--ds-bg)) 60%);
+  background-size:200% 100%;animation:mamus-skeleton 1.4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.skeleton-lista span{animation:none}}

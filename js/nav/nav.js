@@ -100,8 +100,12 @@
     var principal = principalDaAba(aba);
     document.querySelectorAll('[data-nav-principal]').forEach(function (btn) {
       var ativo = btn.dataset.navPrincipal === principal;
-      btn.classList.toggle('ativo', ativo);
-      if (ativo) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
+      /* Central nao e Jogar: na Central o Jogar so marca a secao
+         (barra dourada), sem o bloco de tela ativa. */
+      var soSecao = ativo && aba === 'inicio';
+      btn.classList.toggle('ativo', ativo && !soSecao);
+      btn.classList.toggle('atual', soSecao);
+      if (ativo && !soSecao) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
     });
     document.querySelectorAll('.abas-navegacao .nav-grupo button, .mobile-nav-item[data-mobile-aba]').forEach(function(b){ b.classList.remove('ativo'); });
     document.querySelectorAll('#nav-mais button').forEach(function(b){
@@ -180,7 +184,7 @@
     scrim.addEventListener('click', function () { alternarMais(false); });
     document.body.appendChild(scrim);
     document.body.appendChild(mais); /* flyout fora da sidebar: overflow dela prendia os subitens */
-    trocarEmojisDoMais(nav);
+    trocarEmojisDoMais(mais); /* grupos ja sairam da nav: buscar neles, nao na sidebar */
 
     principal.querySelectorAll('[data-nav-principal]').forEach(function (btn) {
       btn.addEventListener('click', function () { irPrincipal(btn.dataset.navPrincipal); });

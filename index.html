@@ -15,7 +15,7 @@
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
- <link rel="stylesheet" href="style.css?v=design-v19">
+ <link rel="stylesheet" href="style.css?v=design-v20">
  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -282,7 +282,7 @@
 
  <div id="comunidade-conteudo" class="comunidade-grid">
  <section class="card-secao comunidade-card comunidade-perfil-card">
- <div class="comunidade-card-titulo"><div><span class="eyebrow-galeria">SEU PERFIL</span><h3 id="social-perfil-nome">Carregando...</h3></div><span id="social-perfil-status" class="social-badge" aria-live="polite">Carregando…</span></div>
+ <div class="comunidade-card-titulo"><div><span class="eyebrow-galeria">SEU PERFIL</span><h3 id="social-perfil-nome">Seu perfil</h3></div><span id="social-perfil-status" class="social-badge" aria-live="polite">Carregando…</span></div>
  <div class="social-perfil-topo">
  <img id="social-avatar" class="social-avatar" alt="Foto do perfil" style="display:none;">
  <div id="social-avatar-fallback" class="social-avatar social-avatar-fallback" aria-hidden="true">?</div>
@@ -813,7 +813,7 @@
  <div class="form-galeria-mestre">
  <label class="campo-galeria">
  <span>Imagem</span>
- <input type="file" id="arquivo-imagem" accept="image/*">
+ <input type="file" id="arquivo-imagem" accept="image/*" onchange="document.getElementById('arquivo-imagem-nome').textContent=this.files&&this.files[0]?this.files[0].name:'Nenhuma imagem escolhida'"><small id="arquivo-imagem-nome" class="arquivo-escolhido">Nenhuma imagem escolhida</small>
  </label>
  <label class="campo-galeria">
  <span>Nome</span>
@@ -914,7 +914,7 @@
  <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
  <script src="js/chat/chat.js?v=fase1-chat-v2"></script>
 <script src="js/tts/tts.js?v=tts-v38"></script>
- <script src="app.js?v=design-v19"></script>
+ <script src="app.js?v=design-v20"></script>
  <script>/* SW design-v19: update forcado + reload unico seguro quando um
    worker novo assume uma pagina ja controlada (usuario antigo sem
    Ctrl+Shift+R). Primeira instalacao nao recarrega. */
@@ -945,7 +945,7 @@ if("serviceWorker" in navigator){
 <script src="js/vida/vida.js?v=vida-v7"></script>
 <script src="js/notas/cofre.js?v=cofre-v17"></script>
 <script src="js/onboarding/onboarding.js?v=onboarding-v4"></script>
-<script src="js/nav/nav.js?v=nav-v13"></script>
+<script src="js/nav/nav.js?v=nav-v14"></script>
 <script src="js/mapa-mobile/mapa-mobile.js?v=mapa-mobile-v4"></script>
 </body>
 </html>
