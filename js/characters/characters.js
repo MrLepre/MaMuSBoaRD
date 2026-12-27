@@ -375,7 +375,7 @@ async function carregarFichasDoGrupo() {
   if (temCache) renderizarFichasGrupo(lista, __grupoCache.data, __grupoCache.meuUserId);
   else {
     lista.setAttribute('aria-busy', 'true');
-    lista.innerHTML = '<div class="skeleton-lista" aria-live="polite" aria-label="Carregando fichas do grupo"><span></span><span></span><span></span></div>';
+    lista.innerHTML = '<div class="skeleton-linhas" aria-live="polite" aria-label="Carregando fichas do grupo"><span></span><span></span><span></span><span></span></div>';
   }
   let meuUserId = global.usuarioAtualId || null;
   const consulta = () => supabase().from('fichas')

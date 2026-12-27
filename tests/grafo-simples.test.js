@@ -65,8 +65,8 @@ assert.strictEqual(T.MAPA_MAX_ASSUNTO, 48, 'assunto mostra no máximo 48 nomeada
 assert.ok(cofre.includes('MAPA_MAX_VIZINHAS=24'), 'nota mostra no máximo 24 vizinhas nomeadas');
 
 // Versão nova servida e CSS do botão/legenda/selecionada
-assert.ok(index.includes('cofre.js?v=cofre-v18'), 'cofre-v18 no index');
-assert.ok(index.includes('style.css?v=design-v21'), 'css novo no index');
+assert.ok(index.includes('cofre.js?v=cofre-v19'), 'cofre-v19 no index');
+assert.ok(index.includes('style.css?v=design-v22'), 'css novo no index');
 for (const classe of ['.cofre-mapa-topo', '.cofre-mapa-legenda', '.cofre-mapa-selecionada', '.cofre-mapa-resultado']) {
   assert.ok(css.includes(classe), 'css: ' + classe);
 }

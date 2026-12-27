@@ -366,8 +366,7 @@
     if(!sec||sec.dataset.cofre) return !!sec;
     sec.dataset.cofre='1';
     sec.innerHTML=`
- <h2>Notas</h2>
- <p class="texto-vazio" id="cofre-subtitulo">Notas desta campanha. Ligue uma nota na outra e ache tudo depois.</p>
+ <div class="cabecalho-campanhas"><div><span class="eyebrow-galeria">Cofre da campanha</span><h2>Notas</h2><p class="subtexto-galeria" id="cofre-subtitulo">Notas desta campanha. Ligue uma nota na outra e ache tudo depois.</p></div></div>
  <button type="button" class="cofre-mapa-topo" id="cofre-ver-mapa" data-requer-campanha>Ver mapa das notas</button>
  <div id="cofre-tela-lista">
  <div class="cofre-niveis" role="group" aria-label="Quais notas mostrar">
@@ -1465,7 +1464,7 @@
     }
     const statusCarga=document.getElementById('status-galeria'); if(statusCarga)statusCarga.textContent=''; /* skeleton no grid, sem texto duplicado */
     grid.setAttribute?.('aria-busy','true');
-    if(!galeriaCache.length) grid.innerHTML='<div class="skeleton-lista" aria-live="polite" aria-label="Carregando galeria"><span></span><span></span><span></span></div>';
+    if(!galeriaCache.length) grid.innerHTML='<div class="skeleton-grade" aria-live="polite" aria-label="Carregando galeria"><span></span><span></span><span></span><span></span><span></span><span></span></div>';
     let q=c.from('galeria_imagens').select('*').eq('campanha_id',campanhaId).order('criado_em',{ascending:false}).limit(600);
     const {data,error}=await q;
     grid.removeAttribute?.('aria-busy');

@@ -15,7 +15,7 @@
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
- <link rel="stylesheet" href="style.css?v=design-v21">
+ <link rel="stylesheet" href="style.css?v=design-v22">
  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -493,7 +493,7 @@
  </section>
 
  <section id="aba-ficha" class="painel">
- <h2>Minha Ficha do Personagem</h2>
+ <div class="cabecalho-campanhas"><div><span class="eyebrow-galeria">Seu personagem</span><h2>Minha Ficha</h2><p class="subtexto-galeria">Importe, crie e sincronize a ficha do sistema da campanha ativa.</p></div></div>
  <div class="card-secao">
  <h3>1. Importar Ficha Existente</h3>
  <p>Selecione o arquivo .json gerado na sua ficha local:</p>
@@ -515,8 +515,7 @@
  </section>
 
  <section id="aba-grupo" class="painel">
- <h2>Fichas do Grupo</h2>
- <button onclick="carregarFichasDoGrupo()" class="btn-secundario">Atualizar Lista do Grupo</button>
+ <div class="cabecalho-campanhas"><div><span class="eyebrow-galeria">Personagens da mesa</span><h2>Fichas do Grupo</h2><p class="subtexto-galeria">Todo mundo da campanha ativa, com classe e nível.</p></div><button onclick="carregarFichasDoGrupo()" class="btn-secundario">Atualizar lista</button></div>
  <div id="lista-fichas-grupo">
  <p class="texto-vazio">Abra esta tela para carregar as fichas do grupo.</p>
  </div>
@@ -909,13 +908,13 @@
  <div id="toast-container"></div>
 
 
- <script src="js/characters/characters.js?v=marco6-characters-v5"></script>
+ <script src="js/characters/characters.js?v=marco6-characters-v6"></script>
  <script src="js/tabletop/tabletop.js?v=tela-cheia-v2"></script>
  <script src="js/systems-modules/registry.js?v=marco8-modules-v1"></script>
  <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
  <script src="js/chat/chat.js?v=fase1-chat-v2"></script>
 <script src="js/tts/tts.js?v=tts-v38"></script>
- <script src="app.js?v=design-v21"></script>
+ <script src="app.js?v=design-v22"></script>
  <script>/* SW design-v19: update forcado + reload unico seguro quando um
    worker novo assume uma pagina ja controlada (usuario antigo sem
    Ctrl+Shift+R). Primeira instalacao nao recarrega. */
@@ -944,7 +943,7 @@ if("serviceWorker" in navigator){
   });
 }</script>
 <script src="js/vida/vida.js?v=vida-v7"></script>
-<script src="js/notas/cofre.js?v=cofre-v18"></script>
+<script src="js/notas/cofre.js?v=cofre-v19"></script>
 <script src="js/onboarding/onboarding.js?v=onboarding-v4"></script>
 <script src="js/nav/nav.js?v=nav-v15"></script>
 <script src="js/mapa-mobile/mapa-mobile.js?v=mapa-mobile-v4"></script>

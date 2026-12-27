@@ -5107,3 +5107,88 @@ input[type="file"]::file-selector-button{font-size:.95rem;font-weight:700;
   border:1px solid var(--ds-border-strong);border-radius:2px;cursor:pointer}
 input[type="file"]::file-selector-button:hover{
   background:var(--ds-primary-soft);border-color:var(--ds-accent)}
+
+/* ============================================================
+   design-v22 — auditoria live v21. Um sistema so:
+   cabecalho unico, primario = accent, um ativo, skeleton
+   no layout real. Sem cor fixa nova, sem box-in-box.
+   ============================================================ */
+/* Cabecalho unico em toda tela: eyebrow, titulo, subtexto,
+   regua. Sem losango orfao, sem cartao centralizado. */
+.cabecalho-campanhas,.cabecalho-galeria,.comunidade-cabecalho,
+.central-hero,.onboarding-inicio{
+  padding-left:0;text-align:left;align-items:flex-start;
+  border-bottom:1px solid var(--ds-linha);padding-bottom:20px;
+  margin-bottom:28px}
+.cabecalho-campanhas::before,.central-hero::before,
+.onboarding-inicio::before{content:none}
+.cabecalho-campanhas h2,.cabecalho-galeria h2,
+.comunidade-cabecalho h2,.central-hero h2,#aba-notas h2{
+  font-size:clamp(1.9rem,3.4vw,2.6rem);line-height:1.08;margin:6px 0 8px;
+  border-bottom:none;padding-bottom:0;text-align:left}
+.subtexto-galeria{max-width:68ch;margin:0;text-align:left}
+.eyebrow-galeria{color:var(--ds-accent)}
+/* Central usa a largura: hero sem metade morta, titulo contido. */
+.central-hero{display:grid;grid-template-columns:minmax(0,1.5fr) auto;
+  gap:24px;align-items:end}
+.central-hero-acoes{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:760px){.central-hero{grid-template-columns:minmax(0,1fr)}
+  .central-hero-acoes{justify-content:flex-start}}
+/* Primario = accent da campanha/sistema em toda tela, inclusive
+   Fichas/Minha Ficha. Secundario contorno, perigo texto. */
+#aba-ficha .btn-ficha-principal,#aba-grupo .btn-ficha-principal,
+#lista-fichas-grupo .btn-ficha-principal,button.btn-primario{
+  background:var(--ds-primary);color:var(--ds-on-primary);
+  border:1px solid transparent}
+#aba-grupo .btn-secundario,#aba-ficha .btn-secundario{
+  background:transparent;color:var(--ds-text);
+  border:1px solid var(--ds-border-strong)}
+/* Um ativo so: Mais aberto nao acende junto da tela atual;
+   subitem atual e o unico destaque dentro do flyout. */
+#btn-nav-mais.aberto{background:transparent;color:var(--ds-text);
+  box-shadow:inset 0 0 0 1px var(--ds-border-strong)}
+#btn-nav-mais.aberto.atual{background:var(--ds-primary-soft);
+  box-shadow:inset 3px 0 0 var(--ds-accent)}
+.nav-item-principal.ativo .nav-icone{color:var(--ds-accent)}
+/* Jogar sem campanha: active legivel igual aos demais. */
+.nav-item-principal.ativo{background:var(--ds-primary-soft);
+  color:var(--ds-text);box-shadow:inset 3px 0 0 var(--ds-accent)}
+/* Arquivo nativo no tema, rotulos do formulario alinhados. */
+input[type="file"]{max-width:100%}
+.campo-galeria,.galeria-formulario label{display:grid;gap:6px;
+  align-content:start}
+.galeria-formulario{align-items:start}
+/* Galeria: midia retangular 4/3 sempre, token nao vira circulo
+   gigante; nome nunca empurrado para fora da dobra. */
+.galeria-item-abrir{aspect-ratio:4/3;max-height:320px}
+.galeria-item-abrir img{border-radius:2px;object-fit:cover}
+/* Diario: chip junto do cabecalho, vazio com acao e respiro. */
+#diario-sem-sessao{max-width:760px}
+#status-diario-sessao{margin-top:4px}
+/* Perfil: colunas equilibradas, reset como secao com divisor. */
+.comunidade-grid{align-items:start}
+.painel-resets,.comunidade-resets{border-top:1px solid var(--ds-linha);
+  padding-top:18px;margin-top:24px}
+/* Microcopy legivel: metadado nunca abaixo de .8rem nem apagado. */
+small,.card-campanha-meta,.contexto-campanha-sistema,
+.galeria-item figcaption small,.card-sistema small{
+  font-size:.8rem;color:var(--ds-muted)}
+/* Skeleton no layout real: grade da galeria, linhas das fichas. */
+.skeleton-grade{display:grid;grid-column:1/-1;
+  grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));
+  gap:24px 20px}
+.skeleton-grade span{display:block;aspect-ratio:4/3;border-radius:2px}
+.skeleton-linhas{display:grid;gap:0}
+.skeleton-linhas span{display:block;height:64px;border-radius:2px;
+  margin-bottom:12px}
+.skeleton-grade span,.skeleton-linhas span{
+  background:linear-gradient(100deg,
+    color-mix(in srgb,var(--ds-text) 13%,var(--ds-bg)) 40%,
+    color-mix(in srgb,var(--ds-text) 24%,var(--ds-bg)) 50%,
+    color-mix(in srgb,var(--ds-text) 13%,var(--ds-bg)) 60%);
+  background-size:200% 100%;animation:mamus-skeleton 1.4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){
+  .skeleton-grade span,.skeleton-linhas span{animation:none}}
+/* Transicao: barra de campanha nunca cortada sob o header. */
+#contexto-campanha{scroll-margin-top:96px}
+.painel{scroll-margin-top:96px}
