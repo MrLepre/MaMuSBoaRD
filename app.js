@@ -644,6 +644,22 @@ function aplicarCoresLogoMamus(corVermelho, corDourado) {
   root.style.setProperty('--logo-gold', dourado);
 }
 
+function misturarHexTema(a,b,pesoB){
+  const pa=[1,3,5].map(i=>parseInt(a.slice(i,i+2),16));
+  const pb=[1,3,5].map(i=>parseInt(b.slice(i,i+2),16));
+  return '#'+pa.map((v,i)=>Math.round(v+(pb[i]-v)*pesoB).toString(16).padStart(2,'0')).join('');
+}
+function luminanciaTema(hex){
+  const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4));
+  return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];
+}
+function textoSobreTema(fundo){
+  // Escolhe o texto de maior contraste sobre a cor do tema (primária clara pede texto escuro).
+  const l=luminanciaTema(fundo);
+  const contrasteClaro=1.05/(l+0.05), contrasteEscuro=(l+0.05)/0.055;
+  return contrasteEscuro>contrasteClaro?'#17130d':'#ffffff';
+}
+
 function aplicarTemaMesa() {
   const root = document.documentElement;
   const body = document.body;
@@ -661,8 +677,11 @@ function aplicarTemaMesa() {
     root.style.setProperty('--cam-gold-light', '#f3d075');
     root.style.setProperty('--cam-gold-dark', '#8c6d1e');
     root.style.setProperty('--cam-border', '#5b252b');
-    root.style.setProperty('--cam-primary', '#ed1c14');
-    root.style.setProperty('--cam-primary-rgb', '237,28,20');
+    root.style.setProperty('--cam-primary', '#c21f32');
+    root.style.setProperty('--cam-primary-rgb', '194,31,50');
+    root.style.setProperty('--cam-text', '#eadfd0');
+    root.style.setProperty('--cam-on-primary', textoSobreTema('#c21f32'));
+    ['--tema-primaria','--tema-secundaria','--tema-fundo','--tema-painel','--tema-painel-2','--tema-primary-rgb'].forEach(v=>root.style.removeProperty(v));
     root.style.setProperty('--cam-gold-rgb', '212,175,55');
     root.style.setProperty('--tema-secondary', '#d4af37');
     aplicarCoresLogoMamus('#c41624', '#d9a52e');
@@ -689,6 +708,21 @@ function aplicarTemaMesa() {
   root.style.setProperty('--tema-painel-2', painel2);
   root.style.setProperty('--tema-primary-rgb', rgb);
   root.style.setProperty('--cam-gold-rgb', rgb);
+  // Sistema/campanha manda na UI inteira: --cam-* (usado por todas as telas)
+  // recebe as cores do tema, derivando borda/texto/estados com contraste.
+  const textoTema = luminanciaTema(fundo) > 0.35 ? '#17130d' : '#eadfd0';
+  root.style.setProperty('--cam-bg', fundo);
+  root.style.setProperty('--cam-panel', painel);
+  root.style.setProperty('--cam-panel-alt', painel2);
+  root.style.setProperty('--cam-primary', primaria);
+  root.style.setProperty('--cam-primary-rgb', rgb);
+  root.style.setProperty('--cam-on-primary', textoSobreTema(primaria));
+  root.style.setProperty('--cam-gold', secundaria);
+  root.style.setProperty('--cam-gold-light', misturarHexTema(secundaria, textoTema, 0.35));
+  root.style.setProperty('--cam-gold-dark', misturarHexTema(secundaria, fundo, 0.45));
+  root.style.setProperty('--cam-border', misturarHexTema(fundo, primaria, 0.42));
+  root.style.setProperty('--cam-text', textoTema);
+  root.style.setProperty('--cam-blue-royal', painel2);
   // O emblema MaMuS acompanha a identidade da campanha: canal vermelho = primária,
   // canal dourado = secundária. O desenho, contorno preto e proporções permanecem iguais.
   aplicarCoresLogoMamus(primaria, secundaria);
