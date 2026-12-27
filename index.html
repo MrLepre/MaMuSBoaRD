@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=design-v6">
+  <link rel="stylesheet" href="style.css?v=design-v7">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -25,7 +25,7 @@
   <script src="js/realtime.js?v=tts-ping-v1"></script>
   <script src="js/auth/auth.js?v=onboarding-v2"></script>
   <script src="js/campaigns/campaigns.js?v=marco4-campaigns-v1"></script>
-  <script src="js/social/social.js?v=elogio-v1"></script>
+  <script src="js/social/social.js?v=elogio-v2"></script>
   <script src="js/systems/systems.js?v=marco5-systems-v1"></script>
 </head>
 <body>
@@ -110,7 +110,7 @@
         </div>
       </nav>
       <div class="sidebar-rodape">
-        <div class="sidebar-status"><span class="sidebar-status-dot"></span><span>Mesa sincronizada</span></div>
+        <div id="status-conexao" class="sidebar-status" aria-live="polite"><span class="status-ponto"></span><span id="status-conexao-texto">Conectando à mesa...</span></div>
         <small>MaMuSBoaRD • VTT multicampanha</small>
       </div>
     </aside>
@@ -356,7 +356,7 @@
           <div id="social-campanha-atual" class="social-campanha-atual">Nenhuma campanha ativa.</div>
           <div class="social-publicar-form">
             <label class="social-toggle"><input id="social-campanha-publica" type="checkbox"><span>Mostrar esta campanha na comunidade</span></label>
-            <label class="social-toggle"><input id="social-procurando-jogadores" type="checkbox"><span>Estou procurando jogadores</span></label>
+            <label class="social-toggle"><input id="social-mesa-procurando-jogadores" type="checkbox"><span>Estou procurando jogadores</span></label>
             <label>Vagas disponíveis<input id="social-vagas" type="number" min="0" max="99" value="1"></label>
             <label>Horário / disponibilidade<input id="social-horario" maxlength="160" placeholder="Ex.: sábados às 20h"></label>
             <button type="button" class="btn-ficha-principal" onclick="salvarPublicacaoMesaSocial()">Atualizar publicação</button>
@@ -383,12 +383,12 @@
       </div>
 
       <div id="painel-nova-campanha" class="card-secao card-nova-campanha" style="display:none;">
-        <h3 id="titulo-form-campanha">👑 Criar nova campanha</h3>
+        <h3 id="titulo-form-campanha">Criar nova campanha</h3>
         <p id="texto-form-campanha">Escolha um nome para a nova mesa. Ela será criada separada da campanha atual.</p>
         <div class="form-nova-campanha">
           <input id="nova-campanha-nome" type="text" maxlength="80" placeholder="Ex.: A Queda de Avalon">
           <input id="nova-campanha-descricao" type="text" maxlength="180" placeholder="Descrição curta (opcional)">
-          <label class="campo-formulario-campanha"><span>⚙️ Sistema RPG</span><select id="nova-campanha-sistema"><option value="">Carregando sistemas...</option></select></label>
+          <label class="campo-formulario-campanha"><span>Sistema RPG</span><select id="nova-campanha-sistema"><option value="">Carregando sistemas...</option></select></label>
           <button id="btn-salvar-campanha" type="button" onclick="criarNovaCampanha()" class="btn-ficha-principal">Criar Campanha</button>
           <button type="button" onclick="fecharNovaCampanha()" class="btn-secundario">Cancelar</button>
         </div>
@@ -416,14 +416,14 @@
         <button id="btn-novo-sistema" class="btn-nova-campanha" style="display:none;" onclick="abrirNovoSistema()">Novo Sistema</button>
       </div>
       <div id="painel-novo-sistema" class="card-secao card-nova-campanha" style="display:none;">
-        <h3 id="titulo-editor-sistema">👑 Criar novo sistema</h3>
+        <h3 id="titulo-editor-sistema">Criar novo sistema</h3>
         <p>Defina as regras e monte visualmente a ficha. A estrutura fica salva dentro do sistema e pode ser reutilizada por várias campanhas.</p>
         <input type="hidden" id="sistema-editando-id">
         <div class="form-sistema">
           <label><span>Nome do sistema</span><input id="novo-sistema-nome" type="text" maxlength="100" placeholder="Ex.: D&D 5e"></label>
           <label><span>Descrição</span><textarea id="novo-sistema-descricao" maxlength="500" rows="2" placeholder="Como funciona este sistema?"></textarea></label>
           <div class="builder-bloco builder-tema-bloco">
-            <div class="builder-titulo"><strong>🎨 Identidade visual</strong><small>Defina as cores usadas pela ficha deste sistema.</small></div>
+            <div class="builder-titulo"><strong>Identidade visual</strong><small>Defina as cores usadas pela ficha deste sistema.</small></div>
             <div class="builder-tema-grid">
               <label><span>Cor principal</span><input id="sistema-cor-primaria" type="color" value="#c5a059"></label>
               <label><span>Fundo</span><input id="sistema-cor-fundo" type="color" value="#080a0f"></label>
@@ -439,30 +439,30 @@
 
           <div id="builder-etapa-1" class="builder-etapa-conteudo ativo">
             <div class="builder-bloco">
-              <div class="builder-titulo"><strong>🎲 Dados disponíveis</strong><small>Selecione os dados usados pelo sistema.</small></div>
+              <div class="builder-titulo"><strong>Dados disponíveis</strong><small>Selecione os dados usados pelo sistema.</small></div>
               <div id="builder-dados" class="builder-chips"></div>
             </div>
             <div class="builder-bloco">
-              <div class="builder-titulo"><strong>🛡️ Atributos</strong><button type="button" class="btn-pequeno" onclick="adicionarCampoSistema('atributos')">Adicionar</button></div>
+              <div class="builder-titulo"><strong>Atributos</strong><button type="button" class="btn-pequeno" onclick="adicionarCampoSistema('atributos')">Adicionar</button></div>
               <div id="builder-atributos" class="builder-lista"></div>
             </div>
             <div class="builder-bloco">
-              <div class="builder-titulo"><strong>❤️ Recursos</strong><button type="button" class="btn-pequeno" onclick="adicionarCampoSistema('recursos')">Adicionar</button></div>
+              <div class="builder-titulo"><strong>Recursos</strong><button type="button" class="btn-pequeno" onclick="adicionarCampoSistema('recursos')">Adicionar</button></div>
               <div id="builder-recursos" class="builder-lista"></div>
             </div>
             <div class="builder-bloco">
-              <div class="builder-titulo"><strong>🎯 Perícias</strong><button type="button" class="btn-pequeno" onclick="adicionarCampoSistema('pericias')">Adicionar</button></div>
+              <div class="builder-titulo"><strong>Perícias</strong><button type="button" class="btn-pequeno" onclick="adicionarCampoSistema('pericias')">Adicionar</button></div>
               <div id="builder-pericias" class="builder-lista"></div>
             </div>
             <div class="builder-bloco">
-              <div class="builder-titulo"><strong>📜 Campos livres da ficha</strong><button type="button" class="btn-pequeno" onclick="adicionarCampoSistema('campos')">Adicionar</button></div>
+              <div class="builder-titulo"><strong>Campos livres da ficha</strong><button type="button" class="btn-pequeno" onclick="adicionarCampoSistema('campos')">Adicionar</button></div>
               <div id="builder-campos" class="builder-lista"></div>
             </div>
           </div>
 
           <div id="builder-etapa-2" class="builder-etapa-conteudo">
             <div class="builder-bloco">
-              <div class="builder-titulo"><strong>🧱 Seções da ficha</strong><button type="button" class="btn-pequeno" onclick="adicionarSecaoSistema()">Nova seção</button></div>
+              <div class="builder-titulo"><strong>Seções da ficha</strong><button type="button" class="btn-pequeno" onclick="adicionarSecaoSistema()">Nova seção</button></div>
               <p class="builder-ajuda">Crie a ordem visual da ficha. Cada seção pode receber componentes do sistema e uma largura de coluna.</p>
               <div id="builder-secoes" class="builder-secoes"></div>
             </div>
@@ -470,7 +470,7 @@
 
           <div id="builder-etapa-3" class="builder-etapa-conteudo">
             <div class="builder-bloco">
-              <div class="builder-titulo"><strong>👁️ Prévia em tempo real</strong><small>Esta é uma aproximação da ficha que os jogadores verão.</small></div>
+              <div class="builder-titulo"><strong>Prévia em tempo real</strong><small>Esta é uma aproximação da ficha que os jogadores verão.</small></div>
               <div id="builder-preview" class="builder-preview"></div>
             </div>
           </div>
@@ -533,16 +533,16 @@
     <section id="aba-bestiario" class="painel">
       <div class="cabecalho-campanhas">
         <div>
-          <span id="bestiario-eyebrow" class="eyebrow-galeria">📖 Bestiário</span>
-          <h2 id="bestiario-titulo-aba">📖 Bestiário</h2>
+          <span id="bestiario-eyebrow" class="eyebrow-galeria">Bestiário</span>
+          <h2 id="bestiario-titulo-aba">Bestiário</h2>
           <p id="bestiario-subtexto-aba" class="subtexto-galeria">Consulte criaturas do sistema ativo, filtre por reino/nível e coloque monstros diretamente no mapa.</p>
         </div>
       </div>
       <div class="bestiario-filtros card-secao">
-        <input id="bestiario-busca" type="search" placeholder="🔎 Buscar criatura..." autocomplete="off">
-        <select id="bestiario-reino"><option value="">🌍 Todos os reinos</option></select>
-        <select id="bestiario-nivel"><option value="">⭐ Todos os níveis</option></select>
-        <select id="bestiario-papel"><option value="">🎭 Todos os papéis</option></select>
+        <input id="bestiario-busca" type="search" placeholder="Buscar criatura..." autocomplete="off">
+        <select id="bestiario-reino"><option value="">Todos os reinos</option></select>
+        <select id="bestiario-nivel"><option value="">Todos os níveis</option></select>
+        <select id="bestiario-papel"><option value="">Todos os papéis</option></select>
       </div>
       <div id="bestiario-status" class="estado-galeria">Carregando bestiário...</div>
       <div id="bestiario-lista" class="bestiario-grid"></div>
@@ -602,7 +602,7 @@
       <div id="jornais-sem-campanha" class="estado-galeria">Selecione uma campanha para ler o jornal.</div>
       <div id="painel-editor-jornal" class="card-secao jornal-editor" style="display:none;"></div>
       <div class="jornal-filtros card-secao">
-        <input id="jornal-busca" type="search" placeholder="🔎 Buscar notícia..." autocomplete="off">
+        <input id="jornal-busca" type="search" placeholder="Buscar notícia..." autocomplete="off">
         <select id="jornal-categoria"><option value="">Todas as categorias</option><option>Política</option><option>Guerra</option><option>Economia</option><option>Monstros</option><option>Magia</option><option>Guildas</option><option>Reinos</option><option>Mundo</option><option>Urgente</option><option>Rumor</option></select>
         <select id="jornal-regiao"><option value="">Todas as regiões</option></select>
       </div>
@@ -638,7 +638,7 @@
           <button type="button" class="btn-secundario" onclick="mudarAnoCalendario(1)">Ano seguinte ▶</button>
         </div>
         <div id="calendario-ano" class="calendario-ano"></div>
-        <div class="calendario-nota">📜 <strong>Regra oficial:</strong> 10 meses × 36 dias = 360 dias; os Dias Livres são Fornalha Nova (37), Semeadura (146), Veio do Gelo (219), Colheita & Brumas (292) e Brasas Altas (365). O Dia do Eclipse é um dia extra a cada 4 anos.</div>
+        <div class="calendario-nota"><strong>Regra oficial:</strong> 10 meses × 36 dias = 360 dias; os Dias Livres são Fornalha Nova (37), Semeadura (146), Veio do Gelo (219), Colheita & Brumas (292) e Brasas Altas (365). O Dia do Eclipse é um dia extra a cada 4 anos.</div>
       </div>
     </section>
 
@@ -652,7 +652,7 @@
       <!-- Painel retrátil usando a tag <details> -->
       <details id="painel-upload-mestre" style="display: none; background: #202024; padding: 10px 15px; border-radius: 6px; margin-bottom: 15px; border: 1px solid #c5a059;">
         <summary style="color: #c5a059; font-weight: bold; cursor: pointer; font-size: 0.95rem; user-select: none;">
-          👑 Painel do Mestre: Enviar Novo Mapa (clique para recolher/expandir)
+          Painel do Mestre: enviar novo mapa (clique para recolher/expandir)
         </summary>
         <div style="margin-top: 12px; border-top: 1px solid #29292e; padding-top: 10px;">
           <input type="file" id="arquivo-mapa" accept="image/*" style="margin-bottom: 10px; display: block;">
@@ -916,20 +916,19 @@
 
   <div id="toast-container"></div>
 
-  <div id="status-conexao" class="status-conexao" aria-live="polite"><span class="status-ponto"></span><span id="status-conexao-texto">Conectando à mesa...</span></div>
 
   <script src="js/characters/characters.js?v=marco6-characters-v1"></script>
   <script src="js/tabletop/tabletop.js?v=tela-cheia-v2"></script>
   <script src="js/systems-modules/registry.js?v=marco8-modules-v1"></script>
   <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
   <script src="js/chat/chat.js?v=fase1-chat-v2"></script>
-<script src="js/tts/tts.js?v=tts-v34"></script>
-  <script src="app.js?v=design-v6"></script>
+<script src="js/tts/tts.js?v=tts-v35"></script>
+  <script src="app.js?v=design-v7"></script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));}</script>
 <script src="js/vida/vida.js?v=vida-v6"></script>
-<script src="js/notas/cofre.js?v=cofre-v10"></script>
+<script src="js/notas/cofre.js?v=cofre-v11"></script>
 <script src="js/onboarding/onboarding.js?v=onboarding-v2"></script>
-<script src="js/nav/nav.js?v=nav-v4"></script>
+<script src="js/nav/nav.js?v=nav-v5"></script>
 <script src="js/mapa-mobile/mapa-mobile.js?v=mapa-mobile-v1"></script>
 </body>
 </html>

@@ -1505,7 +1505,7 @@
       <button type="button" class="galeria-lightbox-fechar" data-lightbox-fechar aria-label="Fechar imagem ampliada">✕ Fechar</button>
       <img src="${esc(url)}" alt="${esc(nome)}">
       <figcaption><strong>${esc(nome)}</strong><br><small>${esc(g.pasta||'Geral')}</small>
-      ${(g._notas||[]).length?`<br><small>Aparece em:</small> ${g._notas.map(n=>`<button type="button" class="cofre-chip" data-lightbox-nota="${esc(n.id)}">📝 ${esc(n.titulo)}</button>`).join(' ')}`:''}
+      ${(g._notas||[]).length?`<br><small>Aparece em:</small> ${g._notas.map(n=>`<button type="button" class="cofre-chip" data-lightbox-nota="${esc(n.id)}">${esc(n.titulo)}</button>`).join(' ')}`:''}
       </figcaption></figure>`;
     caixa.addEventListener('click',ev=>{
       if(ev.target===caixa||ev.target.closest('[data-lightbox-fechar]')){ fecharLightboxGaleria(); return; }
@@ -1526,14 +1526,14 @@
     const lista=galeriaCache.filter(g=>
       (galeriaPasta==='Todas'||(g.pasta||'Geral')===galeriaPasta)
       &&(!busca||norm(g.nome||'').includes(busca)||(g._notas||[]).some(n=>norm(n.titulo).includes(busca))));
-    if(!lista.length){ grid.innerHTML='<div class="estado-galeria">Nenhuma imagem aqui ainda. Nas Notas, toque em 🖼️ Importar imagens das notas.</div>'; return; }
+    if(!lista.length){ grid.innerHTML='<div class="estado-galeria">Nenhuma imagem aqui ainda. Nas Notas, toque em Importar imagens das notas.</div>'; return; }
     grid.innerHTML=lista.map(g=>{
       const url=g._url||g.url||'';
-      const nivel=g.chave_importacao?((g._notas||[]).some(n=>n.publica)?'🌍 Pública':(g._notas||[]).some(n=>n.compartilhada)?'👥 Campanha':'🔒 Só você'):(g.publico?'🌐 Jogadores':'🔒 Oculta');
+      const nivel=g.chave_importacao?((g._notas||[]).some(n=>n.publica)?'Pública':(g._notas||[]).some(n=>n.compartilhada)?'Campanha':'Só você'):(g.publico?'Jogadores':'Oculta');
       return `<figure class="galeria-item${galeriaDestaque===g.id?' galeria-destaque':''}" data-galeria-imagem="${esc(g.id)}">
-        ${url?`<button type="button" class="galeria-item-abrir" data-galeria-ampliar="${esc(g.id)}" aria-label="Ampliar ${esc(g.nome||'imagem')}"><img src="${esc(url)}" alt="${esc(g.nome||'Imagem da campanha')}" loading="lazy"></button>`:'<div class="estado-galeria">Sem prévia</div>'}
+        ${url?`<button type="button" class="galeria-item-abrir" data-galeria-ampliar="${esc(g.id)}" aria-label="Ampliar ${esc(g.nome||'imagem')}"><img src="${esc(url)}" alt="${esc(g.nome||'Imagem da campanha')}" loading="lazy" onerror="this.outerHTML='<span class=&quot;galeria-sem-previa&quot;>Imagem indisponível</span>'"></button>`:'<div class="estado-galeria">Sem prévia</div>'}
         <figcaption><strong>${esc(g.nome||'Imagem da campanha')}</strong><br><small>${esc(g.pasta||'Geral')} · ${nivel}</small>
-        ${(g._notas||[]).length?`<br><small>Aparece em:</small> ${g._notas.map(n=>`<button type="button" class="cofre-chip" data-galeria-nota="${esc(n.id)}">📝 ${esc(n.titulo)}</button>`).join(' ')}`:''}
+        ${(g._notas||[]).length?`<br><small>Aparece em:</small> ${g._notas.map(n=>`<button type="button" class="cofre-chip" data-galeria-nota="${esc(n.id)}">${esc(n.titulo)}</button>`).join(' ')}`:''}
         </figcaption></figure>`;
     }).join('');
     grid.querySelectorAll('[data-galeria-nota]').forEach(b=>b.addEventListener('click',()=>{

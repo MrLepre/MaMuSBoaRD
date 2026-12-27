@@ -210,9 +210,24 @@
     nevoaCache.set(chave, sprite);
     return sprite;
   }
+  /* Backing store acompanha o tamanho real na tela (x DPR, teto
+     2400): canvas fixo 900x560 esticado em desktop = foto borrada.
+     Ponteiro ja escala por canvas.width/rect.width, e o pan e
+     reescalado na mesma proporcao para a camera nao saltar. */
+  function ajustarResolucaoCanvas(canvas) {
+    const larguraCss = canvas.clientWidth || 900;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const alvo = Math.max(900, Math.min(2400, Math.round(larguraCss * dpr)));
+    if (Math.abs(canvas.width - alvo) < 24) return;
+    const fator = alvo / canvas.width;
+    canvas.width = alvo;
+    canvas.height = Math.round(alvo * 560 / 900);
+    visao.panX *= fator; visao.panY *= fator;
+  }
   function desenhar(objetos, fundo) {
     const canvas = document.getElementById('tts-canvas');
     if (!canvas) return;
+    ajustarResolucaoCanvas(canvas);
     const ctx = canvas.getContext('2d');
     const W = canvas.width, H = canvas.height;
     ctx.clearRect(0, 0, W, H);
@@ -226,6 +241,7 @@
       return Object.assign({}, o, { x: pend.x, z: pend.z });
     });
     const fundoOk = fundo && fundo.url && Number(fundo.largura) > 0 && Number(fundo.altura) > 0;
+    canvas.closest('#tts-mapa-wrap')?.classList.toggle('mapa-vazio', !lista.length && !fundoOk);
     if (!lista.length && !fundoOk) {
       const estiloVazio = getComputedStyle(document.documentElement);
       ctx.fillStyle = estiloVazio.getPropertyValue('--cam-muted').trim() || 'rgba(255,255,255,.55)';

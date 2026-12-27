@@ -2788,8 +2788,13 @@ function mudarAba(nomeAba, evento) {
   if (window.innerWidth <= 900) {
     fecharMenuNavegacao();
     fecharMenuMobileMais();
-    requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'auto' }));
   }
+  /* Trocar de tela comeca no topo em qualquer largura: scroll da
+     tela anterior nao vaza para a proxima. */
+  requestAnimationFrame(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    document.getElementById('conteudo-aplicacao')?.scrollTo?.({ top: 0, behavior: 'auto' });
+  });
   MAMUS_STATE.ui.currentTab = nomeAba;
   atualizarNavegacaoMobile();
   try { localStorage.setItem('cronicas_camelot_aba', nomeAba); } catch (err) {}
@@ -3111,7 +3116,7 @@ function renderizarPastasGaleria(imagens) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'pasta-galeria' + (pasta === pastaGaleriaAtual ? ' ativa' : '');
-    btn.textContent = pasta === 'Todas' ? '📚 Todas' : `📁 ${pasta}`;
+    btn.textContent = pasta;
     btn.onclick = (event) => filtrarGaleriaPasta(pasta, event);
     container.appendChild(btn);
   });
@@ -3122,7 +3127,7 @@ function filtrarGaleriaPasta(pasta, event) {
   document.querySelectorAll('#galeria-pastas .pasta-galeria').forEach(btn => btn.classList.remove('ativa'));
   if (event?.currentTarget) event.currentTarget.classList.add('ativa');
   else document.querySelectorAll('#galeria-pastas .pasta-galeria').forEach(btn => {
-    const texto = btn.textContent.replace(/^📚 |^📁 /, '');
+    const texto = btn.textContent.trim();
     if (texto === pastaGaleriaAtual) btn.classList.add('ativa');
   });
   renderizarGaleria(dadosGaleriaAtual);
@@ -3156,7 +3161,13 @@ function renderizarGaleria(imagens) {
     image.decoding = 'async';
     image.src = img.url;
     image.alt = nome;
-    image.onerror = () => { image.style.opacity = '0.25'; };
+    image.onerror = () => {
+      const falha = document.createElement('div');
+      falha.className = 'galeria-sem-previa';
+      falha.textContent = 'Imagem indisponível';
+      media.replaceChildren(falha);
+      btnAbrir.disabled = true;
+    };
     media.appendChild(image);
 
     const info = document.createElement('div');
@@ -3164,7 +3175,7 @@ function renderizarGaleria(imagens) {
     const titulo = document.createElement('strong');
     titulo.textContent = nome;
     const meta = document.createElement('span');
-    meta.textContent = `${img.publico ? '🌐 Público' : '🔒 Oculto'} · ${pasta}`;
+    meta.textContent = `${img.publico ? 'Público' : 'Oculto'} · ${pasta}`;
     info.append(titulo, meta);
 
     const acoes = document.createElement('div');
@@ -3172,7 +3183,7 @@ function renderizarGaleria(imagens) {
     const btnAbrir = document.createElement('button');
     btnAbrir.type = 'button';
     btnAbrir.className = 'btn-mini-galeria';
-    btnAbrir.textContent = '🔎 Abrir';
+    btnAbrir.textContent = 'Abrir';
     btnAbrir.onclick = () => abrirVisualizadorImagem(img.url, pasta, nome);
     acoes.appendChild(btnAbrir);
 
@@ -3180,14 +3191,14 @@ function renderizarGaleria(imagens) {
       const btnMostrar = document.createElement('button');
       btnMostrar.type = 'button';
       btnMostrar.className = 'btn-mini-galeria btn-mostrar-galeria';
-      btnMostrar.textContent = '📺 Mostrar para todos';
+      btnMostrar.textContent = 'Mostrar para todos';
       btnMostrar.onclick = () => mostrarImagemParaTodos(img);
       acoes.appendChild(btnMostrar);
 
       const btnExcluir = document.createElement('button');
       btnExcluir.type = 'button';
       btnExcluir.className = 'btn-mini-galeria btn-excluir-galeria';
-      btnExcluir.textContent = '🗑️ Apagar';
+      btnExcluir.textContent = 'Apagar';
       btnExcluir.onclick = () => excluirImagemGaleria(img);
       acoes.appendChild(btnExcluir);
     }

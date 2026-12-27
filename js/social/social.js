@@ -429,14 +429,14 @@
     const sb=client(); if(!sb)return;
     const {data,error}=await sb.from('campanhas').select('publica,procurando_jogadores,vagas_jogadores,horario_texto').eq('id',c.id).maybeSingle();
     if(error||!data)return;
-    const pub=document.getElementById('social-campanha-publica'), proc=document.getElementById('social-procurando-jogadores'), vagas=document.getElementById('social-vagas'), hora=document.getElementById('social-horario');
+    const pub=document.getElementById('social-campanha-publica'), proc=document.getElementById('social-mesa-procurando-jogadores'), vagas=document.getElementById('social-vagas'), hora=document.getElementById('social-horario');
     if(pub)pub.checked=!!data.publica;if(proc)proc.checked=!!data.procurando_jogadores;if(vagas)vagas.value=Number(data.vagas_jogadores)||0;if(hora)hora.value=data.horario_texto||'';
   }
 
   async function salvarPublicacaoMesaSocial(){
     const sb=client(), c=state.campaign.current, me=uid(); if(!sb||!c||!me)return toast('❌ Selecione uma campanha que você administra.');
     if(c.mestre_id!==me && !global.ehMestreGlobal?.()) return toast('❌ Apenas o Mestre pode publicar a mesa.');
-    const payload={publica:!!document.getElementById('social-campanha-publica')?.checked,procurando_jogadores:!!document.getElementById('social-procurando-jogadores')?.checked,vagas_jogadores:Math.max(0,Number(document.getElementById('social-vagas')?.value)||0),horario_texto:String(document.getElementById('social-horario')?.value||'').trim()};
+    const payload={publica:!!document.getElementById('social-campanha-publica')?.checked,procurando_jogadores:!!document.getElementById('social-mesa-procurando-jogadores')?.checked,vagas_jogadores:Math.max(0,Number(document.getElementById('social-vagas')?.value)||0),horario_texto:String(document.getElementById('social-horario')?.value||'').trim()};
     const {error}=await sb.from('campanhas').update(payload).eq('id',c.id);
     if(error)return toast('❌ '+error.message);
     Object.assign(c,payload); toast(payload.publica&&payload.procurando_jogadores?'✅ Mesa publicada na comunidade.':'✅ Publicação atualizada.'); await carregarDescobertaSocial();

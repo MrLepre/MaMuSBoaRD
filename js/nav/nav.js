@@ -39,6 +39,45 @@
     mais: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>'
   };
 
+
+  /* Icones SVG do Mais: emoji nao e icone de navegacao. */
+  var ICONES_SEC = {
+    inicio:'<path d="M4 11l8-7 8 7v9H4z"/>',
+    ficha:'<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/>',
+    grupo:'<circle cx="9" cy="9" r="3.2"/><path d="M3 20c1-3 3.2-4.4 6-4.4s5 1.4 6 4.4M16 6.5a3.2 3.2 0 0 1 0 5.6M18.5 15.9c1.2.7 2 2 2.5 4.1"/>',
+    mapa:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>',
+    rolagens:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.3"/><circle cx="15" cy="15" r="1.3"/><circle cx="15" cy="9" r="1.3"/><circle cx="9" cy="15" r="1.3"/>',
+    bestiario:'<path d="M5 4h13v16H5zM5 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2M9 9h6M9 13h4"/>',
+    guias:'<path d="M12 6c-2-1.6-4.5-2-8-2v14c3.5 0 6 .4 8 2 2-1.6 4.5-2 8-2V4c-3.5 0-6 .4-8 2zM12 6v14"/>',
+    noctavell:'<path d="M19 14A8 8 0 1 1 10 5a6.5 6.5 0 0 0 9 9z"/>',
+    economia:'<circle cx="12" cy="12" r="8"/><path d="M12 7v10M15 9.2c-.7-1-1.8-1.4-3-1.4-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4 0 1.3-1.3 2.2-3 2.2-1.2 0-2.3-.5-3-1.5"/>',
+    jornais:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2V5zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7"/>',
+    calendario:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+    comunidade:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.3 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.3-3.8-8.5S9.4 5.9 12 3.5z"/>',
+    campanhas:'<path d="M5 21V8l3-2V4h3v2h2V4h3v2l3 2v13M3 21h18M10 21v-5a2 2 0 0 1 4 0v5"/>',
+    sessoes:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 6l2.5-3h13L21 6M8 3l2 3M14 3l2 3"/>',
+    diario:'<path d="M6 3h13v18H6zM6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2M10 8h6M10 12h6"/>',
+    galeria:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/>',
+    notas:'<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h6M9 16h6"/>',
+    sistemas:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'
+  };
+  function svgSec(aba) {
+    var d = ICONES_SEC[aba] || '<path d="M12 4l7 8-7 8-7-8z"/>';
+    return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
+  }
+  /* Troca o emoji dos botoes antigos do Mais por SVG, sem tocar
+     id/onclick/regra de visibilidade de nenhum deles. */
+  function trocarEmojisDoMais(nav) {
+    nav.querySelectorAll('.nav-grupo button').forEach(function (btn) {
+      var onclick = btn.getAttribute('onclick') || '';
+      var m = onclick.match(/mudarAba\('([a-z]+)'/);
+      var icone = btn.querySelector(':scope > span:first-child');
+      if (!icone || icone.querySelector('svg')) return;
+      icone.classList.add('nav-icone');
+      icone.innerHTML = svgSec(m ? m[1] : '');
+    });
+  }
+
   function temCampanhaAtiva() {
     try {
       if (typeof global.obterCampanhaIdAtual === 'function' && global.obterCampanhaIdAtual()) return true;
@@ -108,6 +147,7 @@
     mais.hidden = true;
     nav.querySelectorAll(':scope > .nav-grupo').forEach(function (grupo) { mais.appendChild(grupo); });
     nav.appendChild(mais);
+    trocarEmojisDoMais(nav);
 
     principal.querySelectorAll('[data-nav-principal]').forEach(function (btn) {
       btn.addEventListener('click', function () { irPrincipal(btn.dataset.navPrincipal); });

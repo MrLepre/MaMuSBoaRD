@@ -75,8 +75,8 @@ alternarMais(false);
 assert.strictEqual(caixa.hidden, true, 'fechar explícito (Esc)');
 
 /* Versões novas servidas e cache renovado, design-v4. */
-assert(index.includes('app.js?v=design-v6') && index.includes('js/nav/nav.js?v=nav-v4'));
-assert(index.includes('style.css?v=design-v6'), 'design-v4 servido');
-assert(sw.includes('mamus-cache-v73'));
+assert(index.includes('app.js?v=design-v7') && index.includes('js/nav/nav.js?v=nav-v5'));
+assert(index.includes('style.css?v=design-v7'), 'design-v4 servido');
+assert(sw.includes('mamus-cache-v74'));
 
 console.log('mais-desktop: ok');
