@@ -1,7 +1,7 @@
 // Design profissional + tema por sistema/campanha manda na UI inteira.
 const fs=require('fs'),assert=require('assert');
 const css=fs.readFileSync('style.css','utf8'),app=fs.readFileSync('app.js','utf8'),html=fs.readFileSync('index.html','utf8');
-const camada=css.slice(css.indexOf('Sistema visual profissional'));
+const camada=css.slice(css.indexOf('Sistema visual profissional'),css.indexOf('Identidade visual (design-v3)'));
 assert(camada.length>3000,'camada design-v1 presente');
 // nenhuma cor fixa nova na camada (só #000/#fff como mistura neutra do tema)
 const hexes=[...camada.matchAll(/#[0-9a-fA-F]{3,8}\b/g)].map(m=>m[0].toLowerCase());
@@ -11,7 +11,7 @@ for(const t of ['--ds-surface:var(--cam-panel)','--ds-primary:var(--cam-primary)
 // tema sistema alimenta --cam-* inteiro e base limpa --tema-* velho
 for(const v of ['--cam-bg','--cam-panel','--cam-panel-alt','--cam-primary','--cam-on-primary','--cam-gold','--cam-border','--cam-text'])assert(app.includes(`setProperty('${v}'`),v);
 assert(app.includes('removeProperty'),'base limpa tema anterior');
-assert(html.includes('style.css?v=design-v2')&&html.includes('app.js?v=mais-v2'),'versão design-v2');
+assert(html.includes('style.css?v=design-v3')&&html.includes('app.js?v=mais-v2'),'versão design-v3');
 // contraste: texto sobre primária de cada tema conhecido + base
 function lum(h){const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]}
 function cr(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}

@@ -3480,3 +3480,167 @@ main{max-width:1080px}
 .modal-ficha-completa-conteudo .card-secao,.modal-ficha-grupo-conteudo .card-secao,.mapa-mobile-folha .card-secao{border-top:none;padding-block:var(--ds-s3)}
 .cofre-autocomplete{box-shadow:var(--ds-shadow)}
 .cofre-autocomplete button{background:transparent;border:none;border-bottom:1px solid var(--ds-linha);border-radius:0}
+
+/* ============================================================
+   Identidade visual (design-v3) — "Távola Viva"
+   Filosofia: a mesa de campanha à noite, não um painel SaaS.
+   Assinatura reconhecível sem logo: grade de mapa quase invisível
+   no canvas, constelação de pontos das notas, marcador em losango
+   (face do dado) antes de cada assunto e título Cinzel grande
+   encostado numa régua fina na cor da campanha.
+   Recusa: box-in-box, gradiente genérico, emoji como ícone
+   principal, sombra em tudo, card igual sem hierarquia.
+   Cor: nenhuma fixa nova — tudo deriva de --cam-*/--ds-*, que
+   mudam com sistema e campanha. Preto/branco só em color-mix.
+   ============================================================ */
+:root{
+  --id-grade:color-mix(in srgb,var(--ds-text) 4.5%,transparent);
+  --id-constelacao:color-mix(in srgb,var(--ds-accent) 34%,transparent);
+  --id-regua:color-mix(in srgb,var(--ds-primary) 72%,var(--ds-border));
+  --id-veu:color-mix(in srgb,var(--ds-primary) 10%,transparent);
+  --id-meta:color-mix(in srgb,var(--ds-text) 68%,var(--ds-bg));
+  --id-display:clamp(2.35rem,6vw,4.25rem);
+  --id-titulo:clamp(1.9rem,4.2vw,3rem);
+  --id-lento:380ms;
+}
+/* Canvas: grade do battlemap + poeira de constelação, sem custo de imagem */
+body{
+  background-color:var(--ds-bg);
+  background-image:
+    radial-gradient(circle at 18% 12%,var(--id-constelacao) 0 1px,transparent 1.6px),
+    radial-gradient(circle at 82% 22%,var(--id-constelacao) 0 1px,transparent 1.6px),
+    radial-gradient(circle at 68% 78%,var(--id-constelacao) 0 1px,transparent 1.6px),
+    linear-gradient(var(--id-grade) 1px,transparent 1px),
+    linear-gradient(90deg,var(--id-grade) 1px,transparent 1px);
+  background-size:720px 720px,920px 920px,820px 820px,56px 56px,56px 56px;
+  background-attachment:fixed;
+}
+main{max-width:1120px;padding:clamp(24px,4vw,56px) clamp(20px,4vw,48px) 72px}
+.painel.ativo{animation:idEntra var(--id-lento) var(--ds-ease)}
+@keyframes idEntra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Tipografia: Cinzel manda no título, Garamond respira na frase,
+   UI continua legível. Metadado é régua de mapa: caixa alta, tracking. */
+h1,h2{font-family:var(--ds-font-display);font-weight:900;letter-spacing:.015em;line-height:1.04;text-wrap:balance}
+h1{font-size:var(--id-display)}h2{font-size:var(--id-titulo)}
+h3{font-family:var(--ds-font-display);font-weight:700;letter-spacing:.03em;line-height:1.18}
+.onboarding-frase,.subtexto-galeria,.central-hero-texto p,.auth-ajuda{
+  font-family:var(--ds-font-prose);font-size:1.28rem;line-height:1.45;color:var(--ds-muted);max-width:58ch}
+.eyebrow-galeria,.sidebar-overline,.contexto-campanha-rotulo,.nav-grupo-titulo,small{
+  letter-spacing:.16em;text-transform:uppercase}
+.eyebrow-galeria,.contexto-campanha-rotulo{color:var(--ds-accent);font-size:.72rem;font-weight:800}
+small,.card-campanha-meta,.contexto-campanha-sistema,.central-kpi em{
+  color:var(--id-meta);font-variant-numeric:tabular-nums}
+strong,.central-kpi strong{font-variant-numeric:tabular-nums}
+
+/* Assinatura: losango do dado + régua da campanha */
+.cabecalho-campanhas,.central-hero,.onboarding-inicio{position:relative}
+.cabecalho-campanhas::before,.central-hero::before,.onboarding-inicio::before{
+  content:"";position:absolute;left:0;top:.55em;width:9px;height:9px;
+  background:var(--ds-primary);transform:rotate(45deg)}
+.cabecalho-campanhas,.central-hero,.onboarding-inicio{padding-left:28px}
+.cabecalho-campanhas h2,.central-hero h2{border-bottom:1px solid var(--id-regua);padding-bottom:18px}
+.card-secao>h3,.comunidade-card-titulo h3,.central-card-titulo h3{display:flex;align-items:center;gap:12px}
+.card-secao>h3::after,.comunidade-card-titulo h3::after,.central-card-titulo h3::after{
+  content:"";height:1px;flex:1;background:linear-gradient(90deg,var(--id-regua),transparent)}
+
+/* Marca e topo: wordmark editorial, sem faixa de app genérico */
+.topo-mesa{background:color-mix(in srgb,var(--ds-bg) 92%,transparent);backdrop-filter:blur(10px)}
+.logo-texto{font-family:var(--ds-font-display);font-weight:900;letter-spacing:.06em}
+.logo-wordmark small{color:var(--ds-accent);letter-spacing:.24em}
+.logo-mamusboard{transition:transform var(--ds-med) var(--ds-ease),opacity var(--ds-med) var(--ds-ease)}
+.logo-mamusboard:hover{transform:translateY(-1px)}
+.auth-container input{background:transparent;border:none;border-bottom:1px solid var(--ds-border);border-radius:0;padding-inline:2px}
+.auth-container input:focus{border-bottom-color:var(--ds-accent);outline:none;box-shadow:0 1px 0 var(--ds-accent)}
+
+/* Navegação: capítulo de livro, não menu de SaaS */
+.sidebar-navegacao{background:color-mix(in srgb,var(--ds-surface) 88%,transparent);backdrop-filter:blur(12px)}
+.sidebar-cabecalho strong{font-family:var(--ds-font-display);font-size:1.45rem;letter-spacing:.04em}
+.nav-item-principal,.abas-navegacao button{min-height:48px;border-radius:2px;font-weight:650}
+.nav-item-principal .nav-icone,.mobile-nav-item .nav-icone{color:var(--ds-muted);transition:color var(--ds-fast) var(--ds-ease),transform var(--ds-med) var(--ds-ease)}
+.nav-item-principal:hover .nav-icone,.mobile-nav-item:hover .nav-icone{color:var(--ds-accent);transform:rotate(45deg) scale(.82)}
+.nav-item-principal.ativo,.abas-navegacao button.ativo{background:var(--id-veu);box-shadow:inset 3px 0 0 var(--ds-primary)}
+.nav-item-principal.ativo .nav-icone,.mobile-nav-item.ativo .nav-icone{color:var(--ds-accent)}
+#nav-mais .abas-navegacao button>span:first-child,#nav-mais button>span:first-child{
+  filter:grayscale(1);opacity:.55;font-size:.95em}
+.mobile-bottom-nav{background:color-mix(in srgb,var(--ds-bg) 94%,transparent);backdrop-filter:blur(12px)}
+.mobile-nav-item{min-height:56px;border-radius:0}
+.mobile-nav-item.ativo{box-shadow:inset 0 2px 0 var(--ds-primary);color:var(--ds-text)}
+
+/* Inicial/Jogar: composição assimétrica, ação dominante */
+.central-hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(220px,4fr);gap:clamp(24px,5vw,72px);align-items:end}
+.central-hero-acoes{display:grid;gap:12px;justify-items:stretch}
+.onboarding-inicio{max-width:860px}
+.onboarding-inicio h2,.onboarding-titulo{font-size:var(--id-display);max-width:12ch}
+.onboarding-checklist li{display:grid;grid-template-columns:44px 1fr;gap:16px;align-items:baseline}
+.central-kpis{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--ds-linha)}
+.central-kpi{padding:20px 18px 20px 0}
+.central-kpi+.central-kpi{border-left:1px solid var(--ds-linha);padding-left:18px}
+.central-kpi>span{display:none}
+.central-kpi strong{font-family:var(--ds-font-display);font-size:1.35rem}
+
+/* Campanha: capítulo ativo deslocado, resto é índice */
+.lista-campanhas{max-width:960px}
+.card-campanha{grid-template-columns:minmax(0,1fr) auto;padding:28px 12px 28px 28px;position:relative}
+.card-campanha::before{content:"";position:absolute;left:4px;top:38px;width:7px;height:7px;
+  border:1px solid var(--ds-border-strong);transform:rotate(45deg)}
+.card-campanha.ativa{margin-left:clamp(0px,4vw,56px);background:linear-gradient(90deg,var(--id-veu),transparent 72%);padding-block:40px}
+.card-campanha.ativa::before{background:var(--ds-primary);border-color:var(--ds-primary)}
+.card-campanha h3{font-size:clamp(1.35rem,2.6vw,2rem)}
+.card-campanha-icone{display:none}
+.status-campanha::before{content:"◆ ";color:var(--ds-accent);font-size:.65em;vertical-align:.18em}
+
+/* Notas/Galeria/Perfil/Mais: arquivo vivo, mídia é a única moldura */
+.cofre-item,.nota-card{padding-left:24px;position:relative}
+.cofre-item::before,.nota-card::before{content:"";position:absolute;left:2px;top:26px;width:6px;height:6px;
+  background:var(--ds-border-strong);transform:rotate(45deg)}
+.cofre-item.ativo::before{background:var(--ds-primary)}
+.card-imagem-galeria img,.diario-imagem-card img{border-radius:2px;outline:1px solid var(--ds-linha);outline-offset:-1px}
+.card-imagem-galeria figcaption,.card-imagem-galeria p{font-family:var(--ds-font-prose);font-size:1.05rem}
+.comunidade-grid,.central-grid-inferior{gap:clamp(32px,6vw,80px)}
+#nav-mais{margin-top:20px;padding-top:8px}
+
+/* Controles: primário é selo da campanha; secundário é texto com régua */
+button,.btn-primario,.btn-ficha-principal,.btn-nova-campanha,.btn-acao,.onboarding-btn{border-radius:2px}
+button:active{transform:translateY(1px)}
+.btn-secundario,.btn-social,.nav-hub-btn{border:none;border-bottom:1px solid var(--ds-border);border-radius:0;padding-inline:4px}
+.btn-secundario:hover,.btn-social:hover,.nav-hub-btn:hover{border-bottom-color:var(--ds-accent);background:transparent}
+input,select,textarea{border-radius:2px;background:color-mix(in srgb,var(--ds-surface) 72%,transparent)}
+input:focus,select:focus,textarea:focus{border-color:var(--ds-accent);box-shadow:0 1px 0 var(--ds-accent);outline:none}
+:focus-visible{outline:2px solid var(--ds-focus);outline-offset:3px;border-radius:2px}
+
+/* Mapa: ferramenta flutua sobre o mundo, sem competir com ele */
+.mapa-dados-barra,.mapa-mobile-barra{backdrop-filter:blur(12px);border-radius:2px}
+.btn-dado{border-radius:2px;font-family:var(--ds-font-display);font-weight:700}
+.btn-dado:hover{transform:rotate(-3deg)}
+
+/* Vazio/erro/carregando: frase de mesa, não alerta de sistema */
+.estado-galeria,.cofre-vazio,.texto-vazio{font-family:var(--ds-font-prose);font-size:1.22rem}
+.estado-galeria::before,.cofre-vazio::before{content:"◆ ";color:var(--ds-accent);font-size:.7em}
+.aviso-campanha-encerrada{border-left:3px solid var(--ds-primary);border-radius:0;background:var(--id-veu)}
+
+/* Elevação só onde flutua de verdade */
+.modal-ficha-completa-conteudo,.modal-perfil-card,.mobile-more-sheet,.mapa-mobile-folha,.cofre-autocomplete{
+  border-radius:4px;box-shadow:var(--ds-shadow)}
+
+@media(max-width:820px){
+  body{background-size:520px 520px,640px 640px,580px 580px,44px 44px,44px 44px}
+  main{padding:24px 20px 96px}
+  .central-hero{grid-template-columns:1fr;gap:24px}
+  .central-kpis{grid-template-columns:1fr 1fr}
+  .central-kpi:nth-child(3){border-left:none;padding-left:0}
+  .card-campanha{grid-template-columns:1fr;padding-left:24px}
+  .card-campanha.ativa{margin-left:0}
+  .onboarding-inicio h2,.onboarding-titulo{max-width:none}
+}
+@media(max-width:430px){
+  h2{font-size:2rem}.onboarding-frase,.subtexto-galeria{font-size:1.16rem}
+  .cabecalho-campanhas,.central-hero,.onboarding-inicio{padding-left:22px}
+  .central-kpis{grid-template-columns:1fr}
+  .central-kpi+.central-kpi{border-left:none;padding-left:0;border-top:1px solid var(--ds-linha)}
+}
+@media(prefers-reduced-motion:reduce){
+  .painel.ativo{animation:none}
+  .logo-mamusboard,.nav-item-principal .nav-icone,.mobile-nav-item .nav-icone,button{transition:none}
+  .nav-item-principal:hover .nav-icone,.mobile-nav-item:hover .nav-icone,.btn-dado:hover{transform:none}
+}
