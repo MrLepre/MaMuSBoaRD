@@ -89,6 +89,20 @@ ok(lua.includes('Troca de mapa: centro %.2fx%.2f'),
 ok(lua.includes('mostrarPingTabletop') && lua.includes('desenharAreaTabletop') && lua.includes('apagarPlacasFogPincel()'), 'ping, área e limpeza do fog pincel preservados');
 ok(!lua.includes('MaMuSBoaRD-fog-pincel")\n  local objeto = spawnObject'), 'sem placa/moeda nova');
 ok(lua.includes('CAMPANHA_ID = "COLE-O-ID-DA-CAMPANHA"'), 'placeholders, sem código real');
-ok(idx.includes('tts.js?v=tts-v29'), 'versão nova servida');
+ok(idx.includes('tts.js?v=tts-v30'), 'versão nova servida');
 console.log(falhas ? `\n${falhas} falha(s)` : '\nTudo certo.');
 process.exit(falhas ? 1 : 0);
+
+// RLS: master global e mestre local (papel mestre) trocam; player nao.
+const sqlRls = fs.readFileSync(path.join(raiz, 'sql-tts-trocar-mapa-rls.sql'), 'utf8');
+ok(sqlRls.includes('eh_master_global()') && sqlRls.includes("m.papel = 'mestre'"),
+  'eh_mestre cobre master global e mestre local');
+ok(sqlRls.includes('on storage.objects for insert') && sqlRls.includes("bucket_id = 'galeria'"),
+  'storage galeria so mestre da campanha do caminho');
+ok(sqlRls.includes('on public.galeria_imagens for insert') &&
+   sqlRls.includes('eh_campanha_ativa(campanha_id)'),
+  'galeria insert so mestre em campanha ativa');
+ok(sqlRls.includes('g.campanha_id = p_campanha'), 'outra campanha recusada na RPC');
+ok(tts.includes('mensagemErroMapa') && tts.includes('O banco recusou por permissão nesta campanha'),
+  'erro RLS vira portugues simples');
+ok(tts.includes("console.error('[MaMuSBoaRD] trocar mapa:'"), 'detalhe do erro fica no console');

@@ -1751,6 +1751,16 @@
     if (error) throw error;
     return sb.storage.from('galeria').getPublicUrl(caminho).data.publicUrl;
   }
+  function mensagemErroMapa(e) {
+    console.error('[MaMuSBoaRD] trocar mapa:', e);
+    const m = String(e?.message || e || '');
+    if (/row-level security|violates row-level/i.test(m)) {
+      return 'O banco recusou por permissão nesta campanha. Confira se você está como mestre dela e tente de novo; se continuar, me avise.';
+    }
+    if (/So o mestre desta campanha/i.test(m)) return 'Só o mestre desta campanha troca o mapa da mesa.';
+    if (/nao esta na galeria desta campanha/i.test(m)) return 'Esta imagem não está na galeria desta campanha.';
+    return m || 'Não consegui trocar o mapa. Tente de novo.';
+  }
   async function usarMapaGaleriaTts() {
     const sb = cliente(), id = campanhaId();
     const img = galeriaMapaEscolhida;
@@ -1769,8 +1779,8 @@
       vigiarTrocaMapa(comandoId, img.nome || 'Mapa', url);
     } catch (e) {
       const box = document.getElementById('tts-galeria-mapa-confirmar');
-      if (box) box.insertAdjacentHTML('beforeend', '<p>❌ ' + esc(e.message) + '</p>');
-      if (status) status.textContent = '❌ ' + e.message;
+      if (box) box.insertAdjacentHTML('beforeend', '<p>❌ ' + esc(mensagemErroMapa(e)) + '</p>');
+      if (status) status.textContent = '❌ ' + mensagemErroMapa(e);
     }
   }
   function vigiarTrocaMapa(comandoId, nome, url) {
@@ -1847,7 +1857,7 @@
       if (acao) acao.innerHTML = `<p>✅ Mapas fixos na galeria de Luvas &amp; Dragões: ${guardados} guardado(s) agora, ${jaEstavam} já estava(m). Álbum <strong>Mapas fixos</strong>.</p>`;
       await abrirGaleriaMapaTts();
     } catch (e) {
-      if (acao) acao.innerHTML = '<p>❌ ' + esc(e.message) + '</p>';
+      if (acao) acao.innerHTML = '<p>❌ ' + esc(mensagemErroMapa(e)) + '</p>';
     }
   }
 
@@ -1970,7 +1980,7 @@
         return guardarMapaNaGaleria({ nome, chave, blob });
       }, box);
     } catch (e) {
-      if (box) box.innerHTML = '<p>❌ ' + esc(e.message) + '</p>';
+      if (box) box.innerHTML = '<p>❌ ' + esc(mensagemErroMapa(e)) + '</p>';
     }
   }
   function previaMapaUrlTts() {
@@ -2040,7 +2050,7 @@
         return guardarMapaNaGaleria({ nome, chave, urlExterna: link });
       }, box);
     } catch (e) {
-      if (box) box.innerHTML = '<p>❌ ' + esc(e.message) + '</p>';
+      if (box) box.innerHTML = '<p>❌ ' + esc(mensagemErroMapa(e)) + '</p>';
     }
   }
 

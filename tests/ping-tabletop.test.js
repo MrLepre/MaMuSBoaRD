@@ -26,7 +26,7 @@ ok(lua.includes('for _, linha in ipairs(linhasAreaAtual)') && lua.includes('linh
 ok(lua.includes('broadcastToAll("📍 " .. nick'), 'nick aparece no Tabletop');
 ok(lua.includes('apagarPlacasFogPincel()'), 'placas antigas do fog pincel seguem apagadas');
 ok(lua.includes('CAMPANHA_ID = "COLE-O-ID-DA-CAMPANHA"'), 'placeholders, sem código real');
-ok(idx.includes('tts.js?v=tts-v29'), 'versão nova servida');
+ok(idx.includes('tts.js?v=tts-v30'), 'versão nova servida');
 // Coordenada: fundo rotacionado 90° troca eixos como no site
 const tr = { cx: 10, cz: 20, cos: 0, sen: 1 };
 const mundo = { x: tr.cx + 2 * tr.cos + 3 * tr.sen, z: tr.cz - 2 * tr.sen + 3 * tr.cos };
