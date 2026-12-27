@@ -5,7 +5,7 @@ const css=fs.readFileSync('style.css','utf8');
 const app=fs.readFileSync('app.js','utf8');
 const nav=fs.readFileSync('js/nav/nav.js','utf8');
 const vida=fs.readFileSync('js/vida/vida.js','utf8');
-const v12=css.slice(css.indexOf('Estrutural (design-v13)'));
+const v12=css.slice(css.indexOf('Estrutural (design-v12)'));
 assert(html.includes('design-v13')&&html.includes('nav-v10')&&html.includes('cofre-v16'),'assets v12');
 assert(v12.includes('max-width:1360px')&&v12.includes('overflow-x:clip'),'largura desktop');
 assert(v12.includes('grid-template-columns:minmax(0,1.35fr)'),'central sem overflow');
