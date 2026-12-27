@@ -5,11 +5,11 @@ chars=fs.readFileSync('js/characters/characters.js','utf8'),sw=fs.readFileSync('
 assert(nav.includes('document.body.appendChild(mais)'),'Mais flyout fora da sidebar');
 assert(css.includes('#nav-mais{position:fixed')&&css.includes('scrollbar-width:thin'),'flyout rolagem indicada');
 assert(css.includes('#btn-nav-mais.aberto:not(.atual)'),'um ativo so');
-assert(chars.includes('skeleton-lista')&&chars.includes('8000'),'fichas skeleton+timeout');
+assert(chars.includes('skeleton-lista')&&chars.includes('12000'),'fichas skeleton+timeout');
 assert(css.includes('min-height:100dvh'),'fundo altura total');
 assert(idx.includes('data-tooltip="Novidades"')&&app.includes("setAttribute('data-tooltip', motivo)"),'tooltip sino/desabilitado');
-assert(idx.includes('design-v20')&&idx.includes('nav-v14')&&idx.includes('marco6-characters-v4'),'versoes v16');
-assert(sw.includes('mamus-cache-v87'),'cache v83');
+assert(idx.includes('design-v21')&&idx.includes('nav-v15')&&idx.includes('marco6-characters-v5'),'versoes v16');
+assert(sw.includes('mamus-cache-v88'),'cache v83');
 const bloco=css.slice(css.indexOf('design-v19'));
 assert(!/#[0-9a-fA-F]{3,8}\b/.test(bloco.replace('#000','')),'sem cor fixa nova v16');
 console.log('qa-estrutural-v16 ok');

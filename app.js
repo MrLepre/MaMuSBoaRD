@@ -309,6 +309,8 @@ function aplicarEstadoCampanhaUI() {
       btn.setAttribute('data-tooltip', btn.title); }
   });
 
+  const avisoNav = document.getElementById('aviso-nav-sem-campanha');
+  if (avisoNav) avisoNav.hidden = !(estado.logado && !estado.temCampanha && !estado.carregando);
   atualizarInterfacePapelCampanha(); window.carregarAgenda?.();
   atualizarVisibilidadeAcoesRapidas();
   if (typeof atualizarGruposNavegacao === 'function') atualizarGruposNavegacao();
@@ -954,9 +956,12 @@ function aplicarTemaMesa() {
   root.style.setProperty('--cam-primary', primaria);
   root.style.setProperty('--cam-primary-rgb', rgb);
   root.style.setProperty('--cam-on-primary', textoSobreTema(primaria));
-  root.style.setProperty('--cam-gold', secundaria);
-  root.style.setProperty('--cam-gold-light', misturarHexTema(secundaria, textoTema, 0.35));
-  root.style.setProperty('--cam-gold-dark', misturarHexTema(secundaria, fundo, 0.45));
+  /* Accent unico: --cam-gold (titulos, divisorias, modal, Mais) deriva
+     da primaria da campanha, nao da secundaria. Secundaria fica so no
+     emblema; dois accents competindo parecia outro produto. */
+  root.style.setProperty('--cam-gold', primaria);
+  root.style.setProperty('--cam-gold-light', misturarHexTema(primaria, textoTema, 0.38));
+  root.style.setProperty('--cam-gold-dark', misturarHexTema(primaria, fundo, 0.45));
   root.style.setProperty('--cam-border', misturarHexTema(fundo, primaria, 0.42));
   root.style.setProperty('--cam-text', textoTema);
   root.style.setProperty('--cam-blue-royal', painel2);
@@ -2423,7 +2428,7 @@ async function removerImagemDiario(index){
 async function carregarHistoricoDiarioPessoal(){
   const box=document.getElementById('lista-diario-historico'), painel=document.getElementById('diario-historico-pessoal'); if(!box||!painel) return;
   if(!supabaseClient||!obterCampanhaIdAtual()||!window.usuarioAtualId){painel.style.display='none';return;}
-  painel.style.display='block'; box.innerHTML='<div class="estado-galeria" aria-live="polite">Carregando seus registros…</div>';
+  painel.style.display='block'; box.innerHTML='<div class="skeleton-lista" aria-live="polite" aria-label="Carregando seus registros"><span></span><span></span><span></span></div>';
   const {data,error}=await supabaseClient.from('sessao_diarios').select('id,sessao_id,titulo,conteudo,imagens,atualizado_em,sessoes_campanha(numero,nome,encerrada_em)').eq('campanha_id',obterCampanhaIdAtual()).eq('user_id',window.usuarioAtualId).order('atualizado_em',{ascending:false}).limit(30);
   if(error){painel.style.display='block';box.innerHTML=`<div class="diario-erro"><p>${escaparHTML(mensagemAmigavelDiario(error,'carregar seus registros'))}</p><button type="button" class="btn-secundario" onclick="carregarHistoricoDiarioPessoal()">Tentar de novo</button></div>`;return;}
   painel.style.display='block';
@@ -2437,7 +2442,7 @@ async function carregarHistoricoDiarioPessoal(){
 async function abrirDetalhesSessao(sessaoId){
   if(!ehMestreDaCampanhaAtual()||!supabaseClient) return;
   const box=document.getElementById('painel-detalhes-sessao'); if(!box) return;
-  box.style.display='block'; box.innerHTML='<div class="estado-galeria">Carregando registros...</div>';
+  box.style.display='block'; box.innerHTML='<div class="skeleton-lista" aria-live="polite" aria-label="Carregando registros"><span></span><span></span><span></span></div>';
   const {data:diarios,error:e1}=await supabaseClient.from('sessao_diarios').select('*,sessoes_campanha(numero,nome)').eq('sessao_id',sessaoId).order('atualizado_em',{ascending:false});
   const {data:rolagens,error:e2}=await supabaseClient.from('sessao_rolagens').select('*').eq('sessao_id',sessaoId).order('criado_em',{ascending:true});
   if(e1||e2){box.innerHTML='<div class="estado-galeria">Não foi possível carregar os registros desta sessão.</div>';return;}

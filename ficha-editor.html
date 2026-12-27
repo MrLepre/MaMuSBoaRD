@@ -736,6 +736,16 @@
                 transition-duration: .01ms !important;
             }
         }
+
+        /* design-v21: chips de classe iguais e separados; select e
+           redundante com os chips, fica so como valor do formulario. */
+        .select-classe-camelot{display:none}
+        .classes-seletor-camelot{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin:12px 0}
+        .classe-opcao-camelot{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;text-align:left;background:transparent;color:inherit;border:1px solid rgba(212,175,55,.35);border-radius:2px;cursor:pointer;font:inherit}
+        .classe-opcao-camelot strong{display:block;line-height:1.2}
+        .classe-opcao-camelot small{display:block;opacity:.75;line-height:1.3}
+        .classe-opcao-camelot.selecionada{border-color:#d4af37;background:rgba(212,175,55,.12)}
+        .classe-opcao-camelot:focus-visible{outline:2px solid #d4af37;outline-offset:2px}
     </style>
 </head>
 <body>

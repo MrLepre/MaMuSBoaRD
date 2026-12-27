@@ -1463,9 +1463,9 @@
       window.aplicarEstadoCampanhaUI?.();
       return;
     }
-    const statusCarga=document.getElementById('status-galeria'); if(statusCarga)statusCarga.textContent='Carregando galeria…';
+    const statusCarga=document.getElementById('status-galeria'); if(statusCarga)statusCarga.textContent=''; /* skeleton no grid, sem texto duplicado */
     grid.setAttribute?.('aria-busy','true');
-    if(!galeriaCache.length) grid.innerHTML='<div class="estado-galeria" aria-live="polite">Carregando imagens da campanha…</div>';
+    if(!galeriaCache.length) grid.innerHTML='<div class="skeleton-lista" aria-live="polite" aria-label="Carregando galeria"><span></span><span></span><span></span></div>';
     let q=c.from('galeria_imagens').select('*').eq('campanha_id',campanhaId).order('criado_em',{ascending:false}).limit(600);
     const {data,error}=await q;
     grid.removeAttribute?.('aria-busy');

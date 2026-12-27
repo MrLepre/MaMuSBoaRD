@@ -5045,3 +5045,65 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator{filter:invert(.8
     color-mix(in srgb,var(--ds-text) 13%,var(--ds-bg)) 60%);
   background-size:200% 100%;animation:mamus-skeleton 1.4s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.skeleton-lista span{animation:none}}
+
+/* ============================================================
+   design-v21 — auditoria live v20. Accent unico da campanha
+   (app.js: --cam-gold deriva da primaria), header sem logo
+   duplicada, active consistente, alinhamento e loading.
+   Sem cor fixa nova, sem box-in-box.
+   ============================================================ */
+/* Header e chrome de largura total: logo no eixo da sidebar,
+   usuario na borda. Sidebar nao repete a marca no desktop. */
+@media(min-width:901px){
+  #topo-geral .topo-mesa{width:100%;max-width:none;margin-inline:0;
+    padding-inline:28px;box-sizing:border-box}
+  .sidebar-cabecalho-marca{display:none}
+  .sidebar-cabecalho-linha{justify-content:flex-end}
+}
+.logo-mamusboard{background:transparent;box-shadow:none;border:none}
+.logo-mamusboard:focus,.logo-mamusboard:focus-visible{background:transparent;
+  outline:2px solid var(--ds-accent);outline-offset:3px}
+/* Active unico: mesmo tratamento em principal, Mais e subitem.
+   Aberto nao e ativo; Central marca secao sem barra de ativo. */
+#btn-nav-mais.atual,.nav-item-principal.ativo{
+  background:var(--ds-primary-soft);color:var(--ds-text);
+  box-shadow:inset 3px 0 0 var(--ds-accent)}
+#btn-nav-mais.aberto:not(.atual){background:transparent;color:var(--ds-text);
+  box-shadow:none}
+.nav-item-principal.atual{background:transparent;color:var(--ds-muted);
+  box-shadow:none}
+.nav-item-principal.atual .nav-icone{color:var(--ds-accent)}
+#nav-mais .nav-grupo button.atual{background:var(--ds-primary-soft);
+  color:var(--ds-text);box-shadow:inset 3px 0 0 var(--ds-accent);
+  font-weight:800}
+/* Aviso visivel sem campanha (nao so tooltip). */
+.aviso-nav-sem-campanha{margin:0 0 10px;padding:10px 12px;
+  border-left:3px solid var(--ds-accent);background:var(--ds-primary-soft);
+  color:var(--ds-text);font-size:.85rem;line-height:1.45}
+/* Central: checklist nao estica a largura toda. */
+.onboarding-checklist{max-width:760px}
+.onboarding-checklist li{padding-block:10px}
+/* Sistemas: acoes alinhadas pela base, divisor em vez de caixa. */
+.card-sistema{display:flex;flex-direction:column;
+  border-top:1px solid var(--ds-linha);padding-top:18px}
+.card-sistema-acoes{margin-top:auto;padding-top:16px;display:flex;
+  gap:10px;flex-wrap:wrap}
+/* Galeria: moldura comum 4/3, legenda sem vao titulo-metadado. */
+.galeria-item figcaption{display:grid;gap:2px;padding:10px 2px 0}
+.galeria-item figcaption strong,.galeria-item figcaption small{margin:0}
+.galeria-item{border:none;background:transparent}
+.galeria-item-abrir{border:1px solid var(--ds-linha)}
+/* Diario: status como chip alinhado ao cabecalho, nao flutuando. */
+#status-diario-sessao{align-self:flex-start;display:inline-flex;
+  align-items:center;gap:8px;padding:6px 12px;
+  border:1px solid var(--ds-linha);border-radius:2px;
+  color:var(--ds-muted);font-weight:700;white-space:nowrap}
+.cabecalho-campanhas{align-items:flex-start}
+/* Arquivo nativo no tema em qualquer tela (Perfil, Diario). */
+input[type="file"]{color:transparent;font-size:0;min-height:48px;
+  background:transparent;border:none;padding:0}
+input[type="file"]::file-selector-button{font-size:.95rem;font-weight:700;
+  padding:10px 16px;background:transparent;color:var(--ds-text);
+  border:1px solid var(--ds-border-strong);border-radius:2px;cursor:pointer}
+input[type="file"]::file-selector-button:hover{
+  background:var(--ds-primary-soft);border-color:var(--ds-accent)}

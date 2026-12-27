@@ -28,7 +28,7 @@
       }
       lista.setAttribute('aria-busy', 'true');
       if (!lista.querySelector('.card-sistema'))
-        lista.innerHTML = '<div class="estado-galeria" aria-live="polite">Carregando sistemas…</div>';
+        lista.innerHTML = '<div class="skeleton-lista" aria-live="polite" aria-label="Carregando sistemas…"><span></span><span></span><span></span></div>';
       const comTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('tempo esgotado')), ms))]);
       const user = global.MAMUS_STATE?.auth?.user;
       if (user || logado) {

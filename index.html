@@ -15,7 +15,7 @@
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
- <link rel="stylesheet" href="style.css?v=design-v20">
+ <link rel="stylesheet" href="style.css?v=design-v21">
  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -26,7 +26,7 @@
  <script src="js/auth/auth.js?v=onboarding-v4"></script>
  <script src="js/campaigns/campaigns.js?v=campaigns-v3"></script>
  <script src="js/social/social.js?v=social-v5"></script>
- <script src="js/systems/systems.js?v=marco5-systems-v2"></script>
+ <script src="js/systems/systems.js?v=marco5-systems-v3"></script>
 </head>
 <body>
  <!-- Cabeçalho global da aplicação -->
@@ -101,6 +101,7 @@
  </nav>
  <div class="sidebar-rodape">
  <div id="status-conexao" class="sidebar-status" aria-live="polite"><span class="status-ponto"></span><span id="status-conexao-texto">Conectando à mesa...</span></div>
+ <p id="aviso-nav-sem-campanha" class="aviso-nav-sem-campanha" hidden>Notas, Galeria e Fichas liberam ao entrar numa campanha.</p>
  <small>MaMuSBoaRD • VTT multicampanha</small>
  </div>
  </aside>
@@ -908,13 +909,13 @@
  <div id="toast-container"></div>
 
 
- <script src="js/characters/characters.js?v=marco6-characters-v4"></script>
+ <script src="js/characters/characters.js?v=marco6-characters-v5"></script>
  <script src="js/tabletop/tabletop.js?v=tela-cheia-v2"></script>
  <script src="js/systems-modules/registry.js?v=marco8-modules-v1"></script>
  <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
  <script src="js/chat/chat.js?v=fase1-chat-v2"></script>
 <script src="js/tts/tts.js?v=tts-v38"></script>
- <script src="app.js?v=design-v20"></script>
+ <script src="app.js?v=design-v21"></script>
  <script>/* SW design-v19: update forcado + reload unico seguro quando um
    worker novo assume uma pagina ja controlada (usuario antigo sem
    Ctrl+Shift+R). Primeira instalacao nao recarrega. */
@@ -943,9 +944,9 @@ if("serviceWorker" in navigator){
   });
 }</script>
 <script src="js/vida/vida.js?v=vida-v7"></script>
-<script src="js/notas/cofre.js?v=cofre-v17"></script>
+<script src="js/notas/cofre.js?v=cofre-v18"></script>
 <script src="js/onboarding/onboarding.js?v=onboarding-v4"></script>
-<script src="js/nav/nav.js?v=nav-v14"></script>
+<script src="js/nav/nav.js?v=nav-v15"></script>
 <script src="js/mapa-mobile/mapa-mobile.js?v=mapa-mobile-v4"></script>
 </body>
 </html>

@@ -279,7 +279,80 @@ function abrirFichaAtualCompleta() {
 
 
 // --- FICHAS DO GRUPO ---
+/* Lista leve: dados_ficha pode carregar avatar em base64; select('*')
+   de todas as fichas estourava o timeout. A lista busca so metadados
+   (campos do JSON via ->>) e a ficha completa vem ao abrir/editar. */
 let __grupoCargaSeq = 0;
+let __grupoCache = null;
+const __comTimeoutGrupo = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('tempo esgotado')), ms))]);
+
+async function buscarDadosFichaGrupo(item, botao) {
+  if (item.dados_ficha) return item.dados_ficha;
+  const textoOriginal = botao ? botao.innerText : '';
+  if (botao) { botao.disabled = true; botao.innerText = 'Abrindo…'; }
+  try {
+    const { data, error } = await __comTimeoutGrupo(
+      supabase().from('fichas').select('dados_ficha').eq('id', item.id).single(), 15000);
+    if (error || !data?.dados_ficha) throw error || new Error('sem dados');
+    item.dados_ficha = data.dados_ficha;
+    return item.dados_ficha;
+  } catch (e) {
+    mostrarPopup('Não consegui abrir esta ficha agora. Tente de novo.');
+    return null;
+  } finally {
+    if (botao) { botao.disabled = false; botao.innerText = textoOriginal; }
+  }
+}
+
+function renderizarFichasGrupo(lista, data, meuUserId) {
+  if (!data || data.length === 0) {
+    lista.innerHTML = '<p class="texto-vazio">Nenhuma ficha encontrada no grupo ainda.</p>';
+    return;
+  }
+  lista.innerHTML = '';
+  data.forEach((item) => {
+    const card = document.createElement('div');
+    card.className = 'ficha-grupo-linha';
+    const infoDiv = document.createElement('div');
+    const nomeCavaleiro = item.nome_personagem || 'Cavaleiro Desconhecido';
+    const meta = [item.classe || item.classe_alt, item.arquetipo && item.arquetipo !== item.classe ? item.arquetipo : '',
+      (item.nivel || item.nivel_alt) ? 'Nível ' + (item.nivel || item.nivel_alt) : '',
+      item.raca, item.autor_nick || (item.user_id === meuUserId ? 'Sua ficha' : '')]
+      .filter(Boolean).join(' · ');
+    infoDiv.innerHTML = `<strong>${escaparHTML(nomeCavaleiro)}</strong>` + (meta ? `<span class="ficha-grupo-meta">${escaparHTML(meta)}</span>` : '');
+    const acoesDiv = document.createElement('div');
+    acoesDiv.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;';
+    const botaoVer = document.createElement('button');
+    botaoVer.innerText = 'Ver Ficha';
+    botaoVer.className = 'btn-secundario';
+    botaoVer.onclick = async () => {
+      const dados = await buscarDadosFichaGrupo(item, botaoVer);
+      if (dados) abrirFichaGrupo(dados);
+    };
+    acoesDiv.appendChild(botaoVer);
+    if ((meuUserId && item.user_id === meuUserId) || ehMestreDaCampanhaAtual()) {
+      const botaoEditar = document.createElement('button');
+      botaoEditar.innerText = ehMestreDaCampanhaAtual() && item.user_id !== meuUserId ? 'Editar como Mestre' : 'Editar';
+      botaoEditar.className = 'btn-secundario';
+      botaoEditar.onclick = async () => {
+        const dados = await buscarDadosFichaGrupo(item, botaoEditar);
+        if (dados) abrirEditorFicha(dados, item.user_id);
+      };
+      acoesDiv.appendChild(botaoEditar);
+    }
+    if (ehMestreDaCampanhaAtual()) {
+      const botaoExcluir = document.createElement('button');
+      botaoExcluir.innerText = 'Apagar';
+      botaoExcluir.className = 'btn-perigo';
+      botaoExcluir.onclick = () => excluirFichaDoGrupo(item.id, nomeCavaleiro);
+      acoesDiv.appendChild(botaoExcluir);
+    }
+    card.appendChild(infoDiv);
+    card.appendChild(acoesDiv);
+    lista.appendChild(card);
+  });
+}
+
 async function carregarFichasDoGrupo() {
   const lista = document.getElementById('lista-fichas-grupo');
   if (!lista) return;
@@ -288,6 +361,7 @@ async function carregarFichasDoGrupo() {
   const falhar = () => {
     if (seq !== __grupoCargaSeq) return;
     lista.removeAttribute('aria-busy');
+    if (__grupoCache && __grupoCache.campanhaId === campanhaId) return; /* cache ja na tela */
     lista.innerHTML = '<p class="texto-vazio" role="alert">Não consegui carregar as fichas agora (demorou ou a conexão caiu). <button type="button" class="btn-secundario" onclick="carregarFichasDoGrupo()">Tentar de novo</button></p>';
   };
   if (!campanhaId) {
@@ -296,72 +370,40 @@ async function carregarFichasDoGrupo() {
     return;
   }
   if (!supabase()) return falhar();
-  lista.setAttribute('aria-busy', 'true');
-  lista.innerHTML = '<div class="skeleton-lista" aria-live="polite" aria-label="Carregando fichas do grupo"><span></span><span></span><span></span></div>';
-  const comTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('tempo esgotado')), ms))]);
+  /* Cache da mesma campanha entra na hora; refresh acontece atras. */
+  const temCache = __grupoCache && __grupoCache.campanhaId === campanhaId;
+  if (temCache) renderizarFichasGrupo(lista, __grupoCache.data, __grupoCache.meuUserId);
+  else {
+    lista.setAttribute('aria-busy', 'true');
+    lista.innerHTML = '<div class="skeleton-lista" aria-live="polite" aria-label="Carregando fichas do grupo"><span></span><span></span><span></span></div>';
+  }
   let meuUserId = global.usuarioAtualId || null;
+  const consulta = () => supabase().from('fichas')
+    .select('id,user_id,nome_personagem,updated_at,classe:dados_ficha->>classe,classe_alt:dados_ficha->>class,arquetipo:dados_ficha->>arquetipo,nivel:dados_ficha->>nivel,nivel_alt:dados_ficha->>level,raca:dados_ficha->>raca,autor_nick:dados_ficha->>autor_nick')
+    .eq('campanha_id', campanhaId)
+    .order('nome_personagem', { ascending: true });
   let data, error;
-  try {
-    if (!meuUserId) {
-      const { data: { session } } = await comTimeout(supabase().auth.getSession(), 5000);
-      meuUserId = session?.user?.id || null;
-    }
-    ({ data, error } = await comTimeout(
-      supabase().from('fichas').select('*').eq('campanha_id', campanhaId), 8000));
-  } catch (e) { return falhar(); }
+  for (let tentativa = 0; tentativa < 2; tentativa++) {
+    try {
+      if (!meuUserId) {
+        const { data: { session } } = await __comTimeoutGrupo(supabase().auth.getSession(), 5000);
+        meuUserId = session?.user?.id || null;
+      }
+      ({ data, error } = await __comTimeoutGrupo(consulta(), 12000));
+      if (!error) break;
+    } catch (e) { error = e; }
+    if (seq !== __grupoCargaSeq) return;
+  }
   if (seq !== __grupoCargaSeq || obterCampanhaIdAtual() !== campanhaId) return;
   lista.removeAttribute('aria-busy');
   if (error) { console.error('[Grupo] fichas:', error); return falhar(); }
-  if (!data || data.length === 0) {
-    lista.innerHTML = '<p class="texto-vazio">Nenhuma ficha encontrada no grupo ainda.</p>';
-    return;
+  /* Preserva dados ja abertos nesta sessao ao atualizar a lista. */
+  if (__grupoCache && __grupoCache.campanhaId === campanhaId) {
+    const abertos = new Map(__grupoCache.data.filter(i => i.dados_ficha).map(i => [i.id, i.dados_ficha]));
+    (data || []).forEach(i => { if (abertos.has(i.id)) i.dados_ficha = abertos.get(i.id); });
   }
-
-  lista.innerHTML = '';
-  
-  data.forEach((item) => {
-    const card = document.createElement('div');
-    card.className='ficha-grupo-linha';
-    
-    const infoDiv = document.createElement('div');
-    const nomeCavaleiro = item.nome_personagem || 'Cavaleiro Desconhecido';
-    const dados=item.dados_ficha||{};
-    const meta=[dados.classe||dados.class||dados.arquetipo,dados.nivel!=null?'Nível '+dados.nivel:(dados.level!=null?'Nível '+dados.level:''),dados.raca||dados.race,item.autor_nick||dados.autor_nick||dados.nick||(item.user_id===meuUserId?'Sua ficha':'')].filter(Boolean).join(' · ');
-    infoDiv.innerHTML = `<strong>${escaparHTML(nomeCavaleiro)}</strong>`+(meta?`<span class="ficha-grupo-meta">${escaparHTML(meta)}</span>`:'');
-    
-    const acoesDiv = document.createElement('div');
-    acoesDiv.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;';
-
-    const botaoVer = document.createElement('button');
-    botaoVer.innerText = 'Ver Ficha';
-    botaoVer.className='btn-secundario';
-    botaoVer.onclick = () => {
-      abrirFichaGrupo(item.dados_ficha);
-    };
-    acoesDiv.appendChild(botaoVer);
-
-    if ((meuUserId && item.user_id === meuUserId) || ehMestreDaCampanhaAtual()) {
-      const botaoEditar = document.createElement('button');
-      botaoEditar.innerText = ehMestreDaCampanhaAtual() && item.user_id !== meuUserId ? 'Editar como Mestre' : 'Editar';
-      botaoEditar.className='btn-secundario';
-      botaoEditar.onclick = () => {
-        abrirEditorFicha(item.dados_ficha, item.user_id);
-      };
-      acoesDiv.appendChild(botaoEditar);
-    }
-
-    if (ehMestreDaCampanhaAtual()) {
-      const botaoExcluir = document.createElement('button');
-      botaoExcluir.innerText = 'Apagar';
-      botaoExcluir.className='btn-perigo';
-      botaoExcluir.onclick = () => excluirFichaDoGrupo(item.id, nomeCavaleiro);
-      acoesDiv.appendChild(botaoExcluir);
-    }
-
-    card.appendChild(infoDiv);
-    card.appendChild(acoesDiv);
-    lista.appendChild(card);
-  });
+  __grupoCache = { campanhaId, data: data || [], meuUserId };
+  renderizarFichasGrupo(lista, __grupoCache.data, meuUserId);
 }
 
 async function excluirFichaDoGrupo(fichaId, nomePersonagem = 'esta ficha') {
