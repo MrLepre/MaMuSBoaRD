@@ -2490,10 +2490,11 @@
     const wrap = document.getElementById('tts-mapa-wrap');
     const canvas = document.getElementById('tts-canvas');
     if (!wrap || !canvas) return;
-    if (document.fullscreenElement === wrap) {
+    if (document.fullscreenElement === wrap || document.body.classList.contains('mapa-mobile')) {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(window.innerWidth * dpr);
-      canvas.height = Math.round(window.innerHeight * dpr);
+      const area = document.fullscreenElement === wrap ? null : wrap.getBoundingClientRect();
+      canvas.width = Math.round((area ? area.width : window.innerWidth) * dpr);
+      canvas.height = Math.round((area ? Math.max(area.height, 200) : window.innerHeight) * dpr);
     } else { canvas.width = 900; canvas.height = 560; }
     cancelarZoomRoda();
     limitarPan();
