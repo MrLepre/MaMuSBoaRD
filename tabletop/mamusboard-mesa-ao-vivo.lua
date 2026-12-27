@@ -5,6 +5,8 @@
 --    comandos do site (mover token, area de efeito etc.) sao buscados
 --    a cada 1 segundo. Area de efeito desenhada no site (circulo,
 --    cone, linha de area) aparece aqui como contorno sobre o mapa.
+--    Ping feito no site aparece aqui como aneis pulsantes na cor de
+--    quem pingou, por alguns segundos, sem objeto nativo.
 --    Fog por pincel foi removido a pedido do mestre: este script
 --    apaga as placas MaMuSBoaRD-fog-pincel ja criadas ao carregar,
 --    sem tocar no asset de nevoa do mestre. Script antigo nao conhece esses
@@ -289,6 +291,87 @@ local function alturaArea()
   return 2.0
 end
 
+-- Ping do site no Tabletop: aneis em vector lines (sem objeto nativo,
+-- nada vira moeda), na cor de quem pingou, acima do mapa e da nevoa.
+-- Convive com a area ativa: o desenho final soma as duas coisas.
+-- Maximo 6 pings vivos; cada um dura ~3,5s pulsando e some sozinho.
+local pingsAtivos = {} -- {x,z,cor={r,g,b},nick,idade}
+local pulsoPingAgendado = false
+
+local function corHexParaRgb(hex)
+  local r, g, b = tostring(hex or ""):match("^#(%x%x)(%x%x)(%x%x)$")
+  if r == nil then return {1, 0.84, 0.31} end
+  return {tonumber(r, 16) / 255, tonumber(g, 16) / 255, tonumber(b, 16) / 255}
+end
+
+local function linhasDosPings()
+  local linhas = {}
+  local y = alturaArea() + 0.25
+  for _, ping in ipairs(pingsAtivos) do
+    -- Pulso: anel externo cresce e volta; anel interno fixo marca o ponto.
+    local fase = (ping.idade % 1.0)
+    local raioExterno = 0.45 + fase * 1.15
+    for _, anel in ipairs({{raioExterno, 0.16}, {0.42, 0.22}}) do
+      local pontos = {}
+      for i = 0, 40 do
+        local a = 2 * math.pi * i / 40
+        table.insert(pontos, {ping.x + math.cos(a) * anel[1], y,
+          ping.z + math.sin(a) * anel[1]})
+      end
+      table.insert(linhas, {points = pontos, color = ping.cor,
+        thickness = anel[2], rotation = {0, 0, 0}})
+    end
+    -- Cruz no centro para o ponto exato nao se perder no anel.
+    table.insert(linhas, {points = {{ping.x - 0.35, y, ping.z},
+      {ping.x + 0.35, y, ping.z}}, color = ping.cor,
+      thickness = 0.14, rotation = {0, 0, 0}})
+    table.insert(linhas, {points = {{ping.x, y, ping.z - 0.35},
+      {ping.x, y, ping.z + 0.35}}, color = ping.cor,
+      thickness = 0.14, rotation = {0, 0, 0}})
+  end
+  return linhas
+end
+
+local function redesenharLinhas()
+  local linhas = {}
+  if linhasAreaAtual ~= nil then
+    for _, linha in ipairs(linhasAreaAtual) do table.insert(linhas, linha) end
+  end
+  for _, linha in ipairs(linhasDosPings()) do table.insert(linhas, linha) end
+  pcall(function() Global.setVectorLines(linhas) end)
+end
+
+local function agendarPulsoPing()
+  if pulsoPingAgendado then return end
+  pulsoPingAgendado = true
+  Wait.time(function()
+    pulsoPingAgendado = false
+    local vivos = {}
+    for _, ping in ipairs(pingsAtivos) do
+      ping.idade = ping.idade + 0.25
+      if ping.idade < 3.5 then table.insert(vivos, ping) end
+    end
+    pingsAtivos = vivos
+    redesenharLinhas()
+    if #pingsAtivos > 0 then agendarPulsoPing() end
+  end, 0.25)
+end
+
+local function mostrarPingTabletop(d)
+  local x, z = tonumber(d.x), tonumber(d.z)
+  if x == nil or z == nil then return false, "coordenada invalida" end
+  local nick = tostring(d.nick or "Jogador")
+  table.insert(pingsAtivos, {x = x, z = z,
+    cor = corHexParaRgb(d.cor), nick = nick, idade = 0})
+  while #pingsAtivos > 6 do table.remove(pingsAtivos, 1) end
+  redesenharLinhas()
+  agendarPulsoPing()
+  broadcastToAll("📍 " .. nick .. " pingou no mapa", corHexParaRgb(d.cor))
+  print("[MaMuSBoaRD] Ping de " .. nick .. " em " ..
+    string.format("%.1f,%.1f", x, z) .. " (" .. #pingsAtivos .. " vivo(s))")
+  return true, "ping desenhado"
+end
+
 local function apagarAncoraArea()
   if ancoraAreaGuid ~= nil then
     local antiga = getObjectFromGUID(ancoraAreaGuid)
@@ -351,7 +434,7 @@ local function desenharAreaTabletop(d, comandoId)
   -- Global desenha em coordenadas do mundo: sem ancora invisivel que
   -- possa nascer sob o tabuleiro ou dentro da nevoa e sumir.
   linhasAreaAtual = linhas
-  local ok, erro = pcall(function() Global.setVectorLines(linhas) end)
+  local ok, erro = pcall(redesenharLinhas)
   if not ok then return false, "nao consegui desenhar a area: " .. tostring(erro) end
   local okLer, lidas = pcall(function() return Global.getVectorLines() end)
   print("[MaMuSBoaRD] Area: " .. #linhas .. " linha(s) enviadas, " ..
@@ -372,7 +455,7 @@ end
 
 local function limparAreaTabletop()
   linhasAreaAtual = nil
-  pcall(function() Global.setVectorLines({}) end)
+  redesenharLinhas() -- limpa so a area; ping vivo continua
   apagarAncoraArea()
   areaAtual = nil
   print("[MaMuSBoaRD] Area de efeito limpa.")
@@ -462,8 +545,8 @@ local function enviar()
   enviando = enviando + 1
   local meuEnvio = enviando
   Wait.time(function() if enviando == meuEnvio then enviando = 0 end end, 4) -- trava de seguranca
-  if linhasAreaAtual ~= nil then
-    pcall(function() Global.setVectorLines(linhasAreaAtual) end)
+  if linhasAreaAtual ~= nil or #pingsAtivos > 0 then
+    redesenharLinhas()
   end
   detectarFundo()
   coletarNevoa()
@@ -553,6 +636,9 @@ local function executar(comando)
     local ok, resultado = desenharAreaTabletop(d, comando.id)
     concluir(comando.id, ok, resultado)
     if ok then Wait.time(enviar, 0.7) end -- eco da area volta rapido ao site
+  elseif comando.tipo == "ping_mesa" then
+    local ok, resultado = mostrarPingTabletop(d)
+    concluir(comando.id, ok, resultado)
   elseif comando.tipo == "limpar_area" then
     limparAreaTabletop()
     concluir(comando.id, true, "area limpa")

@@ -1359,6 +1359,20 @@
     };
     adicionarPing(dados);
     try { global.MAMUS_REALTIME?.send?.('tts_ping', dados); } catch (e) {}
+    // Mesmo ping no Tabletop: comando ping_mesa pela RPC que valida
+    // membro no banco. Coordenada do mundo sai da local pelo fundo/
+    // rotacao atuais, entao zoom/pan de cada um nao muda o ponto.
+    const mundo = localParaMundo(local);
+    const sb = cliente();
+    if (sb && mundo) {
+      sb.rpc('tts_ping_tabletop', {
+        p_campanha: id, p_x: mundo.x, p_z: mundo.z,
+        p_lx: local.lx, p_lz: local.lz,
+        p_nick: dados.nick, p_cor: dados.cor
+      }).then(({ error }) => {
+        if (error) console.warn('[TTS] ping nao foi ao Tabletop:', error.message);
+      }).catch(e => console.warn('[TTS] ping nao foi ao Tabletop:', e));
+    }
   }
   function pontoRegua(local, evento) {
     if (!local) return null;
