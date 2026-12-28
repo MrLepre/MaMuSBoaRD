@@ -2,6 +2,8 @@
 <html lang="pt-BR">
 <head>
  <meta charset="UTF-8">
+ <meta name="referrer" content="no-referrer">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src 'self' about:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
  <meta name="theme-color" content="#12070a" id="meta-theme-color">
  <meta name="color-scheme" content="dark">
@@ -18,15 +20,15 @@
  <script>try{if(Object.keys(localStorage).some(k=>/auth-token$/.test(k)))document.documentElement.classList.add('auth-verificando')}catch(e){}</script>
  <link rel="stylesheet" href="style.css?v=design-v38">
  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
- <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <script src="js/vendor/supabase-2.121.0.js"></script>
  <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
  <!-- MaMuS Core: estado e bootstrap de transição arquitetural -->
  <script src="js/core/state.js?v=marco1-core-v2"></script>
  <script src="js/core/bootstrap.js?v=marco1-core-v1"></script>
- <script src="js/realtime.js?v=tts-ping-v1"></script>
+ <script src="js/realtime.js?v=seguranca-v1"></script>
  <script src="js/auth/auth.js?v=onboarding-v4"></script>
  <script src="js/campaigns/campaigns.js?v=campaigns-v4"></script>
- <script src="js/social/social.js?v=social-v6"></script>
+ <script src="js/social/social.js?v=social-v7"></script>
  <script src="js/systems/systems.js?v=marco5-systems-v4"></script>
 </head>
 <body>
@@ -908,7 +910,7 @@
 
 
  <script src="js/characters/characters.js?v=marco6-characters-v8"></script>
- <script src="js/tabletop/tabletop.js?v=tela-cheia-v5"></script>
+ <script src="js/tabletop/tabletop.js?v=seguranca-v1"></script>
  <script src="js/systems-modules/registry.js?v=marco8-modules-v1"></script>
  <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
  <script src="js/chat/chat.js?v=fase1-chat-v2"></script>

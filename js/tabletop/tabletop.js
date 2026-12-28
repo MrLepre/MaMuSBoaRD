@@ -330,6 +330,14 @@ function criarEfeitoPing(x, y) {
   setTimeout(() => ping.remove(), 1000);
 }
 
+// URL de imagem vinda do banco: so https (nada de javascript:/data:/http).
+function urlImagemHttpsSegura(url) {
+  try {
+    const u = new URL(String(url || ''));
+    return u.protocol === 'https:' ? u.href : '';
+  } catch (_) { return ''; }
+}
+
 // --- MODAL DE CONFIGURAÇÃO DE TOKEN ---
 async function abrirModalConfigToken() {
   if (worldTriggerAtivo()) { await carregarTriggersDaFichaWorldTrigger(); }
@@ -347,11 +355,14 @@ async function abrirModalConfigToken() {
     if (data && data.length > 0) {
       imagensHtml = `
  <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; max-height: 120px; overflow-y: auto; background: var(--ds-sunken); padding: 6px; border-radius: 4px; border: 1px solid var(--ds-border);">
-          ${data.map(img => `
- <div class="opcao-img-token" data-storage-path="${escaparAtributoHTML(img.storage_path || '')}" data-publico="${img.publico ? 'true' : 'false'}" onclick="selecionarImgToken('${img.url}', this)" style="cursor: pointer; border: 2px solid transparent; border-radius: 4px; overflow: hidden; height: 45px;">
- <img src="${img.url}" style="width: 100%; height: 100%; object-fit: cover;">
+          ${data.map(img => {
+            const urlSegura = urlImagemHttpsSegura(img.url);
+            if (!urlSegura && !img.storage_path) return '';
+            return `
+ <div class="opcao-img-token" data-storage-path="${escaparAtributoHTML(img.storage_path || '')}" data-publico="${img.publico ? 'true' : 'false'}" data-url="${escaparAtributoHTML(urlSegura)}" role="button" tabindex="0" style="cursor: pointer; border: 2px solid transparent; border-radius: 4px; overflow: hidden; height: 45px;">
+ ${urlSegura ? `<img src="${escaparAtributoHTML(urlSegura)}" alt="" style="width: 100%; height: 100%; object-fit: cover;">` : ''}
  </div>
-          `).join('')}
+          `; }).join('')}
  </div>
       `;
     } else {
@@ -408,6 +419,9 @@ async function abrirModalConfigToken() {
  </div>
  </div>
   `;
+  modal.querySelectorAll('.opcao-img-token').forEach(el => {
+    el.addEventListener('click', () => selecionarImgToken(el.dataset.url || '', el));
+  });
   modal.style.display = 'flex';
 }
 

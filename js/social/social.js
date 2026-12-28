@@ -195,7 +195,11 @@
     const f=state.social.friends||[];
     const contador=document.getElementById('social-amigos-count');
     if(contador) contador.textContent=String(f.length);
-    el.innerHTML=f.length?f.map(p=>`<div class="social-user-row"><div class="social-user-info" onclick="abrirPerfilPublico('${p.id}')" role="button" tabindex="0"><strong>${esc(p.display_name||p.username)}</strong><small>@${esc(p.username)} · ${esc(PAPEL_LABEL[p.papel]||'Jogador')}${p.cidade?' · '+esc(p.cidade):''}</small></div><button type="button" class="btn-secundario btn-social" onclick="verCampanhasAmigoSocial('${p.id}','${esc(p.display_name||p.username)}')">Ver mesas</button></div>`).join(''):'<div class="estado-galeria estado-vazio-desenhado"><span class="estado-vazio-losango" aria-hidden="true"></span><p>Você ainda não adicionou amigos.</p></div>';
+    el.innerHTML=f.length?f.map(p=>`<div class="social-user-row"><div class="social-user-info" onclick="abrirPerfilPublico('${p.id}')" role="button" tabindex="0"><strong>${esc(p.display_name||p.username)}</strong><small>@${esc(p.username)} · ${esc(PAPEL_LABEL[p.papel]||'Jogador')}${p.cidade?' · '+esc(p.cidade):''}</small></div><button type="button" class="btn-secundario btn-social" data-ver-mesas="${esc(p.id)}">Ver mesas</button></div>`).join(''):'<div class="estado-galeria estado-vazio-desenhado"><span class="estado-vazio-losango" aria-hidden="true"></span><p>Você ainda não adicionou amigos.</p></div>';
+    el.querySelectorAll('[data-ver-mesas]').forEach(btn=>btn.addEventListener('click',()=>{
+      const p=f.find(x=>String(x.id)===btn.dataset.verMesas);
+      if(p) verCampanhasAmigoSocial(p.id,p.display_name||p.username);
+    }));
   }
 
   function fecharPerfilPublico(){
@@ -236,10 +240,14 @@
       ${sistemas('Sistemas que mestra',p.sistemas_mestra)}
       ${sistemas('Sistemas que joga',p.sistemas_joga)}
  <div class="perfil-publico-acoes">
-        ${id===me?'<span class="social-badge">SEU PERFIL</span>':`${amigo?'<span class="social-badge">AMIGO</span>':`<button type="button" class="btn-ficha-principal" onclick="enviarSolicitacaoAmizade('${p.id}')">Adicionar amigo</button>`} <button type="button" class="btn-secundario" onclick="fecharPerfilPublico();abrirConversaDireta('${p.id}','${esc(p.display_name||p.username)}')"> Mensagem</button> <button type="button" class="btn-secundario" onclick="alternarSeguir('${p.id}',this)">+ Seguir</button> <button type="button" class="btn-secundario" onclick="alternarElogio('${p.id}',this)"> Elogiar</button>`}
+        ${id===me?'<span class="social-badge">SEU PERFIL</span>':`${amigo?'<span class="social-badge">AMIGO</span>':`<button type="button" class="btn-ficha-principal" onclick="enviarSolicitacaoAmizade('${p.id}')">Adicionar amigo</button>`} <button type="button" class="btn-secundario" data-mensagem-direta="1"> Mensagem</button> <button type="button" class="btn-secundario" onclick="alternarSeguir('${p.id}',this)">+ Seguir</button> <button type="button" class="btn-secundario" onclick="alternarElogio('${p.id}',this)"> Elogiar</button>`}
  </div>
  <h4 class="perfil-publico-subtitulo">Mesas públicas</h4>
       ${(mesas||[]).length?(mesas||[]).map(c=>`<article class="social-mesa"><div class="social-mesa-top"><div><span class="social-mesa-sistema">${esc(systems.find(x=>x.id===c.sistema_id)?.nome||'Sistema não informado')}</span><h4>${esc(c.nome)}</h4></div>${c.procurando_jogadores?`<span class="social-vagas">${Number(c.vagas_jogadores)||0} vaga(s)</span>`:''}</div><p>${esc(c.descricao||'Uma nova aventura está procurando jogadores.')}</p><div class="social-mesa-meta"><span> ${esc(c.horario_texto||'Horário a combinar')}</span></div>${c.procurando_jogadores&&id!==me?`<button type="button" class="btn-ficha-principal" onclick="solicitarEntradaMesaSocial('${c.id}')">Quero jogar</button>`:''}</article>`).join(''):'<p class="texto-vazio">Nenhuma mesa pública por aqui.</p>'}`;
+    box.querySelector('[data-mensagem-direta]')?.addEventListener('click',()=>{
+      fecharPerfilPublico();
+      abrirConversaDireta(p.id,p.display_name||p.username);
+    });
   }
   async function enviarSolicitacaoAmizade(id){
     const sb=client(), me=uid(); if(!sb||!me||id===me)return;
@@ -292,8 +300,12 @@
       const nome=perfil?.display_name||perfil?.username||'Jogador';
       const conv=porPessoa.get(id);
       const previa=(conv.ultima.de_usuario===me?'Você: ':'')+conv.ultima.texto;
-      return `<div class="social-user-row"><div class="social-user-info" onclick="abrirConversaDireta('${id}','${esc(nome)}')" role="button" tabindex="0"><strong>${esc(nome)}</strong><small>${esc(previa.slice(0,80))}</small></div>${conv.naoLidas?`<span class="social-badge">${conv.naoLidas} nova(s)</span>`:''}</div>`;
+      return `<div class="social-user-row"><div class="social-user-info" data-conversa-id="${esc(id)}" role="button" tabindex="0"><strong>${esc(nome)}</strong><small>${esc(previa.slice(0,80))}</small></div>${conv.naoLidas?`<span class="social-badge">${conv.naoLidas} nova(s)</span>`:''}</div>`;
     }).join('');
+    el.querySelectorAll('[data-conversa-id]').forEach(div=>div.addEventListener('click',()=>{
+      const perfil=perfis.find(x=>String(x.id)===div.dataset.conversaId);
+      abrirConversaDireta(div.dataset.conversaId,perfil?.display_name||perfil?.username||'Jogador');
+    }));
   }
   async function abrirConversaDireta(id,nome){
     const sb=client(), me=uid();
