@@ -448,6 +448,7 @@
   }
 
   function atualizarInterfaceAuth(user){
+    document.documentElement.classList.remove('auth-verificando');
     window.usuarioAtualId = user?.id || null;
     window.MAMUS_STATE?.set?.('auth.user', user || null);
     garantirCamposLogin();

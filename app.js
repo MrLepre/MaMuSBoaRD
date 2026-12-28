@@ -1187,9 +1187,8 @@ function renderizarListaCampanhas() {
  <span class="card-campanha-meta">${escaparHTML(sistema)} · ${membroConhecido ? 'Você tem acesso' : 'Acesso mediante aprovação do Mestre'}</span></div>
  </div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        ${MAMUS_STATE.campaign.current?.id === campanha.id ? '<span class="status-campanha-ativa" aria-current="true">Campanha ativa</span>' : ''}
         ${acao ? `<button type="button" class="btn-selecionar-campanha" onclick="${acao}('${campanha.id}')">${textoBotao}</button>` : (MAMUS_STATE.campaign.current?.id === campanha.id ? '' : `<button type="button" class="btn-selecionar-campanha" disabled>${textoBotao}</button>`)}
-        ${souMestre ? `${!encerrada ? `<button type="button" class="btn-secundario" onclick="abrirEditarCampanha('${campanha.id}', event)">Editar</button>` : ''}${encerrada ? `<button type="button" class="btn-perigo-campanha" onclick="apagarCampanha('${campanha.id}', event)">Apagar</button>` : `<button type="button" class="btn-encerrar-campanha" onclick="encerrarCampanha('${campanha.id}', event)">Encerrar</button><button type="button" class="btn-perigo-campanha" onclick="apagarCampanha('${campanha.id}', event)">Apagar</button>`}` : ''}
+        ${souMestre ? `${!encerrada ? `<button type="button" class="btn-secundario" onclick="abrirEditarCampanha('${campanha.id}', event)">Editar</button>` : ''}<details class="campanha-mais-acoes"><summary>Mais ações</summary><div>${encerrada ? '' : `<button type="button" class="btn-encerrar-campanha" onclick="encerrarCampanha('${campanha.id}', event)">Encerrar campanha</button>`}<button type="button" class="btn-perigo-campanha" onclick="apagarCampanha('${campanha.id}', event)">Apagar campanha</button></div></details>` : ''}
  </div>`;
     lista.appendChild(card);
   });
@@ -3951,3 +3950,57 @@ function filtrarCampanhasBusca(termo){
   });
 }
 window.filtrarCampanhasBusca = filtrarCampanhasBusca;
+
+
+/* design-v30: nativos em portugues e no tema em qualquer estado.
+   O botao nativo de arquivo ("Choose file") e o seletor de data
+   seguem o idioma do navegador; aqui o rotulo visivel e nosso. */
+(function melhorarNativosV30(){
+  function nomeArquivo(input){
+    const f=input.files;
+    if(!f||!f.length) return 'Nenhum arquivo escolhido';
+    return f.length===1 ? f[0].name : f.length+' arquivos escolhidos';
+  }
+  function melhorarArquivo(input){
+    if(input.dataset.v30Arquivo||input.hidden) return;
+    input.dataset.v30Arquivo='1';
+    const caixa=document.createElement('span'); caixa.className='campo-arquivo-custom';
+    const botao=document.createElement('button'); botao.type='button';
+    botao.className='btn-arquivo-custom'; botao.textContent='Escolher arquivo';
+    const nome=document.createElement('span'); nome.className='campo-arquivo-nome';
+    nome.textContent=nomeArquivo(input);
+    input.parentNode.insertBefore(caixa,input);
+    caixa.appendChild(botao); caixa.appendChild(nome); caixa.appendChild(input);
+    input.classList.add('arquivo-nativo-oculto');
+    botao.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();input.click();});
+    input.addEventListener('change',()=>{nome.textContent=nomeArquivo(input);});
+  }
+  function melhorarData(input){
+    if(input.dataset.v30Data) return; input.dataset.v30Data='1';
+    input.setAttribute('lang','pt-BR');
+    const rotulo=input.closest('label');
+    let previa=rotulo?rotulo.querySelector('.data-pt-preview'):null;
+    if(!previa){ previa=document.createElement('small'); previa.className='data-pt-preview';
+      input.insertAdjacentElement('afterend',previa); }
+    const mostrar=()=>{
+      if(!input.value){ previa.textContent=''; return; }
+      const d=new Date(input.value);
+      previa.textContent=isNaN(d)?'':d.toLocaleString('pt-BR',
+        {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    };
+    input.addEventListener('change',mostrar); input.addEventListener('input',mostrar); mostrar();
+  }
+  function varrer(raiz){
+    (raiz.querySelectorAll?raiz:document).querySelectorAll(
+      'input[type="file"]:not([hidden])').forEach(melhorarArquivo);
+    (raiz.querySelectorAll?raiz:document).querySelectorAll(
+      'input[type="date"],input[type="datetime-local"],input[type="time"]')
+      .forEach(melhorarData);
+  }
+  varrer(document);
+  new MutationObserver(muts=>muts.forEach(m=>m.addedNodes.forEach(n=>{
+    if(n.nodeType===1) varrer(n.parentNode||document);
+  }))).observe(document.body,{childList:true,subtree:true});
+  /* Failsafe do flash de login: nunca prender a tela. */
+  setTimeout(()=>document.documentElement.classList.remove('auth-verificando'),4000);
+})();

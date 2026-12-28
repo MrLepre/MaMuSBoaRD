@@ -15,7 +15,8 @@
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
- <link rel="stylesheet" href="style.css?v=design-v29">
+ <script>try{if(Object.keys(localStorage).some(k=>/auth-token$/.test(k)))document.documentElement.classList.add('auth-verificando')}catch(e){}</script>
+ <link rel="stylesheet" href="style.css?v=design-v30">
  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -44,6 +45,7 @@
  </button>
  </div>
  <div class="auth-container" aria-label="Autenticação">
+ <div class="auth-skeleton" aria-hidden="true"><span></span><span></span></div>
  <div id="form-login" class="form-login">
  <input type="text" id="auth-nick" placeholder="Seu Nick / Nome">
  <input type="password" id="auth-senha" placeholder="Senha">
@@ -119,7 +121,7 @@
  </div>
 
  <main>
- <section id="aba-inicio" class="painel ativo painel-central"><section id="onboarding-inicio" class="onboarding-inicio" aria-live="polite"></section> <div id="vitrine" class="card-secao vitrine" style="display:none;"></div> <section id="primeiros-passos" class="vitrine-card" style="display:none"></section><section id="agenda-card" class="vitrine-card" data-requer-campanha><h3>Próximas sessões</h3><div id="agenda-lista"></div><div class="nota-form"><input id="agenda-titulo" placeholder="Título (ex.: Sessão 12)"><input id="agenda-quando" type="datetime-local"><button type="button" class="btn-ficha-principal" data-requer-mestre-campanha onclick="agendarSessao()">Agendar sessão</button></div></section>
+ <section id="aba-inicio" class="painel ativo painel-central"><section id="onboarding-inicio" class="onboarding-inicio" aria-live="polite"></section> <div id="vitrine" class="card-secao vitrine" style="display:none;"></div> <section id="primeiros-passos" class="vitrine-card" style="display:none"></section><section id="agenda-card" class="vitrine-card" data-requer-campanha><h3>Próximas sessões</h3><div id="agenda-lista"></div><div class="nota-form"><input id="agenda-titulo" placeholder="Título (ex.: Sessão 12)"><label class="campo-data-pt"><span>Data e hora</span><input id="agenda-quando" type="datetime-local" lang="pt-BR"><small class="data-pt-preview" aria-live="polite"></small></label><button type="button" class="btn-ficha-principal" data-requer-mestre-campanha onclick="agendarSessao()">Agendar sessão</button></div></section>
  <div class="central-hero">
  <div class="central-hero-texto">
  <span class="eyebrow-galeria">CENTRAL DA CAMPANHA</span>
@@ -911,7 +913,7 @@
  <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
  <script src="js/chat/chat.js?v=fase1-chat-v2"></script>
 <script src="js/tts/tts.js?v=tts-v38"></script>
- <script src="app.js?v=design-v29"></script>
+ <script src="app.js?v=design-v30"></script>
  <script>/* SW design-v19: update forcado + reload unico seguro quando um
    worker novo assume uma pagina ja controlada (usuario antigo sem
    Ctrl+Shift+R). Primeira instalacao nao recarrega. */

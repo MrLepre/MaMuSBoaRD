@@ -6036,3 +6036,123 @@ select option{background:var(--ds-sunken);color:var(--ds-text)}
 input[type="file"]{background:transparent!important;border:none!important;
   box-shadow:none!important}
 #btn-adicionar-biblioteca:disabled{opacity:.45;cursor:not-allowed}
+
+/* ============================================================
+   design-v30 — auditoria live v29. So variaveis do tema
+   sistema/campanha; sem cor fixa nova; sem box-in-box.
+   ============================================================ */
+/* Flash de login: com sessao salva, skeleton no lugar do form
+   ate a auth resolver (classe posta antes da pintura). */
+.auth-skeleton{display:none;align-items:center;gap:10px}
+.auth-skeleton span{display:block;height:44px;border-radius:6px;
+  background:linear-gradient(100deg,var(--ds-sunken) 40%,
+    color-mix(in srgb,var(--ds-text) 14%,var(--ds-sunken)) 50%,
+    var(--ds-sunken) 60%);background-size:200% 100%;
+  animation:mamus-skeleton 1.4s ease-in-out infinite}
+.auth-skeleton span:first-child{width:150px}
+.auth-skeleton span:last-child{width:92px}
+html.auth-verificando .auth-skeleton{display:flex}
+html.auth-verificando #form-login,html.auth-verificando #status-usuario{
+  display:none!important}
+/* Nativos no tema em qualquer estado (nao so tema-sistema):
+   slider sem azul do navegador, scrollbar de modal inclusa. */
+input[type="range"]{appearance:none;-webkit-appearance:none;
+  accent-color:var(--ds-accent);background:transparent;border:none;
+  box-shadow:none;height:44px;min-height:44px;padding:0;cursor:pointer}
+*{scrollbar-width:thin;scrollbar-color:var(--ds-border-strong) var(--ds-sunken)}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:var(--ds-sunken)}
+*::-webkit-scrollbar-thumb{background:var(--ds-border-strong);
+  border-radius:999px;border:2px solid var(--ds-sunken)}
+*::-webkit-scrollbar-thumb:hover{background:var(--ds-accent)}
+select:not([multiple]){min-height:48px}
+#token-tamanho-select{padding-right:52px!important}
+input[type="date"],input[type="datetime-local"],input[type="time"]{
+  color-scheme:dark;min-height:48px;background:var(--ds-sunken);
+  color:var(--ds-text);border:1px solid var(--ds-border);border-radius:6px;
+  padding:10px 14px;font:inherit}
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator{
+  filter:invert(.85) sepia(.45) saturate(2.2);cursor:pointer;opacity:.9}
+.campo-data-pt{display:grid;gap:6px;min-width:0}
+.campo-data-pt>span{color:var(--ds-muted);font-weight:700;font-size:.9rem}
+.data-pt-preview{color:var(--ds-accent);font-weight:700;min-height:1.2em}
+.data-pt-preview:empty{display:none}
+/* Arquivo: rotulo nosso em portugues; nativo oculto mas focavel. */
+.campo-arquivo-custom{display:inline-flex;align-items:center;gap:12px;
+  flex-wrap:wrap;max-width:100%}
+.btn-arquivo-custom{min-height:48px;padding:10px 18px;flex:none;
+  background:var(--ds-primary-soft);color:var(--ds-text);
+  border:1px solid var(--ds-border-strong);border-radius:6px;
+  font-weight:700;cursor:pointer}
+.btn-arquivo-custom:hover{border-color:var(--ds-accent)}
+.campo-arquivo-nome{color:var(--ds-muted);font-size:.92rem;
+  overflow-wrap:anywhere;min-width:0}
+.arquivo-nativo-oculto{position:absolute!important;width:1px!important;
+  height:1px!important;min-height:0!important;opacity:0;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap}
+/* Skeleton desigual: mesma altura/forma do conteudo final. */
+.skeleton-linhas,.skeleton-lista{gap:12px}
+.skeleton-linhas span,.skeleton-lista span{height:76px;min-height:76px;
+  border-radius:8px}
+.skeleton-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));
+  gap:20px}
+.skeleton-grade span{aspect-ratio:4/3;height:auto;min-height:0;border-radius:8px}
+.skeleton-sistemas span{min-height:210px;height:210px}
+.skeleton-central span:nth-child(2),.skeleton-central span:nth-child(3){height:260px}
+.skeleton-diario span{height:132px;min-height:132px}
+/* Central: grade sem vazio — colunas iguais, cards mesma altura. */
+.central-dashboard-principal,.central-grid-inferior{
+  grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.central-dashboard-principal>* ,.central-grid-inferior>*{height:100%}
+#aba-inicio.ativo>.central-sistema-card{grid-column:1/7}
+#aba-inicio.ativo>.central-acoes-rapidas{grid-column:7/-1}
+#aba-inicio.ativo>.central-sessao-card{grid-column:1/7}
+#aba-inicio.ativo>.central-kpis{grid-column:7/-1}
+@media(max-width:1100px){
+  .central-dashboard-principal,.central-grid-inferior{
+    grid-template-columns:minmax(0,1fr)}
+  #aba-inicio.ativo>.central-sistema-card,#aba-inicio.ativo>.central-acoes-rapidas,
+  #aba-inicio.ativo>.central-sessao-card,#aba-inicio.ativo>.central-kpis{
+    grid-column:1/-1}}
+/* Jogar: slider contido e mesa vazia desenhada, sem faixa morta. */
+.mapa-controle-slider{flex:0 1 420px}
+.mapa-controle-slider input[type="range"]{max-width:320px}
+#tts-mapa-wrap.mapa-vazio{display:grid;place-items:center;min-height:320px;
+  border:1px dashed var(--ds-border-strong);border-radius:8px;
+  background:var(--ds-container)}
+#tts-mapa-wrap.mapa-vazio #tts-canvas{display:none}
+/* Campanha: destrutiva atras de Mais acoes, cartoes mesma altura. */
+.lista-campanhas{align-items:stretch}
+.card-campanha{height:100%}
+.card-campanha>div:last-child{margin-top:auto;padding-top:14px;
+  border-top:1px solid var(--ds-linha)}
+.campanha-mais-acoes{position:relative}
+.campanha-mais-acoes summary{min-height:44px;display:inline-flex;
+  align-items:center;padding:9px 14px;cursor:pointer;list-style:none;
+  color:var(--ds-muted);font-weight:700;border-radius:6px}
+.campanha-mais-acoes summary::-webkit-details-marker{display:none}
+.campanha-mais-acoes summary:hover{color:var(--ds-text);
+  background:var(--ds-primary-soft)}
+.campanha-mais-acoes>div{display:flex;flex-wrap:wrap;gap:8px;
+  padding-top:10px}
+.btn-encerrar-campanha,.btn-perigo-campanha{background:transparent;
+  color:var(--ds-muted);border:1px solid var(--ds-linha)}
+.btn-perigo-campanha:hover{color:var(--ds-danger-text);border-color:var(--ds-danger-text)}
+/* Fichas: altura igual e vazio desenhado na largura inteira. */
+#lista-fichas-grupo{display:grid;gap:12px}
+.ficha-grupo-linha{min-height:96px;height:100%;margin-bottom:0}
+#lista-fichas-grupo>.estado-galeria{width:100%}
+/* Diario: sem vao entre registro e historico. */
+#aba-diario{display:grid;gap:20px;align-content:start}
+#aba-diario>.card-secao,#aba-diario>#diario-historico-pessoal{margin-top:0}
+#lista-diario-historico{gap:16px;align-items:stretch}
+.diario-registro{height:100%}
+/* Galeria: metadado legivel e imagem sem cinza. */
+.galeria-item img,.galeria-item-abrir img{filter:none;opacity:1}
+.galeria-item figcaption{display:grid;gap:6px}
+.galeria-meta{color:var(--ds-muted);font-size:.88rem;line-height:1.35}
+.galeria-aparece{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.galeria-aparece small{color:var(--ds-muted)}
+.galeria-item .btn-secundario{justify-self:start;width:auto;max-width:100%}
