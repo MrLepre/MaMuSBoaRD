@@ -1,0 +1,18 @@
+const fs=require('fs'),assert=require('assert');
+const css=fs.readFileSync('style.css','utf8'),html=fs.readFileSync('index.html','utf8');
+const nav=fs.readFileSync('js/nav/nav.js','utf8'),app=fs.readFileSync('app.js','utf8');
+const sw=fs.readFileSync('service-worker.js','utf8');
+const v35=css.slice(css.indexOf('design-v35'));
+assert(nav.includes('id="btn-mobile-mais"')&&nav.includes('data-nav-principal="mais"'),'botao Mais na barra mobile');
+assert(nav.includes('alternarMenuMobileMais(evento)'),'Mais abre a folha');
+assert(nav.includes("__mamusMobileMaisEsc"),'Esc fecha a folha');
+assert(html.includes('mobile-more-backdrop'),'clique fora fecha');
+assert(app.includes("aba:'sistemas'")&&app.includes("aba:'grupo'")&&app.includes("aba:'diario'"),'Sistemas/Fichas/Diario na folha');
+assert(app.includes('data-mobile-mais-aba')&&app.includes('aria-current="page"'),'ativo correto na folha');
+assert(app.includes("id === 'mais') ? true"),'Mais nao nasce desabilitado pelo gate');
+assert(v35.includes('repeat(6,minmax(0,1fr))'),'seis itens sem overflow');
+assert(v35.includes('min-height:56px'),'toque 56px barra');
+assert(v35.includes('.mobile-more-cabecalho button{width:48px;height:48px'),'fechar 48px');
+assert(!/:(#[0-9a-fA-F]{3,8})\b/.test(v35.replace(/\/\*[\s\S]*?\*\//g,'')),'sem cor fixa v35');
+assert(html.includes('style.css?v=design-v35')&&html.includes('nav.js?v=nav-v21')&&sw.includes('mamus-cache-v102'),'cache bust v35');
+console.log('qa-mobile-mais-v35 ok');

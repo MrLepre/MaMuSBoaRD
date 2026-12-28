@@ -298,7 +298,7 @@ function aplicarEstadoCampanhaUI() {
 
   document.querySelectorAll('[data-nav-principal]').forEach(btn => {
     const id = btn.dataset.navPrincipal;
-    const liberado = id === 'jogar' ? true
+    const liberado = (id === 'jogar' || id === 'mais') ? true /* Mais sempre abre: folha explica o que libera */
       : (id === 'notas' || id === 'galeria') ? estado.temCampanha
       : estado.logado;
     btn.disabled = !liberado;
@@ -3746,9 +3746,10 @@ function renderizarMenuMobileMais() {
     return true;
   };
   const disponiveis=MOBILE_NAV_ITEMS.filter(disponivel);
+  const abaAtual = MAMUS_STATE.ui.currentTab;
   grid.innerHTML = disponiveis.length?disponiveis.map(item => `
- <button type="button" class="mobile-more-item" onclick="${item.acao === 'chat' ? 'mamusAbrirChat()' : `navegarMobile('${item.aba}')`}">
- <span>${item.icone}</span><strong>${escaparHTML(item.nome)}</strong>
+ <button type="button" class="mobile-more-item${item.aba===abaAtual&&!item.acao?' ativo':''}" data-mobile-mais-aba="${item.aba}"${item.aba===abaAtual&&!item.acao?' aria-current="page"':''} onclick="${item.acao === 'chat' ? 'mamusAbrirChat()' : `navegarMobile('${item.aba}')`}">
+ <span class="nav-icone">${typeof window.mamusNavSvgSec==='function'?window.mamusNavSvgSec(item.aba):item.icone}</span><strong>${escaparHTML(item.nome)}</strong>
  </button>`).join(''):'<p class="texto-vazio">Entre e escolha uma campanha para abrir mais opções.</p>';
 }
 

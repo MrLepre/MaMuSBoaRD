@@ -6239,3 +6239,25 @@ input[type="time"]::-webkit-calendar-picker-indicator{
   .acoes-rapidas{bottom:calc(84px + env(safe-area-inset-bottom));
     right:max(16px,env(safe-area-inset-right))}
 }
+
+/* design-v35 — Mais na barra inferior mobile. A barra era remontada
+   so com os 5 principais e o botao Mais sumia no celular: Sistemas,
+   Fichas, Diario e secundarios ficavam inacessiveis. Seis itens,
+   toque 56px, rotulo inteiro em 360px, folha com fechar 48px. */
+@media(max-width:900px){
+  .mobile-bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr));
+    padding-left:2px;padding-right:2px}
+  .mobile-nav-item{min-width:0;min-height:56px;padding:6px 1px}
+  .mobile-nav-item small{font-size:.72rem;letter-spacing:0;
+    white-space:nowrap;overflow-wrap:normal;word-break:normal}
+  .mobile-more-cabecalho button{width:48px;height:48px;flex:none}
+  .mobile-more-item{min-height:72px;min-width:0}
+  .mobile-more-item .nav-icone svg{width:22px;height:22px;display:block;
+    fill:none;stroke:currentColor;stroke-width:1.7;
+    stroke-linecap:round;stroke-linejoin:round}
+  .mobile-more-item strong{overflow-wrap:normal;word-break:normal;
+    hyphens:none}
+  .mobile-more-item.ativo{color:var(--ds-text);
+    box-shadow:inset 0 2px 0 var(--ds-primary)}
+  .mobile-more-sheet{max-width:100vw;box-sizing:border-box}
+}

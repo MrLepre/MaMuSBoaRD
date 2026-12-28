@@ -220,13 +220,34 @@
     barra.innerHTML = PRINCIPAIS.map(function (item) {
       return '<button type="button" class="mobile-nav-item" data-nav-principal="' + item.id + '">' +
         '<span class="nav-icone">' + ICONES[item.id] + '</span><small>' + item.nome + '</small></button>';
-    }).join('');
+    }).join('') +
+      /* Mais na barra inferior (design-v35): sem ele Sistemas/Fichas/
+         Diario e demais secundarios nao existiam no celular. Abre a
+         folha #mobile-more-menu que ja existia. */
+      '<button type="button" id="btn-mobile-mais" class="mobile-nav-item" data-nav-principal="mais" aria-label="Mais módulos" aria-expanded="false" aria-controls="mobile-more-menu">' +
+      '<span class="nav-icone">' + ICONES.mais + '</span><small>Mais</small></button>';
     barra.querySelectorAll('[data-nav-principal]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
+      btn.addEventListener('click', function (evento) {
+        if (btn.dataset.navPrincipal === 'mais') {
+          if (typeof global.alternarMenuMobileMais === 'function') global.alternarMenuMobileMais(evento);
+          return;
+        }
         if (typeof global.fecharMenuMobileMais === 'function') global.fecharMenuMobileMais();
         irPrincipal(btn.dataset.navPrincipal);
       });
     });
+    /* Esc fecha a folha do Mais e devolve o foco ao botao. */
+    if (!global.__mamusMobileMaisEsc) {
+      global.__mamusMobileMaisEsc = true;
+      document.addEventListener('keydown', function (evento) {
+        if (evento.key !== 'Escape') return;
+        var menu = document.getElementById('mobile-more-menu');
+        if (menu && menu.classList.contains('aberto')) {
+          if (typeof global.fecharMenuMobileMais === 'function') global.fecharMenuMobileMais();
+          var b = document.getElementById('btn-mobile-mais'); if (b) b.focus();
+        }
+      });
+    }
     var folha = document.querySelector('#mobile-more-menu .mobile-more-cabecalho strong');
     if (folha) folha.textContent = 'Mais';
   }
@@ -390,6 +411,7 @@
   global.mamusNavAtualizarAtivos = atualizarAtivos;
   global.mamusNavIrPrincipal = irPrincipal;
   global.mamusNavAlternarMais = alternarMais;
+  global.mamusNavSvgSec = svgSec;
   global.mamusAbrirChat = function () {
     if (typeof global.fecharMenuMobileMais === 'function') global.fecharMenuMobileMais();
     global.mudarAba('galeria');
