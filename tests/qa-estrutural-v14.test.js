@@ -4,8 +4,8 @@ const css=fs.readFileSync('style.css','utf8'),html=fs.readFileSync('index.html',
 const nav=fs.readFileSync('js/nav/nav.js','utf8'),cofre=fs.readFileSync('js/notas/cofre.js','utf8');
 const app=fs.readFileSync('app.js','utf8'),chars=fs.readFileSync('js/characters/characters.js','utf8');
 const sw=fs.readFileSync('service-worker.js','utf8');
-assert(html.includes('style.css?v=design-v35')&&html.includes('nav-v21')&&html.includes('cofre-v22'),'assets v15');
-assert(sw.includes('mamus-cache-v102'),'cache v82');
+assert(html.includes('style.css?v=design-v36')&&html.includes('nav-v21')&&html.includes('cofre-v23'),'assets v15');
+assert(sw.includes('mamus-cache-v103'),'cache v82');
 const v14=css.slice(css.indexOf('Estrutural (design-v14)'));
 assert(v14.includes('width:min(1440px,100%)'),'largura unica');
 assert(v14.includes('#nav-mais{position:fixed;left:232px'),'flyout Mais');

@@ -138,7 +138,12 @@
   /* ---------- Primeiros passos (onboarding) ---------- */
   async function carregarPrimeirosPassos(){
     const c=sb(), el=document.getElementById('primeiros-passos'); if(!c||!el) return;
-    const uid=await me(); if(!uid){ el.style.display='none'; return; }
+    /* Onboarding em foco (sem campanha/escolher/aguardando) esconde o
+       avancado; timer atrasado nao pode ressuscitar o checklist ao
+       sair/reentrar na campanha. */
+    const foco=()=>document.getElementById('aba-inicio')?.classList.contains('onboarding-foco');
+    if(foco()){ el.style.display='none'; return; }
+    const uid=await me(); if(!uid||foco()){ el.style.display='none'; return; }
     const [perfil,mesas,amigos,notas]=await Promise.all([
       c.from('perfis').select('bio,cidade,sistemas_joga,sistemas_mestra,avatar_url').eq('id',uid).single(),
       c.from('campanhas').select('id').eq('mestre_id',uid).eq('publica',true).eq('procurando_jogadores',true),
@@ -153,7 +158,7 @@
       {ok:(amigos.data||[]).length>0, txt:'Adicione um amigo da mesa', aba:'comunidade'},
       {ok:(notas.data||[]).length>0, txt:'Crie sua primeira nota no cofre', aba:'notas'}
     ];
-    if(passos.every(x=>x.ok)){ el.style.display='none'; return; }
+    if(passos.every(x=>x.ok)||foco()){ el.style.display='none'; return; }
     el.style.display='';
     el.innerHTML='<h3> Primeiros passos</h3>'+passos.map(x=>`<p>${x.ok?'':''} ${x.ok?esc(x.txt):`<a href="#" onclick="mudarAba('${x.aba}');return false;">${esc(x.txt)}</a>`}</p>`).join('');
   }

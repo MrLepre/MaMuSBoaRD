@@ -6145,7 +6145,7 @@ input[type="time"]::-webkit-calendar-picker-indicator{
 .ficha-grupo-linha{min-height:96px;height:100%;margin-bottom:0}
 #lista-fichas-grupo>.estado-galeria{width:100%}
 /* Diario: sem vao entre registro e historico. */
-#aba-diario{display:grid;gap:20px;align-content:start}
+#aba-diario.ativo{display:grid;gap:20px;align-content:start}
 #aba-diario>.card-secao,#aba-diario>#diario-historico-pessoal{margin-top:0}
 #lista-diario-historico{gap:16px;align-items:stretch}
 .diario-registro{height:100%}
@@ -6261,3 +6261,35 @@ input[type="time"]::-webkit-calendar-picker-indicator{
     box-shadow:inset 0 2px 0 var(--ds-primary)}
   .mobile-more-sheet{max-width:100vw;box-sizing:border-box}
 }
+
+/* design-v36 — Diario residual, header, checklist, galeria.
+   Causa do Diario empilhado: regra por ID com display grid
+   anulava .painel{display:none}; ele aparecia apos Notas em
+   Galeria/Perfil/Sistemas/Fichas/Campanha/Central. Painel fora
+   da tela nao renderiza, sem excecao. */
+.painel:not(.ativo){display:none!important}
+#aba-diario.ativo{display:grid;gap:20px;align-content:start}
+/* Header: subtitulo em fluxo proprio, nunca sobre o logo. */
+.logo-mamusboard{display:inline-flex;align-items:center;gap:10px;min-width:0}
+.logo-wordmark{display:flex;flex-direction:column;align-items:flex-start;
+  gap:2px;line-height:1.1;min-width:0;text-align:left}
+.logo-wordmark .logo-texto{line-height:1.05;white-space:nowrap}
+.logo-wordmark small{position:static;display:block;line-height:1.2;
+  white-space:nowrap;margin:0}
+/* Galeria: pendente mostra superficie do tema com aviso, nao
+   retangulo preto; miniatura sempre retangular 4/3, circular
+   so avatar. */
+.galeria-item-abrir{position:relative;aspect-ratio:4/3;overflow:hidden;
+  border-radius:2px;background:linear-gradient(100deg,
+    color-mix(in srgb,var(--ds-text) 10%,var(--ds-bg)) 40%,
+    color-mix(in srgb,var(--ds-text) 18%,var(--ds-bg)) 50%,
+    color-mix(in srgb,var(--ds-text) 10%,var(--ds-bg)) 60%)}
+.galeria-item-abrir.carregando::after{content:"Carregando imagem…";
+  position:absolute;inset:0;display:grid;place-items:center;
+  color:var(--ds-muted);font-weight:700;font-size:.9rem;pointer-events:none}
+.galeria-item img,.galeria-item-abrir img,.card-imagem-galeria img,
+.thumb-galeria,.thumb-galeria img{border-radius:2px!important;
+  aspect-ratio:4/3;object-fit:cover}
+.galeria-item-abrir img{opacity:0;transition:opacity .25s ease}
+.galeria-item-abrir:not(.carregando) img{opacity:1}
+@media(prefers-reduced-motion:reduce){.galeria-item-abrir img{transition:none}}

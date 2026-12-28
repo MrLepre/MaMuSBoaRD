@@ -201,7 +201,7 @@
       quantidadeAcessiveis: d.acessiveis ? d.acessiveis.length : 0,
       campanhasCarregadas: d.campanhasCarregadas
     });
-    var assinatura = [estado.tipo, d.logado, d.campanhasCarregadas,
+    var assinatura = [estado.tipo, d.logado, d.mestre, d.atual && d.atual.nome, d.campanhasCarregadas,
       d.acessiveis ? d.acessiveis.map(function(c){return c.id;}).join(',') : '',
       d.membro && d.membro.id, d.atual && d.atual.id, d.pendente && d.pendente.id,
       statusMesa().texto, d.atual ? modoJogo(d.atual.id) : '', d.atual ? (function(){try{return localStorage.getItem('mamus_convidou_'+d.atual.id)||''}catch(e){return ''}})() : '', conviteErro].join('|');

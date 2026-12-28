@@ -3,7 +3,7 @@ const css=fs.readFileSync('style.css','utf8'),html=fs.readFileSync('index.html',
 const nav=fs.readFileSync('js/nav/nav.js','utf8'),cofre=fs.readFileSync('js/notas/cofre.js','utf8');
 const app=fs.readFileSync('app.js','utf8'),camp=fs.readFileSync('js/campaigns/campaigns.js','utf8');
 const tt=fs.readFileSync('js/tabletop/tabletop.js','utf8'),sw=fs.readFileSync('service-worker.js','utf8');
-const v28=css.slice(css.indexOf('design-v28'),css.indexOf('design-v35'));
+const v28=css.slice(css.indexOf('design-v28'),css.indexOf('design-v36'));
 assert(nav.includes("var naCentral = aba === 'inicio'")&&nav.includes("btn.classList.remove('atual')"),'central so no logo');
 assert(v28.includes('#btn-nav-mais.aberto')&&v28.includes('#nav-mais button.atual'),'mais aberto um ativo');
 assert(v28.includes('body.tema-sistema .card-secao')&&v28.includes('background:var(--ds-container)!important'),'cartao tema campanha');
@@ -23,6 +23,6 @@ assert(app.includes("painel-pedidos-campanha'); if (pp) pp.style.display='none'"
 assert(camp.includes("painel.style.display='none'")&&camp.includes('estado-vazio-desenhado'),'pedidos vazio desenhado');
 assert(v28.includes('body.sem-campanha-ativa #painel-pedidos-campanha{display:none!important}'),'pedidos some sem campanha');
 assert(!/:(#[0-9a-fA-F]{3,8})\b/.test(v28.replace(/\/\*[\s\S]*?\*\//g,'')),'sem cor fixa v28');
-assert(html.includes('style.css?v=design-v35')&&html.includes('nav-v21')&&html.includes('cofre-v22')&&html.includes('campaigns-v4')&&html.includes('tela-cheia-v5'),'cache bust v28');
-assert(sw.includes('mamus-cache-v102'),'cache v95');
+assert(html.includes('style.css?v=design-v36')&&html.includes('nav-v21')&&html.includes('cofre-v23')&&html.includes('campaigns-v4')&&html.includes('tela-cheia-v5'),'cache bust v28');
+assert(sw.includes('mamus-cache-v103'),'cache v95');
 console.log('qa-estrutural-v28 ok');

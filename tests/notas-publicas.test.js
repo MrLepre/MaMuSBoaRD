@@ -59,12 +59,12 @@ assert.ok(!index.includes('id="aba-luvas"'), 'sem aba do guia');
 assert.ok(!fs.existsSync(path.join(raiz, 'js/guia-luvas/guia-luvas.js')), 'arquivo do guia apagado');
 assert.ok(!index.includes('btn-aba-luvas') && !index.includes('abrirNotasPublicasLuvas()'), 'sem botão Luvas & Dragões no menu (Marcelo mandou tirar)');
 assert.ok(!app.includes("aba:'luvas'"), 'sem Luvas no menu mobile');
-assert.ok(index.includes('cofre.js?v=cofre-v22'), 'cofre-v22');
+assert.ok(index.includes('cofre.js?v=cofre-v23'), 'cofre-v23');
 assert.ok(app.includes("nomeAba === 'luvas'") && app.includes('abrirNotasPublicasLuvas'),
   "mudarAba('luvas') antigo cai nas notas públicas");
 assert.ok(!app.includes('MAMUS_GUIA_LUVAS'), 'app sem guia');
 assert.ok(!sw.includes('guia-luvas'), 'service worker sem guia');
-assert.ok(sw.includes('mamus-cache-v102'), 'cache renovado');
+assert.ok(sw.includes('mamus-cache-v103'), 'cache renovado');
 
 // Cofre: filtros, 3 níveis, pública sem login, player não edita pública
 for (const trecho of ['data-cofre-nivel="todas"', 'data-cofre-nivel="publicas"', 'data-cofre-nivel="minhas"',

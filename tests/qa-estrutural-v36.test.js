@@ -1,0 +1,17 @@
+const fs=require('fs'),assert=require('assert');
+const css=fs.readFileSync('style.css','utf8'),html=fs.readFileSync('index.html','utf8');
+const vida=fs.readFileSync('js/vida/vida.js','utf8'),onb=fs.readFileSync('js/onboarding/onboarding.js','utf8');
+const cof=fs.readFileSync('js/notas/cofre.js','utf8'),sw=fs.readFileSync('service-worker.js','utf8');
+const v36=css.slice(css.indexOf('design-v36'));
+assert(!/#aba-diario\{display:grid/.test(css),'diario nao renderiza fora da aba');
+assert(v36.includes('.painel:not(.ativo){display:none!important}'),'painel inativo nunca empilha');
+assert(v36.includes('#aba-diario.ativo{display:grid'),'diario ativo em grade');
+assert(v36.includes('.logo-wordmark{display:flex;flex-direction:column'),'subtitulo em fluxo proprio');
+assert(v36.includes('.logo-wordmark small{position:static'),'subtitulo sem sobrepor logo');
+assert(vida.includes("classList.contains('onboarding-foco')"),'checklist respeita onboarding em foco');
+assert(onb.includes('d.mestre, d.atual && d.atual.nome'),'assinatura inclui papel e nome');
+assert(cof.includes('galeria-item-abrir carregando')&&cof.includes("classList.remove('carregando')"),'galeria pendente com estado');
+assert(v36.includes('Carregando imagem')&&v36.includes('border-radius:2px!important'),'pendente no tema, thumb retangular');
+assert(!/:(#[0-9a-fA-F]{3,8})\b/.test(v36.replace(/\/\*[\s\S]*?\*\//g,'')),'sem cor fixa v36');
+assert(html.includes('style.css?v=design-v36')&&html.includes('vida.js?v=vida-v8')&&html.includes('onboarding.js?v=onboarding-v5')&&html.includes('cofre.js?v=cofre-v23')&&sw.includes('mamus-cache-v103'),'cache bust v36');
+console.log('qa-estrutural-v36 ok');
