@@ -1450,7 +1450,8 @@ function normalizarCampoBuilder(campo, fallbackTipo='texto') {
     calculado: !!campo?.calculado,
     rolagem: campo?.rolagem || '',
     valor_maximo: campo?.valor_maximo ?? '',
-    ajuda: campo?.ajuda || ''
+    ajuda: campo?.ajuda || '',
+    secao: campo?.secao || ''
   };
 }
 
@@ -1459,7 +1460,7 @@ function gerarCatalogoCampos() {
     ...builderSistema.atributos.map((x,i)=>({id:x.id||`atributo_${i}`, nome:x.nome, sigla:x.sigla||'', grupo:'Atributo', tipo:'numero', largura:x.largura, placeholder:x.placeholder, obrigatorio:x.obrigatorio})),
     ...builderSistema.recursos.map((x,i)=>({id:x.id||`recurso_${i}`, nome:x.nome, sigla:x.sigla||'', grupo:'Recurso', tipo:x.tipo==='checkbox'?'numero':(x.tipo||'numero'), largura:x.largura, placeholder:x.placeholder, obrigatorio:x.obrigatorio})),
     ...builderSistema.pericias.map((x,i)=>({id:x.id||`pericia_${i}`, nome:x.nome, grupo:'Perícia', tipo:'numero', largura:x.largura, placeholder:x.placeholder, obrigatorio:x.obrigatorio})),
-    ...builderSistema.campos.map((x,i)=>({id:x.id||`campo_${i}`, nome:x.nome, grupo:'Campo', tipo:x.tipo||'texto', largura:x.largura, placeholder:x.placeholder, opcoes:x.opcoes||[], obrigatorio:x.obrigatorio}))
+    ...builderSistema.campos.map((x,i)=>({id:x.id||`campo_${i}`, nome:x.nome, grupo:'Campo', secao:x.secao||'', tipo:x.tipo||'texto', largura:x.largura, placeholder:x.placeholder, opcoes:x.opcoes||[], obrigatorio:x.obrigatorio, ajuda:x.ajuda||''}))
   ];
 }
 
@@ -1469,12 +1470,25 @@ function gerarLayoutPadrao() {
   // Mesmo desenho das fichas existentes: identidade (fixa na previa),
   // recursos em destaque, atributos compactos, pericias agrupadas e
   // registro (classe/historia/itens). Sem secao Identidade duplicada.
-  return [
+  const secoes = [
     {id:'sec_recursos', titulo:'Recursos', icone:'◆', colunas:3, campos:porGrupo('Recurso')},
     {id:'sec_atributos', titulo:'Atributos', icone:'◆', colunas:3, campos:porGrupo('Atributo')},
-    {id:'sec_pericias', titulo:'Perícias', icone:'◆', colunas:3, campos:porGrupo('Perícia')},
-    {id:'sec_registro', titulo:'Registro', icone:'◆', colunas:2, campos:porGrupo('Campo')}
-  ].filter(sec=>sec.campos.length);
+    {id:'sec_pericias', titulo:'Perícias', icone:'◆', colunas:3, campos:porGrupo('Perícia')}
+  ];
+  // Campos importados trazem a secao do guia (identidade/poderes/evolucao):
+  // agrupar por ela em vez de jogar tudo em Registro.
+  const ordemSecoes = ['Identidade e estilo','Poderes e técnicas','Evolução e estado','Registro'];
+  const camposPorSecao = new Map();
+  catalogo.filter(x=>x.grupo==='Campo').forEach(x=>{
+    const titulo = x.secao || 'Registro';
+    if(!camposPorSecao.has(titulo)) camposPorSecao.set(titulo, []);
+    camposPorSecao.get(titulo).push(x.id);
+  });
+  [...camposPorSecao.keys()].sort((a,b)=>{
+    const ia=ordemSecoes.indexOf(a), ib=ordemSecoes.indexOf(b);
+    return (ia<0?99:ia)-(ib<0?99:ib);
+  }).forEach(titulo=>secoes.push({id:'sec_'+titulo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_'), titulo, icone:'◆', colunas:2, campos:camposPorSecao.get(titulo)}));
+  return secoes.filter(sec=>sec.campos.length);
 }
 
 function normalizarSecao(secao) {

@@ -46,7 +46,7 @@ const edge = fs.readFileSync('supabase/functions/importar-sistema-guia/index.ts'
 const sql = fs.readFileSync('sql-sistemas-privados-campanha.sql', 'utf8');
 assert(index.includes('btn-importar-guia') && index.includes('importador-guia-arquivo')
   && index.includes('importador-guia-direitos') && index.includes('sistema-visibilidade')
-  && index.includes('importador-guia.js?v=importador-guia-v3'), 'UI do importador');
+  && index.includes('importador-guia.js?v=importador-guia-v4'), 'UI do importador');
 assert(app.includes('async function salvarSistema()'), 'salvarSistema existe (botão não é morto)');
 assert(edge.includes('AI_API_KEY') && edge.includes('IA_NAO_CONFIGURADA') && !/sk-[A-Za-z0-9]/.test(edge), 'IA sem chave no código');
 assert(sql.includes('privado_campanha') && sql.includes('eh_membro_da_campanha'), 'RLS privado por campanha');
@@ -101,3 +101,27 @@ console.log('importador-guia previa-ficha ok');
 
 assert(css.includes('body input[type="checkbox"]:checked::before') && css.includes('clip-path:polygon(14% 44%') && css.includes('background:var(--ds-primary)!important') && css.includes('outline:3px solid var(--ds-accent)'), 'checkbox marcado nitido com check claro e foco');
 console.log('checkbox-marcado ok');
+
+// Guia completo: colecoes, identidade e evolucao viram campos com secao
+const completo = imp.analisarTextoLocal([
+  'CADEADO AZUL: SUMÁRIO', 'Cadeado Azul RPG é um sistema de futebol.',
+  'Classes ~ Pg 10', 'Origens ~ Pg 17', 'Estilos ~ Pg 32', 'Arquétipos ~ Pg 55',
+  'Armas ~ Pg 114', 'Habilidades Gerais ~ Pg 197', 'Auras ~ Pg 228',
+  'Movimentos ~ Pg 246', 'Treinamentos ~ Pg 277', 'Fluxo ~ Pg 311',
+  'Despertar ~ Pg 347', 'Condições ~ Pg 365',
+  'As 5 Classes são:', 'Atacante: frente.', 'Goleiro: gol.',
+  'Existem 5 Atributos, sendo eles:', 'FÍSICO', 'VELOCIDADE', 'INTELECTO', 'CARISMA', 'EGOÍSMO',
+  'FUTEBOL POTENCIALIZADO', 'FUTEBOL LÓGICO', 'ARQUÉTIPO: PREDADOR', 'AURA DO PREDADOR',
+  'O Fôlego e os Pontos de Aura importam. '.repeat(10),
+  'A posição em campo importa. '.repeat(10)
+].join('\n'), 'adad.txt');
+const nomesCampos = completo.campos.map((c) => c.nome);
+['Classe','Origem','Estilo','Arquétipo','Posição','Tipo de aura','Armas','Habilidades','Movimentos','Fluxo','Despertar','Treinamentos','Condições']
+  .forEach((n) => assert(nomesCampos.includes(n), 'campo do guia completo: ' + n));
+assert(completo.campos.find((c) => c.nome === 'Estilo').opcoes.length >= 2, 'estilo select com opcoes');
+assert(completo.campos.find((c) => c.nome === 'Habilidades').tipo === 'area', 'habilidades lista repetivel');
+assert(completo.secoes.some((s) => s.titulo === 'Poderes e técnicas') && completo.secoes.some((s) => s.titulo === 'Evolução e estado'), 'secoes poderes/evolucao');
+const idsValidos = new Set([...completo.atributos, ...completo.recursos, ...completo.pericias, ...completo.campos].map((c) => c.id));
+assert(completo.secoes.every((s) => s.campos.every((id) => idsValidos.has(id))), 'secoes apontam para campos reais');
+assert(app.includes('camposPorSecao') && app.includes("secao: campo?.secao"), 'builder agrupa campos pela secao do guia');
+console.log('importador-guia guia-completo ok');

@@ -45,7 +45,8 @@
       opcoes: (Array.isArray(item?.opcoes) ? item.opcoes : []).map((x) => textoLimpo(x, 60)).filter(Boolean).slice(0, 60),
       formula: formulaSegura(item?.formula), calculado: !!item?.calculado && !!formulaSegura(item?.formula),
       rolagem: /^[0-9dD+\-*/().\sA-Za-zÀ-ÿ_]{0,60}$/.test(textoLimpo(item?.rolagem, 60)) ? textoLimpo(item?.rolagem, 60) : '',
-      valor_maximo: textoLimpo(item?.valor_maximo, 20), ajuda: textoLimpo(item?.ajuda, 240)
+      valor_maximo: textoLimpo(item?.valor_maximo, 20), ajuda: textoLimpo(item?.ajuda, 240),
+      secao: textoLimpo(item?.secao, 60)
     };
   }
 
@@ -53,9 +54,9 @@
     const p = bruta && typeof bruta === 'object' ? bruta : {};
     const classes = listaLimpa(p.classes, 12, (x) => campoBase(x, 'texto')).map((x) => x.nome);
     const itens = listaLimpa(p.itens, 24, (x) => campoBase(x, 'texto')).map((x) => x.nome);
-    const campos = listaLimpa(p.campos, 24, (x) => campoBase(x, x?.tipo || 'texto'));
-    if (classes.length && !campos.some((c) => /classe|arquétipo|arquetipo/i.test(c.nome)))
-      campos.unshift(campoBase({ nome: 'Classe', tipo: 'select', opcoes: classes }, 'select'));
+    const campos = listaLimpa(p.campos, 40, (x) => campoBase(x, x?.tipo || 'texto'));
+    if (classes.length && !campos.some((c) => /^classe$/i.test(c.nome)))
+      campos.unshift(campoBase({ nome: 'Classe', tipo: 'select', opcoes: classes, secao: 'Identidade e estilo' }, 'select'));
     if (itens.length && !campos.some((c) => /equipamento|inventário|inventario|itens/i.test(c.nome)))
       campos.push(campoBase({ nome: 'Equipamentos e itens', tipo: 'area', ajuda: 'Sugestões do guia: ' + itens.slice(0, 12).join(', ') }, 'area'));
     const proposta = {
@@ -65,11 +66,18 @@
       atributos: listaLimpa(p.atributos, 12, (x) => campoBase({ ...(typeof x === 'object' ? x : { nome: x }), tipo: 'numero' }, 'numero')),
       recursos: listaLimpa(p.recursos, 8, (x) => campoBase({ ...(typeof x === 'object' ? x : { nome: x }), tipo: 'numero' }, 'numero')),
       pericias: listaLimpa(p.pericias, 30, (x) => campoBase({ ...(typeof x === 'object' ? x : { nome: x }), tipo: 'numero' }, 'numero')),
-      campos: campos.slice(0, 24), classes, itens,
+      campos: campos.slice(0, 40), classes, itens,
+      secoes: Array.isArray(p.secoes) ? p.secoes.slice(0, 12).map((sec) => ({ titulo: textoLimpo(sec?.titulo, 60), colunas: Math.min(4, Math.max(1, Number(sec?.colunas || 2))), campos: (Array.isArray(sec?.campos) ? sec.campos : []).map((x) => textoLimpo(x, 60)).filter(Boolean).slice(0, 60) })).filter((sec) => sec.titulo && sec.campos.length) : [],
       regras: (Array.isArray(p.regras) ? p.regras : []).map((x) => textoLimpo(x, 300)).filter(Boolean).slice(0, 40),
       avisos: (Array.isArray(p.avisos) ? p.avisos : []).map((x) => textoLimpo(x, 240)).filter(Boolean).slice(0, 12),
       fonte: textoLimpo(fonte || p.fonte, 120)
     };
+    const idsUsados = new Set();
+    [...proposta.atributos, ...proposta.recursos, ...proposta.pericias, ...proposta.campos].forEach((c) => {
+      let id = c.id || slug(c.nome); let n = 2;
+      while (idsUsados.has(id)) id = `${c.id}_${n++}`;
+      c.id = id; idsUsados.add(id);
+    });
     if (!proposta.dados.length) proposta.dados = ['d20'];
     if (!proposta.atributos.length) {
       proposta.atributos = ['Força', 'Destreza', 'Constituição', 'Inteligência', 'Sabedoria', 'Carisma']
@@ -110,7 +118,7 @@
     if (minusculas.length > 1) return '';
     if (/^(o|a|os|as|um|uma|quando|se|para|com|sem|que|em|no|na|ao|à)$/i.test(palavras[0])) return '';
     if (/[()/]/.test(nome)) return '';
-    if (/^(per[íi]cias|estilos|arqu[ée]tipo|habilidade especial)\b/i.test(nome)) return '';
+    if (/^(per[íi]cias|estilos|arqu[ée]tipo|habilidade especial|atributo de|talento nato)\b/i.test(nome)) return '';
     if (/^(guia|classes?|atributos?|per[íi]cias?|recursos?|itens?|habilidades?|estat[íi]sticas|gerais|cr[ée]ditos|funcionamento|subclasses?|multiclasse|arqu[ée]tipo|sum[áa]rio|introdu[çc][ãa]o|conclus[ãa]o)$/i.test(nome)) return '';
     return tituloBonito(nome);
   }
@@ -238,6 +246,74 @@
       if (mencoes >= 10) somar('recursos', nome, Math.min(6, 2 + mencoes / 3), { sigla });
     });
 
+
+    /* Colecoes e estado do personagem: guia completo nao e so atributo e
+     * pericia. Secao com evidencia (titulo exato, capitulo ou sumario com
+     * pagina) vira campo de verdade: escolha unica vira select com as
+     * opcoes nomeadas no guia; lista repetivel (habilidades, armas,
+     * movimentos...) vira area "uma por linha". So nomes curtos entram,
+     * nunca descricao do guia. */
+    const COLECOES = [
+      { nome: 'Origem', secao: 'Identidade e estilo', tipo: 'texto', padrao: /origens?/i, placeholder: 'Origem do personagem' },
+      { nome: 'Subclasse', secao: 'Identidade e estilo', tipo: 'select', padrao: /sub-?classes?/i },
+      { nome: 'Especialidade', secao: 'Identidade e estilo', tipo: 'select', padrao: /especialidades?/i },
+      { nome: 'Estilo', secao: 'Identidade e estilo', tipo: 'select', padrao: /estilos?/i },
+      { nome: 'Arquétipo', secao: 'Identidade e estilo', tipo: 'select', padrao: /arqu[ée]tipos?/i },
+      { nome: 'Posição', secao: 'Identidade e estilo', tipo: 'texto', padrao: /posi[çc][õo]es|posi[çc][ãa]o em campo/i, placeholder: 'Posição / função' },
+      { nome: 'Tipo de aura', secao: 'Poderes e técnicas', tipo: 'select', padrao: /auras?/i },
+      { nome: 'Armas', secao: 'Poderes e técnicas', tipo: 'area', padrao: /armas(?!\s+menores)/i, placeholder: 'Uma arma por linha (nome e efeito resumido por você)' },
+      { nome: 'Armas menores', secao: 'Poderes e técnicas', tipo: 'area', padrao: /armas menores/i, placeholder: 'Uma por linha' },
+      { nome: 'Habilidades', secao: 'Poderes e técnicas', tipo: 'area', padrao: /habilidades?(?!\s+ex[óo]ticas)/i, placeholder: 'Uma habilidade por linha' },
+      { nome: 'Habilidades exóticas', secao: 'Poderes e técnicas', tipo: 'area', padrao: /habilidades ex[óo]ticas/i, placeholder: 'Uma por linha' },
+      { nome: 'Movimentos', secao: 'Poderes e técnicas', tipo: 'area', padrao: /movimentos/i, placeholder: 'Um movimento por linha' },
+      { nome: 'Técnicas', secao: 'Poderes e técnicas', tipo: 'area', padrao: /t[ée]cnicas/i, placeholder: 'Uma técnica por linha' },
+      { nome: 'Talentos', secao: 'Poderes e técnicas', tipo: 'area', padrao: /talentos/i, placeholder: 'Um talento por linha' },
+      { nome: 'Poderes', secao: 'Poderes e técnicas', tipo: 'area', padrao: /poderes/i, placeholder: 'Um poder por linha' },
+      { nome: 'Magias', secao: 'Poderes e técnicas', tipo: 'area', padrao: /magias|feiti[çc]os/i, placeholder: 'Uma magia por linha' },
+      { nome: 'Motivação', secao: 'Evolução e estado', tipo: 'texto', padrao: /motiva[çc][ãa]o/i, placeholder: 'O que move o personagem' },
+      { nome: 'Fluxo', secao: 'Evolução e estado', tipo: 'area', padrao: /\bfluxo\b/i, placeholder: 'Foco, melhoria e recompensa do fluxo' },
+      { nome: 'Despertar', secao: 'Evolução e estado', tipo: 'texto', padrao: /despertar/i, placeholder: 'Estado / gatilho do despertar' },
+      { nome: 'Treinamentos', secao: 'Evolução e estado', tipo: 'numero', padrao: /treinamentos/i },
+      { nome: 'Evolução', secao: 'Evolução e estado', tipo: 'area', padrao: /evolu[çc][ãa]o natural|progress[ãa]o/i, placeholder: 'Marcos, recompensas e próximos passos' },
+      { nome: 'Condições', secao: 'Evolução e estado', tipo: 'area', padrao: /condi[çc][õo]es/i, placeholder: 'Condições ativas, uma por linha' },
+      { nome: 'Sinergia e relações', secao: 'Evolução e estado', tipo: 'area', padrao: /sinergia|rela[çc][õo]es/i, placeholder: 'Aliados, tipo de relação e sinergia' },
+      { nome: 'Aliados', secao: 'Evolução e estado', tipo: 'area', padrao: /\baliados\b/i, placeholder: 'Um aliado por linha' },
+      { nome: 'Metas', secao: 'Evolução e estado', tipo: 'area', padrao: /\bmetas\b/i, placeholder: 'Metas atuais do personagem' }
+    ];
+    const temSecao = (padrao) => linhas.some((l) => {
+      const limpa = l.replace(/^#{1,4}\s*/, '').replace(/[:.]+$/, '').trim();
+      if (padrao.test(limpa) && limpa.length <= 60 && (limpa === limpa.toUpperCase() || /^(cap[íi]tulo\s+\d+\s*:\s*)?/i.test(limpa) && limpa.split(/\s+/).length <= 5)) return true;
+      return new RegExp('^(?:' + padrao.source + ')\\s*~\\s*pg', 'i').test(limpa);
+    });
+    const opcoesDaSecao = (nome) => {
+      const opcoes = []; const vistos = new Set();
+      const add = (brutoNome) => {
+        const n = nomeValido(String(brutoNome || '').replace(/^[⚽•·\-*]\s*/, '').split(/\s*\(/)[0]);
+        if (n && !vistos.has(semAcento(n)) && opcoes.length < 30) { vistos.add(semAcento(n)); opcoes.push(n); }
+      };
+      linhas.forEach((l) => {
+        if (nome === 'Arquétipo') { const m = l.match(/^ARQU[ÉE]TIPO:\s*(.+)$/i); if (m) add(m[1]); }
+        else if (nome === 'Estilo') { const m = l.match(/^FUTEBOL\s+(.+)$/); if (m && l === l.toUpperCase()) add('Futebol ' + m[1]); }
+        else if (nome === 'Tipo de aura') { if (/^AURA\s+/i.test(l) && l === l.toUpperCase() && l.length <= 40) add(l); }
+        else if (nome === 'Especialidade') { const m = l.match(/^⚽\s*(.+)$/); if (m) add(m[1]); }
+        else if (nome === 'Subclasse') {
+          const m = l.match(/subclasses s[ãa]o:\s*(.+)$/i);
+          if (m) [...m[1].matchAll(/\(([^)]+)\)/g)].forEach((g) => g[1].split(/\s+e\s+|,\s*/).forEach(add));
+        }
+      });
+      return opcoes;
+    };
+    const camposColecao = [];
+    COLECOES.forEach((col) => {
+      if (!temSecao(col.padrao) && !(col.nome === 'Posição' && contar(/posi[çc][ãa]o/gi) >= 8)) return;
+      const opcoes = col.tipo === 'select' ? opcoesDaSecao(col.nome) : [];
+      camposColecao.push({
+        nome: col.nome, tipo: col.tipo === 'select' && !opcoes.length ? 'texto' : col.tipo,
+        secao: col.secao, opcoes, placeholder: col.placeholder || '',
+        ajuda: col.tipo === 'area' ? 'Lista repetível detectada no guia: escreva as suas, uma por linha.' : ''
+      });
+    });
+
     const escolher = (grupo) => [...candidatos[grupo].values()]
       .filter((c) => c.score >= 4)
       .sort((a, b) => b.score - a.score || a.ordem - b.ordem)
@@ -245,8 +321,8 @@
       .sort((a, b) => a.ordem - b.ordem)
       .map((c) => (c.sigla ? { nome: c.nome, sigla: c.sigla } : c.nome));
     const coletado = {
-      atributos: escolher('atributos'), pericias: escolher('pericias'),
-      recursos: escolher('recursos'), classes: escolher('classes'), itens: escolher('itens')
+      atributos: escolher('atributos').filter((x) => !camposColecao.some((c) => semAcento(c.nome) === semAcento(x.nome || x))), pericias: escolher('pericias'),
+      recursos: escolher('recursos'), classes: escolher('classes').filter((x) => !/^futebol\b/i.test(x.nome || x) && !camposColecao.some((c) => semAcento(c.nome) === semAcento(x.nome || x))), itens: escolher('itens')
     };
 
     const dados = [...new Set([...bruto.matchAll(/\b(?:\d+)?d(4|6|8|10|12|20|100)\b/gi)].map((m) => 'd' + m[1]))];
@@ -259,7 +335,29 @@
       nome: tituloGuia,
       descricao: 'Sistema criado a partir de guia importado. Revise atributos, perícias, recursos e fórmulas antes de salvar.',
       dados, ...coletado, regras,
-      campos: [{ nome: 'História', tipo: 'area' }, { nome: 'Anotações', tipo: 'area' }],
+      campos: [
+        ...camposColecao,
+        { nome: 'História', tipo: 'area', secao: 'Registro' },
+        { nome: 'Anotações', tipo: 'area', secao: 'Registro' }
+      ],
+      secoes: (() => {
+        const porSecao = new Map();
+        const idDe = (nome) => slug(nome);
+        const empurrar = (titulo, colunas, ids) => { if (ids.length) porSecao.set(titulo, { titulo, colunas, campos: ids }); };
+        empurrar('Recursos', 3, coletado.recursos.map((x) => idDe(x.nome || x)));
+        empurrar('Atributos', 3, coletado.atributos.map((x) => idDe(x.nome || x)));
+        empurrar('Perícias', 3, coletado.pericias.map((x) => idDe(x.nome || x)));
+        const perfil = [];
+        if (coletado.classes.length) perfil.push('classe');
+        camposColecao.filter((c) => c.secao === 'Identidade e estilo').forEach((c) => perfil.push(idDe(c.nome)));
+        empurrar('Identidade e estilo', 2, perfil);
+        ['Poderes e técnicas', 'Evolução e estado'].forEach((titulo) =>
+          empurrar(titulo, 2, camposColecao.filter((c) => c.secao === titulo).map((c) => idDe(c.nome))));
+        const registro = ['historia', 'anotacoes'];
+        if (coletado.itens.length) registro.push('equipamentos_e_itens');
+        empurrar('Registro', 2, registro);
+        return [...porSecao.values()];
+      })(),
       avisos
     }, nomeArquivo || 'texto colado');
   }
@@ -347,14 +445,15 @@
     if (descricao) descricao.value = p.descricao;
     global.iniciarBuilderSistema?.({
       tipo: 'generico', dados: p.dados, atributos: p.atributos, recursos: p.recursos,
-      pericias: p.pericias, campos: p.campos,
+      pericias: p.pericias, campos: p.campos, secoes: p.secoes?.length ? p.secoes.map((sec) => ({ ...sec, icone: '◆' })) : undefined,
       especial: { importacao: { origem, fonte: p.fonte, classes: p.classes, itens: p.itens, regras: p.regras, importado_em: new Date().toISOString() } }
     });
     const visibilidade = document.getElementById('sistema-visibilidade');
     const escolha = document.getElementById('importador-guia-visibilidade')?.value;
     if (visibilidade && escolha) visibilidade.value = escolha;
     global.mudarEtapaBuilder?.(1);
-    const resumo = `${p.atributos.length} atributos · ${p.recursos.length} recursos · ${p.pericias.length} perícias · ${p.classes.length} classes · ${p.itens.length} itens · dados ${p.dados.join(', ')}`;
+    const extras = p.campos.filter((c) => c.secao && c.secao !== 'Registro').length;
+    const resumo = `${p.atributos.length} atributos · ${p.recursos.length} recursos · ${p.pericias.length} perícias · ${p.classes.length} classes · ${extras} campos de identidade/poderes/evolução · dados ${p.dados.join(', ')}`;
     status(`Proposta pronta (${origem}): ${resumo}. Revise abaixo e só salve quando estiver certo.${p.avisos.length ? ' ' + p.avisos.join(' ') : ''}`);
     document.getElementById('painel-novo-sistema')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     return p;
