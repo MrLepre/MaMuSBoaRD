@@ -146,6 +146,9 @@ async function salvarFichaNoSupabase(userIdDestino = null) {
 
 async function carregarFichaDoUsuario(userId) {
   if (!supabase()) return;
+  MAMUS_STATE.character.loading = true;
+  if (typeof renderizarCentralCampanha === 'function') renderizarCentralCampanha();
+  try {
   const { data, error } = await supabase()
     .from('fichas')
     .select('*')
@@ -170,6 +173,10 @@ async function carregarFichaDoUsuario(userId) {
     renderizarFichaNaTela(MAMUS_STATE.character.current);
     renderizarCentralCampanha();
     if (worldTriggerAtivo()) { worldTriggerEstado.triggersAtivos = normalizarTriggersFichaWT(MAMUS_STATE.character.current); sincronizarSquadNPCsEstadoWT(MAMUS_STATE.character.current); salvarEstadoWorldTrigger(); renderizarPainelWTSeNecessario(); }
+  }
+  } finally {
+    MAMUS_STATE.character.loading = false;
+    if (typeof renderizarCentralCampanha === 'function') renderizarCentralCampanha();
   }
 }
 

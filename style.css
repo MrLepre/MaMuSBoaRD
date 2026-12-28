@@ -6293,3 +6293,25 @@ input[type="time"]::-webkit-calendar-picker-indicator{
 .galeria-item-abrir img{opacity:0;transition:opacity .25s ease}
 .galeria-item-abrir:not(.carregando) img{opacity:1}
 @media(prefers-reduced-motion:reduce){.galeria-item-abrir img{transition:none}}
+
+/* design-v37 — auditoria desktop: coluna estreita com vazio a
+   direita em Notas/Guia/Sessoes/Diario/Sistemas. Desktop usa a
+   medida inteira em grade; vazio desenhado sem teto estreito.
+   So variaveis do tema; sem box-in-box. */
+.cofre-vazio{max-width:none}
+#diario-sem-sessao{max-width:none}
+#lista-sessoes-campanha{display:grid;gap:16px;align-items:stretch}
+#lista-sessoes-campanha>.estado-galeria{grid-column:1/-1;width:100%}
+#lista-diario-historico{display:grid;gap:16px;align-items:stretch}
+@media(min-width:1100px){
+  #cofre-lista.cofre-lista{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #cofre-lista .skeleton-linhas,#cofre-lista .cofre-vazio{grid-column:1/-1}
+  .guias-lista{grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))}
+  #lista-sessoes-campanha{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #lista-diario-historico{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #lista-sistemas{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
+  #aba-diario.ativo>.card-secao,#aba-diario.ativo>#diario-historico-pessoal{width:100%}
+}
+@media(max-width:1099px){
+  #lista-diario-historico{grid-template-columns:minmax(0,1fr)}
+}

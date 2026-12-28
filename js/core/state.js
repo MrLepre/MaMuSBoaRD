@@ -38,6 +38,7 @@
 
     character: {
       current: null,
+      loading: false,
       editingUserId: null,
       saveStatus: 'sem_ficha',
       lastSavedAt: null

@@ -102,12 +102,35 @@
     };
   }
 
-  function statusMesa() {
+  // Estado honesto sem oscilar: sinal recente (grace de 45s, acima da
+  // cadencia de publicacao do Lua) conta como conectado; se ja conectou
+  // nesta sessao e o sinal envelheceu, o passo nao volta a "aguardando"
+  // a cada polling — mostra que conectou antes e pede conferencia.
+  function statusMesa(campanhaId) {
+    var info = global.__mamusMesaInfo || null;
+    var idade = info && info.ultimoSinal ? Date.now() - info.ultimoSinal : null;
+    var chave = campanhaId ? 'mamus_tabletop_ok_' + campanhaId : '';
+    if (idade != null && idade < 45000) {
+      if (chave) { try { sessionStorage.setItem(chave, '1'); } catch (e) {} }
+      return { ok: true, texto: 'Mesa ao vivo conectada' };
+    }
+    var jaConectou = false;
+    if (chave) { try { jaConectou = sessionStorage.getItem(chave) === '1'; } catch (e) {} }
+    if (jaConectou) return { ok: true, antes: true, texto: 'Tabletop conectou nesta sessão, sem sinal recente' };
     var el = document.getElementById('tts-status');
     var texto = el ? el.textContent : '';
-    if (/Ao vivo|Conectado/i.test(texto)) return { ok: true, texto: 'Mesa ao vivo conectada' };
+    if (/Ao vivo/i.test(texto)) return { ok: true, texto: 'Mesa ao vivo conectada' };
     if (/Desconectado/i.test(texto)) return { ok: false, texto: 'Tabletop desconectado' };
     return { ok: false, texto: 'Tabletop ainda não conectado' };
+  }
+  // Convite: so conta copia registrada com data/hora. Registro antigo
+  // sem data ('1') nao prova copia nenhuma e e ignorado.
+  function conviteCopiadoEm(campanhaId) {
+    try {
+      var bruto = localStorage.getItem('mamus_convidou_' + campanhaId) || '';
+      var quando = Number(bruto);
+      return Number.isFinite(quando) && quando > 0 ? quando : 0;
+    } catch (e) { return 0; }
   }
 
   function hero() {
@@ -154,16 +177,20 @@
   }
 
   function checklistMestre(d) {
-    var mesa = statusMesa();
+    var mesa = statusMesa(d.atual.id);
     var modo = modoJogo(d.atual.id);
-    var convidou = false;
-    try { convidou = localStorage.getItem('mamus_convidou_' + d.atual.id) === '1'; } catch (e) {}
+    var convidouEm = conviteCopiadoEm(d.atual.id);
+    var convidou = convidouEm > 0;
     function passo(ok, titulo, acao) {
       return '<li class="' + (ok ? 'feito' : 'pendente') + '"><span aria-hidden="true">' + (ok ? '✓' : '○') + '</span>' +
         '<div><strong>' + titulo + '</strong>' + (acao || '') + '</div></li>';
     }
     var escolha;
-    if (mesa.ok) {
+    if (mesa.ok && mesa.antes) {
+      escolha = passo(true, 'Tabletop já conectou nesta sessão',
+        '<span>Sem sinal recente. Se o Tabletop continua aberto, ele volta sozinho; se fechou, reconecte.</span>' +
+        '<button type="button" class="btn-secundario onboarding-btn" onclick="mamusOnboardingConectar()">Reconectar Tabletop</button>');
+    } else if (mesa.ok) {
       escolha = passo(true, 'Tabletop conectado');
     } else if (modo === 'site') {
       escolha = passo(true, 'Jogando no site',
@@ -182,8 +209,11 @@
     return '<ol class="onboarding-checklist">' +
       passo(true, 'Campanha criada') +
       escolha +
-      passo(convidou, convidou ? 'Convite já copiado' : 'Convidar os jogadores',
-        '<button type="button" class="btn-secundario onboarding-btn" onclick="mamusOnboardingCopiarConvite(this)">Copiar link de convite</button>') +
+      passo(convidou, convidou
+          ? 'Link de convite copiado em ' + new Date(convidouEm).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+          : 'Convidar os jogadores',
+        '<button type="button" class="btn-secundario onboarding-btn" onclick="mamusOnboardingCopiarConvite(this)">' +
+        (convidou ? 'Copiar link de novo' : 'Copiar link de convite') + '</button>') +
       '</ol>';
   }
 
@@ -204,7 +234,7 @@
     var assinatura = [estado.tipo, d.logado, d.mestre, d.atual && d.atual.nome, d.campanhasCarregadas,
       d.acessiveis ? d.acessiveis.map(function(c){return c.id;}).join(',') : '',
       d.membro && d.membro.id, d.atual && d.atual.id, d.pendente && d.pendente.id,
-      statusMesa().texto, d.atual ? modoJogo(d.atual.id) : '', d.atual ? (function(){try{return localStorage.getItem('mamus_convidou_'+d.atual.id)||''}catch(e){return ''}})() : '', conviteErro].join('|');
+      statusMesa(d.atual && d.atual.id).texto, d.atual ? modoJogo(d.atual.id) : '', d.atual ? conviteCopiadoEm(d.atual.id) : '', conviteErro].join('|');
     if (assinatura === ultimaAssinatura) return;
     ultimaAssinatura = assinatura;
 
@@ -329,7 +359,7 @@
     try {
       await navigator.clipboard.writeText(link);
       if (botao) botao.textContent = 'Link copiado';
-      try { localStorage.setItem('mamus_convidou_' + d.atual.id, '1'); } catch (e) {}
+      try { localStorage.setItem('mamus_convidou_' + d.atual.id, String(Date.now())); } catch (e) {}
       ultimaAssinatura = '';
       setTimeout(renderizar, 600);
     } catch (e) {

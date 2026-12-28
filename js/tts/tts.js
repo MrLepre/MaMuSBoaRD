@@ -991,6 +991,7 @@
         if (!aindaValida()) return;
         ultimoEstado = null;
         conexaoInfo = { estado: 'aguardando', ultimoSinal: null, objetos: 0, versaoLua: null };
+        global.__mamusMesaInfo = conexaoInfo;
         desenhar([]);
         if (membro === false) {
           const pedidoPendente = typeof global.obterPedidoCampanha === 'function'
@@ -1053,14 +1054,19 @@
       }
       const quando = new Date(data.atualizado_em);
       const segundos = Math.max(0, Math.round((Date.now() - quando.getTime()) / 1000));
+      // Histerese: conectado nao cai por um ciclo atrasado do Lua;
+      // so desconecta apos 45s sem sinal (antes oscilava no limiar).
+      const estavaConectado = conexaoInfo.estado === 'conectado';
+      const conectado = segundos < 15 || (estavaConectado && segundos < 45);
       conexaoInfo = {
-        estado: segundos < 15 ? 'conectado' : 'desconectado',
+        estado: conectado ? 'conectado' : 'desconectado',
         ultimoSinal: quando.getTime(),
         objetos: noMapa || 0,
         versaoLua: Number(data.fundo && data.fundo.versao_lua) || null
       };
+      global.__mamusMesaInfo = conexaoInfo;
       renderizarStatusConexao();
-      if (segundos < 15) {
+      if (conectado) {
         const objetosTexto = noMapa ? `${noMapa} objeto(s) no mapa` : 'nenhum objeto visível no centro do mapa';
         definirStatusMesa(`${prefixoCampanha()} Ao vivo · atualizado há ${segundos}s · ${objetosTexto}${data.fundo && data.fundo.nevoa && data.fundo.nevoa.length ? ' ·  fog of war' : ''}`);
       } else {
@@ -1260,7 +1266,12 @@
       .eq('campanha_id', id).order('criado_em', { ascending: false }).limit(12);
     if (sequenciaCapturada !== undefined &&
         (sequenciaCapturada !== sequenciaAtualizacao || campanhaId() !== id)) return;
-    if (error || !data?.length) {
+    if (error) {
+      el.innerHTML = '<p class="texto-vazio">Não consegui carregar as rolagens compartilhadas agora.</p>' +
+        '<button type="button" class="btn-secundario" onclick="window.carregarRolagensTts && window.carregarRolagensTts()">Tentar de novo</button>';
+      return;
+    }
+    if (!data?.length) {
       el.innerHTML = '<p class="texto-vazio">Nenhuma rolagem compartilhada ainda.</p>';
       return;
     }
@@ -2554,6 +2565,7 @@
   global.testarConexaoTabletop = testarConexaoTabletop;
   global.spawnTokenTts = spawnTokenTts;
   global.publicarRolagemTts = publicarRolagemTts;
+  global.carregarRolagensTts = carregarRolagensTts;
   global.receberPingMesaAoVivo = receberPingMesaAoVivo;
   global.centralizarVisaoMesaAoVivo = centralizarVisao;
 })(window);

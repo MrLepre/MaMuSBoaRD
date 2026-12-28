@@ -2289,7 +2289,13 @@ async function carregarSessaoAtual(){
   if(!supabaseClient || !obterCampanhaIdAtual()) { MAMUS_STATE.session.current=null; atualizarStatusSessaoUI(); return null; }
   const {data,error}=await supabaseClient.from('sessoes_campanha').select('*').eq('campanha_id',obterCampanhaIdAtual()).eq('status','aberta').order('numero',{ascending:false}).limit(1).maybeSingle();
   if(error){ console.warn('Sessões não configuradas:',error); MAMUS_STATE.session.current=null; atualizarStatusSessaoUI(); return null; }
-  MAMUS_STATE.session.current=data||null;
+  if(data){ MAMUS_STATE.session.current=data; }
+  else {
+    // Sem sessao aberta, a ultima encerrada continua sendo o estado
+    // honesto (nao some no reload virando "sem sessao").
+    const {data:ultima}=await supabaseClient.from('sessoes_campanha').select('*').eq('campanha_id',obterCampanhaIdAtual()).order('numero',{ascending:false}).limit(1).maybeSingle();
+    MAMUS_STATE.session.current=ultima||null;
+  }
   atualizarStatusSessaoUI();
   renderizarControleSessaoMestre();
   atualizarEditorDiarioUI();
@@ -2300,7 +2306,7 @@ async function iniciarSessao(){
   if(!ehMestreDaCampanhaAtual() || !supabaseClient || !obterCampanhaIdAtual()) return mostrarPopup('Apenas o Mestre pode iniciar uma sessão em uma campanha ativa.');
   if(MAMUS_STATE.campaign.current?.status==='encerrada') return mostrarPopup('Esta campanha está encerrada.');
   await carregarSessaoAtual();
-  if(MAMUS_STATE.session.current) return mostrarPopup(`A Sessão ${MAMUS_STATE.session.current.numero} já está aberta.`);
+  if(MAMUS_STATE.session.current?.status==='aberta') return mostrarPopup(`A Sessão ${MAMUS_STATE.session.current.numero} já está aberta.`);
   const nome=prompt('Nome opcional da sessão:', `Sessão ${(sessoesCampanha.length||0)+1}`);
   if(nome===null) return;
   const {data:ultima}=await supabaseClient.from('sessoes_campanha').select('numero').eq('campanha_id',obterCampanhaIdAtual()).order('numero',{ascending:false}).limit(1).maybeSingle();
@@ -2336,7 +2342,8 @@ function renderizarControleSessaoMestre(){
   if(!MAMUS_STATE.campaign.current){box.innerHTML='<p>Selecione uma campanha.</p>';return;}
   if(MAMUS_STATE.campaign.current.status==='encerrada') { box.innerHTML='<div class="sessao-controle"><div><h3> Campanha encerrada</h3><p>Não é possível iniciar novas sessões.</p></div></div>'; return; }
   if(MAMUS_STATE.session.current?.status==='aberta') box.innerHTML=`<div class="sessao-controle"><div><h3> Sessão ${MAMUS_STATE.session.current.numero} em andamento</h3><p>${escaparHTML(MAMUS_STATE.session.current.nome||'Sessão')} · iniciada em ${new Date(MAMUS_STATE.session.current.iniciada_em).toLocaleString('pt-BR')}</p></div><button type="button" class="btn-encerrar-campanha" onclick="encerrarSessao()"> Encerrar Sessão</button></div>`;
-  else box.innerHTML='<div class="sessao-controle"><div><h3> A mesa está pronta</h3><p>Inicie uma sessão para começar a registrar automaticamente rolagens e diários.</p></div><button type="button" class="btn-ficha-principal" onclick="iniciarSessao()"> Iniciar Sessão</button></div>';
+  else if(MAMUS_STATE.session.current?.status==='encerrada') box.innerHTML=`<div class="sessao-controle"><div><h3> Sessão ${MAMUS_STATE.session.current.numero} encerrada</h3><p>${escaparHTML(MAMUS_STATE.session.current.nome||'Sessão')} · ${MAMUS_STATE.session.current.total_rolagens||0} rolagem(ns) e ${MAMUS_STATE.session.current.total_diarios||0} diário(s) catalogados. Iniciar cria uma sessão nova, não reabre esta.</p></div><button type="button" class="btn-ficha-principal" onclick="iniciarSessao()"> Iniciar nova sessão</button></div>`;
+  else box.innerHTML='<div class="sessao-controle"><div><h3> A mesa está pronta</h3><p>Nenhuma sessão registrada ainda. Inicie a primeira para registrar automaticamente rolagens e diários.</p></div><button type="button" class="btn-ficha-principal" onclick="iniciarSessao()"> Iniciar primeira sessão</button></div>';
 }
 
 async function carregarSessoesCampanha(){
@@ -2360,8 +2367,10 @@ function atualizarEditorDiarioUI(){
   const sem=document.getElementById('diario-sem-sessao'), editor=document.getElementById('painel-diario-editor');
   if(!sem||!editor) return;
   const editavel=sessaoEhEditavel();
-  sem.style.display=MAMUS_STATE.session.current?'none':'block';
-  editor.style.display=MAMUS_STATE.session.current?'block':'none';
+  const encerrada=MAMUS_STATE.session.current?.status==='encerrada';
+  sem.style.display=editavel?'none':'block';
+  if(encerrada) sem.innerHTML=`<h3>Sessão ${MAMUS_STATE.session.current.numero} encerrada</h3><p>O diário desta sessão está fechado para edição. Seus registros anteriores continuam abaixo; quando o Mestre iniciar uma nova sessão, o editor reabre.</p>`;
+  editor.style.display=editavel?'block':'none';
   ['diario-titulo','diario-conteudo','diario-arquivos'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=!editavel;});
   const btn=editor.querySelector('.btn-ficha-principal'); if(btn) btn.disabled=!editavel;
 }
@@ -2833,7 +2842,12 @@ function centralRenderizarPersonagem() {
   status.className = `central-save-status ${salvar.classe}`;
   status.textContent = salvar.texto;
 
-  if (!MAMUS_STATE.campaign.current || !MAMUS_STATE.character.current) {
+  if (MAMUS_STATE.campaign.current && !MAMUS_STATE.character.current && MAMUS_STATE.character.loading) {
+    titulo.textContent = 'Carregando seu personagem…';
+    status.className = 'central-save-status central-save-status-salvando';
+    status.textContent = 'Carregando ficha…';
+    conteudo.innerHTML = '<div class="skeleton-linhas" aria-busy="true" aria-label="Carregando seu personagem"><span></span><span></span></div>';
+  } else if (!MAMUS_STATE.campaign.current || !MAMUS_STATE.character.current) {
     titulo.textContent = 'Nenhum personagem carregado';
     conteudo.innerHTML = `<div class="central-personagem-vazio"><span></span><div><strong>${MAMUS_STATE.campaign.current ? 'Você ainda não possui uma ficha nesta campanha.' : 'Nenhuma campanha selecionada.'}</strong><p>${MAMUS_STATE.campaign.current ? 'Importe uma ficha existente ou crie seu personagem diretamente pela mesa.' : 'Escolha uma campanha para carregar o personagem correspondente.'}</p></div></div><div class="central-personagem-acoes">${MAMUS_STATE.campaign.current ? '<button type="button" class="btn-ficha-principal" onclick="mudarAba(\'ficha\')">Abrir minha ficha</button>' : '<button type="button" class="btn-ficha-principal" onclick="mudarAba(\'campanhas\')">Escolher campanha</button>'}</div>`;
   } else {
@@ -3190,6 +3204,7 @@ function mudarAba(nomeAba, evento) {
   // consultado somente quando realmente é necessário.
   if (nomeAba === 'bestiario') { inicializarBestiarioElarion(); }
   if (nomeAba === 'guias') { carregarGuiasRPG(); }
+  if (nomeAba === 'rolagens') { carregarHistoricoRolagens(); }
   if (nomeAba === 'notas') { window.carregarNotas?.(); }
   if (nomeAba === 'economia') { carregarEconomiaAtual(); }
   if (nomeAba === 'jornais') { carregarJornaisAtual(); }
@@ -3284,11 +3299,58 @@ function rolarExpressaoPersonalizada() {
   }
 }
 
+let historicoRolagensCarregadoPara = null;
+async function carregarHistoricoRolagens() {
+  const historico = document.getElementById('historico-rolagens');
+  const campanhaId = obterCampanhaIdAtual();
+  if (!historico || !supabaseClient || !campanhaId) return;
+  if (historicoRolagensCarregadoPara === campanhaId && historico.querySelector('.historico-rolagem-item')) return;
+  const tinhaItens = !!historico.querySelector('.historico-rolagem-item');
+  if (!tinhaItens) historico.innerHTML = '<div class="skeleton-linhas" aria-busy="true" aria-label="Carregando histórico de rolagens"><span></span><span></span><span></span></div>';
+  const { data, error } = await supabaseClient.from('tts_rolagens')
+    .select('nick,descricao,resultado,origem,criado_em')
+    .eq('campanha_id', campanhaId).order('criado_em', { ascending: false }).limit(30);
+  if (obterCampanhaIdAtual() !== campanhaId) return;
+  if (error) {
+    if (!tinhaItens) historico.innerHTML = '<p class="texto-vazio">Não consegui carregar o histórico agora.</p><button type="button" class="btn-secundario" onclick="historicoRolagensCarregadoPara=null;carregarHistoricoRolagens()">Tentar de novo</button>';
+    return;
+  }
+  historicoRolagensCarregadoPara = campanhaId;
+  const locais = [...historico.querySelectorAll('.historico-rolagem-item')].map(el => ({
+    descricao: el.querySelector('.historico-rolagem-descricao')?.textContent || '',
+    resultado: el.querySelector('.historico-rolagem-resultado')?.textContent || ''
+  }));
+  const vistos = new Set(locais.map(i => i.descricao + '|' + i.resultado));
+  const remotas = (data || []).filter(r => !vistos.has((r.descricao || '') + '|' + (r.resultado || '')));
+  if (!locais.length && !remotas.length) {
+    historico.innerHTML = '<p class="texto-vazio">Nenhuma rolagem compartilhada nesta campanha ainda.</p>';
+    return;
+  }
+  if (!tinhaItens) historico.innerHTML = '';
+  remotas.slice().reverse().forEach(r => {
+    const item = document.createElement('div');
+    item.className = 'historico-rolagem-item';
+    const descricaoEl = document.createElement('span');
+    descricaoEl.className = 'historico-rolagem-descricao';
+    const hora = r.criado_em ? new Date(r.criado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+    descricaoEl.textContent = (r.descricao || 'Rolagem') + (hora ? ` · ${hora}` : '');
+    const resultadoEl = document.createElement('strong');
+    resultadoEl.className = 'historico-rolagem-resultado';
+    resultadoEl.textContent = r.resultado || '';
+    item.append(descricaoEl, resultadoEl);
+    historico.appendChild(item);
+  });
+}
+
 function registrarRolagemHistorico(descricao, resultado, veioDoBroadcast = false) {
   const historico = document.getElementById('historico-rolagens');
   if (!historico) return;
 
-  if (historico.querySelector('p')) historico.innerHTML = '';
+  if (historico.querySelector('p, .skeleton-linhas')) historico.innerHTML = '';
+  const textoResDedupe = typeof resultado === 'string' ? resultado : `${descricao} = ${resultado}`;
+  const jaTem = [...historico.querySelectorAll('.historico-rolagem-item')].slice(0, 3)
+    .some(el => el.querySelector('.historico-rolagem-resultado')?.textContent === textoResDedupe);
+  if (jaTem) return;
 
   const item = document.createElement('div');
   item.className='historico-rolagem-item';
