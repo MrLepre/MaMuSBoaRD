@@ -17,5 +17,5 @@ assert(v23.includes('input[type="datetime-local"]'),'data tema');
 assert(v23.includes('summary::after'),'details tema');
 assert(!html.includes('id="social-amigos-count" class="social-badge" aria-live="polite">…'),'rede sem reticencias');
 assert(!/:(#[0-9a-fA-F]{3,8})\b/.test(v23.replace(/\/\*[\s\S]*?\*\//g,'')),'sem cor fixa nova v23');
-assert(html.includes('style.css?v=design-v31')&&html.includes('nav-v20')&&html.includes('cofre-v22')&&html.includes('social-v6'),'cache bust v23');
+assert(html.includes('style.css?v=design-v32')&&html.includes('nav-v20')&&html.includes('cofre-v22')&&html.includes('social-v6'),'cache bust v23');
 console.log('qa-estrutural-v23 ok');

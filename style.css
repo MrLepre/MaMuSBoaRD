@@ -6169,3 +6169,18 @@ input[type="time"]::-webkit-calendar-picker-indicator{
   #form-login input{grid-column:1/-1;min-height:48px}
   .auth-skeleton span{height:48px}
 }
+
+/* design-v32 — aviso sem campanha na sidebar recolhida.
+   Status e rodape ja somem recolhidos; o aviso tinha ficado
+   e quebrava uma palavra por linha nos 76px. Recolhida, a
+   explicacao fica no tooltip dos itens desabilitados. */
+#app-shell.sidebar-recolhida .aviso-nav-sem-campanha{display:none}
+.aviso-nav-sem-campanha{overflow-wrap:normal;word-break:normal;hyphens:none}
+.sidebar-navegacao button:disabled[data-tooltip]:hover::after,
+.sidebar-navegacao button:disabled[data-tooltip]:focus-visible::after,
+#nav-mais button:disabled[data-tooltip]:hover::after,
+#nav-mais button:disabled[data-tooltip]:focus-visible::after,
+#app-shell.sidebar-recolhida .nav-item-principal:hover::after,
+#app-shell.sidebar-recolhida .nav-item-principal:focus-visible::after{
+  width:max-content;max-width:min(240px,calc(100vw - 120px));
+  white-space:normal;overflow-wrap:normal;word-break:normal}

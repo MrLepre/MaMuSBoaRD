@@ -15,7 +15,7 @@ assert(v25.includes('input[type="checkbox"]:checked'),'checkbox no tema');
 assert(v25.includes('.galeria-grid-profissional{align-items:stretch'),'galeria alturas iguais');
 assert(v25.includes('#lista-diario-historico{display:grid'),'diario usa largura');
 assert(!/:(#[0-9a-fA-F]{3,8})\b/.test(v25.replace(/\/\*[\s\S]*?\*\//g,'')),'sem cor fixa v25');
-assert(html.includes('style.css?v=design-v31')&&html.includes('nav-v20')&&html.includes('cofre-v22'),'cache bust v25');
+assert(html.includes('style.css?v=design-v32')&&html.includes('nav-v20')&&html.includes('cofre-v22'),'cache bust v25');
 assert(html.includes('central-kpi-icone')&&html.includes('central-acao-icone'),'icones svg central');
 assert(!html.includes('<article class="central-kpi"><span>◆</span>'),'kpi sem losango generico');
 assert(app.includes('centralIconeSvg')&&app.includes('garantirAbaGuiasVisivel();\n  atualizarInterfacePapelCampanha'),'icones e guia no gate');
@@ -23,5 +23,5 @@ assert(app.includes("btn.setAttribute('aria-label', 'Jogar — escolher campanha
 assert(systems.includes('skeleton-sistemas'),'skeleton sistemas em grade');
 assert(tabletop.includes('skeleton-mapa')&&tabletop.includes('mapa-vazio'),'mapa skeleton e vazio desenhado');
 assert(cofre.includes('data-cofre-limpar-busca'),'notas vazio com limpar busca');
-assert(sw.includes('mamus-cache-v98'),'cache v92');
+assert(sw.includes('mamus-cache-v99'),'cache v92');
 console.log('qa-estrutural-v25 ok');

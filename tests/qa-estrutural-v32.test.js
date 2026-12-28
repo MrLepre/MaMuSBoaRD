@@ -1,0 +1,10 @@
+const fs=require('fs'),assert=require('assert');
+const css=fs.readFileSync('style.css','utf8'),html=fs.readFileSync('index.html','utf8');
+const sw=fs.readFileSync('service-worker.js','utf8');
+const v32=css.slice(css.indexOf('design-v32'));
+assert(v32.includes('#app-shell.sidebar-recolhida .aviso-nav-sem-campanha{display:none}'),'aviso some recolhida, sem palavra por linha');
+assert(v32.includes('width:max-content;max-width:min(240px,calc(100vw - 120px))'),'tooltip largura normal sem cortar');
+assert(v32.includes('overflow-wrap:normal;word-break:normal'),'quebra normal');
+assert(!/:(#[0-9a-fA-F]{3,8})\b/.test(v32.replace(/\/\*[\s\S]*?\*\//g,'')),'sem cor fixa v32');
+assert(html.includes('style.css?v=design-v32')&&sw.includes('mamus-cache-v99'),'cache bust v32');
+console.log('qa-estrutural-v32 ok');
