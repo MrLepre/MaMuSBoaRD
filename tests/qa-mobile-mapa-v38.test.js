@@ -1,0 +1,17 @@
+const fs=require('fs'),assert=require('assert');
+const css=fs.readFileSync('style.css','utf8'),html=fs.readFileSync('index.html','utf8');
+const mm=fs.readFileSync('js/mapa-mobile/mapa-mobile.js','utf8');
+const tts=fs.readFileSync('js/tts/tts.js','utf8'),sw=fs.readFileSync('service-worker.js','utf8');
+const v38=css.slice(css.indexOf('design-v38'));
+assert(html.includes('style.css?v=design-v38')&&html.includes('mapa-mobile-v5')&&html.includes('tts-v40'),'versoes v38');
+assert(sw.includes('mamus-cache-v105'),'cache v105');
+assert(mm.includes("matchMedia('(max-width: 900px)')"),'mq mobile 900');
+assert(mm.includes("getElementById('contexto-campanha')")&&mm.includes('MutationObserver(sincronizar)'),'liga quando campanha carrega depois');
+assert(v38.includes('body.mapa-mobile #topo-geral')&&v38.includes('#contexto-campanha'),'topo e campanha somem no Jogar');
+assert(v38.includes('z-index:1400')&&v38.includes('height:100dvh'),'mapa tela cheia acima do chrome');
+assert(v38.includes('#tts-canvas')&&v38.includes('height:100%!important'),'canvas altura total sem vao');
+assert(v38.includes('.mapa-mobile-barra{display:grid'),'barra Mover/Ping/Regua/Notas/Mais');
+assert(!/:[[:space:]]*#[0-9a-f]{3,8}\b/i.test(v38),'sem cor fixa nova, so tema');
+assert(tts.includes('canvas.clientHeight * dpr'),'backing store segue area real retrato');
+assert(tts.includes('escalaRotulo'),'rotulo token escala com DPR');
+console.log('qa-mobile-mapa-v38 ok');

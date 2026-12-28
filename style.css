@@ -6315,3 +6315,44 @@ input[type="time"]::-webkit-calendar-picker-indicator{
 @media(max-width:1099px){
   #lista-diario-historico{grid-template-columns:minmax(0,1fr)}
 }
+
+/* design-v38 — Jogar mobile: mapa protagonista (print 27/12).
+   Causas: topo/contexto/barra inferior (z 1100-1200) ficavam por
+   cima do mapa fixo (z 1100) e o canvas preso em 900x560 deixava
+   vao preto. No Jogar mobile some tudo que nao e mapa; acoes
+   secundarias (trocar/sair) ficam na folha Mais/Sair do mapa.
+   So variaveis do tema; sem box-in-box; desktop intacto. */
+@media(max-width:900px){
+  body.mapa-mobile{overflow:hidden!important;padding-bottom:0!important}
+  body.mapa-mobile #topo-geral,body.mapa-mobile #contexto-campanha,
+  body.mapa-mobile .sidebar-navegacao,body.mapa-mobile .mobile-bottom-nav,
+  body.mapa-mobile .acoes-rapidas{display:none!important}
+  body.mapa-mobile #conteudo-aplicacao{margin-left:0!important}
+  body.mapa-mobile #conteudo-aplicacao main{padding:0!important;width:100%}
+  body.mapa-mobile #aba-mapa.ativo{position:fixed;inset:0;z-index:1400;
+    height:100dvh;display:flex;flex-direction:column;margin:0;padding:0;
+    background:var(--ds-bg);overflow:hidden}
+  body.mapa-mobile #aba-mapa.ativo>div:first-child,
+  body.mapa-mobile .mapa-dados-barra{display:none!important}
+  body.mapa-mobile .tts-card,body.mapa-mobile #container-mapa{
+    flex:1 1 auto;min-height:0;width:100%;max-width:none;margin:0;
+    padding:0;border:none;border-radius:0;background:transparent;
+    display:flex;flex-direction:column}
+  body.mapa-mobile.mapa-mobile-visao-site .tts-card{display:none!important}
+  body.mapa-mobile:not(.mapa-mobile-visao-site) #container-mapa{display:none!important}
+  body.mapa-mobile #tts-mapa-wrap{flex:1 1 auto;min-height:0;width:100%;
+    max-width:none;margin:0;border:none;border-radius:0;overflow:hidden}
+  body.mapa-mobile #tts-canvas,body.mapa-mobile #vtt-canvas{
+    width:100%!important;height:100%!important;max-height:none!important;
+    aspect-ratio:auto!important;border:none;border-radius:0;touch-action:none}
+  body.mapa-mobile .mapa-mobile-barra{display:grid;flex:none;
+    padding:6px max(6px,env(safe-area-inset-left))
+      calc(6px + env(safe-area-inset-bottom))
+      max(6px,env(safe-area-inset-right));
+    background:color-mix(in srgb,var(--ds-surface) 97%,transparent);
+    border-top:1px solid var(--ds-border)}
+  body.mapa-mobile .mapa-mobile-barra button{min-height:56px}
+  body.mapa-mobile #container-mapa>*{flex:1 1 auto;min-height:0;width:100%}
+  body.mapa-mobile .mapa-mobile-status:not([hidden]){display:block;
+    top:calc(8px + env(safe-area-inset-top))}
+}

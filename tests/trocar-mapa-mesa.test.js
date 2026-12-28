@@ -89,7 +89,7 @@ ok(lua.includes('Troca de mapa: centro %.2fx%.2f'),
 ok(lua.includes('mostrarPingTabletop') && lua.includes('desenharAreaTabletop') && lua.includes('apagarPlacasFogPincel()'), 'ping, área e limpeza do fog pincel preservados');
 ok(!lua.includes('MaMuSBoaRD-fog-pincel")\n  local objeto = spawnObject'), 'sem placa/moeda nova');
 ok(lua.includes('CAMPANHA_ID = "COLE-O-ID-DA-CAMPANHA"'), 'placeholders, sem código real');
-ok(idx.includes('tts.js?v=tts-v39'), 'versão nova servida');
+ok(idx.includes('tts.js?v=tts-v40'), 'versão nova servida');
 console.log(falhas ? `\n${falhas} falha(s)` : '\nTudo certo.');
 process.exit(falhas ? 1 : 0);
 

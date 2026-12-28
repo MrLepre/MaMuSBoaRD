@@ -6,7 +6,7 @@
    escolheu Tabletop nesta campanha. */
 (function (global) {
   'use strict';
-  var mq = global.matchMedia ? global.matchMedia('(max-width: 760px)') : { matches: false };
+  var mq = global.matchMedia ? global.matchMedia('(max-width: 900px)') : { matches: false };
   var folhaAberta = null; // 'notas' | 'mais' | null
 
   function ehMestre() {
@@ -181,6 +181,13 @@
     var chip = document.getElementById('mapa-mobile-status');
     if (!chip) return;
     if (!ativo() || modoJogo() !== 'tabletop') { chip.hidden = true; return; }
+    /* Campanha pode carregar/trocar depois de entrar no Jogar:
+       sem isto o modo tela cheia nunca ligava (print 27/12). */
+    var contexto = document.getElementById('contexto-campanha');
+    if (contexto && global.MutationObserver) {
+      new MutationObserver(sincronizar).observe(contexto,
+        { attributes: true, attributeFilter: ['style', 'class'], childList: true, subtree: true, characterData: true });
+    }
     var status = document.getElementById('tts-status');
     var texto = status ? status.textContent.trim() : '';
     chip.textContent = /ao vivo/i.test(texto) ? 'Tabletop conectado'
@@ -203,7 +210,14 @@
     if (ligado && !tinha) {
       // Visão inicial: Tabletop escolhido ou mesa ao vivo -> ao vivo;
       // senão mapa do site (VTT normal) manda.
-      var status = document.getElementById('tts-status');
+      /* Campanha pode carregar/trocar depois de entrar no Jogar:
+       sem isto o modo tela cheia nunca ligava (print 27/12). */
+    var contexto = document.getElementById('contexto-campanha');
+    if (contexto && global.MutationObserver) {
+      new MutationObserver(sincronizar).observe(contexto,
+        { attributes: true, attributeFilter: ['style', 'class'], childList: true, subtree: true, characterData: true });
+    }
+    var status = document.getElementById('tts-status');
       var aoVivo = status && /ao vivo/i.test(status.textContent);
       document.body.classList.toggle('mapa-mobile-visao-site', !(modoJogo() === 'tabletop' || aoVivo));
       ajustarCanvas();
@@ -219,6 +233,13 @@
     var aba = document.getElementById('aba-mapa');
     if (aba && global.MutationObserver) {
       new MutationObserver(sincronizar).observe(aba, { attributes: true, attributeFilter: ['class'] });
+    }
+    /* Campanha pode carregar/trocar depois de entrar no Jogar:
+       sem isto o modo tela cheia nunca ligava (print 27/12). */
+    var contexto = document.getElementById('contexto-campanha');
+    if (contexto && global.MutationObserver) {
+      new MutationObserver(sincronizar).observe(contexto,
+        { attributes: true, attributeFilter: ['style', 'class'], childList: true, subtree: true, characterData: true });
     }
     var status = document.getElementById('tts-status');
     if (status && global.MutationObserver) {

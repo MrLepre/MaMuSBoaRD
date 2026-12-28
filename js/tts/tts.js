@@ -217,6 +217,20 @@
   function ajustarResolucaoCanvas(canvas) {
     const larguraCss = canvas.clientWidth || 900;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    /* Tela cheia/mobile: backing store segue a area real (retrato
+       incluso). Forcar 900x560 aqui deixava o vao preto abaixo do
+       mapa no celular (print 27/12). */
+    const telaCheia = document.body.classList.contains('mapa-mobile')
+      || document.fullscreenElement === canvas.closest('#tts-mapa-wrap');
+    if (telaCheia && canvas.clientHeight > 0) {
+      const alvoW = Math.max(320, Math.min(2400, Math.round(larguraCss * dpr)));
+      const alvoH = Math.max(320, Math.min(2400, Math.round(canvas.clientHeight * dpr)));
+      if (Math.abs(canvas.width - alvoW) < 24 && Math.abs(canvas.height - alvoH) < 24) return;
+      const fator = alvoW / canvas.width;
+      canvas.width = alvoW; canvas.height = alvoH;
+      visao.panX *= fator; visao.panY *= fator;
+      return;
+    }
     const alvo = Math.max(900, Math.min(2400, Math.round(larguraCss * dpr)));
     if (Math.abs(canvas.width - alvo) < 24) return;
     const fator = alvo / canvas.width;
@@ -474,10 +488,12 @@
     // do outro) e sem sobreposicao: tenta embaixo, em cima e fileiras
     // afastadas ate achar lugar livre.
     const placas = [];
-    ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center';
+    const escalaRotulo = Math.max(1, Math.min(2.4, canvas.width / (canvas.clientWidth || canvas.width)));
+    const fonteRotulo = Math.round(11 * escalaRotulo);
+    ctx.font = '700 ' + fonteRotulo + 'px sans-serif'; ctx.textAlign = 'center';
     tokens.forEach(t => {
-      const larguraNome = ctx.measureText(t.nome).width + 10;
-      const alturaPlaca = 17;
+      const larguraNome = ctx.measureText(t.nome).width + Math.round(10 * escalaRotulo);
+      const alturaPlaca = Math.round(17 * escalaRotulo);
       // Em cluster, placa so em cima/embaixo vira uma pilha. Tenta
       // tambem lados e diagonais, sem cobrir outra placa nem token.
       const candidatos = [
@@ -518,7 +534,7 @@
       else ctx.rect(escolhida.x, escolhida.y, larguraNome, alturaPlaca);
       ctx.fill(); ctx.strokeStyle = corBorda; ctx.lineWidth = 1; ctx.stroke();
       ctx.fillStyle = corTexto;
-      ctx.fillText(t.nome, escolhida.x + larguraNome / 2, escolhida.y + 12.5);
+      ctx.fillText(t.nome, escolhida.x + larguraNome / 2, escolhida.y + alturaPlaca * 0.74);
     });
     if (nevoaT.length) {
       // Camada de nevoa por cima de tudo, furada onde um revelador alcanca.

@@ -289,9 +289,9 @@ async function testarCofre() {
   const idx = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8');
   const css = fs.readFileSync(path.join(raiz, 'style.css'), 'utf8');
   const sw = fs.readFileSync(path.join(raiz, 'service-worker.js'), 'utf8');
-  ok(idx.includes('tts.js?v=tts-v39') && idx.includes('cofre.js?v=cofre-v23')
-    && idx.includes('style.css?v=design-v37'), 'versoes novas no index');
-  ok(sw.includes('mamus-cache-v104'), 'cache renovado');
+  ok(idx.includes('tts.js?v=tts-v40') && idx.includes('cofre.js?v=cofre-v23')
+    && idx.includes('style.css?v=design-v38'), 'versoes novas no index');
+  ok(sw.includes('mamus-cache-v105'), 'cache renovado');
   ok(css.includes('.galeria-lightbox') && css.includes('@media (max-width:760px)')
     && css.includes('.galeria-lightbox-fechar'), 'lightbox com CSS mobile');
   console.log(falhas ? `\n${falhas} falha(s)` : '\nTudo certo.');
