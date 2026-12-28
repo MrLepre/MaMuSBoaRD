@@ -1,0 +1,16 @@
+const fs=require('fs'),assert=require('assert');
+const auth=fs.readFileSync('js/auth/auth.js','utf8'),index=fs.readFileSync('index.html','utf8'),css=fs.readFileSync('style.css','utf8'),sb=fs.readFileSync('js/core/supabase.js','utf8'),doc=fs.readFileSync('docs/login-google-discord.md','utf8'),priv=fs.readFileSync('privacidade.html','utf8');
+assert(sb.includes("flowType: 'pkce'")&&sb.includes('detectSessionInUrl: true'),'PKCE + callback');
+assert(auth.includes("signInWithOAuth")&&auth.includes("linkIdentity")&&auth.includes("getUserIdentities"),'entrar/vincular/listar');
+assert(auth.indexOf("auth-aceite-termos')?.checked")<auth.indexOf('signInWithOAuth'),'aceite antes OAuth');
+assert(auth.includes('data-oauth-provedor="google"')&&auth.includes('data-oauth-provedor="discord"'),'botoes login');
+assert(index.includes('Contas vinculadas')&&index.includes("vincularContaOAuth('google')")&&index.includes("vincularContaOAuth('discord')"),'vinculo perfil');
+assert(auth.includes('garantirPerfilOAuth')&&auth.includes("from('perfis').insert")&&auth.includes('avatar_url'),'perfil automatico');
+assert(auth.includes('ainda não foi ativado no painel'),'erro provedor nao configurado');
+assert(auth.includes("url.searchParams.set('convite'"),'callback preserva convite');
+assert(css.includes('.auth-oauth-botoes')&&css.includes('min-height:48px'),'oauth mobile touch');
+assert(index.includes('auth.js?v=oauth-v1')&&index.includes('supabase.js?v=oauth-v1')&&index.includes('design-v42'),'cache bust');
+assert(doc.includes('https://rolrbrtpqbchyxmjmvzr.supabase.co/auth/v1/callback')&&doc.includes('Manual Linking')&&doc.includes('Nunca mandar segredo'),'guia paineis');
+assert(priv.includes('Google/Discord')&&priv.includes('não recebemos sua senha'),'privacidade oauth');
+assert(!/client_secret|GOOGLE_SECRET|DISCORD_SECRET/i.test(auth+index+sb),'sem segredo front');
+console.log('oauth-google-discord ok');

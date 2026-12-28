@@ -5,6 +5,8 @@
 (function(){
   let verificacaoSegurancaEmCurso = null;
   let usuarioBloqueadoId = null;
+  let perfilOAuthEmCurso = null;
+  const PROVEDORES_OAUTH = { google: 'Google', discord: 'Discord' };
 
   function client(){ return window.MAMUS_SUPABASE || null; }
   function nickParaEmail(nick){
@@ -36,7 +38,7 @@
     const ajuda = document.getElementById('auth-ajuda');
     const nick = document.getElementById('auth-nick');
     if (email) email.style.display = authModoAtual === 'cadastro' ? '' : 'none';
-    const aceite=document.getElementById('auth-aceite-lgpd'); if(aceite) aceite.style.display=authModoAtual==='cadastro'?'flex':'none';
+    const aceite=document.getElementById('auth-aceite-lgpd'); if(aceite) aceite.style.display='flex';
     if (nick) nick.placeholder = authModoAtual === 'cadastro' ? 'Seu nick (sem @)' : 'Nick ou e-mail';
     if (ajuda) ajuda.textContent = authModoAtual === 'cadastro'
       ? 'Conta nova: nick, e-mail real e senha de 8+ caracteres. Depois você entra pelo e-mail.'
@@ -118,8 +120,13 @@
     modos.querySelectorAll('[data-auth-modo]').forEach(b=>b.addEventListener('click',()=>mamusAuthModo(b.dataset.authModo)));
     form.insertBefore(modos, form.firstChild);
     const aceite=document.createElement('label'); aceite.id='auth-aceite-lgpd'; aceite.className='auth-aceite-lgpd'; aceite.style.display='none';
-    aceite.innerHTML='<input type="checkbox" id="auth-aceite-termos"> <span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a>. Tenho 18 anos ou autorização do responsável.</span>';
+    aceite.innerHTML='<input type="checkbox" id="auth-aceite-termos"> <span>Para criar conta ou entrar com Google/Discord, li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a>. Tenho 18 anos ou autorização do responsável.</span>';
     form.appendChild(aceite);
+    const oauth = document.createElement('div');
+    oauth.className = 'auth-oauth';
+    oauth.innerHTML = '<span class="auth-oauth-rotulo">ou entre com</span><div class="auth-oauth-botoes"><button type="button" class="btn-secundario" data-oauth-provedor="google">Google</button><button type="button" class="btn-secundario" data-oauth-provedor="discord">Discord</button></div>';
+    oauth.querySelectorAll('[data-oauth-provedor]').forEach(b=>b.addEventListener('click',()=>entrarComOAuth(b.dataset.oauthProvedor)));
+    form.appendChild(oauth);
     const ajuda = document.createElement('p');
     ajuda.id = 'auth-ajuda'; ajuda.className = 'auth-ajuda';
     form.appendChild(ajuda);
@@ -154,6 +161,141 @@
       return false;
     }
     return Array.isArray(data) && data.length > 0;
+  }
+
+  function urlCallbackOAuth(){
+    const url = new URL(window.location.href);
+    const convite = url.searchParams.get('convite') || (()=>{ try{return sessionStorage.getItem('mamus_convite')||'';}catch(e){return '';} })();
+    url.search = ''; url.hash = '';
+    url.searchParams.set('auth', 'oauth');
+    if (convite) url.searchParams.set('convite', convite);
+    return url.toString();
+  }
+  function mensagemErroOAuth(error, provedor){
+    const nome = PROVEDORES_OAUTH[provedor] || 'provedor';
+    const texto = String(error?.message || error?.error_description || error?.error || error || '').toLowerCase();
+    if (/provider.*(not enabled|disabled|not configured)|unsupported provider|validation_failed/.test(texto)) {
+      return `Login com ${nome} ainda não foi ativado no painel do MaMuSBoaRD. Entre com nick/e-mail por enquanto.`;
+    }
+    if (/manual linking|linking.*disabled|identity linking/.test(texto)) {
+      return `Vincular ${nome} ainda não foi ativado no painel do MaMuSBoaRD. Sua conta atual não foi alterada.`;
+    }
+    if (/already.*(linked|exists|registered)|identity.*exists/.test(texto)) {
+      return `Essa conta ${nome} já está vinculada a um usuário do MaMuSBoaRD. Entre por ela ou use outra conta ${nome}.`;
+    }
+    if (/redirect/.test(texto)) return `O retorno do login com ${nome} ainda não foi liberado no painel. Entre com nick/e-mail por enquanto.`;
+    return `Não foi possível continuar com ${nome} agora. Tente de novo ou entre com nick/e-mail.`;
+  }
+  function registrarAceitePendenteOAuth(provedor){
+    try { sessionStorage.setItem('mamus_oauth_aceite', JSON.stringify({ provedor, versao:'2026-12-28', em:new Date().toISOString() })); } catch(e) {}
+  }
+  async function entrarComOAuth(provedor){
+    const supabase = client(); if (!supabase) return alert('Supabase não inicializado.');
+    garantirCamposLogin(); erroAuth('');
+    if (!PROVEDORES_OAUTH[provedor]) return erroAuth('Provedor de login inválido.');
+    if (!document.getElementById('auth-aceite-termos')?.checked) {
+      return erroAuth('Aceite os Termos e a Privacidade para entrar ou criar conta com Google/Discord.', 'auth-aceite-termos');
+    }
+    registrarAceitePendenteOAuth(provedor);
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: provedor,
+      options: { redirectTo: urlCallbackOAuth() }
+    });
+    if (error) erroAuth(mensagemErroOAuth(error, provedor));
+  }
+  async function vincularContaOAuth(provedor){
+    const supabase = client(); if (!supabase) return popup('Supabase não inicializado.');
+    if (!PROVEDORES_OAUTH[provedor]) return popup('Provedor de login inválido.');
+    const status = document.getElementById('contas-vinculadas-status');
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return popup('Entre na sua conta antes de vincular Google ou Discord.');
+    if (status) status.textContent = `Abrindo ${PROVEDORES_OAUTH[provedor]} para vincular…`;
+    registrarAceitePendenteOAuth(provedor);
+    const { error } = await supabase.auth.linkIdentity({
+      provider: provedor,
+      options: { redirectTo: urlCallbackOAuth() }
+    });
+    if (error) {
+      const mensagem = mensagemErroOAuth(error, provedor);
+      if (status) status.textContent = mensagem;
+      popup(mensagem);
+    }
+  }
+  function tratarCallbackOAuth(){
+    const url = new URL(window.location.href);
+    const erro = url.searchParams.get('error_description') || url.searchParams.get('error');
+    const hash = new URLSearchParams(String(window.location.hash || '').replace(/^#/, ''));
+    const erroHash = hash.get('error_description') || hash.get('error');
+    if (erro || erroHash) {
+      garantirCamposLogin();
+      erroAuth(mensagemErroOAuth(erro || erroHash, ''));
+      ['error','error_code','error_description','auth'].forEach(k=>url.searchParams.delete(k));
+      history.replaceState({}, document.title, url.pathname + (url.searchParams.toString() ? '?' + url.searchParams.toString() : ''));
+    }
+  }
+  function dadosPublicosOAuth(user){
+    const meta = user?.user_metadata || {};
+    const nome = String(meta.display_name || meta.full_name || meta.name || meta.user_name || meta.preferred_username || user?.email?.split('@')[0] || 'Jogador').trim().slice(0,80) || 'Jogador';
+    const avatarBruto = String(meta.avatar_url || meta.picture || '').trim();
+    const avatar = /^https:\/\//i.test(avatarBruto) ? avatarBruto : '';
+    const base = nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9_]+/g,'_').replace(/^_+|_+$/g,'').slice(0,24) || 'jogador';
+    return { nome, avatar, username: base.length >= 3 ? base : (base + '_rpg').slice(0,24) };
+  }
+  async function garantirPerfilOAuth(user){
+    const supabase = client();
+    if (!supabase || !user?.id) return null;
+    const provedores = (user.identities || []).map(i=>i.provider).filter(p=>PROVEDORES_OAUTH[p]);
+    let aceitePendente = null;
+    try { aceitePendente = JSON.parse(sessionStorage.getItem('mamus_oauth_aceite') || 'null'); } catch(e) {}
+    if (!provedores.length && !aceitePendente) return null;
+    if (perfilOAuthEmCurso?.id === user.id) return perfilOAuthEmCurso.promise;
+    const promise = (async () => {
+      if (aceitePendente && !user.user_metadata?.aceite_termos_versao) {
+        const { error } = await supabase.auth.updateUser({ data: { aceite_termos_versao: aceitePendente.versao || '2026-12-28', aceite_termos_em: aceitePendente.em || new Date().toISOString() } });
+        if (!error) { try{sessionStorage.removeItem('mamus_oauth_aceite');}catch(e){} }
+      }
+      const { data: existente, error: erroLeitura } = await supabase.from('perfis').select('id,username,display_name,avatar_url').eq('id', user.id).maybeSingle();
+      if (erroLeitura) { console.warn('Perfil OAuth não conferido:', erroLeitura); return null; }
+      if (existente) return existente;
+      const dados = dadosPublicosOAuth(user);
+      const sufixo = String(user.id).replace(/[^a-z0-9]/gi,'').slice(-6).toLowerCase();
+      const candidatos = [dados.username, `${dados.username.slice(0,25)}_${sufixo}`];
+      for (const username of candidatos) {
+        const payload = { id:user.id, username, display_name:dados.nome, bio:'' };
+        if (dados.avatar) payload.avatar_url = dados.avatar;
+        const { data, error } = await supabase.from('perfis').insert(payload).select().single();
+        if (!error) return data;
+        if (!/duplicate|unique|already/i.test(String(error.message || ''))) { console.warn('Perfil OAuth não criado:', error); return null; }
+      }
+      return null;
+    })();
+    perfilOAuthEmCurso = { id:user.id, promise };
+    try { return await promise; } finally { if (perfilOAuthEmCurso?.promise === promise) perfilOAuthEmCurso = null; }
+  }
+  async function atualizarContasVinculadas(user){
+    const status = document.getElementById('contas-vinculadas-status');
+    const botoes = document.querySelectorAll('[data-vincular-oauth]');
+    if (!status && !botoes.length) return;
+    if (!user) {
+      if (status) status.textContent = 'Entre para vincular Google ou Discord.';
+      botoes.forEach(b=>{ b.disabled = true; });
+      return;
+    }
+    let identidades = user.identities || [];
+    const supabase = client();
+    if (supabase?.auth?.getUserIdentities) {
+      const { data, error } = await supabase.auth.getUserIdentities();
+      if (!error && Array.isArray(data?.identities)) identidades = data.identities;
+    }
+    const vinculadas = new Set(identidades.map(i=>i.provider));
+    botoes.forEach(b=>{
+      const provedor = b.dataset.vincularOauth;
+      const vinculada = vinculadas.has(provedor);
+      b.disabled = vinculada;
+      b.textContent = vinculada ? `${PROVEDORES_OAUTH[provedor]} vinculado` : `Vincular ${PROVEDORES_OAUTH[provedor]}`;
+    });
+    const nomes = [...vinculadas].filter(p=>PROVEDORES_OAUTH[p]).map(p=>PROVEDORES_OAUTH[p]);
+    if (status) status.textContent = nomes.length ? `Vinculado: ${nomes.join(' e ')}.` : 'Nenhuma conta Google ou Discord vinculada ainda.';
   }
 
   async function fazerCadastro(){
@@ -476,10 +618,13 @@
       window.atualizarInterfacePapelCampanha?.(); window.atualizarGruposNavegacao?.();
       // Login novo e sessão restaurada passam pela mesma trava.
       verificarTrocaObrigatoria(user);
+      garantirPerfilOAuth(user);
+      atualizarContasVinculadas(user);
     } else {
       fecharOverlay('mamus-troca-senha');
       fecharOverlay('mamus-pedidos-reset');
       usuarioBloqueadoId = null;
+      atualizarContasVinculadas(null);
       document.getElementById('btn-aba-sistemas')?.style.setProperty('display', 'none');
       document.getElementById('btn-novo-sistema')?.style.setProperty('display', 'none');
       document.getElementById('btn-importar-guia')?.style.setProperty('display', 'none');
@@ -498,7 +643,7 @@
 
   window.MAMUS_AUTH = {
     nickParaEmail, identificadorParaEmail, emailValido,
-    fazerCadastro, fazerLogin, fazerLogout, atualizarInterfaceAuth, getSession,
+    fazerCadastro, fazerLogin, fazerLogout, entrarComOAuth, vincularContaOAuth, atualizarContasVinculadas, garantirPerfilOAuth, atualizarInterfaceAuth, getSession,
     abrirPedidoReset, verificarTrocaObrigatoria, abrirPedidosReset
   };
   window.nickParaEmail = nickParaEmail;
@@ -522,13 +667,15 @@
   window.fazerCadastro = fazerCadastro;
   window.fazerLogin = fazerLogin;
   window.fazerLogout = fazerLogout;
+  window.entrarComOAuth = entrarComOAuth;
+  window.vincularContaOAuth = vincularContaOAuth;
   window.atualizarInterfaceAuth = atualizarInterfaceAuth;
   window.abrirPedidoReset = abrirPedidoReset;
   window.mamusAuthModo = mamusAuthModo;
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', garantirCamposLogin, { once: true });
+    document.addEventListener('DOMContentLoaded', ()=>{ garantirCamposLogin(); tratarCallbackOAuth(); }, { once: true });
   } else {
-    garantirCamposLogin();
+    garantirCamposLogin(); tratarCallbackOAuth();
   }
 })();

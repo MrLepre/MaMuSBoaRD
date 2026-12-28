@@ -18,7 +18,9 @@
     }
 
     try {
-      global.MAMUS_SUPABASE = global.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      global.MAMUS_SUPABASE = global.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
+      });
       return global.MAMUS_SUPABASE;
     } catch (error) {
       console.error('[MaMuS] Erro ao criar cliente Supabase:', error);

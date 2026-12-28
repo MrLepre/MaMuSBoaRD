@@ -6372,3 +6372,17 @@ input[type="time"]::-webkit-calendar-picker-indicator{
 .importador-status.erro{color:var(--ds-danger)}
 .importador-teste-resultado{color:var(--ds-text);border-top:1px solid var(--ds-linha);padding-top:var(--ds-s3,12px)}
 @media(max-width:700px){.acoes-sistemas{width:100%}.acoes-sistemas button{flex:1 1 140px;min-height:48px}.importador-guia .builder-acoes button{flex:1 1 100%;min-height:48px}}
+
+/* Login Google/Discord — tema da campanha, sem cor fixa nova. */
+#form-login .auth-oauth{grid-column:1/-1;display:grid;gap:6px}
+#form-login .auth-oauth-rotulo{color:var(--ds-muted);font-size:.82rem;text-align:center}
+#form-login .auth-oauth-botoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#form-login .auth-oauth-botoes button{width:100%;min-height:48px}
+#form-login .auth-aceite-lgpd{grid-column:1/-1;display:flex;gap:8px;align-items:flex-start;color:var(--ds-muted);font-size:.86rem;line-height:1.35}
+#form-login .auth-aceite-lgpd input{width:24px;height:24px;flex:0 0 24px;margin-top:1px}
+.contas-vinculadas{grid-column:1/-1;border-top:1px solid var(--ds-linha);padding-top:var(--ds-s3,12px)}
+.contas-vinculadas p{color:var(--ds-muted);line-height:1.45}
+.contas-vinculadas-acoes{display:flex;flex-wrap:wrap;gap:8px}
+.contas-vinculadas-acoes button{min-height:48px}
+.contas-vinculadas-status{min-height:1.4em}
+@media(max-width:700px){.contas-vinculadas-acoes button{flex:1 1 140px}}
