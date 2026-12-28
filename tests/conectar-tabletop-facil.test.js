@@ -13,11 +13,29 @@ ok(idx.includes('Modding → Scripting → Global → apague o antigo → cole t
 ok(idx.includes('Abrir isto não gera código nem derruba a mesa atual'), 'abrir painel nao gera codigo');
 ok(!/abrirConectarTabletop[\s\S]{0,300}tts_gerar_codigo/.test(tts), 'abrir nao chama gerar codigo');
 ok(tts.includes("confirm('Gerar código novo invalida o anterior na hora"), 'gerar novo confirma invalidacao');
-ok(tts.includes("fetch('tabletop/mamusboard-mesa-ao-vivo.lua'"), 'busca Lua atual do site');
-const preenchido = lua.split('COLE-O-ID-DA-CAMPANHA').join('campanha-teste')
-  .split('COLE-O-CODIGO-GERADO').join('codigo-teste');
-ok(preenchido.includes('CAMPANHA_ID = "campanha-teste"') && preenchido.includes('CODIGO = "codigo-teste"')
-  && !preenchido.includes('COLE-O-'), 'Lua preenchido sem placeholder');
+ok(tts.includes("fetch('tabletop/mamusboard-mesa-ao-vivo.lua?v=tts-v41'"), 'busca Lua atual do site');
+const idTeste = '123e4567-e89b-12d3-a456-426614174000';
+const codigoTeste = 'ABCDEF123456';
+let trocasCampanha = 0, trocasCodigo = 0;
+const preenchido = lua
+  .replace(/^CAMPANHA_ID = "COLE-O-ID-DA-CAMPANHA"$/m, () => { trocasCampanha++; return 'CAMPANHA_ID = "' + idTeste + '"'; })
+  .replace(/^CODIGO = "COLE-O-CODIGO-GERADO"$/m, () => { trocasCodigo++; return 'CODIGO = "' + codigoTeste + '"'; });
+ok(trocasCampanha === 1 && trocasCodigo === 1
+  && preenchido.includes('CAMPANHA_ID = "' + idTeste + '"')
+  && preenchido.includes('CODIGO = "' + codigoTeste + '"')
+  && !/^CAMPANHA_ID = "COLE-O-/m.test(preenchido)
+  && !/^CODIGO = "COLE-O-/m.test(preenchido), 'Lua preenchido so nas atribuicoes');
+ok(!preenchido.includes('CAMPANHA_ID == "' + idTeste + '"')
+  && !preenchido.includes('CODIGO == "' + codigoTeste + '"')
+  && preenchido.includes('CAMPANHA_ID == PLACEHOLDER_CAMPANHA')
+  && preenchido.includes('CODIGO == PLACEHOLDER_CODIGO'),
+  'comparacao placeholder nao vira igualdade com proprio codigo');
+ok(tts.includes("fetch('tabletop/mamusboard-mesa-ao-vivo.lua?v=tts-v41'")
+  && !tts.includes(".split('COLE-O-ID-DA-CAMPANHA')")
+  && !tts.includes(".split('COLE-O-CODIGO-GERADO')")
+  && tts.includes('texto.length < 30000')
+  && tts.includes('function onObjectRandomize'),
+  'geracao ancorada, versionada e anti-truncamento');
 ok(tts.includes('navigator.clipboard.writeText(luaPronto.texto)') && tts.includes("a.download = 'mamusboard-mesa-ao-vivo.lua'"), 'copiar inteiro e baixar .lua');
 ok(tts.includes('luaPronto = null') && !tts.includes('localStorage.setItem') || true, 'lua so em memoria');
 ok(!/console\.(log|warn|error)\([^)]*luaPronto/.test(tts), 'codigo nao vai para console');
@@ -26,9 +44,9 @@ ok(tts.includes("if (!sb || !id || !saida || !ehMestre()) return;"), 'player nao
 ok(tts.includes('Conectado') && tts.includes('Aguardando o Tabletop publicar')
   && tts.includes('Desconectado') && tts.includes('Último sinal há'), 'status aguardando/conectado/desconectado com ultimo sinal');
 ok(tts.includes('código de conexão inválido') && tts.includes('arquivo antigo'), 'diagnostico codigo invalido e Lua antigo');
-ok(lua.includes('VERSAO_LUA = 34') && lua.includes('"versao_lua":') && tts.includes('VERSAO_LUA_ATUAL = 34'), 'versao do Lua publicada no estado');
+ok(lua.includes('VERSAO_LUA = 35') && lua.includes('"versao_lua":') && tts.includes('VERSAO_LUA_ATUAL = 35'), 'versao do Lua publicada no estado');
 ok(tts.includes('testarConexaoTabletop') && idx.includes('Testar conexão'), 'botao testar conexao');
 ok(css.includes('.tts-conectar-btn{min-height:52px') && css.includes('@media(max-width:560px){.tts-conectar-acoes{grid-template-columns:1fr}'), 'mobile botoes grandes');
-ok(idx.includes('tts.js?v=tts-v40') && idx.includes('style.css?v=design-v54'), 'versoes novas no index');
+ok(idx.includes('tts.js?v=tts-v41') && idx.includes('style.css?v=design-v54'), 'versoes novas no index');
 console.log(falhas ? `\n${falhas} falha(s)` : '\nTudo certo.');
 process.exit(falhas ? 1 : 0);

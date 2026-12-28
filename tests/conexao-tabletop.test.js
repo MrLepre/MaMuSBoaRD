@@ -11,10 +11,10 @@ ok(tts.includes('Reconecta sozinho quando o código estiver certo'), 'instrucao 
 ok(lua.includes('codigoInvalidoAvisado') && lua.includes('ciclosAguardandoCodigo = 7'), 'Lua avisa uma vez e espera ~15s');
 ok(lua.includes('Desconectado: codigo de conexao invalido'), 'console instrucao curta');
 ok(lua.includes('Reconectado: mesa publicada no site'), 'sucesso limpa aviso e reconecta');
-ok(lua.includes('CODIGO == "COLE-O-CODIGO-GERADO"'), 'placeholder nao publica nem spamma');
+ok(lua.includes('CODIGO == PLACEHOLDER_CODIGO') && lua.includes('local PLACEHOLDER_CODIGO = "COLE-O-" .. "CODIGO-GERADO"'), 'placeholder nao publica nem spamma');
 ok(lua.includes('detectarFundo()') && lua.includes('fundoJson()'), 'troca manual do fundo publica no ciclo');
 ok(tts.includes('idadeEstado < 15000') && tts.includes('não vou trocar usando o tamanho velho'), 'troca bloqueada com mesa desconectada/velha');
 ok(lua.includes('readquirirTabuleiro') && lua.includes('tabuleiro nao reapareceu apos reload'), 'reload readquire tabuleiro renascido');
-ok(idx.includes('tts.js?v=tts-v40'), 'versao nova servida');
+ok(idx.includes('tts.js?v=tts-v41'), 'versao nova servida');
 console.log(falhas ? `\n${falhas} falha(s)` : '\nTudo certo.');
 process.exit(falhas ? 1 : 0);

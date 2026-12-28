@@ -22,7 +22,14 @@
 
 CAMPANHA_ID = "COLE-O-ID-DA-CAMPANHA"
 CODIGO = "COLE-O-CODIGO-GERADO"
-VERSAO_LUA = 34 -- o site usa isto para avisar se o arquivo esta antigo
+-- Sentinelas concatenadas de proposito: o preenchimento automatico do
+-- site troca SO as duas atribuicoes acima. Se as comparacoes abaixo
+-- usassem o placeholder inteiro, uma troca global transformaria
+-- CAMPANHA_ID == placeholder em CAMPANHA_ID == proprio ID, e o script
+-- nasceria eternamente "desconectado".
+local PLACEHOLDER_CAMPANHA = "COLE-O-" .. "ID-DA-CAMPANHA"
+local PLACEHOLDER_CODIGO = "COLE-O-" .. "CODIGO-GERADO"
+VERSAO_LUA = 35 -- o site usa isto para avisar se o arquivo esta antigo
 
 local SUPABASE_URL = "https://rolrbrtpqbchyxmjmvzr.supabase.co"
 local CHAVE_PUBLICA = "sb_publishable_mJmJfELKk4O1HCTzoKxDdw_EWaiv4j1"
@@ -550,7 +557,7 @@ local enviando = 0 -- contador: so a requisicao mais nova destrava
 local codigoInvalidoAvisado = false
 local ciclosAguardandoCodigo = 0
 local function enviar()
-  if CAMPANHA_ID == "COLE-O-ID-DA-CAMPANHA" or CODIGO == "COLE-O-CODIGO-GERADO" then
+  if CAMPANHA_ID == PLACEHOLDER_CAMPANHA or CODIGO == PLACEHOLDER_CODIGO then
     if not codigoInvalidoAvisado then
       codigoInvalidoAvisado = true
       print("[MaMuSBoaRD] Desconectado: configure CAMPANHA_ID e CODIGO no script e de Save & Play.")
@@ -851,7 +858,7 @@ end
 
 local buscandoComandos = 0
 local function buscarComandos()
-  if CAMPANHA_ID == "COLE-O-ID-DA-CAMPANHA" then return end
+  if CAMPANHA_ID == PLACEHOLDER_CAMPANHA or CODIGO == PLACEHOLDER_CODIGO then return end
   if buscandoComandos > 0 then return end
   buscandoComandos = buscandoComandos + 1
   local minhaBusca = buscandoComandos

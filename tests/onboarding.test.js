@@ -28,7 +28,7 @@ const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
 
 assert(index.includes('id="onboarding-inicio"'));
 assert(index.includes('js/onboarding/onboarding.js?v=onboarding-v6'));
-assert(index.includes('tts-v40') && index.includes('cofre-v26'), 'versões live preservadas');
+assert(index.includes('tts-v41') && index.includes('cofre-v26'), 'versões live preservadas');
 assert(auth.includes('mamusAuthModo') && auth.includes('auth-erro'));
 assert(auth.includes('solicitar_reset_senha'), 'reset aprovado preservado');
 assert(auth.includes('Conta antiga entra pelo nick'));
@@ -47,6 +47,6 @@ assert(onboarding.includes('Conectar Tabletop'));
 assert(!onboarding.includes('service_role'));
 assert(css.includes('.onboarding-btn{min-height:48px'));
 assert(css.includes('@media(max-width:560px)'));
-assert(sw.includes('mamus-cache-v124') && sw.includes('onboarding.js'));
+assert(sw.includes('mamus-cache-v125') && sw.includes('onboarding.js'));
 
 console.log('onboarding: ok');

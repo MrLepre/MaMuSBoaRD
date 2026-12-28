@@ -22,7 +22,7 @@
   let campanhaMonitorada = null;
   let sequenciaAtualizacao = 0;
   let verificacaoMembro = { campanhaId: null, resultado: null, em: 0 };
-  const VERSAO_LUA_ATUAL = 34;
+  const VERSAO_LUA_ATUAL = 35;
   // Lua preenchido fica SO em memoria desta aba: nunca localStorage,
   // nunca console. Trocar de campanha ou deixar de ser mestre apaga.
   let luaPronto = null; // {campanhaId, texto}
@@ -1168,16 +1168,33 @@
     const { data, error } = await sb.rpc('tts_gerar_codigo', { p_campanha: id });
     if (error) { saida.textContent = 'Não consegui gerar o código. Tente de novo; se continuar, me avise.'; return; }
     try {
-      const resposta = await fetch('tabletop/mamusboard-mesa-ao-vivo.lua', { cache: 'no-store' });
+      const codigo = String(data || '').trim().toUpperCase();
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+        || !/^[A-F0-9]{12}$/.test(codigo)) {
+        throw new Error('lua-codigo-invalido');
+      }
+      const resposta = await fetch('tabletop/mamusboard-mesa-ao-vivo.lua?v=tts-v41', { cache: 'no-store' });
       if (!resposta.ok) throw new Error('lua-http-' + resposta.status);
       const modelo = await resposta.text();
-      // Troca TODAS as ocorrencias: as comparacoes de placeholder no
-      // corpo do Lua tambem precisam sair, senao sobra COLE-O- no arquivo.
+      // Troca SO as atribuicoes do topo. NUNCA troca global: as
+      // comparacoes de placeholder no corpo virariam igualdade com o
+      // proprio ID/codigo e o script nasceria "desconectado" para sempre.
+      let trocasCampanha = 0, trocasCodigo = 0;
       const texto = modelo
-        .split('COLE-O-ID-DA-CAMPANHA').join(id)
-        .split('COLE-O-CODIGO-GERADO').join(String(data));
-      if (texto.includes('COLE-O-ID-DA-CAMPANHA') || texto.includes('COLE-O-CODIGO-GERADO')) {
-        throw new Error('lua-placeholder');
+        .replace(/^CAMPANHA_ID = "COLE-O-ID-DA-CAMPANHA"$/m, () => {
+          trocasCampanha++; return 'CAMPANHA_ID = "' + id + '"';
+        })
+        .replace(/^CODIGO = "COLE-O-CODIGO-GERADO"$/m, () => {
+          trocasCodigo++; return 'CODIGO = "' + codigo + '"';
+        });
+      if (trocasCampanha !== 1 || trocasCodigo !== 1
+        || /^CAMPANHA_ID = "COLE-O-/m.test(texto)
+        || /^CODIGO = "COLE-O-/m.test(texto)
+        || texto.length < 30000
+        || !texto.includes('VERSAO_LUA = ' + VERSAO_LUA_ATUAL)
+        || !texto.includes('function onLoad()')
+        || !texto.includes('function onObjectRandomize')) {
+        throw new Error('lua-modelo-invalido');
       }
       luaPronto = { campanhaId: id, texto };
       const copiar = document.getElementById('tts-copiar-lua');
