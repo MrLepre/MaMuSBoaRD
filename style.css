@@ -6184,3 +6184,58 @@ input[type="time"]::-webkit-calendar-picker-indicator{
 #app-shell.sidebar-recolhida .nav-item-principal:focus-visible::after{
   width:max-content;max-width:min(240px,calc(100vw - 120px));
   white-space:normal;overflow-wrap:normal;word-break:normal}
+
+/* design-v34 — Perfil mobile largura total. Causa: camada antiga
+   redefinia .comunidade-grid em 2 colunas sem colapso mobile depois
+   do @media, entao o Perfil ocupava metade da tela e quebrava
+   palavra (SEU/PER/FIL, MrL/epre). Uma coluna ate 900px. */
+@media(max-width:900px){
+  .comunidade-grid{grid-template-columns:minmax(0,1fr)!important;
+    gap:16px;width:100%;max-width:none}
+  .comunidade-grid>*{grid-column:1/-1!important;min-width:0;width:100%}
+  .comunidade-card{box-sizing:border-box;width:100%;min-width:0}
+  /* Cabecalho do cartao: eyebrow/titulo inteiros, selo desce. */
+  .comunidade-card-titulo{grid-template-columns:minmax(0,1fr)}
+  .comunidade-card-titulo>div{min-width:0}
+  .comunidade-card-titulo h3,.comunidade-card-titulo .eyebrow-galeria{
+    overflow-wrap:normal;word-break:normal;hyphens:none}
+  .comunidade-card-titulo .social-badge{justify-self:start;text-align:left}
+  .social-perfil-topo{flex-wrap:wrap}
+  .social-perfil-resumo{flex:1 1 180px;min-width:0}
+  /* Formulario uma coluna, campo inteiro, toque 48px. */
+  .social-form,.social-publicar-form{grid-template-columns:minmax(0,1fr);
+    max-width:none}
+  .social-form label,.social-publicar-form label{min-width:0}
+  .social-form input,.social-form select,.social-form textarea,
+  .social-publicar-form input,.social-publicar-form select{
+    width:100%;min-width:0;box-sizing:border-box}
+  .social-form>button,.social-publicar-form>button{width:100%;min-height:52px}
+  /* Checkbox: linha larga, rotulo inteiro ao lado da caixa. */
+  .social-toggle{width:100%;box-sizing:border-box;min-height:56px}
+  .social-toggle span{overflow-wrap:normal;word-break:normal;hyphens:none}
+  .comunidade-posts-card>label{display:flex;align-items:center;gap:12px;
+    min-height:48px}
+  /* Amigos: busca e filtros empilhados, nada truncado. */
+  .social-search-row,.social-filtros-busca,.social-filtros{
+    grid-template-columns:minmax(0,1fr)}
+  .social-search-row input,.social-search-row button,
+  .social-filtros-busca select,.social-filtros input,
+  .social-filtros select{width:100%;min-width:0;min-height:48px;
+    box-sizing:border-box}
+  .social-user-row{grid-template-columns:minmax(0,1fr) auto}
+  /* Posts: titulo e data sem partir, formulario inteiro. */
+  #posts-lista .nota-card header{display:flex;flex-wrap:wrap;
+    align-items:baseline;gap:4px 12px}
+  #posts-lista .nota-card header strong{overflow-wrap:normal;
+    word-break:normal;hyphens:none;min-width:0}
+  #posts-lista .nota-card header small{white-space:nowrap;flex:none}
+  .post-form{max-width:none}
+  .post-form input,.post-form textarea,.post-form button{
+    width:100%;min-width:0;box-sizing:border-box}
+  .post-form button{min-height:52px}
+  /* FAB nao cobre o fim do conteudo: respiro no fim da pagina
+     e botao acima da barra inferior com safe-area. */
+  #conteudo-aplicacao main{padding-bottom:calc(168px + env(safe-area-inset-bottom))!important}
+  .acoes-rapidas{bottom:calc(84px + env(safe-area-inset-bottom));
+    right:max(16px,env(safe-area-inset-right))}
+}

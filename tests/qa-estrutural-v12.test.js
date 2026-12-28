@@ -6,7 +6,7 @@ const app=fs.readFileSync('app.js','utf8');
 const nav=fs.readFileSync('js/nav/nav.js','utf8');
 const vida=fs.readFileSync('js/vida/vida.js','utf8');
 const v12=css.slice(css.indexOf('Estrutural (design-v12)'));
-assert(html.includes('design-v32')&&html.includes('nav-v20')&&html.includes('cofre-v22'),'assets v12');
+assert(html.includes('design-v34')&&html.includes('nav-v20')&&html.includes('cofre-v22'),'assets v12');
 assert(v12.includes('max-width:1360px')&&v12.includes('overflow-x:clip'),'largura desktop');
 assert(v12.includes('grid-template-columns:minmax(0,1.35fr)'),'central sem overflow');
 assert(v12.includes('.nav-grupo button.atual{background:transparent'),'um ativo visual');

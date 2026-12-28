@@ -1,0 +1,15 @@
+const fs=require('fs'),assert=require('assert');
+const css=fs.readFileSync('style.css','utf8'),html=fs.readFileSync('index.html','utf8');
+const sw=fs.readFileSync('service-worker.js','utf8');
+const v34=css.slice(css.indexOf('design-v34'));
+assert(v34.includes('.comunidade-grid{grid-template-columns:minmax(0,1fr)!important'),'perfil uma coluna mobile');
+assert(v34.includes('.comunidade-grid>*{grid-column:1/-1!important'),'cartao largura total');
+assert(v34.includes('.comunidade-card-titulo h3'),'titulo perfil inteiro');
+assert(v34.includes('.social-form,.social-publicar-form{grid-template-columns:minmax(0,1fr)'),'form uma coluna');
+assert(v34.includes('.social-search-row,.social-filtros-busca'),'busca/filtros empilhados');
+assert(v34.includes('#posts-lista .nota-card header small{white-space:nowrap'),'data do post inteira');
+assert(v34.includes('padding-bottom:calc(168px'),'FAB nao cobre fim do conteudo');
+assert(v34.includes('.acoes-rapidas{bottom:calc(84px'),'FAB acima da barra inferior');
+assert(!/:(#[0-9a-fA-F]{3,8})\b/.test(v34.replace(/\/\*[\s\S]*?\*\//g,'')),'sem cor fixa v34');
+assert(html.includes('style.css?v=design-v34')&&sw.includes('mamus-cache-v101'),'cache bust v34');
+console.log('qa-mobile-perfil-v34 ok');
