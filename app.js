@@ -1456,8 +1456,8 @@ function normalizarCampoBuilder(campo, fallbackTipo='texto') {
 
 function gerarCatalogoCampos() {
   return [
-    ...builderSistema.atributos.map((x,i)=>({id:x.id||`atributo_${i}`, nome:x.nome, grupo:'Atributo', tipo:'numero', largura:x.largura, placeholder:x.placeholder, obrigatorio:x.obrigatorio})),
-    ...builderSistema.recursos.map((x,i)=>({id:x.id||`recurso_${i}`, nome:x.nome, grupo:'Recurso', tipo:x.tipo==='checkbox'?'numero':(x.tipo||'numero'), largura:x.largura, placeholder:x.placeholder, obrigatorio:x.obrigatorio})),
+    ...builderSistema.atributos.map((x,i)=>({id:x.id||`atributo_${i}`, nome:x.nome, sigla:x.sigla||'', grupo:'Atributo', tipo:'numero', largura:x.largura, placeholder:x.placeholder, obrigatorio:x.obrigatorio})),
+    ...builderSistema.recursos.map((x,i)=>({id:x.id||`recurso_${i}`, nome:x.nome, sigla:x.sigla||'', grupo:'Recurso', tipo:x.tipo==='checkbox'?'numero':(x.tipo||'numero'), largura:x.largura, placeholder:x.placeholder, obrigatorio:x.obrigatorio})),
     ...builderSistema.pericias.map((x,i)=>({id:x.id||`pericia_${i}`, nome:x.nome, grupo:'Perícia', tipo:'numero', largura:x.largura, placeholder:x.placeholder, obrigatorio:x.obrigatorio})),
     ...builderSistema.campos.map((x,i)=>({id:x.id||`campo_${i}`, nome:x.nome, grupo:'Campo', tipo:x.tipo||'texto', largura:x.largura, placeholder:x.placeholder, opcoes:x.opcoes||[], obrigatorio:x.obrigatorio}))
   ];
@@ -1466,13 +1466,15 @@ function gerarCatalogoCampos() {
 function gerarLayoutPadrao() {
   const catalogo = gerarCatalogoCampos();
   const porGrupo = g => catalogo.filter(x=>x.grupo===g).map(x=>x.id);
+  // Mesmo desenho das fichas existentes: identidade (fixa na previa),
+  // recursos em destaque, atributos compactos, pericias agrupadas e
+  // registro (classe/historia/itens). Sem secao Identidade duplicada.
   return [
-    {id:'sec_identidade', titulo:'Identidade', icone:'◆', colunas:2, campos:[]},
-    {id:'sec_atributos', titulo:'Atributos', icone:'◆', colunas:3, campos:porGrupo('Atributo')},
     {id:'sec_recursos', titulo:'Recursos', icone:'◆', colunas:3, campos:porGrupo('Recurso')},
-    {id:'sec_pericias', titulo:'Perícias', icone:'◆', colunas:2, campos:porGrupo('Perícia')},
-    {id:'sec_registro', titulo:'Registro', icone:'◆', colunas:1, campos:porGrupo('Campo')}
-  ];
+    {id:'sec_atributos', titulo:'Atributos', icone:'◆', colunas:3, campos:porGrupo('Atributo')},
+    {id:'sec_pericias', titulo:'Perícias', icone:'◆', colunas:3, campos:porGrupo('Perícia')},
+    {id:'sec_registro', titulo:'Registro', icone:'◆', colunas:2, campos:porGrupo('Campo')}
+  ].filter(sec=>sec.campos.length);
 }
 
 function normalizarSecao(secao) {
@@ -1685,9 +1687,29 @@ function renderizarPreviewBuilder(){
   const el=document.getElementById('builder-preview'); if(!el)return;
   const catalogo=gerarCatalogoCampos();
   const mapa=new Map(catalogo.map(x=>[x.id,x]));
-  const identidade=`<section class="preview-secao"><h4> Identidade</h4><div class="preview-grid cols-2"><div><label>Nome do Personagem</label><input placeholder="Ex.: Sir Lancelot"></div><div><label>Nível</label><input type="number" placeholder="1"></div></div></section>`;
-  const secoes=builderSistema.secoes.map(s=>`<section class="preview-secao"><h4>${escSistema(s.icone)} ${escSistema(s.titulo)}</h4><div class="preview-grid cols-${s.colunas}">${s.campos.map(id=>{const c=mapa.get(id);if(!c)return '';return `<div class="preview-campo span-${Math.min(4,Number(c.largura||1))}"><label>${escSistema(c.nome)}${c.obrigatorio?' *':''}</label>${c.tipo==='area'?'<textarea rows="3" placeholder="Texto longo..."></textarea>':c.tipo==='checkbox'?'<label class="preview-checkbox"><input type="checkbox"> marcado</label>':c.tipo==='select'?`<select>${(c.opcoes&&c.opcoes.length?c.opcoes:['Opção 1']).map(o=>`<option>${escSistema(o)}</option>`).join('')}</select>`:`<input type="${c.tipo==='numero'?'number':'text'}" placeholder="${escSistema(c.placeholder||'')}">`}</div>`;}).join('')}</div></section>`).join('');
-  el.innerHTML=`<div class="preview-ficha"><div class="preview-cabecalho"><h3>${escSistema(document.getElementById('novo-sistema-nome')?.value||'Novo Sistema')}</h3><p>Ficha de personagem</p></div>${identidade}${secoes||'<p class="texto-vazio">Nenhuma seção configurada.</p>'}</div>`;
+  const campoClasse=catalogo.find(c=>c.grupo==='Campo'&&/classe|arquétipo|arquetipo/i.test(c.nome)&&c.tipo==='select');
+  const classeHtml=campoClasse?`<div class="preview-campo"><label>${escSistema(campoClasse.nome)}</label><select>${(campoClasse.opcoes&&campoClasse.opcoes.length?campoClasse.opcoes:['Opção 1']).map(o=>`<option>${escSistema(o)}</option>`).join('')}</select></div>`:'';
+  const identidade=`<section class="preview-secao preview-identidade"><h4>Identidade</h4><div class="preview-grid cols-${campoClasse?3:2}"><div class="preview-campo preview-nome"><label>Nome do Personagem</label><input placeholder="Ex.: Sir Lancelot"></div><div class="preview-campo preview-numero"><label>Nível</label><input type="number" placeholder="1"></div>${classeHtml}</div></section>`;
+  const renderCampo=c=>{
+    const rotulo=`${escSistema(c.nome)}${c.sigla?` <small>${escSistema(c.sigla)}</small>`:''}${c.obrigatorio?' *':''}`;
+    if(c.tipo==='area')return `<div class="preview-campo span-2"><label>${rotulo}</label><textarea rows="3" placeholder="${escSistema(c.placeholder||'Texto longo...')}"></textarea></div>`;
+    if(c.tipo==='checkbox')return `<div class="preview-campo"><label class="preview-checkbox"><input type="checkbox"> ${rotulo}</label></div>`;
+    if(c.tipo==='select')return `<div class="preview-campo"><label>${rotulo}</label><select>${(c.opcoes&&c.opcoes.length?c.opcoes:['Opção 1']).map(o=>`<option>${escSistema(o)}</option>`).join('')}</select></div>`;
+    if(c.tipo==='numero')return `<div class="preview-campo preview-numero grupo-${c.grupo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}"><label>${rotulo}</label><input type="number" inputmode="numeric" placeholder="${escSistema(c.placeholder||'0')}"></div>`;
+    return `<div class="preview-campo span-${Math.min(2,Number(c.largura||1))}"><label>${rotulo}</label><input type="text" placeholder="${escSistema(c.placeholder||'')}"></div>`;
+  };
+  const secoes=builderSistema.secoes
+    .filter(sec=>!/^identidade$/i.test(sec.titulo.trim()))
+    .map(sec=>{
+      const campos=sec.campos.filter(id=>!campoClasse||id!==campoClasse.id).map(id=>mapa.get(id)).filter(Boolean);
+      if(!campos.length)return '';
+      const grupo=campos[0].grupo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+      return `<section class="preview-secao preview-grupo-${grupo}"><h4>${escSistema(sec.icone)} ${escSistema(sec.titulo)}</h4><div class="preview-grid cols-${sec.colunas}">${campos.map(renderCampo).join('')}</div></section>`;
+    }).join('');
+  const temaPrimaria=document.getElementById('sistema-cor-primaria')?.value||'';
+  const temaFundo=document.getElementById('sistema-cor-fundo')?.value||'';
+  const temaPainel=document.getElementById('sistema-cor-painel')?.value||'';
+  el.innerHTML=`<div class="preview-ficha" style="--preview-accent:${escSistema(temaPrimaria)};--preview-bg:${escSistema(temaPainel)};--preview-input:${escSistema(temaFundo)}"><div class="preview-cabecalho"><h3>${escSistema(document.getElementById('novo-sistema-nome')?.value||'Novo Sistema')}</h3><p>Ficha de personagem</p></div>${identidade}${secoes||'<p class="texto-vazio">Nenhuma seção configurada.</p>'}</div>`;
 }
 
 document.addEventListener('input', function(e){

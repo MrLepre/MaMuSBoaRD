@@ -6393,3 +6393,43 @@ input[type="time"]::-webkit-calendar-picker-indicator{
 .builder-campo-chip small{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
 .builder-campo-chip.ativo{background:var(--ds-primary-soft);border-color:var(--ds-accent);color:var(--ds-text)}
 .builder-campo-chip:focus-visible{outline:2px solid var(--ds-accent);outline-offset:2px}
+
+/* Previa do builder no estilo das fichas existentes (design-v45):
+   identidade unica, recursos em destaque, numeros compactos em grade. */
+.builder-preview .preview-ficha{max-width:920px;margin:auto;padding:20px;border:1px solid var(--preview-accent,var(--ds-accent));border-radius:8px;background:var(--preview-bg,var(--ds-surface))}
+.builder-preview .preview-cabecalho{text-align:center;border-bottom:1px solid var(--preview-accent,var(--ds-accent));padding-bottom:12px;margin-bottom:16px}
+.builder-preview .preview-cabecalho h3{font-family:Cinzel,serif;font-size:1.7rem;letter-spacing:.04em;color:var(--ds-text);margin:0}
+.builder-preview .preview-cabecalho p{margin:4px 0 0;color:var(--ds-muted)}
+.builder-preview .preview-secao{border:1px solid var(--ds-linha);border-radius:6px;padding:14px;margin:0 0 14px;background:color-mix(in srgb,var(--preview-bg,var(--ds-surface)) 88%,transparent)}
+.builder-preview .preview-secao h4{font-family:Cinzel,serif;font-size:1rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ds-text);border-bottom:1px solid var(--ds-linha);padding-bottom:7px;margin:0 0 12px}
+.builder-preview .preview-grid{display:grid;gap:10px}
+.builder-preview .preview-grid.cols-1{grid-template-columns:1fr}
+.builder-preview .preview-grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.builder-preview .preview-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.builder-preview .preview-grid.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.builder-preview .preview-campo{display:grid;gap:4px;min-width:0;align-content:start}
+.builder-preview .preview-campo.span-2{grid-column:span 2}
+.builder-preview .preview-campo label{font-size:.85rem;font-weight:600;color:var(--ds-muted)}
+.builder-preview .preview-campo label small{font-size:.68rem;letter-spacing:.1em;color:var(--preview-accent,var(--ds-accent))}
+.builder-preview .preview-campo input,.builder-preview .preview-campo select,.builder-preview .preview-campo textarea{width:100%;box-sizing:border-box;min-height:44px;padding:8px 10px;border:1px solid var(--ds-linha);border-radius:4px;background:var(--preview-input,var(--ds-bg));color:var(--ds-text);font:inherit}
+.builder-preview .preview-campo textarea{min-height:84px;resize:vertical}
+.builder-preview .preview-numero input{text-align:center;font-size:1.15rem;font-weight:700;padding-inline:4px}
+.builder-preview .preview-grupo-recurso .preview-numero{border:1px solid var(--preview-accent,var(--ds-accent));border-radius:6px;padding:10px;background:color-mix(in srgb,var(--preview-accent,var(--ds-accent)) 10%,transparent)}
+.builder-preview .preview-grupo-recurso .preview-numero label{text-align:center;text-transform:uppercase;letter-spacing:.06em}
+.builder-preview .preview-grupo-recurso .preview-numero input{font-size:1.5rem;border:none;background:transparent;min-height:40px}
+.builder-preview .preview-grupo-atributo .preview-numero,.builder-preview .preview-grupo-pericia .preview-numero{border:1px solid var(--ds-linha);border-radius:6px;padding:8px}
+.builder-preview .preview-grupo-atributo .preview-numero label,.builder-preview .preview-grupo-pericia .preview-numero label{text-align:center}
+@media(max-width:700px){
+  .builder-preview .preview-ficha{padding:12px}
+  .builder-preview .preview-cabecalho h3{font-size:1.3rem}
+  .builder-preview .preview-grid.cols-3,.builder-preview .preview-grid.cols-4{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .builder-preview .preview-identidade .preview-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .builder-preview .preview-identidade .preview-nome{grid-column:span 2}
+  .builder-preview .preview-grid.cols-2{grid-template-columns:1fr}
+  .builder-preview .preview-campo.span-2{grid-column:auto}
+  .builder-preview .preview-grupo-registro .preview-grid.cols-2{grid-template-columns:1fr}
+}
+@media(max-width:380px){
+  .builder-preview .preview-grid.cols-3,.builder-preview .preview-grid.cols-4{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .builder-preview .preview-campo label{font-size:.8rem}
+}

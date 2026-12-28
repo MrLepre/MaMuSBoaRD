@@ -115,6 +115,33 @@
     return tituloBonito(nome);
   }
 
+  /* Nome do sistema sai do texto do guia ("Cadeado Azul RPG e um sistema",
+   * "CADEADO AZUL: SUMARIO"), nunca de arquivo generico tipo adad.txt. */
+  function extrairTituloGuia(linhas, bruto, nomeArquivo) {
+    const md = linhas.find((l) => /^#\s+/.test(l))?.replace(/^#\s+/, '');
+    if (md && nomeValido(md)) return textoLimpo(md, 100);
+    const padroes = [
+      /([A-ZÀ-Ý][\wÀ-ÿ'& -]{2,40}?)\s+RPG\s+(?:é|e)\s+um\s+sistema/,
+      /([A-ZÀ-Ý][\wÀ-ÿ'& -]{2,40}?)\s+(?:é|e)\s+um\s+RPG\b/,
+      /^([A-ZÀ-Ý][A-ZÀ-Ý'& -]{2,40}?):\s*SUM[ÁA]RIO/m,
+      /(?:sistema|jogo)\s+(?:chamado|de)\s+([A-ZÀ-Ý][\wÀ-ÿ'& -]{2,40}?)(?:[.,]|\s+é\b)/
+    ];
+    for (const re of padroes) {
+      const m = bruto.match(re);
+      const nome = m && nomeValido(m[1].replace(/\s+RPG$/i, ''));
+      if (nome && nome.split(/\s+/).length >= 1 && nome.length >= 3) return nome;
+    }
+    const arquivo = textoLimpo(String(nomeArquivo || '').replace(/\.[^.]+$/, '')
+      .replace(/^(ilide\.info|ilovepdf|ilovepdf merged)[-_ ]*/i, '')
+      .replace(/[-_]+/g, ' ')
+      .replace(/\b(compressed|comprimido|final|v\d+|copy|copia)\b/gi, '')
+      .replace(/\b[0-9a-f]{16,}\b/gi, ''), 100);
+    const generico = /^(adad|guia|sistema|texto|documento|arquivo|rascunho|novo|sem titulo|untitled|download|pdf|txt|regras?|manual)(\s|$)/i;
+    if (arquivo.length >= 6 && !generico.test(arquivo) && /[a-zà-ÿ]{3}/i.test(arquivo))
+      return tituloBonito(arquivo.charAt(0).toUpperCase() + arquivo.slice(1));
+    return 'Sistema importado';
+  }
+
   function analisarTextoLocal(texto, nomeArquivo) {
     const bruto = String(texto || '').slice(0, LIMITE_TEXTO);
     const linhas = bruto.split(/\r?\n/)
@@ -224,9 +251,7 @@
 
     const dados = [...new Set([...bruto.matchAll(/\b(?:\d+)?d(4|6|8|10|12|20|100)\b/gi)].map((m) => 'd' + m[1]))];
     const regras = linhas.filter((l) => /=/.test(l) && /d\d+|atributo|modificador|bônus|bonus/i.test(l)).slice(0, 12);
-    const tituloGuia = linhas.find((l) => /^#\s+/.test(l))?.replace(/^#\s+/, '')
-      || textoLimpo(String(nomeArquivo || '').replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '), 100)
-      || 'Sistema importado';
+    const tituloGuia = extrairTituloGuia(linhas, bruto, nomeArquivo);
     const avisos = ['Leitura local é heurística: confira cada campo. Nada do texto do guia será salvo, só esta estrutura.'];
     if (!coletado.pericias.length) avisos.push('Não identifiquei perícias com segurança; adicione as do guia na revisão.');
     if (!coletado.classes.length) avisos.push('Não identifiquei classes com segurança; adicione na revisão se o sistema tiver.');

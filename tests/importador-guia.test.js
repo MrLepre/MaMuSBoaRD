@@ -46,7 +46,7 @@ const edge = fs.readFileSync('supabase/functions/importar-sistema-guia/index.ts'
 const sql = fs.readFileSync('sql-sistemas-privados-campanha.sql', 'utf8');
 assert(index.includes('btn-importar-guia') && index.includes('importador-guia-arquivo')
   && index.includes('importador-guia-direitos') && index.includes('sistema-visibilidade')
-  && index.includes('importador-guia.js?v=importador-guia-v2'), 'UI do importador');
+  && index.includes('importador-guia.js?v=importador-guia-v3'), 'UI do importador');
 assert(app.includes('async function salvarSistema()'), 'salvarSistema existe (botão não é morto)');
 assert(edge.includes('AI_API_KEY') && edge.includes('IA_NAO_CONFIGURADA') && !/sk-[A-Za-z0-9]/.test(edge), 'IA sem chave no código');
 assert(sql.includes('privado_campanha') && sql.includes('eh_membro_da_campanha'), 'RLS privado por campanha');
@@ -84,3 +84,17 @@ assert(!JSON.stringify(grande).includes('Pg 49'), 'sumário fora da proposta');
 assert(app.includes('builder-campo-chip') && !app.includes('builder-campo-toggle'), 'layout do builder sem parede de checkbox');
 assert(app.includes("c.tipo==='select'") && app.includes('c.opcoes'), 'preview renderiza select com opções');
 console.log('importador-guia guia-grande ok');
+
+// Nome sai do texto, nao de arquivo generico; previa estilo outras fichas
+const blueLock = imp.analisarTextoLocal(
+  'CADEADO AZUL: SUMÁRIO\nCadeado Azul RPG é um sistema baseado em Blue Lock.\nExistem 5 Atributos, sendo eles:\nFÍSICO\nVELOCIDADE\nINTELECTO\nCARISMA\nEGOÍSMO\nAs 5 Classes são:\nAtacante: linha de frente.\nDefensor: segura a bola.\nO Fôlego e os Pontos de Aura importam. '.repeat(10),
+  'adad.txt');
+assert.strictEqual(blueLock.nome, 'Cadeado Azul', 'nome do guia, nao adad');
+const semNome = imp.analisarTextoLocal('Atributos: Força, Destreza\nPerícias:\n- Furtividade', 'adad.txt');
+assert.strictEqual(semNome.nome, 'Sistema importado', 'arquivo generico nao vira nome');
+assert(app.includes("preview-identidade") && app.includes("preview-grupo-") && app.includes("campoClasse"), 'previa identidade unica com classe');
+assert(!app.includes("{id:'sec_identidade'"), 'layout padrao sem identidade duplicada');
+assert(app.includes("sec_recursos") && app.indexOf("sec_recursos") < app.indexOf("sec_atributos"), 'recursos em destaque antes dos atributos');
+assert(css.includes('.preview-grid.cols-3{grid-template-columns:repeat(3') && css.includes('.preview-grupo-recurso .preview-numero'), 'grade compacta e recurso destaque');
+assert(css.includes('@media(max-width:700px)') && css.includes('.preview-identidade .preview-nome{grid-column:span 2}'), 'mobile legivel 2 colunas');
+console.log('importador-guia previa-ficha ok');
