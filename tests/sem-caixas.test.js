@@ -20,5 +20,5 @@ assert(sombras.every(s=>s==='none'||s.startsWith('inset')||s==='var(--ds-shadow)
 assert(camada.includes('var(--ds-primary)')&&camada.includes('var(--ds-bg)'),'variáveis do tema');
 // versões
 assert(html.includes('style.css?v=design-v38'),'style design-v4');
-assert(sw.includes('mamus-cache-v105'),'cache v75');
+assert(sw.includes('mamus-cache-v106'),'cache v75');
 console.log('sem-caixas OK');

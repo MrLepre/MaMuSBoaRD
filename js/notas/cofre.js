@@ -542,10 +542,12 @@
       carregandoNotas=false; lista.removeAttribute('aria-busy'); lista.innerHTML='<div class="cofre-vazio"><p><strong>Escolha uma campanha primeiro.</strong></p><p>As notas são de cada campanha: as de uma não aparecem na outra.</p></div>';
       return;
     }
-    // Só notas da campanha ativa, paginando sem teto: públicas dela,
-    // minhas nela e compartilhadas dela. Nada de outra campanha.
+    // Só notas da campanha ativa, paginando sem teto, numa consulta só:
+    // públicas dela, minhas nela e compartilhadas dela (OR), sem baixar
+    // a mesma nota duas vezes em consultas sobrepostas. Nada de outra
+    // campanha. Página de 1000 = teto do PostgREST.
     const buscarTudo=async(montar)=>{
-      const todas=[]; const passo=500;
+      const todas=[]; const passo=1000;
       for(let de=0;;de+=passo){
         const r=await montar().range(de,de+passo-1);
         if(r.error) return {data:todas,error:r.error};
@@ -553,16 +555,15 @@
         if(!r.data||r.data.length<passo) return {data:todas,error:null};
       }
     };
-    const [publicas, minhas, comp] = await Promise.all([
-      buscarTudo(()=>c.from('notas_pessoais').select('*').eq('campanha_id',campanhaId).eq('publica',true).order('titulo',{ascending:true}).order('id',{ascending:true})),
-      buscarTudo(()=>c.from('notas_pessoais').select('*').eq('campanha_id',campanhaId).eq('dono_id',uid).order('atualizado_em',{ascending:false}).order('id',{ascending:true})),
-      buscarTudo(()=>c.from('notas_pessoais').select('*').eq('campanha_id',campanhaId).eq('compartilhada',true).neq('dono_id',uid).order('atualizado_em',{ascending:false}).order('id',{ascending:true}))
-    ]);
+    const resultado = await buscarTudo(()=>c.from('notas_pessoais').select('*')
+      .eq('campanha_id',campanhaId)
+      .or(`publica.eq.true,dono_id.eq.${uid},compartilhada.eq.true`)
+      .order('atualizado_em',{ascending:false}).order('id',{ascending:true}));
     if(campanhaCarregadaId!==campanhaId) return; // trocou no meio
     carregandoNotas=false;
-    if(publicas.error&&minhas.error){ lista.innerHTML='<p class="texto-vazio">Não foi possível carregar as notas.</p>'; return; }
+    if(resultado.error&&!(resultado.data||[]).length){ lista.innerHTML='<p class="texto-vazio">Não foi possível carregar as notas.</p>'; return; }
     const porId=new Map();
-    [...(publicas.data||[]), ...(minhas.data||[]), ...((comp&&comp.data)||[])]
+    (resultado.data||[])
       .filter(n=>n.campanha_id===campanhaId)
       .forEach(n=>porId.set(n.id,n));
     notas=[...porId.values()];

@@ -4,7 +4,7 @@ const mm=fs.readFileSync('js/mapa-mobile/mapa-mobile.js','utf8');
 const tts=fs.readFileSync('js/tts/tts.js','utf8'),sw=fs.readFileSync('service-worker.js','utf8');
 const v38=css.slice(css.indexOf('design-v38'));
 assert(html.includes('style.css?v=design-v38')&&html.includes('mapa-mobile-v5')&&html.includes('tts-v40'),'versoes v38');
-assert(sw.includes('mamus-cache-v105'),'cache v105');
+assert(sw.includes('mamus-cache-v106'),'cache v105');
 assert(mm.includes("matchMedia('(max-width: 900px)')"),'mq mobile 900');
 assert(mm.includes("getElementById('contexto-campanha')")&&mm.includes('MutationObserver(sincronizar)'),'liga quando campanha carrega depois');
 assert(v38.includes('body.mapa-mobile #topo-geral')&&v38.includes('#contexto-campanha'),'topo e campanha somem no Jogar');
