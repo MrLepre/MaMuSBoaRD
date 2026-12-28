@@ -168,7 +168,7 @@ const clienteFake = {
   // 6) Pages: allowlist, nada de publicar a raiz inteira.
   assert.ok(pages.includes('path: _site'), 'artefato e _site');
   assert.ok(!/path:\s*\.\s*$/m.test(pages), 'nao publica raiz');
-  for (const trecho of ['cp index.html style.css app.js manifest.json service-worker.js',
+  for (const trecho of ['cp index.html termos.html privacidade.html robots.txt style.css app.js manifest.json service-worker.js',
                         'cp ficha-*.html', 'cp -r js assets guias tabletop']) {
     assert.ok(pages.includes(trecho), 'allowlist contem: ' + trecho);
   }

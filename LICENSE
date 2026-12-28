@@ -1,0 +1,25 @@
+MaMuSBoaRD — Licença proprietária
+
+Copyright © 2026 Marcelo Rodrigues Barroso Junior. Todos os direitos reservados.
+
+Este software, seu código-fonte, interface, identidade visual, textos,
+documentação e demais materiais deste repositório são propriedade de
+Marcelo Rodrigues Barroso Junior, protegidos pela Lei nº 9.609/1998
+(Lei do Software) e pela Lei nº 9.610/1998 (Lei de Direitos Autorais).
+
+Nenhuma parte deste material pode ser copiada, reproduzida, modificada,
+distribuída, sublicenciada, vendida, raspada (scraping) ou usada para
+criar obra derivada, no todo ou em parte, sem autorização prévia e
+expressa, por escrito, do titular.
+
+O acesso ao MaMuSBoaRD pelo navegador concede apenas o direito de uso
+da plataforma conforme os Termos de Uso. Nenhum direito de propriedade
+intelectual é transferido pelo uso.
+
+Componentes de terceiros mantêm suas licenças próprias:
+- supabase-js (js/vendor/): MIT, Copyright (c) 2020 Supabase —
+  texto integral em js/vendor/supabase-LICENSE.txt.
+- Fontes Cinzel e EB Garamond (Google Fonts): SIL Open Font License 1.1.
+
+Conteúdo enviado por usuários (campanhas, notas, imagens, fichas)
+pertence aos respectivos autores; esta licença cobre a plataforma.

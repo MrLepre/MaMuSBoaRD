@@ -6356,3 +6356,8 @@ input[type="time"]::-webkit-calendar-picker-indicator{
   body.mapa-mobile .mapa-mobile-status:not([hidden]){display:block;
     top:calc(8px + env(safe-area-inset-top))}
 }
+
+/* Blindagem de propriedade (28/12/2026): rodape legal discreto. */
+.sidebar-rodape .rodape-legal{font-size:.64rem;line-height:1.5}
+.sidebar-rodape .rodape-legal a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.sidebar-rodape .rodape-legal a:hover,.sidebar-rodape .rodape-legal a:focus-visible{color:var(--ds-accent,var(--cam-gold))}
