@@ -23,6 +23,6 @@ assert(!app.includes("painel-pedidos-campanha'); if (pp) pp.style.display='none'
 assert(camp.includes('renderizarPedidosCampanha')&&camp.includes('estado-vazio-desenhado'),'pedidos vazio desenhado');
 assert(!css.includes('body.sem-campanha-ativa #painel-pedidos-campanha'),'pedidos nao somem sem campanha');
 assert(!/:(#[0-9a-fA-F]{3,8})\b/.test(v28.replace(/\/\*[\s\S]*?\*\//g,'')),'sem cor fixa v28');
-assert(html.includes('style.css?v=design-v51')&&html.includes('nav-v22')&&html.includes('cofre-v24')&&html.includes('campaigns-v6')&&html.includes('vtt-normal-v3'),'cache bust v28');
-assert(sw.includes('mamus-cache-v121'),'cache v95');
+assert(html.includes('style.css?v=design-v52')&&html.includes('nav-v22')&&html.includes('cofre-v24')&&html.includes('campaigns-v7')&&html.includes('vtt-normal-v3'),'cache bust v28');
+assert(sw.includes('mamus-cache-v122'),'cache v95');
 console.log('qa-estrutural-v28 ok');

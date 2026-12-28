@@ -8,11 +8,11 @@ assert.ok(!index.includes('id="btn-notificacoes" class="btn-notificacoes" onclic
 assert.ok(index.includes('id="modal-notificacoes"')&&index.includes('id="lista-notificacoes-pedidos"'),'painel notificacoes');
 assert.ok(index.includes('Solicitações para entrar nas suas campanhas'),'secao clara');
 assert.ok(index.includes('id="pedidos-campanha-count"'),'badge campanhas');
-assert.ok(index.includes('design-v51')&&index.includes('campaigns-v6')&&index.includes('vida-v9'),'cache bust');
+assert.ok(index.includes('design-v52')&&index.includes('campaigns-v7')&&index.includes('vida-v10'),'cache bust');
 assert.ok(!camp.includes('ehMestreDaCampanhaAtual?.()||!supabase'),'pedidos sem campanha atual');
 assert.ok(!app.includes("painel-pedidos-campanha'); if (pp) pp.style.display='none'"),'sem esconder painel sem campanha');
 assert.ok(app.includes("nomeAba === 'campanhas'")&&app.includes('carregarPedidosComoMestre'),'aba campanhas carrega pedidos');
-assert.ok(vida.includes(".neq('user_id',uid)"),'badge pedidos exclui proprios');
+assert.ok(vida.includes('p.user_id!==uid')&&vida.includes('campanhasQueMestroIds'),'badge so campanha que mestro');
 assert.ok(css.includes('.modal-notificacoes-card')&&css.includes('@media(max-width:700px)'),'mobile folha cheia');
 
 // Comportamento: renderiza nome (nao UUID), nas duas listas, aceita via RPC.
@@ -43,3 +43,21 @@ vm.createContext(ctx); vm.runInContext(camp,ctx);
   assert.ok(badgeAtualizado>=1,'badge atualizado apos resolver');
   console.log('notificacoes-pedidos ok');
 })().catch(e=>{console.error(e);process.exit(1);});
+
+// Particao dura: proprio pedido e pedido de campanha que nao mestro
+// nunca entram na lista do mestre, mesmo se a RLS devolver.
+{
+  const pedidos=[
+    {id:'meu',campanha_id:'c9',user_id:'u1'},
+    {id:'alheio-minha',campanha_id:'c1',user_id:'u2'},
+    {id:'alheio-outra',campanha_id:'c9',user_id:'u3'}
+  ];
+  const {meus,doMestre}=ctx.particionarPedidos(pedidos);
+  assert.strictEqual(meus.map(p=>p.id).join(','),'meu','proprio separado');
+  assert.strictEqual(doMestre.map(p=>p.id).join(','),'alheio-minha','so campanha que mestro');
+}
+const sqlPedidos=fs.readFileSync('sql-pedidos-campanha-so-mestre.sql','utf8');
+assert.ok(sqlPedidos.includes('user_id = auth.uid() or public.eh_mestre_da_campanha(campanha_id)'),'RLS proprio ou mestre');
+assert.ok(sqlPedidos.includes('v_user = auth.uid()'),'RPC barra proprio pedido');
+assert.ok(sqlPedidos.includes('revoke update, delete'),'sem update direto');
+console.log('particao pedidos ok');

@@ -11,7 +11,7 @@ for(const t of ['--ds-surface:var(--cam-panel)','--ds-primary:var(--cam-primary)
 // tema sistema alimenta --cam-* inteiro e base limpa --tema-* velho
 for(const v of ['--cam-bg','--cam-panel','--cam-panel-alt','--cam-primary','--cam-on-primary','--cam-gold','--cam-border','--cam-text'])assert(app.includes(`setProperty('${v}'`),v);
 assert(app.includes('removeProperty'),'base limpa tema anterior');
-assert(html.includes('style.css?v=design-v51')&&html.includes('app.js?v=design-v51'),'versão design-v4');
+assert(html.includes('style.css?v=design-v52')&&html.includes('app.js?v=design-v52'),'versão design-v4');
 // contraste: texto sobre primária de cada tema conhecido + base
 function lum(h){const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]}
 function cr(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}

@@ -17,9 +17,11 @@
       const [sol, dm, pedidosR] = await Promise.all([
         c.from('solicitacoes_amizade').select('id',{count:'exact',head:true}).eq('para_usuario',uid).eq('status','pendente'),
         c.from('mensagens_diretas').select('id',{count:'exact',head:true}).eq('para_usuario',uid).is('lida_em',null),
-        c.from('campanha_pedidos').select('id',{count:'exact',head:true}).eq('status','pendente').neq('user_id',uid)
+        c.from('campanha_pedidos').select('id,campanha_id,user_id').eq('status','pendente')
       ]);
-      const pedidos=pedidosR.count||0;
+      const mestro=window.campanhasQueMestroIds?window.campanhasQueMestroIds():new Set();
+      const global=!!window.ehMestreGlobal?.();
+      const pedidos=(pedidosR.data||[]).filter(p=>p.user_id!==uid&&(global||mestro.has(p.campanha_id))).length;
       ultimoResumoNotificacoes={amizade:sol.count||0,mensagens:dm.count||0,pedidos};
       const total=ultimoResumoNotificacoes.amizade+ultimoResumoNotificacoes.mensagens+pedidos;
       badge.textContent=total>99?'99+':String(total);
