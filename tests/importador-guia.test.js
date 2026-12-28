@@ -37,7 +37,7 @@ const suja = imp.sanitizarProposta({
 assert.strictEqual(suja.atributos.length, 1, 'dedupe');
 assert.strictEqual(suja.atributos[0].formula, '', 'fórmula perigosa removida');
 assert.strictEqual(suja.dados.join(','), 'd20');
-assert(suja.pericias.length <= 80, 'teto de perícias');
+assert(suja.pericias.length <= 30, 'teto realista de perícias');
 
 const index = fs.readFileSync('index.html', 'utf8');
 const app = fs.readFileSync('app.js', 'utf8');
@@ -46,7 +46,7 @@ const edge = fs.readFileSync('supabase/functions/importar-sistema-guia/index.ts'
 const sql = fs.readFileSync('sql-sistemas-privados-campanha.sql', 'utf8');
 assert(index.includes('btn-importar-guia') && index.includes('importador-guia-arquivo')
   && index.includes('importador-guia-direitos') && index.includes('sistema-visibilidade')
-  && index.includes('importador-guia.js?v=importador-guia-v1'), 'UI do importador');
+  && index.includes('importador-guia.js?v=importador-guia-v2'), 'UI do importador');
 assert(app.includes('async function salvarSistema()'), 'salvarSistema existe (botão não é morto)');
 assert(edge.includes('AI_API_KEY') && edge.includes('IA_NAO_CONFIGURADA') && !/sk-[A-Za-z0-9]/.test(edge), 'IA sem chave no código');
 assert(sql.includes('privado_campanha') && sql.includes('eh_membro_da_campanha'), 'RLS privado por campanha');
@@ -54,3 +54,33 @@ assert(sql.includes('cm.user_id = auth.uid()') && !sql.includes('cm.usuario_id')
 assert(css.includes('@media(max-width:700px)') && css.includes('.importador-guia .builder-acoes button'), 'mobile do importador');
 assert(index.includes('for="importador-guia-direitos"') && css.includes('.importador-direitos span{pointer-events:none}') && css.includes('padding:0!important;position:relative;z-index:4;pointer-events:auto!important'), 'checkbox direitos clicavel (label/for, sem padding, acima de overlay)');
 console.log('importador-guia ok');
+
+// Guia grande realista: sumário e frase quebrada não viram campo (regressão Blue Lock)
+const guiaGrande = [
+  'Sumário', 'Atributos ~ Pg 49', 'Perícias ~ Pg 108', 'Classes ~ Pg 10',
+  'CLASSES', 'As Classes definem o papel do personagem. Todo personagem tem uma Classe entre às 5. As 5 Classes são:',
+  'Atacante: linha de frente da equipe, responsáveis por atacar.',
+  'Defensor: controla a bola após ataques e segurá-la.',
+  'Goleiro: o último defensor, protege o Gol.',
+  'Existem 5 Atributos, sendo eles:',
+  'FÍSICO', 'Mede a capacidade física do personagem, força bruta e resistência.',
+  'VELOCIDADE', 'Agilidade, coordenação motora e reflexos.',
+  'INTELECTO', 'Capacidade de raciocínio e estratégias.',
+  'CARISMA', 'Jeito descontraído e humor.',
+  'EGOÍSMO', 'Capacidade de jogo individual.',
+  'Distribua pontos entre os 5 Atributos para moldar seu personagem, definindo seu físico, sua velocidade e principalmente seu Egoísmo.',
+  'Físico: -4 em Fortitude, Dominar e Cruzamento.',
+  'Egoísmo: -4 em Roubar, Interceptar e Driblar.',
+  'O Fôlego e os Pontos de Aura importam. '.repeat(12),
+  'Força aparece como palavra comum no texto corrido. '.repeat(12)
+].join('\n');
+const grande = imp.analisarTextoLocal(guiaGrande, 'guia-grande.pdf');
+assert.strictEqual(grande.atributos.map((a) => a.nome).join(','), 'Físico,Velocidade,Intelecto,Carisma,Egoísmo', '5 atributos reais, sem sumário nem palavra comum');
+assert(grande.atributos.every((a) => a.tipo === 'numero'), 'atributo nunca checkbox');
+assert.strictEqual(grande.classes.join(','), 'Atacante,Defensor,Goleiro', 'classes da enumeração');
+assert(grande.pericias.length <= 8 && grande.pericias.some((x) => x.nome === 'Fortitude'), 'perícias da penalidade, sem parede');
+assert(grande.recursos.some((r) => r.nome === 'Fôlego'), 'recurso citado de verdade');
+assert(!JSON.stringify(grande).includes('Pg 49'), 'sumário fora da proposta');
+assert(app.includes('builder-campo-chip') && !app.includes('builder-campo-toggle'), 'layout do builder sem parede de checkbox');
+assert(app.includes("c.tipo==='select'") && app.includes('c.opcoes'), 'preview renderiza select com opções');
+console.log('importador-guia guia-grande ok');

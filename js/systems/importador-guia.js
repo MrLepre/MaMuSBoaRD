@@ -51,21 +51,21 @@
 
   function sanitizarProposta(bruta, fonte) {
     const p = bruta && typeof bruta === 'object' ? bruta : {};
-    const classes = listaLimpa(p.classes, 40, (x) => campoBase(x, 'texto')).map((x) => x.nome);
-    const itens = listaLimpa(p.itens, 80, (x) => campoBase(x, 'texto')).map((x) => x.nome);
-    const campos = listaLimpa(p.campos, 60, (x) => campoBase(x, x?.tipo || 'texto'));
+    const classes = listaLimpa(p.classes, 12, (x) => campoBase(x, 'texto')).map((x) => x.nome);
+    const itens = listaLimpa(p.itens, 24, (x) => campoBase(x, 'texto')).map((x) => x.nome);
+    const campos = listaLimpa(p.campos, 24, (x) => campoBase(x, x?.tipo || 'texto'));
     if (classes.length && !campos.some((c) => /classe|arquétipo|arquetipo/i.test(c.nome)))
       campos.unshift(campoBase({ nome: 'Classe', tipo: 'select', opcoes: classes }, 'select'));
     if (itens.length && !campos.some((c) => /equipamento|inventário|inventario|itens/i.test(c.nome)))
-      campos.push(campoBase({ nome: 'Equipamentos e itens', tipo: 'area', ajuda: 'Sugestões do guia: ' + itens.slice(0, 20).join(', ') }, 'area'));
+      campos.push(campoBase({ nome: 'Equipamentos e itens', tipo: 'area', ajuda: 'Sugestões do guia: ' + itens.slice(0, 12).join(', ') }, 'area'));
     const proposta = {
       nome: textoLimpo(p.nome, 100) || 'Sistema importado',
       descricao: textoLimpo(p.descricao, 500),
       dados: [...new Set((Array.isArray(p.dados) ? p.dados : []).map((d) => String(d).toLowerCase()).filter((d) => DADOS_VALIDOS.includes(d)))].slice(0, 7),
-      atributos: listaLimpa(p.atributos, 40, (x) => campoBase(x, 'numero')),
-      recursos: listaLimpa(p.recursos, 30, (x) => campoBase(x, 'numero')),
-      pericias: listaLimpa(p.pericias, 80, (x) => campoBase(x, 'numero')),
-      campos: campos.slice(0, 60), classes, itens,
+      atributos: listaLimpa(p.atributos, 12, (x) => campoBase({ ...(typeof x === 'object' ? x : { nome: x }), tipo: 'numero' }, 'numero')),
+      recursos: listaLimpa(p.recursos, 8, (x) => campoBase({ ...(typeof x === 'object' ? x : { nome: x }), tipo: 'numero' }, 'numero')),
+      pericias: listaLimpa(p.pericias, 30, (x) => campoBase({ ...(typeof x === 'object' ? x : { nome: x }), tipo: 'numero' }, 'numero')),
+      campos: campos.slice(0, 24), classes, itens,
       regras: (Array.isArray(p.regras) ? p.regras : []).map((x) => textoLimpo(x, 300)).filter(Boolean).slice(0, 40),
       avisos: (Array.isArray(p.avisos) ? p.avisos : []).map((x) => textoLimpo(x, 240)).filter(Boolean).slice(0, 12),
       fonte: textoLimpo(fonte || p.fonte, 120)
@@ -81,67 +81,161 @@
     return proposta;
   }
 
-  const SECOES = [
-    ['atributos', /^(atributos?|attributes?|caracter[íi]sticas)\b/i],
-    ['pericias', /^(per[íi]cias?|skills?|habilidades?)\b/i],
-    ['recursos', /^(recursos?|pontos|resources?)\b/i],
-    ['classes', /^(classes?|arqu[ée]tipos?|profiss[õo]es|origens?)\b/i],
-    ['itens', /^(itens?|equipamentos?|armas?|armaduras?|invent[áa]rio)\b/i]
-  ];
+  /* Heurística por evidência, não por seção aberta: item só entra com sinal
+   * forte (enumeração "sendo eles", definição "Nome:", lista explícita,
+   * bullet em seção exata ou dicionário muito citado). Guia de 368 páginas
+   * não pode virar 270 campos de sumário e frase quebrada. */
+  const TETOS = { atributos: 12, recursos: 8, pericias: 30, classes: 12, itens: 24 };
+  const PALAVRA_SECAO = {
+    atributos: 'atributos?|attributes?|caracter[íi]sticas',
+    pericias: 'per[íi]cias?|skills?',
+    recursos: 'recursos?|resources?',
+    classes: 'classes?|arqu[ée]tipos?|profiss[õo]es|origens?',
+    itens: 'itens?|equipamentos?|armas?|armaduras?|invent[áa]rio'
+  };
+  const semAcento = (v) => String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const tituloBonito = (v) => v === v.toUpperCase()
+    ? v.toLowerCase().replace(/(^|\s)([a-zà-ÿ])/g, (_, a, b) => a + b.toUpperCase()) : v;
 
-  function limparItemLista(linha) {
-    let item = linha.replace(/^[\s>*#\-–—•·\d.)\]]+/, '').trim();
-    item = item.split(/\s+(?:—|–|-)\s+|:\s+/)[0].replace(/\([^)]*\)/g, '').trim();
-    if (item.length < 2 || item.length > 60 || /[.!?]$/.test(item)) return '';
-    if (/^(o|a|os|as|um|uma|quando|se|para|com|sem)\b/i.test(item) && item.split(/\s+/).length > 4) return '';
-    return item;
+  function nomeValido(bruto) {
+    const nome = textoLimpo(String(bruto || '').replace(/[\u200b-\u200f\ufeff\u3164\u00a0]/g, ' '), 40)
+      .replace(/^[\s>*#\-–—•·\d.)\]]+/, '').replace(/[:;,]+$/, '').trim();
+    if (nome.length < 2 || nome.length > 40) return '';
+    if (/\d|~|\bpg\.?\b|p[áa]gina|cap[íi]tulo/i.test(nome)) return '';
+    const palavras = nome.split(/\s+/);
+    if (palavras.length > 4) return '';
+    if (!/^[A-ZÀ-Ý]/.test(nome)) return '';
+    if (/[.!?]$/.test(nome)) return '';
+    const minusculas = palavras.filter((w) => /^[a-zà-ÿ]/.test(w) && !/^(de|da|do|das|dos|e|em|a|o)$/i.test(w));
+    if (minusculas.length > 1) return '';
+    if (/^(o|a|os|as|um|uma|quando|se|para|com|sem|que|em|no|na|ao|à)$/i.test(palavras[0])) return '';
+    if (/[()/]/.test(nome)) return '';
+    if (/^(per[íi]cias|estilos|arqu[ée]tipo|habilidade especial)\b/i.test(nome)) return '';
+    if (/^(guia|classes?|atributos?|per[íi]cias?|recursos?|itens?|habilidades?|estat[íi]sticas|gerais|cr[ée]ditos|funcionamento|subclasses?|multiclasse|arqu[ée]tipo|sum[áa]rio|introdu[çc][ãa]o|conclus[ãa]o)$/i.test(nome)) return '';
+    return tituloBonito(nome);
   }
 
   function analisarTextoLocal(texto, nomeArquivo) {
     const bruto = String(texto || '').slice(0, LIMITE_TEXTO);
-    const linhas = bruto.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-    const coletado = { atributos: [], pericias: [], recursos: [], classes: [], itens: [] };
-    let secaoAtual = null;
-    for (const linha of linhas) {
-      const titulo = linha.replace(/^#+\s*/, '').replace(/:$/, '').trim();
-      const achada = SECOES.find(([, re]) => re.test(titulo) && titulo.length <= 70);
-      if (achada) {
-        secaoAtual = achada[0];
-        const depois = titulo.split(/[:—–-]/).slice(1).join(', ');
-        depois.split(',').forEach((x) => { const i = limparItemLista(x); if (i) coletado[secaoAtual].push(i); });
-        continue;
+    const linhas = bruto.split(/\r?\n/)
+      .map((l) => l.replace(/[\u200b-\u200f\ufeff\u3164\u00a0]/g, ' ').replace(/\s+/g, ' ').trim())
+      .filter(Boolean);
+    const candidatos = { atributos: new Map(), pericias: new Map(), recursos: new Map(), classes: new Map(), itens: new Map() };
+    let ordem = 0;
+    const somar = (grupo, brutoNome, pontos, extra) => {
+      const nome = nomeValido(brutoNome);
+      if (!nome) return;
+      const chave = semAcento(nome);
+      const atual = candidatos[grupo].get(chave);
+      if (atual) { atual.score += pontos; if (extra?.sigla && !atual.sigla) atual.sigla = extra.sigla; }
+      else candidatos[grupo].set(chave, { nome, score: pontos, ordem: ordem++, sigla: extra?.sigla || '' });
+    };
+    const ehRuido = (l) => /^---\s*p[áa]gina/i.test(l) || /~\s*pg\.?\s*\d+/i.test(l) || /^cap[íi]tulo\s+\d+/i.test(l);
+    const nomeDefinicao = (l) => {
+      const m = l.match(/^([A-ZÀ-Ý][A-Za-zÀ-ÿ' -]{1,38}?)\s*:\s+\S/);
+      return m ? nomeValido(m[1]) : '';
+    };
+    const nomeCaixaAlta = (l) => {
+      const limpa = l.replace(/[:.]+$/, '').trim();
+      return limpa.length <= 32 && limpa === limpa.toUpperCase() && /[A-ZÀ-Ý]{3}/.test(limpa)
+        && limpa.split(/\s+/).length <= 3 ? nomeValido(limpa) : '';
+    };
+    const coletarJanela = (grupo, inicio, esperado) => {
+      let achados = 0;
+      for (let j = inicio; j < Math.min(linhas.length, inicio + 48); j++) {
+        const l = linhas[j];
+        if (ehRuido(l)) continue;
+        const outraSecao = Object.values(PALAVRA_SECAO).some((palavra) =>
+          new RegExp('^(?:#{1,4}\\s*)?(?:' + palavra + ')\\s*:.*$', 'i').test(l)
+          || new RegExp('^(?:#{1,4}\\s*)?(?:' + palavra + ')$', 'i').test(l)
+          || new RegExp('\\d+\\s*(?:' + palavra + ')\\b[^.]{0,50}?(?:sendo eles|sendo elas|s[ãa]o|seguintes)\\s*:?\\s*$', 'i').test(l));
+        if (outraSecao && achados) break;
+        const bullet = l.match(/^[-*•·]\s+(.+)$/);
+        const def = nomeDefinicao(l);
+        const caixa = nomeCaixaAlta(l);
+        if (bullet) { const n = nomeValido(bullet[1].split(/\s+(?:—|–|-)\s+|:\s+/)[0]); if (n) { somar(grupo, n, 4); achados++; } }
+        else if (def && !/^(nota|exemplo|obs|aten[çc][ãa]o|regra|teste|dano|custo|efeito|posi[çc][õo]es)$/i.test(def)) { somar(grupo, def, 5); achados++; }
+        else if (caixa && !/^(cap[íi]tulo|p[áa]gina|sum[áa]rio|índice|indice)$/i.test(caixa)) { somar(grupo, caixa, 5); achados++; }
+        if (esperado && achados >= esperado) break;
       }
-      if (/^#{1,4}\s/.test(linha) || (/^[A-ZÀ-Ý0-9 /&-]{4,60}:?$/.test(linha) && linha === linha.toUpperCase())) { secaoAtual = null; continue; }
-      if (!secaoAtual) continue;
-      const partes = linha.includes(',') && !/^[-*•]/.test(linha) ? linha.split(',') : [linha];
-      partes.forEach((parte) => { const i = limparItemLista(parte); if (i) coletado[secaoAtual].push(i); });
-    }
+    };
+
+    linhas.forEach((linha, i) => {
+      if (ehRuido(linha)) return;
+      for (const [grupo, palavra] of Object.entries(PALAVRA_SECAO)) {
+        // "Atributos: Força, Destreza, Inteligência" na mesma linha
+        const inline = linha.match(new RegExp('^(?:' + palavra + ')\\s*:\\s*(.+)$', 'i'));
+        if (inline && inline[1].includes(',')) {
+          inline[1].split(/[,;]/).forEach((x) => somar(grupo, x.replace(/\s+e\s+[^,]+$/, (m) => m), 5));
+          inline[1].split(/[,;]/).forEach((x) => x.split(/\s+e\s+/).forEach((y) => somar(grupo, y, 1)));
+          continue;
+        }
+        // "Existem 5 Atributos, sendo eles:" / "As 5 Classes são:"
+        const intro = linha.match(new RegExp('(\\d+)\\s*(?:' + palavra + ')\\b[^.]{0,50}?(?:sendo eles|sendo elas|s[ãa]o|seguintes)\\s*:?\\s*$', 'i'))
+          || linha.match(new RegExp('(?:' + palavra + ')\\b[^.]{0,50}?(?:sendo eles|sendo elas|seguintes)\\s*:?\\s*$', 'i'));
+        if (intro) { coletarJanela(grupo, i + 1, intro[1] ? Number(intro[1]) : 0); continue; }
+        // Título de seção exato: "3. Atributos" / "Perícias:" sozinho na linha
+        const secaoExata = linha.match(new RegExp('^(#{1,4}\\s*)?(?:' + palavra + ')(\\s*:)?$', 'i'));
+        if (secaoExata && (secaoExata[1] || secaoExata[2] || linha === linha.toUpperCase()))
+          coletarJanela(grupo, i + 1, 0);
+      }
+      // "-4 em Fortitude, Dominar e Cruzamento." revela perícias ligadas
+      const penalidade = linha.match(/-\d+\s+em\s+([A-ZÀ-Ý][^.]{2,80})\./);
+      if (penalidade) penalidade[1].split(/,|\s+e\s+/).forEach((x) => somar('pericias', x, 4));
+    });
+
+    const contar = (re) => (bruto.match(re) || []).length;
+    const atributosConhecidos = [
+      ['Força', 'FOR'], ['Destreza', 'DES'], ['Agilidade', 'AGI'], ['Constituição', 'CON'],
+      ['Inteligência', 'INT'], ['Intelecto', 'INT'], ['Sabedoria', 'SAB'], ['Carisma', 'CAR'],
+      ['Vontade', 'VON'], ['Percepção', 'PER'], ['Físico', 'FIS'], ['Velocidade', 'VEL'],
+      ['Egoísmo', 'EGO'], ['Espírito', 'ESP'], ['Vigor', 'VIG'], ['Sorte', 'SOR'], ['Mente', 'MEN']
+    ];
+    const atributosComEvidencia = [...candidatos.atributos.values()].filter((c) => c.score >= 4).length;
+    atributosConhecidos.forEach(([nome, sigla]) => {
+      const mencoes = contar(new RegExp('\\b' + nome + '\\b', 'gi'));
+      if (mencoes < 4) return;
+      const existente = candidatos.atributos.get(semAcento(nome));
+      if (existente) { existente.score += Math.min(4, mencoes / 8); if (!existente.sigla) existente.sigla = sigla; }
+      else if (atributosComEvidencia < 3) somar('atributos', nome, Math.min(6, mencoes / 3), { sigla });
+    });
+    const recursosConhecidos = [
+      ['Vida', 'PV', /\b(pontos? de vida|pv|hp)\b/gi], ['Mana', 'MP', /\b(mana|mp)\b/gi],
+      ['Energia', 'EN', /\benergia\b/gi], ['Fôlego', 'FOL', /\bf[ôo]lego\b/gi],
+      ['Aura', 'AUR', /\bpontos? de aura\b/gi], ['Sanidade', 'SAN', /\bsanidade\b/gi],
+      ['Estamina', 'EST', /\bestamina\b/gi], ['Foco', 'FOC', /\bpontos? de foco\b/gi],
+      ['Chakra', 'CHA', /\bchakra\b/gi], ['Ki', 'KI', /\bpontos? de ki\b/gi]
+    ];
+    recursosConhecidos.forEach(([nome, sigla, re]) => {
+      const mencoes = contar(re);
+      if (mencoes >= 10) somar('recursos', nome, Math.min(6, 2 + mencoes / 3), { sigla });
+    });
+
+    const escolher = (grupo) => [...candidatos[grupo].values()]
+      .filter((c) => c.score >= 4)
+      .sort((a, b) => b.score - a.score || a.ordem - b.ordem)
+      .slice(0, TETOS[grupo])
+      .sort((a, b) => a.ordem - b.ordem)
+      .map((c) => (c.sigla ? { nome: c.nome, sigla: c.sigla } : c.nome));
+    const coletado = {
+      atributos: escolher('atributos'), pericias: escolher('pericias'),
+      recursos: escolher('recursos'), classes: escolher('classes'), itens: escolher('itens')
+    };
 
     const dados = [...new Set([...bruto.matchAll(/\b(?:\d+)?d(4|6|8|10|12|20|100)\b/gi)].map((m) => 'd' + m[1]))];
-    const conhecidos = [
-      ['Força', 'FOR'], ['Destreza', 'DES'], ['Agilidade', 'AGI'], ['Constituição', 'CON'],
-      ['Inteligência', 'INT'], ['Sabedoria', 'SAB'], ['Carisma', 'CAR'], ['Vontade', 'VON'], ['Percepção', 'PER']
-    ];
-    if (!coletado.atributos.length)
-      coletado.atributos = conhecidos.filter(([nome]) => new RegExp('\\b' + nome + '\\b', 'i').test(bruto))
-        .map(([nome, sigla]) => ({ nome, sigla }));
-    const recursosConhecidos = [
-      ['Vida', 'PV', /\b(pontos? de vida|vida|pv|hp)\b/i], ['Mana', 'MP', /\b(mana|mp)\b/i],
-      ['Energia', 'EN', /\benergia\b/i], ['Sanidade', 'SAN', /\bsanidade\b/i], ['Fadiga', 'FAD', /\bfadiga\b/i]
-    ];
-    if (!coletado.recursos.length)
-      coletado.recursos = recursosConhecidos.filter(([, , re]) => re.test(bruto)).map(([nome, sigla]) => ({ nome, sigla }));
-
-    const regras = linhas.filter((l) => /=/.test(l) && /d\d+|atributo|modificador|bônus|bonus/i.test(l)).slice(0, 20);
+    const regras = linhas.filter((l) => /=/.test(l) && /d\d+|atributo|modificador|bônus|bonus/i.test(l)).slice(0, 12);
     const tituloGuia = linhas.find((l) => /^#\s+/.test(l))?.replace(/^#\s+/, '')
       || textoLimpo(String(nomeArquivo || '').replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '), 100)
       || 'Sistema importado';
+    const avisos = ['Leitura local é heurística: confira cada campo. Nada do texto do guia será salvo, só esta estrutura.'];
+    if (!coletado.pericias.length) avisos.push('Não identifiquei perícias com segurança; adicione as do guia na revisão.');
+    if (!coletado.classes.length) avisos.push('Não identifiquei classes com segurança; adicione na revisão se o sistema tiver.');
     return sanitizarProposta({
       nome: tituloGuia,
       descricao: 'Sistema criado a partir de guia importado. Revise atributos, perícias, recursos e fórmulas antes de salvar.',
       dados, ...coletado, regras,
       campos: [{ nome: 'História', tipo: 'area' }, { nome: 'Anotações', tipo: 'area' }],
-      avisos: ['Leitura local é heurística: confira cada campo. Nada do texto do guia será salvo, só esta estrutura.']
+      avisos
     }, nomeArquivo || 'texto colado');
   }
 

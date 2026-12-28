@@ -6387,3 +6387,9 @@ input[type="time"]::-webkit-calendar-picker-indicator{
 .contas-vinculadas-acoes button{min-height:48px}
 .contas-vinculadas-status{min-height:1.4em}
 @media(max-width:700px){.contas-vinculadas-acoes button{flex:1 1 140px}}
+
+/* builder: campo do layout e chip, nao parede de checkbox */
+.builder-campo-chip{display:inline-flex;align-items:baseline;gap:7px;min-height:44px;padding:9px 12px;margin:0 6px 6px 0;background:transparent;border:1px solid var(--ds-linha);border-radius:2px;color:var(--ds-muted);cursor:pointer;text-align:left}
+.builder-campo-chip small{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.builder-campo-chip.ativo{background:var(--ds-primary-soft);border-color:var(--ds-accent);color:var(--ds-text)}
+.builder-campo-chip:focus-visible{outline:2px solid var(--ds-accent);outline-offset:2px}

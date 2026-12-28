@@ -1432,11 +1432,14 @@ let builderTipoSistema = 'generico';
 let builderEtapaAtual = 1;
 
 function normalizarCampoBuilder(campo, fallbackTipo='texto') {
+  const tiposValidos = TIPOS_CAMPO.map(t=>t.value);
+  let tipo = tiposValidos.includes(campo?.tipo) ? campo.tipo : fallbackTipo;
+  if (fallbackTipo === 'numero' && tipo === 'checkbox') tipo = 'numero';
   return {
     id: campo?.id || ('campo_' + Math.random().toString(36).slice(2,10)),
     nome: campo?.nome || 'Novo Campo',
     sigla: campo?.sigla || '',
-    tipo: campo?.tipo || fallbackTipo,
+    tipo,
     atributo: campo?.atributo || '',
     largura: Number(campo?.largura || 1),
     obrigatorio: !!campo?.obrigatorio,
@@ -1453,10 +1456,10 @@ function normalizarCampoBuilder(campo, fallbackTipo='texto') {
 
 function gerarCatalogoCampos() {
   return [
-    ...builderSistema.atributos.map((x,i)=>({id:x.id||`atributo_${i}`, nome:x.nome, grupo:'Atributo', tipo:'numero'})),
-    ...builderSistema.recursos.map((x,i)=>({id:x.id||`recurso_${i}`, nome:x.nome, grupo:'Recurso', tipo:x.tipo||'numero'})),
-    ...builderSistema.pericias.map((x,i)=>({id:x.id||`pericia_${i}`, nome:x.nome, grupo:'Perícia', tipo:'numero'})),
-    ...builderSistema.campos.map((x,i)=>({id:x.id||`campo_${i}`, nome:x.nome, grupo:'Campo', tipo:x.tipo||'texto'}))
+    ...builderSistema.atributos.map((x,i)=>({id:x.id||`atributo_${i}`, nome:x.nome, grupo:'Atributo', tipo:'numero', largura:x.largura, placeholder:x.placeholder, obrigatorio:x.obrigatorio})),
+    ...builderSistema.recursos.map((x,i)=>({id:x.id||`recurso_${i}`, nome:x.nome, grupo:'Recurso', tipo:x.tipo==='checkbox'?'numero':(x.tipo||'numero'), largura:x.largura, placeholder:x.placeholder, obrigatorio:x.obrigatorio})),
+    ...builderSistema.pericias.map((x,i)=>({id:x.id||`pericia_${i}`, nome:x.nome, grupo:'Perícia', tipo:'numero', largura:x.largura, placeholder:x.placeholder, obrigatorio:x.obrigatorio})),
+    ...builderSistema.campos.map((x,i)=>({id:x.id||`campo_${i}`, nome:x.nome, grupo:'Campo', tipo:x.tipo||'texto', largura:x.largura, placeholder:x.placeholder, opcoes:x.opcoes||[], obrigatorio:x.obrigatorio}))
   ];
 }
 
@@ -1630,7 +1633,7 @@ function renderListaBuilder(tipo){
     const nav=`<div class="builder-movimento"><button type="button" onclick="moverCampoSistema('${tipo}',${i},-1)" ${i===0?'disabled':''}>↑</button><button type="button" onclick="moverCampoSistema('${tipo}',${i},1)" ${i===lista.length-1?'disabled':''}>↓</button></div>`;
     const tipoSelect=`<select onchange="atualizarCampoSistema('${tipo}',${i},'tipo',this.value)">${TIPOS_CAMPO.map(t=>`<option value="${t.value}" ${item.tipo===t.value?'selected':''}>${t.label}</option>`).join('')}</select>`;
     const opcoes=(item.opcoes||[]).join(', ');
-    return `<details class="builder-item-avancado" open>
+    return `<details class="builder-item-avancado" ${i<2?'open':''}>
  <summary><span><strong>${escSistema(item.nome||'Campo')}</strong><small>${escSistema(item.sigla||item.tipo||'campo')}</small></span><span>${nav}</span></summary>
  <div class="builder-item-corpo">
  <div class="builder-linha"><input value="${escSistema(item.nome)}" oninput="atualizarCampoSistema('${tipo}',${i},'nome',this.value);renderizarPreviewBuilder()" placeholder="Nome">
@@ -1674,7 +1677,7 @@ function renderizarSecoesBuilder(){
   el.innerHTML=builderSistema.secoes.map((s,i)=>`<div class="builder-secao-card">
  <div class="builder-secao-cabecalho"><div class="builder-secao-titulo"><input class="builder-icone" value="${escSistema(s.icone)}" maxlength="3" oninput="atualizarSecaoSistema(${i},'icone',this.value)"><input value="${escSistema(s.titulo)}" oninput="atualizarSecaoSistema(${i},'titulo',this.value)" placeholder="Título da seção"></div><div class="builder-movimento"><button type="button" onclick="moverSecaoSistema(${i},-1)" ${i===0?'disabled':''}>↑</button><button type="button" onclick="moverSecaoSistema(${i},1)" ${i===builderSistema.secoes.length-1?'disabled':''}>↓</button><button type="button" onclick="removerSecaoSistema(${i})">✕</button></div></div>
  <div class="builder-secao-opcoes"><label>Colunas <select onchange="atualizarSecaoSistema(${i},'colunas',this.value)">${[1,2,3,4].map(n=>`<option value="${n}" ${s.colunas===n?'selected':''}>${n}</option>`).join('')}</select></label></div>
- <div class="builder-catalogo-campos">${catalogo.length?catalogo.map(c=>`<label class="builder-campo-toggle"><input type="checkbox" ${s.campos.includes(c.id)?'checked':''} onchange="alternarCampoSecao(${i},'${c.id}')"><span>${escSistema(c.nome)}</span><small>${c.grupo}</small></label>`).join(''):'<span class="texto-vazio">Crie componentes na etapa 1.</span>'}</div>
+ <div class="builder-catalogo-campos">${catalogo.length?catalogo.map(c=>`<button type="button" class="builder-campo-chip ${s.campos.includes(c.id)?'ativo':''}" aria-pressed="${s.campos.includes(c.id)}" onclick="alternarCampoSecao(${i},'${c.id}')"><span>${escSistema(c.nome)}</span><small>${c.grupo}</small></button>`).join(''):'<span class="texto-vazio">Crie componentes na etapa 1.</span>'}</div>
  </div>`).join('');
 }
 
@@ -1683,7 +1686,7 @@ function renderizarPreviewBuilder(){
   const catalogo=gerarCatalogoCampos();
   const mapa=new Map(catalogo.map(x=>[x.id,x]));
   const identidade=`<section class="preview-secao"><h4> Identidade</h4><div class="preview-grid cols-2"><div><label>Nome do Personagem</label><input placeholder="Ex.: Sir Lancelot"></div><div><label>Nível</label><input type="number" placeholder="1"></div></div></section>`;
-  const secoes=builderSistema.secoes.map(s=>`<section class="preview-secao"><h4>${escSistema(s.icone)} ${escSistema(s.titulo)}</h4><div class="preview-grid cols-${s.colunas}">${s.campos.map(id=>{const c=mapa.get(id);if(!c)return '';return `<div class="preview-campo span-${Math.min(4,Number(c.largura||1))}"><label>${escSistema(c.nome)}${c.obrigatorio?' *':''}</label>${c.tipo==='area'?'<textarea rows="3" placeholder="Texto longo..."></textarea>':c.tipo==='checkbox'?'<label class="preview-checkbox"><input type="checkbox"> marcado</label>':`<input type="${c.tipo==='numero'?'number':'text'}" placeholder="${escSistema(c.placeholder||'')}">`}</div>`;}).join('')}</div></section>`).join('');
+  const secoes=builderSistema.secoes.map(s=>`<section class="preview-secao"><h4>${escSistema(s.icone)} ${escSistema(s.titulo)}</h4><div class="preview-grid cols-${s.colunas}">${s.campos.map(id=>{const c=mapa.get(id);if(!c)return '';return `<div class="preview-campo span-${Math.min(4,Number(c.largura||1))}"><label>${escSistema(c.nome)}${c.obrigatorio?' *':''}</label>${c.tipo==='area'?'<textarea rows="3" placeholder="Texto longo..."></textarea>':c.tipo==='checkbox'?'<label class="preview-checkbox"><input type="checkbox"> marcado</label>':c.tipo==='select'?`<select>${(c.opcoes&&c.opcoes.length?c.opcoes:['Opção 1']).map(o=>`<option>${escSistema(o)}</option>`).join('')}</select>`:`<input type="${c.tipo==='numero'?'number':'text'}" placeholder="${escSistema(c.placeholder||'')}">`}</div>`;}).join('')}</div></section>`).join('');
   el.innerHTML=`<div class="preview-ficha"><div class="preview-cabecalho"><h3>${escSistema(document.getElementById('novo-sistema-nome')?.value||'Novo Sistema')}</h3><p>Ficha de personagem</p></div>${identidade}${secoes||'<p class="texto-vazio">Nenhuma seção configurada.</p>'}</div>`;
 }
 
