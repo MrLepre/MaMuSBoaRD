@@ -1,0 +1,14 @@
+# Segredos nunca entram no repo (28/12/2026)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+id_rsa*
+credentials*.json
+*secret*.json
+# Artefatos locais
+_site/
+node_modules/
+*.bak
