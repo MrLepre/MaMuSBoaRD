@@ -29,6 +29,6 @@ ok(tts.includes('código de conexão inválido') && tts.includes('arquivo antigo
 ok(lua.includes('VERSAO_LUA = 34') && lua.includes('"versao_lua":') && tts.includes('VERSAO_LUA_ATUAL = 34'), 'versao do Lua publicada no estado');
 ok(tts.includes('testarConexaoTabletop') && idx.includes('Testar conexão'), 'botao testar conexao');
 ok(css.includes('.tts-conectar-btn{min-height:52px') && css.includes('@media(max-width:560px){.tts-conectar-acoes{grid-template-columns:1fr}'), 'mobile botoes grandes');
-ok(idx.includes('tts.js?v=tts-v40') && idx.includes('style.css?v=design-v48'), 'versoes novas no index');
+ok(idx.includes('tts.js?v=tts-v40') && idx.includes('style.css?v=design-v49'), 'versoes novas no index');
 console.log(falhas ? `\n${falhas} falha(s)` : '\nTudo certo.');
 process.exit(falhas ? 1 : 0);

@@ -15,5 +15,5 @@ assert(ficha.includes("setTimeout(()=>rej(new Error('tempo esgotado')),8000)"),'
 assert(ficha.includes('mostrarErroCarregamento')&&ficha.includes('Tentar novamente'),'erro com retry');
 assert(ficha.includes('id="btn-enviar" onclick="enviar()" disabled'),'enviar desabilitado carregando');
 assert(!/⚔️ Enviar|💾 Salvar|📜 Imprimir/.test(ficha),'sem emoji nos botoes de acao');
-assert(html.includes('design-v48')&&html.includes('marco6-characters-v8')&&sw.includes('mamus-cache-v118'),'cache bust v33');
+assert(html.includes('design-v49')&&html.includes('marco6-characters-v8')&&sw.includes('mamus-cache-v119'),'cache bust v33');
 console.log('qa-estrutural-v33 ok');

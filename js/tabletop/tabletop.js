@@ -135,8 +135,6 @@ function exibirMapaNaTela(url, fog, mapaId) {
  <button type="button" data-vtt-ferramenta="regua" aria-pressed="false" onclick="definirFerramentaVTT('regua')">Régua</button>
  <button type="button" data-vtt-ferramenta="area" aria-pressed="false" onclick="definirFerramentaVTT('area')">Área</button>
  ${mestreMapa ? '<button type="button" data-vtt-ferramenta="fog" aria-pressed="false" onclick="definirFerramentaVTT(\'fog\')">Fog</button>' : ''}
- <button type="button" onclick="alternarGridVTT()">Grelha</button>
- <button type="button" onclick="abrirModalConfigToken()">Meu Token</button>
  </div>
  <div id="vtt-sub-area" class="vtt-subferramentas" hidden>
  <button type="button" data-vtt-area-forma="circulo" aria-pressed="true" onclick="definirFormaAreaVTT('circulo')">Círculo</button>
@@ -153,18 +151,30 @@ function exibirMapaNaTela(url, fog, mapaId) {
  </div>` : ''}
  <p id="vtt-ferramentas-dica" class="vtt-ferramentas-dica" aria-live="polite"></p>`;
 
-  const alturaMapa = MAMUS_STATE.tabletop.immersive ? '80vh' : '55vh';
+  const alturaMapa = MAMUS_STATE.tabletop.immersive ? 'calc(100dvh - 96px)' : '72dvh';
 
   container.innerHTML = `
- <div class="mapa-toolbar-vtt">
+    ${worldTriggerAtivo() ? '<div id="wt-mesa-painel-host">' + renderizarPainelWorldTrigger() + '</div>' : ''}
+ <div class="vtt-mapa-palco">
+ <div class="mapa-toolbar-vtt" id="vtt-toolbar">
+ <button type="button" class="vtt-toolbar-alternar" aria-expanded="true" aria-controls="vtt-toolbar-corpo" aria-label="Recolher ferramentas do mapa" title="Ferramentas" onclick="alternarToolbarVTT()">‹</button>
+ <div class="vtt-toolbar-corpo" id="vtt-toolbar-corpo">
       ${ferramentasHTML}
+ <details class="vtt-ajustes">
+ <summary>Ajustes</summary>
+ <div class="vtt-ajustes-painel">
       ${zoomControlHTML}
-
  <div class="mapa-controle-slider"><span>Grade:</span><input type="range" min="20" max="80" value="${MAMUS_STATE.tabletop.gridSize}" oninput="ajustarGridTamanhoVTT(this.value)" aria-label="Tamanho da grade">
  <span id="grid-size-label" class="mapa-slider-valor" aria-hidden="true"></span>
  </div>
+ <div class="vtt-ajustes-acoes">
+ <button type="button" onclick="alternarGridVTT()">Grelha</button>
+ <button type="button" onclick="abrirModalConfigToken()">Meu Token</button>
  </div>
-    ${worldTriggerAtivo() ? '<div id="wt-mesa-painel-host">' + renderizarPainelWorldTrigger() + '</div>' : ''}
+ </div>
+ </details>
+ </div>
+ </div>
     
  <div id="vtt-canvas" class="vtt-wrapper" style="overflow: hidden; position: relative; width: 100%; height: ${alturaMapa}; border: 1px solid var(--ds-border); border-radius: 6px; background: var(--ds-sunken); display: flex; justify-content: center; align-items: center; touch-action: none; cursor: grab; transition: height 0.3s ease;">
  <div id="vtt-mapa-scaler" style="position: relative; width: 100%; transform: translate(${MAMUS_STATE.tabletop.panX}px, ${MAMUS_STATE.tabletop.panY}px) scale(${MAMUS_STATE.tabletop.zoom / 100}); transform-origin: center center; transition: transform 0.05s ease-out; display: flex; justify-content: center; align-items: center;">
@@ -177,9 +187,11 @@ function exibirMapaNaTela(url, fog, mapaId) {
  <canvas id="vtt-sobreposicao-camada" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:6;"></canvas>
  </div>
  </div>
+ </div>
   `;
 
   configurarPanMapa();
+  try { if (localStorage.getItem('mamus_vtt_toolbar_recolhida') === '1') alternarToolbarVTT(false); } catch (e) {}
   aplicarFogCarregadoVTT(mapaId || null, fog);
   definirFerramentaVTT(VTT_FERRAMENTAS.ferramenta);
   definirFormaAreaVTT(VTT_FERRAMENTAS.areaForma);
@@ -937,6 +949,21 @@ const VTT_FERRAMENTAS = {
 
 window.VTT_FERRAMENTAS = VTT_FERRAMENTAS;
 
+function alternarToolbarVTT(forcarAberta) {
+  const barra = document.getElementById('vtt-toolbar');
+  if (!barra) return;
+  const recolher = typeof forcarAberta === 'boolean' ? !forcarAberta : !barra.classList.contains('recolhida');
+  barra.classList.toggle('recolhida', recolher);
+  const botao = barra.querySelector('.vtt-toolbar-alternar');
+  if (botao) {
+    botao.setAttribute('aria-expanded', recolher ? 'false' : 'true');
+    botao.setAttribute('aria-label', recolher ? 'Mostrar ferramentas do mapa' : 'Recolher ferramentas do mapa');
+    botao.textContent = recolher ? 'Ferramentas' : '‹';
+  }
+  try { localStorage.setItem('mamus_vtt_toolbar_recolhida', recolher ? '1' : '0'); } catch (e) {}
+}
+window.alternarToolbarVTT = alternarToolbarVTT;
+
 function definirFerramentaVTT(nome) {
   if (nome === 'fog' && !ehMestreDaCampanhaAtual()) nome = 'mover';
   VTT_FERRAMENTAS.ferramenta = ['mover', 'ping', 'regua', 'area', 'fog'].includes(nome) ? nome : 'mover';
@@ -949,6 +976,7 @@ function definirFerramentaVTT(nome) {
   if (subArea) subArea.hidden = VTT_FERRAMENTAS.ferramenta !== 'area';
   const subFog = document.getElementById('vtt-sub-fog');
   if (subFog) subFog.hidden = VTT_FERRAMENTAS.ferramenta !== 'fog';
+  if (VTT_FERRAMENTAS.ferramenta === 'area' || VTT_FERRAMENTAS.ferramenta === 'fog') alternarToolbarVTT(true);
   const canvas = document.getElementById('vtt-canvas');
   if (canvas) canvas.style.cursor = VTT_FERRAMENTAS.ferramenta === 'mover' ? 'grab' : 'crosshair';
   const dica = document.getElementById('vtt-ferramentas-dica');

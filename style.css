@@ -6477,3 +6477,50 @@ label:has(>input[type="checkbox"]:checked){color:var(--ds-text);font-weight:700}
 .vtt-ping{position:absolute;z-index:7;pointer-events:none;transform:translate(-50%,-50%)}
 .vtt-ping-nick{position:absolute;left:14px;top:-10px;padding:2px 7px;border-radius:6px;background:rgba(10,8,18,.88);color:var(--ds-on-primary);font:700 .72rem sans-serif;white-space:nowrap}
 @media(max-width:900px){.vtt-ferramentas button,.vtt-subferramentas button{flex:1 1 auto;padding:8px 6px}}
+
+/* Toolbar compacta do mapa normal (design-v49): overlay recolhivel,
+   opcoes so da ferramenta ativa, mapa com area maxima. */
+.vtt-mapa-palco{position:relative;width:100%;min-height:0}
+#vtt-canvas{max-height:none}
+.mapa-toolbar-vtt{position:absolute;z-index:12;top:8px;left:8px;right:8px;display:flex;align-items:flex-start;gap:6px;width:fit-content;max-width:calc(100% - 16px);padding:6px;border:1px solid var(--ds-border);border-radius:12px;background:color-mix(in srgb,var(--ds-surface) 88%,transparent);backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.vtt-toolbar-corpo{display:flex;align-items:center;gap:6px;min-width:0}
+.mapa-toolbar-vtt.recolhida .vtt-toolbar-corpo{display:none}
+.vtt-toolbar-alternar,.vtt-ferramentas button,.vtt-subferramentas button,.vtt-ajustes summary,.vtt-ajustes-acoes button{min-height:44px;padding:8px 12px;border:1px solid var(--ds-border);border-radius:9px;background:var(--ds-surface);color:var(--ds-text);font:700 .88rem/1.1 sans-serif;cursor:pointer;white-space:nowrap}
+.vtt-toolbar-alternar{min-width:44px;padding-inline:10px;color:var(--ds-muted)}
+.vtt-ferramentas{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.vtt-ferramentas::-webkit-scrollbar{display:none}
+.vtt-subferramentas{position:absolute;top:calc(100% + 6px);left:0;width:max-content;max-width:calc(100vw - 32px);flex-wrap:wrap;padding:6px;border:1px solid var(--ds-border);border-radius:12px;background:color-mix(in srgb,var(--ds-surface) 92%,transparent);backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.vtt-subferramentas[hidden]{display:none!important}
+.vtt-subferramentas .mapa-controle-slider{flex:0 1 180px;min-width:150px}
+.vtt-subferramentas .mapa-controle-slider input[type="range"]{min-width:80px}
+.vtt-ferramentas-dica{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.vtt-ajustes{position:relative;flex:none}
+.vtt-ajustes summary{list-style:none;display:flex;align-items:center}
+.vtt-ajustes summary::-webkit-details-marker{display:none}
+.vtt-ajustes[open] summary{border-color:var(--ds-accent);color:var(--ds-accent)}
+.vtt-ajustes-painel{position:absolute;top:calc(100% + 12px);right:0;width:min(300px,calc(100vw - 32px));display:grid;gap:12px;padding:14px;border:1px solid var(--ds-border);border-radius:12px;background:var(--ds-surface);box-shadow:0 12px 32px rgba(0,0,0,.4)}
+.vtt-ajustes-painel .mapa-controle-slider{flex:none;min-width:0;width:100%}
+.vtt-ajustes-painel .mapa-controle-slider input[type="range"]{min-width:0}
+.vtt-ajustes-acoes{display:flex;gap:6px}
+.vtt-ajustes-acoes button{flex:1}
+body.mapa-mobile #container-mapa .vtt-mapa-palco{flex:1 1 auto;min-height:0;height:100%}
+body.mapa-mobile #container-mapa #vtt-canvas{height:100%!important}
+@media(max-width:900px){
+  .mapa-toolbar-vtt{top:6px;left:6px;right:6px;max-width:calc(100% - 12px);padding:5px}
+  .vtt-toolbar-corpo{max-width:calc(100vw - 76px)}
+  .vtt-ferramentas button,.vtt-subferramentas button{flex:none;padding:8px 10px}
+  .vtt-ajustes summary{padding:8px 10px}
+  .vtt-subferramentas{max-width:calc(100vw - 24px)}
+}
+@media(prefers-reduced-motion:reduce){.mapa-toolbar-vtt,.vtt-subferramentas{backdrop-filter:none}}
+@media(max-width:900px){
+  .mapa-toolbar-vtt{width:calc(100% - 12px)}
+  .vtt-toolbar-corpo{flex:1 1 auto;max-width:none}
+  .vtt-ferramentas{flex:1 1 auto;min-width:0}
+  .vtt-ajustes summary{font-size:0;padding:8px 12px}
+  .vtt-ajustes summary::after{content:"⋯";font-size:1.15rem;line-height:1}
+}
+.mapa-toolbar-vtt{flex-wrap:nowrap}
+.mapa-toolbar-vtt.recolhida{width:fit-content!important}
+.vtt-ajustes summary::before{display:none!important;content:none!important}
+@media(max-width:480px){.vtt-ferramentas button{padding:8px 8px;font-size:.82rem}.vtt-toolbar-alternar{min-width:40px;padding-inline:8px}}
