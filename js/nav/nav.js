@@ -124,7 +124,7 @@
     }
     var mais = document.getElementById('btn-nav-mais');
     var caixaMais = document.getElementById('nav-mais');
-    if (caixaMais && !caixaMais.hidden) alternarMais(false); /* selecionar subitem fecha o flyout */
+    if (caixaMais) alternarMais(false); /* selecionar subitem fecha flyout e scrim, mesmo se dessincronizados */
     /* Mais aberto não é uma segunda tela ativa: só aria-expanded. */
     if (mais) { mais.classList.remove('ativo'); mais.classList.toggle('atual', principal === 'mais' && aba !== 'inicio'); }
   }

@@ -52,4 +52,5 @@ assert(edge.includes('AI_API_KEY') && edge.includes('IA_NAO_CONFIGURADA') && !/s
 assert(sql.includes('privado_campanha') && sql.includes('eh_membro_da_campanha'), 'RLS privado por campanha');
 assert(sql.includes('cm.user_id = auth.uid()') && !sql.includes('cm.usuario_id'), 'campanha_membros usa user_id');
 assert(css.includes('@media(max-width:700px)') && css.includes('.importador-guia .builder-acoes button'), 'mobile do importador');
+assert(index.includes('for="importador-guia-direitos"') && css.includes('.importador-direitos span{pointer-events:none}') && css.includes('padding:0!important;position:relative;z-index:4;pointer-events:auto!important'), 'checkbox direitos clicavel (label/for, sem padding, acima de overlay)');
 console.log('importador-guia ok');

@@ -6,5 +6,5 @@ assert(v32.includes('#app-shell.sidebar-recolhida .aviso-nav-sem-campanha{displa
 assert(v32.includes('width:max-content;max-width:min(240px,calc(100vw - 120px))'),'tooltip largura normal sem cortar');
 assert(v32.includes('overflow-wrap:normal;word-break:normal'),'quebra normal');
 assert(!/:(#[0-9a-fA-F]{3,8})\b/.test(v32.replace(/\/\*[\s\S]*?\*\//g,'')),'sem cor fixa v32');
-assert(html.includes('style.css?v=design-v42')&&sw.includes('mamus-cache-v112'),'cache bust v32');
+assert(html.includes('style.css?v=design-v43')&&sw.includes('mamus-cache-v113'),'cache bust v32');
 console.log('qa-estrutural-v32 ok');
