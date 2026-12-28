@@ -1491,7 +1491,7 @@ function iniciarBuilderSistema(config = null) {
     recursos: Array.isArray(c.recursos) ? c.recursos.map(x=>normalizarCampoBuilder(x,x.tipo||'numero')) : [],
     pericias: Array.isArray(c.pericias) ? c.pericias.map(x=>normalizarCampoBuilder(x,'numero')) : [],
     campos: Array.isArray(c.campos) ? c.campos.map(x=>normalizarCampoBuilder(x,x.tipo||'texto')) : [],
-    especial: config ? JSON.parse(JSON.stringify({modulos:config.modulos||{},arsenal:config.arsenal||{},rankWars:config.rankWars||{}})) : {},
+    especial: config ? JSON.parse(JSON.stringify({modulos:config.modulos||{},arsenal:config.arsenal||{},rankWars:config.rankWars||{},importacao:config.importacao||config.especial?.importacao||null,visibilidade:config.visibilidade||'publico',campanha_id:config.campanha_id||null})) : {},
     secoes: Array.isArray(config?.secoes) && config.secoes.length ? config.secoes.map(normalizarSecao) : []
   };
   if (!builderSistema.secoes.length) builderSistema.secoes = gerarLayoutPadrao();
@@ -1526,12 +1526,74 @@ function abrirNovoSistema() {
   if(document.getElementById('sistema-cor-primaria')) document.getElementById('sistema-cor-primaria').value='#c5a059';
   if(document.getElementById('sistema-cor-fundo')) document.getElementById('sistema-cor-fundo').value='#080a0f';
   if(document.getElementById('sistema-cor-painel')) document.getElementById('sistema-cor-painel').value='#151821';
+  if(document.getElementById('sistema-visibilidade')) document.getElementById('sistema-visibilidade').value='privado_campanha';
+  if(document.getElementById('sistema-usar-campanha')) document.getElementById('sistema-usar-campanha').checked=false;
   iniciarBuilderSistema();
   mudarEtapaBuilder(1);
   document.getElementById('painel-novo-sistema').style.display = 'block';
   document.getElementById('novo-sistema-nome').focus();
 }
 function fecharNovoSistema() { document.getElementById('painel-novo-sistema').style.display='none'; }
+
+async function salvarSistema() {
+  if (!usuarioAutenticado()) return mostrarPopup('Faça login para salvar o sistema.');
+  const nome = document.getElementById('novo-sistema-nome')?.value.trim();
+  const descricao = document.getElementById('novo-sistema-descricao')?.value.trim() || '';
+  if (!nome) return mostrarPopup('Dê um nome ao sistema antes de salvar.');
+  if (!builderSistema.atributos.length) return mostrarPopup('O sistema precisa de pelo menos um atributo. Revise a etapa 1.');
+  const visibilidade = document.getElementById('sistema-visibilidade')?.value || 'privado_campanha';
+  const campanhaAtual = MAMUS_STATE.campaign.current || null;
+  const campanhaId = visibilidade === 'privado_campanha'
+    ? (campanhaAtual?.id || builderSistema.especial?.campanha_id || null) : null;
+  if (visibilidade === 'privado_campanha' && !campanhaId)
+    return mostrarPopup('Para salvar privado da campanha, selecione uma campanha primeiro — ou troque a visibilidade para “Só eu”.');
+  const sb = supabaseClient || window.MAMUS_SUPABASE;
+  if (!sb) return mostrarPopup('Sem conexão com o banco agora. Tente de novo em instantes.');
+  const session = (await sb.auth.getSession()).data.session;
+  if (!session) return mostrarPopup('Sua sessão caiu. Faça login de novo para salvar.');
+  sincronizarIdsComLayout();
+  const configuracao = {
+    versao: 5,
+    tipo: builderTipoSistema || 'generico',
+    dados: [...builderSistema.dados],
+    atributos: builderSistema.atributos, recursos: builderSistema.recursos,
+    pericias: builderSistema.pericias, campos: builderSistema.campos,
+    secoes: builderSistema.secoes,
+    modulos: builderSistema.especial?.modulos || {},
+    arsenal: builderSistema.especial?.arsenal || {},
+    rankWars: builderSistema.especial?.rankWars || {},
+    importacao: builderSistema.especial?.importacao || null,
+    visibilidade, campanha_id: campanhaId,
+    tema: {
+      corPrimaria: document.getElementById('sistema-cor-primaria')?.value || '#c5a059',
+      corFundo: document.getElementById('sistema-cor-fundo')?.value || '#080a0f',
+      corPainel: document.getElementById('sistema-cor-painel')?.value || '#151821'
+    },
+    ficha: 'ficha-generica.html'
+  };
+  const editandoId = document.getElementById('sistema-editando-id')?.value;
+  let resultado;
+  if (editandoId) {
+    resultado = await sb.from('sistemas').update({ nome, descricao, configuracao })
+      .eq('id', editandoId).select('id,nome,descricao,configuracao,criado_por').single();
+  } else {
+    resultado = await sb.from('sistemas')
+      .insert({ nome, descricao, configuracao, criado_por: session.user.id })
+      .select('id,nome,descricao,configuracao,criado_por').single();
+  }
+  if (resultado.error) return mostrarPopup('Não foi possível salvar o sistema: ' + resultado.error.message);
+  let aviso = '';
+  if (document.getElementById('sistema-usar-campanha')?.checked && campanhaAtual) {
+    if (ehMestreDaCampanhaAtual()) {
+      const vinculo = await sb.from('campanhas').update({ sistema_id: resultado.data.id }).eq('id', campanhaAtual.id);
+      if (vinculo.error) aviso = ' Sistema salvo, mas não consegui ligá-lo à campanha: ' + vinculo.error.message;
+      else { campanhaAtual.sistema_id = resultado.data.id; MAMUS_STATE.system.current = resultado.data; }
+    } else aviso = ' Sistema salvo, mas só o mestre pode trocar o sistema da campanha.';
+  }
+  mostrarPopup((editandoId ? 'Sistema atualizado.' : 'Sistema salvo.') + aviso);
+  fecharNovoSistema();
+  window.carregarSistemas?.();
+}
 function escSistema(v){ return escaparHTML(v); }
 
 function renderizarBuilderSistema(){

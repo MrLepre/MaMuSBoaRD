@@ -18,7 +18,7 @@
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
  <script>try{if(Object.keys(localStorage).some(k=>/auth-token$/.test(k)))document.documentElement.classList.add('auth-verificando')}catch(e){}</script>
- <link rel="stylesheet" href="style.css?v=design-v39">
+ <link rel="stylesheet" href="style.css?v=design-v40">
  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
  <script src="js/vendor/supabase-2.121.0.js"></script>
  <script src="js/core/supabase.js?v=marco4-supabase-v1"></script>
@@ -409,7 +409,31 @@
  <h2>Sistemas RPG</h2>
  <p class="subtexto-galeria">Crie sistemas reutilizáveis. O sistema define a estrutura da ficha; a campanha guarda os personagens.</p>
  </div>
+ <div class="acoes-sistemas">
+ <button id="btn-importar-guia" class="btn-nova-campanha" style="display:none;" onclick="abrirImportadorGuia()">Importar guia</button>
  <button id="btn-novo-sistema" class="btn-nova-campanha" style="display:none;" onclick="abrirNovoSistema()">Novo Sistema</button>
+ </div>
+ </div>
+ <div id="painel-importador-guia" class="card-secao card-nova-campanha importador-guia" style="display:none;">
+ <h3>Importar sistema de um guia</h3>
+ <p>Envie o guia em PDF, TXT ou Markdown — ou cole o texto das regras. O site propõe atributos, perícias, recursos, classes, itens e dados; você revisa tudo antes de salvar. O arquivo não fica guardado.</p>
+ <div class="form-sistema">
+ <label><span>Arquivo do guia (até 12 MB)</span><input id="importador-guia-arquivo" type="file" accept=".pdf,.txt,.md,.markdown,application/pdf,text/plain,text/markdown"></label>
+ <label><span>Ou cole o texto das regras</span><textarea id="importador-guia-texto" rows="6" maxlength="500000" placeholder="Atributos: Força, Destreza...&#10;Perícias: Furtividade, Percepção..."></textarea></label>
+ <label><span>Quem pode ver o sistema salvo</span><select id="importador-guia-visibilidade">
+ <option value="privado_campanha" selected>Privado da campanha atual</option>
+ <option value="somente_criador">Só eu</option>
+ <option value="publico">Qualquer usuário logado</option>
+ </select></label>
+ <label class="importador-direitos"><input id="importador-guia-direitos" type="checkbox"> <span>Tenho direito de usar este guia na minha mesa e não vou publicar conteúdo protegido de terceiros.</span></label>
+ <p id="importador-guia-status" class="importador-status" aria-live="polite"></p>
+ <div class="builder-acoes">
+ <button type="button" class="btn-ficha-principal" onclick="analisarGuiaComIA()">Analisar com IA</button>
+ <button type="button" class="btn-secundario" onclick="analisarGuiaLocal()">Analisar neste aparelho</button>
+ <button type="button" class="btn-secundario" onclick="testarPersonagemImportado()">Testar personagem</button>
+ </div>
+ <p class="builder-ajuda">Sem chave de IA configurada no servidor, “Analisar com IA” cai automaticamente na leitura local. PDF escaneado como imagem não tem texto para ler.</p>
+ </div>
  </div>
  <div id="painel-novo-sistema" class="card-secao card-nova-campanha" style="display:none;">
  <h3 id="titulo-editor-sistema">Criar novo sistema</h3>
@@ -418,6 +442,12 @@
  <div class="form-sistema">
  <label><span>Nome do sistema</span><input id="novo-sistema-nome" type="text" maxlength="100" placeholder="Ex.: D&D 5e"></label>
  <label><span>Descrição</span><textarea id="novo-sistema-descricao" maxlength="500" rows="2" placeholder="Como funciona este sistema?"></textarea></label>
+ <label><span>Visibilidade</span><select id="sistema-visibilidade">
+ <option value="privado_campanha" selected>Privado da campanha atual</option>
+ <option value="somente_criador">Só eu</option>
+ <option value="publico">Qualquer usuário logado</option>
+ </select></label>
+ <label class="importador-direitos"><input id="sistema-usar-campanha" type="checkbox"> <span>Usar este sistema na campanha atual ao salvar (só o mestre)</span></label>
  <div class="builder-bloco builder-tema-bloco">
  <div class="builder-titulo"><strong>Identidade visual</strong><small>Defina as cores usadas pela ficha deste sistema.</small></div>
  <div class="builder-tema-grid">
@@ -916,7 +946,8 @@
  <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
  <script src="js/chat/chat.js?v=fase1-chat-v2"></script>
 <script src="js/tts/tts.js?v=tts-v40"></script>
- <script src="app.js?v=design-v39"></script>
+ <script src="app.js?v=design-v40"></script>
+<script src="js/systems/importador-guia.js?v=importador-guia-v1"></script>
  <script>/* SW design-v19: update forcado + reload unico seguro quando um
    worker novo assume uma pagina ja controlada (usuario antigo sem
    Ctrl+Shift+R). Primeira instalacao nao recarrega. */

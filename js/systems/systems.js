@@ -62,8 +62,9 @@
         lista.innerHTML = '<div class="estado-galeria">Nenhum sistema cadastrado ainda. Crie o primeiro acima.</div>';
         return [];
       }
-      render(data || []);
-      return data || [];
+      const visiveis = (data || []).filter((sistema) => podeVerSistema(sistema));
+      render(visiveis);
+      return visiveis;
     },
 
     async select(id) {
@@ -74,6 +75,7 @@
         global.mostrarPopup?.('Sistema não encontrado.');
         return null;
       }
+      if (!podeVerSistema(data)) { global.mostrarPopup?.('Este sistema é privado de outra campanha.'); return null; }
       if (global.MAMUS_STATE?.system) global.MAMUS_STATE.system.current = data;
       return data;
     },
@@ -107,6 +109,8 @@
       if (primary) primary.value = tema.corPrimaria || 'var(--ds-accent)';
       if (fundo) fundo.value = tema.corFundo || '#080a0f';
       if (painelCor) painelCor.value = tema.corPainel || 'var(--ds-surface)';
+      const visibilidade = document.getElementById('sistema-visibilidade');
+      if (visibilidade) visibilidade.value = data.configuracao?.visibilidade || 'publico';
       if (painel) painel.style.display = 'block';
       nome?.focus();
     },
@@ -144,6 +148,16 @@
     }
   };
 
+  function podeVerSistema(sistema) {
+    const cfg = sistema?.configuracao || {};
+    const userId = global.MAMUS_STATE?.auth?.user?.id || global.usuarioAtualId;
+    if (!cfg.visibilidade || cfg.visibilidade === 'publico') return true;
+    if (sistema.criado_por === userId || global.ehMestreGlobal?.()) return true;
+    if (cfg.visibilidade === 'privado_campanha')
+      return !!cfg.campanha_id && cfg.campanha_id === global.MAMUS_STATE?.campaign?.current?.id;
+    return false;
+  }
+
   function render(sistemas) {
     const lista = document.getElementById('lista-sistemas');
     if (!lista) return;
@@ -172,7 +186,7 @@
       const userId = global.MAMUS_STATE?.auth?.user?.id || global.usuarioAtualId;
       const podeEditar = s.criado_por === userId || global.ehMestreGlobal?.();
 
-      card.innerHTML = `<div class="card-sistema-topo"><div><h3> ${safe(s.nome)}</h3><p>${safe(s.descricao || 'Sem descrição.')}</p><div class="card-sistema-meta">${safe(resumo)}</div></div>${cfg.tipo === 'legado' ? '<span class="badge-legado">LEGADO</span>' : ''}</div><div class="card-sistema-acoes"><button class="btn-sistema-acao" data-sistema-acao="ficha" data-id="${safe(s.id)}"> Abrir Ficha</button>${podeEditar ? `<button class="btn-sistema-acao" data-sistema-acao="editar" data-id="${safe(s.id)}"> Editar</button>` : ''}</div>`;
+      card.innerHTML = `<div class="card-sistema-topo"><div><h3> ${safe(s.nome)}</h3><p>${safe(s.descricao || 'Sem descrição.')}</p><div class="card-sistema-meta">${safe(resumo)}</div></div>${cfg.tipo === 'legado' ? '<span class="badge-legado">LEGADO</span>' : ''}${cfg.visibilidade && cfg.visibilidade !== 'publico' ? '<span class="badge-legado">PRIVADO</span>' : ''}</div><div class="card-sistema-acoes"><button class="btn-sistema-acao" data-sistema-acao="ficha" data-id="${safe(s.id)}"> Abrir Ficha</button>${podeEditar ? `<button class="btn-sistema-acao" data-sistema-acao="editar" data-id="${safe(s.id)}"> Editar</button>` : ''}</div>`;
       lista.appendChild(card);
     });
 
