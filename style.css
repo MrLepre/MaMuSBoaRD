@@ -6524,3 +6524,35 @@ body.mapa-mobile #container-mapa #vtt-canvas{height:100%!important}
 .mapa-toolbar-vtt.recolhida{width:fit-content!important}
 .vtt-ajustes summary::before{display:none!important;content:none!important}
 @media(max-width:480px){.vtt-ferramentas button{padding:8px 8px;font-size:.82rem}.vtt-toolbar-alternar{min-width:40px;padding-inline:8px}}
+
+/* Mapa normal clean igual ao ao vivo (design-v50): toolbar pequena
+   flutuante com icones, mapa quase tela cheia, dados recolhiveis. */
+.mapa-toolbar-vtt{top:10px;left:10px;gap:4px;padding:5px}
+.vtt-toolbar-corpo{gap:4px}
+.vtt-toolbar-alternar,.vtt-ferramentas button,.vtt-subferramentas button,.vtt-ajustes summary,.vtt-ajustes-acoes button{min-height:42px;padding:6px 8px;border-color:transparent;background:transparent;font-size:.82rem;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.vtt-ferramentas button svg,.mapa-dados-alternar svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.vtt-ferramentas button:hover,.vtt-subferramentas button:hover,.vtt-ajustes summary:hover{border-color:var(--ds-border);background:var(--ds-surface)}
+.vtt-ferramentas button.ativo,.vtt-subferramentas button.ativo{background:var(--ds-primary);border-color:var(--ds-accent);color:var(--ds-on-primary)}
+.vtt-toolbar-alternar{min-width:42px;color:var(--ds-muted)}
+#vtt-canvas{border:none!important;border-radius:12px!important}
+#aba-mapa.ativo>div:first-child{margin-bottom:6px!important}
+#aba-mapa.ativo>div:first-child h2{font-size:1.05rem}
+#aba-mapa .painel-upload-mestre{margin-bottom:8px}
+.vtt-mapa-palco .mapa-dados-barra{position:absolute;left:10px;bottom:10px;z-index:12;display:flex;flex-wrap:nowrap;gap:4px;align-items:center;padding:5px;border:1px solid var(--ds-border);border-radius:12px;background:color-mix(in srgb,var(--ds-surface) 88%,transparent);backdrop-filter:blur(8px);box-shadow:0 6px 22px rgba(0,0,0,.38);max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none}
+.vtt-mapa-palco .mapa-dados-barra::-webkit-scrollbar{display:none}
+.vtt-mapa-palco .mapa-dados-titulo{display:none}
+.mapa-dados-alternar{min-height:42px;padding:6px 8px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--ds-text);font:700 .82rem/1.1 sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.mapa-dados-alternar:hover{border-color:var(--ds-border);background:var(--ds-surface)}
+.vtt-mapa-palco .mapa-dados-barra .btn-dado{min-height:42px;padding:6px 10px}
+.vtt-mapa-palco .mapa-dados-barra.recolhida .btn-dado{display:none}
+@media(max-width:900px){
+  .mapa-toolbar-vtt{top:7px;left:7px;padding:4px}
+  .vtt-ferramentas button span{display:none}
+  .vtt-ferramentas button{min-width:42px}
+  .vtt-ajustes summary{font-size:.82rem}
+  .vtt-mapa-palco .mapa-dados-barra{left:7px;bottom:calc(7px + env(safe-area-inset-bottom))}
+  body.mapa-mobile .vtt-mapa-palco .mapa-dados-barra{display:flex!important}
+}
+@media(prefers-reduced-motion:reduce){.vtt-mapa-palco .mapa-dados-barra{backdrop-filter:none}}
+@media(max-width:900px){.vtt-ajustes summary::after{content:none!important}.mapa-toolbar-vtt{width:fit-content;max-width:calc(100% - 14px)}}
+@media(max-width:900px){.vtt-toolbar-corpo{flex:none}.vtt-ferramentas{flex:none}}

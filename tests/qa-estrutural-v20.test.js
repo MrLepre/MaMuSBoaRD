@@ -14,5 +14,5 @@ assert(nav.includes("aba === 'inicio'"),'Central nao finge Jogar ativo');
 assert(v20.includes('object-fit:contain'),'galeria ritmo unico');
 assert(html.includes('arquivo-imagem-nome'),'nome do arquivo fora do input');
 assert(!html.includes('<h3 id="social-perfil-nome">Carregando'),'perfil sem titulo carregando');
-assert(/design-v[234][0-9]/.test(html),'cache bust design');
+assert(/design-v[2345][0-9]/.test(html),'cache bust design');
 console.log('qa-estrutural-v20 ok');

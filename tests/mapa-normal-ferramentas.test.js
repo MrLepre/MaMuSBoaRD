@@ -48,11 +48,16 @@ assert(mm.includes('data-mapa-mobile-acao="area"') && mm.includes('data-mapa-mob
 
 // Visual tema, toque 44
 assert(css.includes('.vtt-ferramentas button.ativo') && css.includes('min-height:44px'), 'css ferramentas');
-assert(idx.includes('style.css?v=design-v49'), 'versao nova');
+assert(idx.includes('style.css?v=design-v50'), 'versao nova');
 // Toolbar overlay recolhivel nao rouba area do mapa
 assert(tt.includes('vtt-mapa-palco') && tt.includes('alternarToolbarVTT'), 'toolbar overlay recolhivel');
 assert(tt.includes('vtt-ajustes') && tt.indexOf('Grelha') > tt.indexOf('vtt-ajustes'), 'zoom/grade/grelha/token em Ajustes');
 assert(css.includes('.vtt-subferramentas[hidden]{display:none!important}'), 'opcoes so da ferramenta ativa');
 assert(css.includes('.mapa-toolbar-vtt{position:absolute'), 'toolbar sobre o mapa');
-assert(tt.includes("'72dvh'"), 'mapa desktop com altura maior');
+assert(tt.includes("100dvh - 148px"), 'mapa desktop com altura maior');
+// Clean igual ao vivo: icones, dados recolhiveis sobre o mapa
+assert(tt.includes('<span>Mover</span>') && tt.includes('<span>Fog</span>'), 'icones ferramentas');
+assert(tt.includes('montarDadosSobreMapa') && tt.includes('alternarDadosMapa') && tt.includes('resgatarDadosMapa'), 'dados sobre o mapa recolhiveis');
+assert(css.includes('.vtt-mapa-palco .mapa-dados-barra{position:absolute'), 'dados flutuantes');
+assert(css.includes('.vtt-mapa-palco .mapa-dados-barra.recolhida .btn-dado{display:none}'), 'dados recolhem');
 console.log('mapa-normal-ferramentas: ok');

@@ -123,6 +123,7 @@ function exibirMapaNaTela(url, fog, mapaId) {
   if (!container) return;
   container.removeAttribute('aria-busy');
 
+  resgatarDadosMapa(container);
   const mestreMapa = ehMestreDaCampanhaAtual();
   const zoomControlHTML = `
  <div class="mapa-controle-slider"><span>Zoom:</span><input id="vtt-zoom-slider" type="range" min="50" max="300" value="${MAMUS_STATE.tabletop.zoom}" oninput="alterarZoomVTT(this.value)" aria-label="Zoom do mapa">
@@ -130,11 +131,11 @@ function exibirMapaNaTela(url, fog, mapaId) {
  </div>`;
   const ferramentasHTML = `
  <div class="vtt-ferramentas" role="toolbar" aria-label="Ferramentas do mapa">
- <button type="button" data-vtt-ferramenta="mover" aria-pressed="true" onclick="definirFerramentaVTT('mover')">Mover</button>
- <button type="button" data-vtt-ferramenta="ping" aria-pressed="false" onclick="definirFerramentaVTT('ping')">Ping</button>
- <button type="button" data-vtt-ferramenta="regua" aria-pressed="false" onclick="definirFerramentaVTT('regua')">Régua</button>
- <button type="button" data-vtt-ferramenta="area" aria-pressed="false" onclick="definirFerramentaVTT('area')">Área</button>
- ${mestreMapa ? '<button type="button" data-vtt-ferramenta="fog" aria-pressed="false" onclick="definirFerramentaVTT(\'fog\')">Fog</button>' : ''}
+ <button type="button" data-vtt-ferramenta="mover" aria-pressed="true" title="Mover mapa" onclick="definirFerramentaVTT('mover')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3m3-3 3 3M12 21l-3-3m3 3 3-3M3 12l3-3m-3 3 3 3M21 12l-3-3m3 3-3 3"/></svg><span>Mover</span></button>
+ <button type="button" data-vtt-ferramenta="ping" aria-pressed="false" title="Ping para a campanha" onclick="definirFerramentaVTT('ping')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/></svg><span>Ping</span></button>
+ <button type="button" data-vtt-ferramenta="regua" aria-pressed="false" title="Régua" onclick="definirFerramentaVTT('regua')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17L17 3l4 4L7 21zM8 16l2 2M11 13l2 2M14 10l2 2"/></svg><span>Régua</span></button>
+ <button type="button" data-vtt-ferramenta="area" aria-pressed="false" title="Área de efeito" onclick="definirFerramentaVTT('area')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg><span>Área</span></button>
+ ${mestreMapa ? '<button type="button" data-vtt-ferramenta="fog" aria-pressed="false" title="Caneta de fog (mestre)" onclick="definirFerramentaVTT(\'fog\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18c3-6 5 2 8-4s5 2 8-4M4 21c3-6 5 2 8-4s5 2 8-4"/></svg><span>Fog</span></button>' : ''}
  </div>
  <div id="vtt-sub-area" class="vtt-subferramentas" hidden>
  <button type="button" data-vtt-area-forma="circulo" aria-pressed="true" onclick="definirFormaAreaVTT('circulo')">Círculo</button>
@@ -151,7 +152,7 @@ function exibirMapaNaTela(url, fog, mapaId) {
  </div>` : ''}
  <p id="vtt-ferramentas-dica" class="vtt-ferramentas-dica" aria-live="polite"></p>`;
 
-  const alturaMapa = MAMUS_STATE.tabletop.immersive ? 'calc(100dvh - 96px)' : '72dvh';
+  const alturaMapa = MAMUS_STATE.tabletop.immersive ? 'calc(100dvh - 96px)' : 'calc(100dvh - 148px)';
 
   container.innerHTML = `
     ${worldTriggerAtivo() ? '<div id="wt-mesa-painel-host">' + renderizarPainelWorldTrigger() + '</div>' : ''}
@@ -191,6 +192,7 @@ function exibirMapaNaTela(url, fog, mapaId) {
   `;
 
   configurarPanMapa();
+  montarDadosSobreMapa();
   try { if (localStorage.getItem('mamus_vtt_toolbar_recolhida') === '1') alternarToolbarVTT(false); } catch (e) {}
   aplicarFogCarregadoVTT(mapaId || null, fog);
   definirFerramentaVTT(VTT_FERRAMENTAS.ferramenta);
@@ -963,6 +965,41 @@ function alternarToolbarVTT(forcarAberta) {
   try { localStorage.setItem('mamus_vtt_toolbar_recolhida', recolher ? '1' : '0'); } catch (e) {}
 }
 window.alternarToolbarVTT = alternarToolbarVTT;
+
+// Dados recolhiveis sobre o mapa, como no ao vivo: pilula pequena no
+// canto, sem barra de pagina roubando altura do mapa.
+function resgatarDadosMapa(container) {
+  const dados = document.querySelector('.mapa-dados-barra');
+  if (dados && container && container.contains(dados)) container.after(dados);
+}
+function montarDadosSobreMapa() {
+  const palco = document.querySelector('#container-mapa .vtt-mapa-palco');
+  const dados = document.querySelector('.mapa-dados-barra');
+  if (!palco || !dados) return;
+  if (!dados.querySelector('.mapa-dados-alternar')) {
+    const botao = document.createElement('button');
+    botao.type = 'button';
+    botao.className = 'mapa-dados-alternar';
+    botao.setAttribute('aria-expanded', 'false');
+    botao.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.4"/><circle cx="15" cy="15" r="1.4"/><circle cx="15" cy="9" r="1.4"/><circle cx="9" cy="15" r="1.4"/></svg><span>Dados</span>';
+    botao.onclick = () => alternarDadosMapa();
+    dados.prepend(botao);
+  }
+  palco.appendChild(dados);
+  let aberta = false;
+  try { aberta = localStorage.getItem('mamus_mapa_dados_abertos') === '1'; } catch (e) {}
+  dados.classList.toggle('recolhida', !aberta);
+  dados.querySelector('.mapa-dados-alternar')?.setAttribute('aria-expanded', aberta ? 'true' : 'false');
+}
+function alternarDadosMapa() {
+  const dados = document.querySelector('.mapa-dados-barra');
+  if (!dados) return;
+  const recolher = !dados.classList.contains('recolhida');
+  dados.classList.toggle('recolhida', recolher);
+  dados.querySelector('.mapa-dados-alternar')?.setAttribute('aria-expanded', recolher ? 'false' : 'true');
+  try { localStorage.setItem('mamus_mapa_dados_abertos', recolher ? '0' : '1'); } catch (e) {}
+}
+window.alternarDadosMapa = alternarDadosMapa;
 
 function definirFerramentaVTT(nome) {
   if (nome === 'fog' && !ehMestreDaCampanhaAtual()) nome = 'mover';
