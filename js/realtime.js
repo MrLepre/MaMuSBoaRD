@@ -152,7 +152,39 @@
         if (!isCurrentCampaign(message)) return;
         const data = message.payload;
         if (!Number.isFinite(Number(data.x)) || !Number.isFinite(Number(data.y))) return;
-        call('criarEfeitoPing', numero(data.x, 0, 100, 50), numero(data.y, 0, 100, 50));
+        call('criarEfeitoPing', numero(data.x, 0, 100, 50), numero(data.y, 0, 100, 50), texto(data.nick, 24));
+      })
+      .on('broadcast', { event: 'vtt_area' }, (message) => {
+        if (!isCurrentCampaign(message)) return;
+        const data = message.payload;
+        if (data.forma === 'limpar') { call('receberAreaVTT', null); return; }
+        if (!['circulo', 'cone', 'linha'].includes(data.forma)) return;
+        call('receberAreaVTT', {
+          forma: data.forma,
+          x: numero(data.x, 0, 100, 50), y: numero(data.y, 0, 100, 50),
+          x2: numero(data.x2, 0, 100, 50), y2: numero(data.y2, 0, 100, 50)
+        });
+      })
+      .on('broadcast', { event: 'vtt_regua' }, (message) => {
+        if (!isCurrentCampaign(message)) return;
+        const data = message.payload;
+        call('receberReguaVTT', data.ativo === true ? {
+          ativo: true,
+          x: numero(data.x, 0, 100, 50), y: numero(data.y, 0, 100, 50),
+          x2: numero(data.x2, 0, 100, 50), y2: numero(data.y2, 0, 100, 50)
+        } : null);
+      })
+      .on('broadcast', { event: 'vtt_fog' }, (message) => {
+        if (!isCurrentCampaign(message)) return;
+        const tracos = Array.isArray(message.payload.tracos) ? message.payload.tracos.slice(-300) : null;
+        if (!tracos || JSON.stringify(tracos).length > 500000) return;
+        call('receberFogVTT', tracos);
+      })
+      .on('broadcast', { event: 'vtt_fog_traco' }, (message) => {
+        if (!isCurrentCampaign(message)) return;
+        const traco = objetoSimples(message.payload.traco, 60000);
+        if (!traco) return;
+        call('receberTracoFogVTT', traco);
       })
       .on('broadcast', { event: 'tts_ping' }, (message) => {
         if (!isCurrentCampaign(message)) return;

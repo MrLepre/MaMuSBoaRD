@@ -6464,3 +6464,16 @@ label:has(>input[type="checkbox"]:checked){color:var(--ds-text);font-weight:700}
 .importador-direitos input[type="checkbox"]{font-size:23px}
 @media(prefers-reduced-motion:reduce){
   body input[type="checkbox"]::before,body input[type="radio"]::before{transition:none}}
+
+/* Mapa normal (VTT do site): ferramentas como a mesa ao vivo */
+.mapa-toolbar-vtt{flex-wrap:wrap}
+.vtt-ferramentas,.vtt-subferramentas{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.vtt-ferramentas button,.vtt-subferramentas button{min-height:44px;padding:8px 14px;border:1px solid var(--ds-border);border-radius:9px;background:var(--ds-surface);color:var(--ds-text);font:700 .9rem/1.1 sans-serif;cursor:pointer}
+.vtt-ferramentas button:hover,.vtt-subferramentas button:hover{border-color:var(--ds-accent)}
+.vtt-ferramentas button.ativo,.vtt-subferramentas button.ativo{background:var(--ds-primary);border-color:var(--ds-accent);color:var(--ds-on-primary)}
+.vtt-ferramentas button:focus-visible,.vtt-subferramentas button:focus-visible{outline:3px solid var(--ds-accent);outline-offset:2px}
+.vtt-subferramentas{width:100%;padding-top:6px}
+.vtt-ferramentas-dica{width:100%;margin:2px 0 0;color:var(--ds-muted);font-size:.85rem}
+.vtt-ping{position:absolute;z-index:7;pointer-events:none;transform:translate(-50%,-50%)}
+.vtt-ping-nick{position:absolute;left:14px;top:-10px;padding:2px 7px;border-radius:6px;background:rgba(10,8,18,.88);color:var(--ds-on-primary);font:700 .72rem sans-serif;white-space:nowrap}
+@media(max-width:900px){.vtt-ferramentas button,.vtt-subferramentas button{flex:1 1 auto;padding:8px 6px}}

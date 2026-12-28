@@ -106,7 +106,7 @@ const clienteFake = {
   dispara('vtt_ping', { campanha_id: CAMP1, x: 'abc', y: 10 });
   const pings = chamadas.filter(c => c[0] === 'criarEfeitoPing');
   assert.strictEqual(pings.length, 1, 'ping invalido rejeitado');
-  assert.deepStrictEqual(pings[0].slice(1), [100, 0], 'ping limitado a 0..100');
+  assert.deepStrictEqual(pings[0].slice(1), [100, 0, ''], 'ping limitado a 0..100');
 
   // send injeta campanha_id; sem campanha nao envia
   await ctx.MAMUS_REALTIME.send('galeria_mostrar_imagem', { url: 'https://x.example/a.png' });

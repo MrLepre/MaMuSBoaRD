@@ -62,7 +62,8 @@
       else {
         fecharFolha();
         var alvo = document.querySelector('[data-tts-ferramenta="' + acao + '"]');
-        if (alvo) alvo.click();
+        if (alvo && !document.body.classList.contains('mapa-mobile-visao-site')) alvo.click();
+        else if (global.definirFerramentaVTT) global.definirFerramentaVTT(acao);
         sincronizarBarra();
       }
     });
@@ -91,7 +92,10 @@
         botao.setAttribute('aria-expanded', aberta ? 'true' : 'false');
       } else {
         var alvo = document.querySelector('[data-tts-ferramenta="' + acao + '"]');
-        var ativa = !!(alvo && alvo.classList.contains('ativo'));
+        var alvoVtt = document.querySelector('[data-vtt-ferramenta="' + acao + '"]');
+        var ativa = document.body.classList.contains('mapa-mobile-visao-site')
+          ? !!(alvoVtt && alvoVtt.classList.contains('ativo'))
+          : !!(alvo && alvo.classList.contains('ativo'));
         botao.classList.toggle('ativo', ativa);
         botao.setAttribute('aria-pressed', ativa ? 'true' : 'false');
       }
@@ -138,6 +142,8 @@
       '<button type="button" data-mapa-mobile-acao="zoom-mais">+ Zoom</button>' +
       '<button type="button" data-mapa-mobile-acao="centralizar"> Centralizar</button>' +
       '<button type="button" data-mapa-mobile-acao="trocar-visao"> Mapa do site / ao vivo</button>' +
+      '<button type="button" data-mapa-mobile-acao="area">Área de efeito</button>' +
+      (mestre ? '<button type="button" data-mapa-mobile-acao="fog">Fog (caneta)</button>' : '') +
       (mestre && nomeToken.indexOf('Nenhum') !== 0
         ? '<button type="button" data-mapa-mobile-acao="imagem-token">Imagem do token</button>' : '') +
       (mestre ? '<button type="button" data-mapa-mobile-acao="trocar-mapa"> Trocar mapa da mesa</button>' : '') +
@@ -159,6 +165,12 @@
     if (acao === 'zoom-mais' || acao === 'zoom-menos' || acao === 'centralizar') {
       var alvo = document.querySelector('[data-tts-acao="' + acao + '"]');
       if (alvo) alvo.click();
+      return;
+    }
+    if (acao === 'area' || acao === 'fog') {
+      document.body.classList.add('mapa-mobile-visao-site');
+      fecharFolha();
+      if (global.definirFerramentaVTT) global.definirFerramentaVTT(acao);
       return;
     }
     if (acao === 'imagem-token') { fecharFolha(); global.abrirGaleriaTokenTts && global.abrirGaleriaTokenTts(); return; }

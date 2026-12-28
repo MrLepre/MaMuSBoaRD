@@ -33,7 +33,7 @@ async function fazerUploadMapa() {
   const { data: mapaExistente } = await supabaseClient.from('mapas').select('id').eq('campanha_id', campanhaId).limit(1).maybeSingle();
     if (mapaExistente?.id) await supabaseClient.from('mapas').update({ url_mapa: publicUrl }).eq('id', mapaExistente.id).eq('campanha_id', campanhaId);
     else await supabaseClient.from('mapas').insert({ url_mapa: publicUrl, campanha_id: campanhaId });
-  exibirMapaNaTela(publicUrl);
+  exibirMapaNaTela(publicUrl, [], null);
   if (canalMesa) {
     canalMesa.send({ type: 'broadcast', event: 'novo_mapa', payload: { url: publicUrl, campanha_id: obterCampanhaIdAtual() } });
   }
@@ -54,12 +54,21 @@ async function carregarMapaAtual() {
   }
 
   // Sempre consulta o mapa vinculado explicitamente à campanha atual.
-  const { data, error } = await supabaseClient
+  let { data, error } = await supabaseClient
     .from('mapas')
-    .select('id,url_mapa')
+    .select('id,url_mapa,fog')
     .eq('campanha_id', campanhaId)
     .limit(1)
     .maybeSingle();
+  if (error && /fog/.test(error.message || '')) {
+    // sql-mapa-normal-fog.sql ainda nao aplicado: mapa carrega sem fog.
+    ({ data, error } = await supabaseClient
+      .from('mapas')
+      .select('id,url_mapa')
+      .eq('campanha_id', campanhaId)
+      .limit(1)
+      .maybeSingle());
+  }
 
   if (error) {
     console.error('Erro ao carregar mapa da campanha:', error);
@@ -74,7 +83,7 @@ async function carregarMapaAtual() {
   }
 
   if (data?.url_mapa) {
-    exibirMapaNaTela(data.url_mapa);
+    exibirMapaNaTela(data.url_mapa, data.fog, data.id);
     setTimeout(() => carregarTokensCampanha(true), 80);
     return;
   }
@@ -109,37 +118,46 @@ async function carregarMapaAtual() {
   }
 }
 
-function exibirMapaNaTela(url) {
+function exibirMapaNaTela(url, fog, mapaId) {
   const container = document.getElementById('container-mapa');
   if (!container) return;
   container.removeAttribute('aria-busy');
 
-  let zoomControlHTML = '';
-  if (ehMestreDaCampanhaAtual()) {
-    zoomControlHTML = `
- <div class="mapa-controle-slider"><span>Zoom:</span><input type="range" min="50" max="300" value="${MAMUS_STATE.tabletop.zoom}" oninput="alterarZoomMaster(this.value)" aria-label="Zoom do mapa">
+  const mestreMapa = ehMestreDaCampanhaAtual();
+  const zoomControlHTML = `
+ <div class="mapa-controle-slider"><span>Zoom:</span><input id="vtt-zoom-slider" type="range" min="50" max="300" value="${MAMUS_STATE.tabletop.zoom}" oninput="alterarZoomVTT(this.value)" aria-label="Zoom do mapa">
  <span id="zoom-label" class="mapa-slider-valor">${MAMUS_STATE.tabletop.zoom}%</span>
+ </div>`;
+  const ferramentasHTML = `
+ <div class="vtt-ferramentas" role="toolbar" aria-label="Ferramentas do mapa">
+ <button type="button" data-vtt-ferramenta="mover" aria-pressed="true" onclick="definirFerramentaVTT('mover')">Mover</button>
+ <button type="button" data-vtt-ferramenta="ping" aria-pressed="false" onclick="definirFerramentaVTT('ping')">Ping</button>
+ <button type="button" data-vtt-ferramenta="regua" aria-pressed="false" onclick="definirFerramentaVTT('regua')">Régua</button>
+ <button type="button" data-vtt-ferramenta="area" aria-pressed="false" onclick="definirFerramentaVTT('area')">Área</button>
+ ${mestreMapa ? '<button type="button" data-vtt-ferramenta="fog" aria-pressed="false" onclick="definirFerramentaVTT(\'fog\')">Fog</button>' : ''}
+ <button type="button" onclick="alternarGridVTT()">Grelha</button>
+ <button type="button" onclick="abrirModalConfigToken()">Meu Token</button>
  </div>
- <button id="btn-cadeado-vtt" onclick="alternarMovimentoMapa()" style="background: ${MAMUS_STATE.tabletop.movementUnlocked ? 'var(--ds-accent)' : 'var(--ds-border)'}; color: #fff; border: 1px solid #4a3d24; padding: 0.3rem 0.5rem; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">
-        ${MAMUS_STATE.tabletop.movementUnlocked ? 'Desbloqueado' : 'Travado'}
- </button>
-    `;
-  } else {
-    zoomControlHTML = `
- <div style="display: flex; align-items: center; gap: 6px; color: #fff; font-size: 0.85rem;">
- <span>Zoom:</span>
- <span id="zoom-label" class="mapa-slider-valor">${MAMUS_STATE.tabletop.zoom}%</span>
+ <div id="vtt-sub-area" class="vtt-subferramentas" hidden>
+ <button type="button" data-vtt-area-forma="circulo" aria-pressed="true" onclick="definirFormaAreaVTT('circulo')">Círculo</button>
+ <button type="button" data-vtt-area-forma="cone" aria-pressed="false" onclick="definirFormaAreaVTT('cone')">Cone</button>
+ <button type="button" data-vtt-area-forma="linha" aria-pressed="false" onclick="definirFormaAreaVTT('linha')">Linha</button>
+ <button type="button" onclick="limparAreaVTT()">Limpar área</button>
  </div>
-    `;
-  }
+ ${mestreMapa ? `<div id="vtt-sub-fog" class="vtt-subferramentas" hidden>
+ <button type="button" data-vtt-fog-modo="esconder" aria-pressed="true" onclick="definirModoFogVTT('esconder')">Esconder</button>
+ <button type="button" data-vtt-fog-modo="revelar" aria-pressed="false" onclick="definirModoFogVTT('revelar')">Revelar</button>
+ <label class="mapa-controle-slider"><span>Pincel:</span><input type="range" min="2" max="20" value="6" oninput="VTT_FERRAMENTAS.fogRaio=Number(this.value)" aria-label="Tamanho do pincel de fog"></label>
+ <button type="button" onclick="desfazerFogVTT()">Desfazer</button>
+ <button type="button" onclick="limparFogVTT()">Limpar fog</button>
+ </div>` : ''}
+ <p id="vtt-ferramentas-dica" class="vtt-ferramentas-dica" aria-live="polite"></p>`;
 
   const alturaMapa = MAMUS_STATE.tabletop.immersive ? '80vh' : '55vh';
 
   container.innerHTML = `
  <div class="mapa-toolbar-vtt">
- <button type="button" class="btn-secundario mapa-toolbar-btn" onclick="alternarGridVTT()">Grelha</button>
- <button type="button" class="btn-secundario mapa-toolbar-btn" onclick="abrirModalConfigToken()">Meu Token</button>
-
+      ${ferramentasHTML}
       ${zoomControlHTML}
 
  <div class="mapa-controle-slider"><span>Grade:</span><input type="range" min="20" max="80" value="${MAMUS_STATE.tabletop.gridSize}" oninput="ajustarGridTamanhoVTT(this.value)" aria-label="Tamanho da grade">
@@ -148,18 +166,24 @@ function exibirMapaNaTela(url) {
  </div>
     ${worldTriggerAtivo() ? '<div id="wt-mesa-painel-host">' + renderizarPainelWorldTrigger() + '</div>' : ''}
     
- <div id="vtt-canvas" class="vtt-wrapper" style="overflow: hidden; position: relative; width: 100%; height: ${alturaMapa}; border: 1px solid var(--ds-border); border-radius: 6px; background: var(--ds-sunken); display: flex; justify-content: center; align-items: center; touch-action: none; cursor: ${ehMestreDaCampanhaAtual() && MAMUS_STATE.tabletop.movementUnlocked ? 'grab' : 'crosshair'}; transition: height 0.3s ease;">
+ <div id="vtt-canvas" class="vtt-wrapper" style="overflow: hidden; position: relative; width: 100%; height: ${alturaMapa}; border: 1px solid var(--ds-border); border-radius: 6px; background: var(--ds-sunken); display: flex; justify-content: center; align-items: center; touch-action: none; cursor: grab; transition: height 0.3s ease;">
  <div id="vtt-mapa-scaler" style="position: relative; width: 100%; transform: translate(${MAMUS_STATE.tabletop.panX}px, ${MAMUS_STATE.tabletop.panY}px) scale(${MAMUS_STATE.tabletop.zoom / 100}); transform-origin: center center; transition: transform 0.05s ease-out; display: flex; justify-content: center; align-items: center;">
- <img src="${escaparHTML(url)}" class="vtt-mapa-img" alt="Mapa Tático" decoding="async" fetchpriority="high" onload="renderizarObstaculosMapaWT(); renderizarFovWorldTrigger();" style="width: 100%; display: block; height: auto; pointer-events: none;">
+ <img src="${escaparHTML(url)}" class="vtt-mapa-img" alt="Mapa Tático" decoding="async" fetchpriority="high" onload="renderizarObstaculosMapaWT(); renderizarFovWorldTrigger(); desenharFogVTT(); desenharSobreposicaoVTT();" style="width: 100%; display: block; height: auto; pointer-events: none;">
  <div id="vtt-fov-camada" class="wt-fov-camada" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:2;"></div>
  <div id="vtt-obstaculos-camada" class="wt-obstaculos-camada" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:3;"></div>
  <div id="vtt-grid-camada" class="vtt-grid ${MAMUS_STATE.tabletop.gridAtivo ? 'ativo' : ''}" style="background-size: ${MAMUS_STATE.tabletop.gridSize}px ${MAMUS_STATE.tabletop.gridSize}px; position: absolute; top:0; left:0; width:100%; height:100%; pointer-events: none;"></div>
- <div id="vtt-tokens-camada" style="position: absolute; top:0; left:0; width:100%; height:100%; pointer-events: none;"></div>
+ <canvas id="vtt-fog-camada" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:4;"></canvas>
+ <div id="vtt-tokens-camada" style="position: absolute; top:0; left:0; width:100%; height:100%; pointer-events: none;z-index:5;"></div>
+ <canvas id="vtt-sobreposicao-camada" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:6;"></canvas>
  </div>
  </div>
   `;
 
   configurarPanMapa();
+  aplicarFogCarregadoVTT(mapaId || null, fog);
+  definirFerramentaVTT(VTT_FERRAMENTAS.ferramenta);
+  definirFormaAreaVTT(VTT_FERRAMENTAS.areaForma);
+  definirModoFogVTT(VTT_FERRAMENTAS.fogModo);
   if (worldTriggerAtivo()) {
     const scalerTatico=document.getElementById('vtt-mapa-scaler');
     if(scalerTatico && !scalerTatico.dataset.taticaListener){ scalerTatico.dataset.taticaListener='true'; scalerTatico.addEventListener('click', editarCelulaMapaTaticoWT, true); }
@@ -172,83 +196,15 @@ function exibirMapaNaTela(url) {
   setTimeout(() => carregarTokensCampanha(), 40);
 }
 
-// Configura o arrasto (Pan) do mapa para o Mestre quando destravado
-function configurarPanMapa() {
-  const canvas = document.getElementById('vtt-canvas');
-  if (!canvas) return;
+// Interacao do mapa normal: pan/zoom/pinca + ferramentas.
+function configurarPanMapa() { configurarInteracaoMapaVTT(); }
 
-  let estaMovendoMapa = false;
-  let inicioX = 0;
-  let inicioY = 0;
-
-  const iniciarPan = (e) => {
-    if (e.target.closest('.vtt-token')) return;
-    
-    if (ehMestreDaCampanhaAtual() && MAMUS_STATE.tabletop.movementUnlocked) {
-      estaMovendoMapa = true;
-      inicioX = (e.clientX || e.touches?.[0].clientX) - MAMUS_STATE.tabletop.panX;
-      inicioY = (e.clientY || e.touches?.[0].clientY) - MAMUS_STATE.tabletop.panY;
-      canvas.style.cursor = 'grabbing';
-      e.preventDefault();
-    } else {
-      darPingNoMapa(e);
-    }
-  };
-
-  const moverPan = (e) => {
-    if (!estaMovendoMapa) return;
-    const clientX = e.clientX || e.touches?.[0].clientX;
-    const clientY = e.clientY || e.touches?.[0].clientY;
-
-    MAMUS_STATE.tabletop.panX = clientX - inicioX;
-    MAMUS_STATE.tabletop.panY = clientY - inicioY;
-
-    atualizarTransformMapaVTT();
-    e.preventDefault();
-  };
-
-  const pararPan = () => {
-    if (estaMovendoMapa) {
-      estaMovendoMapa = false;
-      if (canvas) canvas.style.cursor = 'grab';
-      
-      if (canalMesa && ehMestreDaCampanhaAtual()) {
-        canalMesa.send({
-          type: 'broadcast',
-          event: 'vtt_zoom',
-          payload: { zoom: MAMUS_STATE.tabletop.zoom, panX: MAMUS_STATE.tabletop.panX, panY: MAMUS_STATE.tabletop.panY, campanha_id: obterCampanhaIdAtual() }
-        });
-      }
-    }
-  };
-
-  // Pointer Events funcionam para mouse, toque e caneta e evitam
-  // listeners globais de touch que podem capturar/interferir com
-  // cliques da interface no celular.
-  canvas.onpointerdown = iniciarPan;
-  canvas.onpointermove = moverPan;
-  canvas.onpointerup = pararPan;
-  canvas.onpointercancel = pararPan;
-
+function alterarZoomVTT(valor) {
+  MAMUS_STATE.tabletop.zoom = Math.max(50, Math.min(300, parseInt(valor) || 100));
+  atualizarTransformMapaVTT();
 }
+window.alterarZoomVTT = alterarZoomVTT;
 
-
-function alternarMovimentoMapa() {
-  if (!ehMestreDaCampanhaAtual()) return;
-  MAMUS_STATE.tabletop.movementUnlocked = !MAMUS_STATE.tabletop.movementUnlocked;
-  
-  const btn = document.getElementById('btn-cadeado-vtt');
-  const canvas = document.getElementById('vtt-canvas');
-  
-  if (btn) {
-    btn.style.background = MAMUS_STATE.tabletop.movementUnlocked ? 'var(--ds-accent)' : 'var(--ds-border)';
-    btn.innerText = MAMUS_STATE.tabletop.movementUnlocked ? 'Desbloqueado' : 'Travado';
-  }
-  if (canvas) {
-    canvas.style.cursor = MAMUS_STATE.tabletop.movementUnlocked ? 'grab' : 'crosshair';
-  }
-  mostrarPopup(MAMUS_STATE.tabletop.movementUnlocked ? 'Mapa destravado!' : 'Mapa travado.');
-}
 
 function alternarGridVTT() {
   MAMUS_STATE.tabletop.gridAtivo = !MAMUS_STATE.tabletop.gridAtivo;
@@ -258,19 +214,7 @@ function alternarGridVTT() {
   }
 }
 
-function alterarZoomMaster(valor) {
-  if (!ehMestreDaCampanhaAtual()) return;
-  MAMUS_STATE.tabletop.zoom = parseInt(valor);
-  atualizarTransformMapaVTT();
-
-  if (canalMesa) {
-    canalMesa.send({
-      type: 'broadcast',
-      event: 'vtt_zoom',
-      payload: { zoom: MAMUS_STATE.tabletop.zoom, panX: MAMUS_STATE.tabletop.panX, panY: MAMUS_STATE.tabletop.panY, campanha_id: obterCampanhaIdAtual() }
-    });
-  }
-}
+function alterarZoomMaster(valor) { alterarZoomVTT(valor); }
 
 function atualizarTransformMapaVTT() {
   const label = document.getElementById('zoom-label');
@@ -292,42 +236,30 @@ function ajustarGridTamanhoVTT(valor) {
 }
 
 function darPingNoMapa(event) {
-  if (event.target.classList.contains('vtt-token') || MAMUS_STATE.tabletop.movementUnlocked) return;
-
-  const canvas = document.getElementById('vtt-canvas');
-  if (!canvas) return;
-  const rect = canvas.getBoundingClientRect();
-  
-  const clientX = event.clientX || event.touches?.[0]?.clientX;
-  const clientY = event.clientY || event.touches?.[0]?.clientY;
-  if (!clientX || !clientY) return;
-
-  const x = ((clientX - rect.left) / rect.width) * 100;
-  const y = ((clientY - rect.top) / rect.height) * 100;
-
-  if (canalMesa) {
-    canalMesa.send({
-      type: 'broadcast',
-      event: 'vtt_ping',
-      payload: { x, y, campanha_id: obterCampanhaIdAtual() }
-    });
-  }
-  criarEfeitoPing(x, y);
+  const ponto = pontoMapaVTT(event.clientX, event.clientY);
+  if (!ponto) return;
+  const nick = document.getElementById('user-nick-display')?.innerText || 'Jogador';
+  transmitirVTT('vtt_ping', { x: ponto.x, y: ponto.y, nick });
+  criarEfeitoPing(ponto.x, ponto.y, nick);
 }
 
-function criarEfeitoPing(x, y) {
+function criarEfeitoPing(x, y, nick) {
   tocarSom('ping');
   vibrarPadrao([12]);
-  const canvas = document.getElementById('vtt-canvas');
-  if (!canvas) return;
-
+  const scaler = document.getElementById('vtt-mapa-scaler');
+  if (!scaler) return;
   const ping = document.createElement('div');
   ping.className = 'vtt-ping';
   ping.style.left = `${x}%`;
   ping.style.top = `${y}%`;
-  canvas.appendChild(ping);
-
-  setTimeout(() => ping.remove(), 1000);
+  if (nick) {
+    const rotulo = document.createElement('span');
+    rotulo.className = 'vtt-ping-nick';
+    rotulo.textContent = String(nick).slice(0, 24);
+    ping.appendChild(rotulo);
+  }
+  scaler.appendChild(ping);
+  setTimeout(() => ping.remove(), 1600);
 }
 
 // URL de imagem vinda do banco: so https (nada de javascript:/data:/http).
@@ -822,6 +754,7 @@ function ativarArrastoToken(token) {
   let ultimoY = 0;
 
   const iniciarArrasto = (e) => {
+    if (typeof VTT_FERRAMENTAS !== 'undefined' && VTT_FERRAMENTAS.ferramenta !== 'mover') return;
     // Apenas botão esquerdo no mouse.
     if (e.pointerType === 'mouse' && e.button !== 0) return;
 
@@ -905,6 +838,7 @@ function ativarArrastoToken(token) {
     }
 
     agendarPersistenciaToken(token, true);
+    atualizarTokensSobFogVTT();
     e.stopPropagation();
     e.preventDefault();
   };
@@ -981,3 +915,480 @@ function mostrarPopup(texto) {
   }, 3500);
 }
 
+
+
+// --- FERRAMENTAS DO MAPA NORMAL (VTT do site, sem Tabletop) ---
+// Mover/Ping/Régua/Área para todos; caneta de fog só mestre.
+// Fog aqui é pintura no canvas do site (esconder/revelar), nunca
+// objeto/placa no Tabletop. Traços persistem em mapas.fog (jsonb)
+// e viajam pelo canal privado da campanha.
+const VTT_FERRAMENTAS = {
+  ferramenta: 'mover', // mover | ping | regua | area | fog
+  areaForma: 'circulo', // circulo | cone | linha
+  areaAtual: null,      // {forma,x,y,x2,y2} em % do mapa
+  reguaAtual: null,     // {x,y,x2,y2} em % do mapa
+  fogModo: 'esconder',  // esconder | revelar
+  fogRaio: 6,           // % da largura do mapa
+  fogTracos: [],        // [{modo,raio,pontos:[[x,y],...]}] em %
+  mapaId: null,
+  fogSqlAvisado: false,
+  fogSalvarTimer: null
+};
+
+window.VTT_FERRAMENTAS = VTT_FERRAMENTAS;
+
+function definirFerramentaVTT(nome) {
+  if (nome === 'fog' && !ehMestreDaCampanhaAtual()) nome = 'mover';
+  VTT_FERRAMENTAS.ferramenta = ['mover', 'ping', 'regua', 'area', 'fog'].includes(nome) ? nome : 'mover';
+  document.querySelectorAll('[data-vtt-ferramenta]').forEach(b => {
+    const ativa = b.dataset.vttFerramenta === VTT_FERRAMENTAS.ferramenta;
+    b.classList.toggle('ativo', ativa);
+    b.setAttribute('aria-pressed', ativa ? 'true' : 'false');
+  });
+  const subArea = document.getElementById('vtt-sub-area');
+  if (subArea) subArea.hidden = VTT_FERRAMENTAS.ferramenta !== 'area';
+  const subFog = document.getElementById('vtt-sub-fog');
+  if (subFog) subFog.hidden = VTT_FERRAMENTAS.ferramenta !== 'fog';
+  const canvas = document.getElementById('vtt-canvas');
+  if (canvas) canvas.style.cursor = VTT_FERRAMENTAS.ferramenta === 'mover' ? 'grab' : 'crosshair';
+  const dica = document.getElementById('vtt-ferramentas-dica');
+  if (dica) dica.textContent = {
+    mover: 'Mover: arraste o mapa ou um token. Roda do mouse ou pinça dá zoom.',
+    ping: 'Ping: toque no mapa para marcar o lugar para a campanha.',
+    regua: 'Régua: arraste para medir em casas (1 casa = 1,5 m).',
+    area: 'Área: arraste a partir do centro/origem. Esc ou Limpar apaga.',
+    fog: 'Fog: pinte para esconder; Revelar apaga a névoa. Jogador não vê token sob a névoa.'
+  }[VTT_FERRAMENTAS.ferramenta];
+}
+window.definirFerramentaVTT = definirFerramentaVTT;
+
+function definirFormaAreaVTT(forma) {
+  VTT_FERRAMENTAS.areaForma = ['circulo', 'cone', 'linha'].includes(forma) ? forma : 'circulo';
+  document.querySelectorAll('[data-vtt-area-forma]').forEach(b => {
+    const ativa = b.dataset.vttAreaForma === VTT_FERRAMENTAS.areaForma;
+    b.classList.toggle('ativo', ativa);
+    b.setAttribute('aria-pressed', ativa ? 'true' : 'false');
+  });
+}
+window.definirFormaAreaVTT = definirFormaAreaVTT;
+
+function definirModoFogVTT(modo) {
+  VTT_FERRAMENTAS.fogModo = modo === 'revelar' ? 'revelar' : 'esconder';
+  document.querySelectorAll('[data-vtt-fog-modo]').forEach(b => {
+    const ativa = b.dataset.vttFogModo === VTT_FERRAMENTAS.fogModo;
+    b.classList.toggle('ativo', ativa);
+    b.setAttribute('aria-pressed', ativa ? 'true' : 'false');
+  });
+}
+window.definirModoFogVTT = definirModoFogVTT;
+
+function pontoMapaVTT(clientX, clientY) {
+  const scaler = document.getElementById('vtt-mapa-scaler');
+  if (!scaler) return null;
+  const rect = scaler.getBoundingClientRect();
+  if (!rect.width || !rect.height) return null;
+  return {
+    x: Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100)),
+    y: Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100))
+  };
+}
+
+function tamanhoMapaVTT() {
+  const scaler = document.getElementById('vtt-mapa-scaler');
+  return { w: scaler?.clientWidth || 0, h: scaler?.clientHeight || 0 };
+}
+
+// Distância em casas da grade: gridSize é px no mapa sem zoom.
+function distanciaCasasVTT(a, b) {
+  const { w, h } = tamanhoMapaVTT();
+  const grade = Math.max(10, Number(MAMUS_STATE.tabletop.gridSize) || 40);
+  const dx = ((b.x - a.x) / 100) * w;
+  const dy = ((b.y - a.y) / 100) * h;
+  return Math.hypot(dx, dy) / grade;
+}
+
+function prepararCanvasVTT(id) {
+  const canvas = document.getElementById(id);
+  const { w, h } = tamanhoMapaVTT();
+  if (!canvas || !w || !h) return null;
+  const escala = Math.min(1, 1600 / w);
+  const largura = Math.max(2, Math.round(w * escala));
+  const altura = Math.max(2, Math.round(h * escala));
+  if (canvas.width !== largura || canvas.height !== altura) {
+    canvas.width = largura;
+    canvas.height = altura;
+  }
+  return canvas;
+}
+
+function desenharFogVTT() {
+  const canvas = prepararCanvasVTT('vtt-fog-camada');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const mestre = ehMestreDaCampanhaAtual();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const traco of VTT_FERRAMENTAS.fogTracos) {
+    if (!traco || !Array.isArray(traco.pontos) || !traco.pontos.length) continue;
+    ctx.globalCompositeOperation = traco.modo === 'revelar' ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = mestre ? 'rgba(12,10,24,0.55)' : 'rgba(8,6,16,0.97)';
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.lineWidth = Math.max(2, (Number(traco.raio) || 6) / 100 * canvas.width * 2);
+    ctx.beginPath();
+    traco.pontos.forEach(([x, y], i) => {
+      const px = x / 100 * canvas.width;
+      const py = y / 100 * canvas.height;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    if (traco.pontos.length === 1) {
+      const [x, y] = traco.pontos[0];
+      ctx.arc(x / 100 * canvas.width, y / 100 * canvas.height, ctx.lineWidth / 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else ctx.stroke();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  atualizarTokensSobFogVTT(canvas);
+}
+
+// Jogador não vê token sob a névoa; mestre vê tudo.
+function atualizarTokensSobFogVTT(canvasFog) {
+  const camada = document.getElementById('vtt-tokens-camada');
+  if (!camada) return;
+  const mestre = ehMestreDaCampanhaAtual();
+  const canvas = canvasFog || document.getElementById('vtt-fog-camada');
+  let ctx = null;
+  try { ctx = canvas && canvas.width ? canvas.getContext('2d', { willReadFrequently: true }) : null; } catch (_) {}
+  camada.querySelectorAll('.vtt-token').forEach(token => {
+    if (mestre || !ctx || !VTT_FERRAMENTAS.fogTracos.length) {
+      token.style.visibility = '';
+      return;
+    }
+    const x = Math.max(0, Math.min(canvas.width - 1, Math.floor((Number(token.dataset.tokenX) || 0) / 100 * canvas.width)));
+    const y = Math.max(0, Math.min(canvas.height - 1, Math.floor((Number(token.dataset.tokenY) || 0) / 100 * canvas.height)));
+    let alfa = 0;
+    try { alfa = ctx.getImageData(x, y, 1, 1).data[3]; } catch (_) {}
+    token.style.visibility = alfa > 128 ? 'hidden' : '';
+  });
+}
+
+function desenharSobreposicaoVTT() {
+  const canvas = prepararCanvasVTT('vtt-sobreposicao-camada');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const px = p => [p.x / 100 * canvas.width, p.y / 100 * canvas.height];
+  const cor = getComputedStyle(document.documentElement).getPropertyValue('--ds-accent').trim() || '#c5a059';
+
+  const area = VTT_FERRAMENTAS.areaAtual;
+  if (area) {
+    const [x, y] = px(area);
+    const [x2, y2] = px({ x: area.x2, y: area.y2 });
+    const raio = Math.hypot(x2 - x, y2 - y);
+    ctx.save();
+    ctx.fillStyle = 'rgba(197,160,89,0.25)';
+    ctx.strokeStyle = cor;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (area.forma === 'circulo') {
+      ctx.arc(x, y, raio, 0, Math.PI * 2);
+    } else if (area.forma === 'cone') {
+      const ang = Math.atan2(y2 - y, x2 - x);
+      const abertura = Math.PI / 3;
+      ctx.moveTo(x, y);
+      ctx.arc(x, y, raio, ang - abertura / 2, ang + abertura / 2);
+      ctx.closePath();
+    } else {
+      ctx.moveTo(x, y);
+      ctx.lineTo(x2, y2);
+      ctx.lineWidth = Math.max(6, canvas.width * 0.012);
+      ctx.strokeStyle = 'rgba(197,160,89,0.55)';
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x2, y2);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = cor;
+    }
+    if (area.forma !== 'linha') ctx.fill();
+    ctx.stroke();
+    const casas = distanciaCasasVTT(area, { x: area.x2, y: area.y2 });
+    rotuloSobreposicaoVTT(ctx, `${casas.toFixed(1)} casas · ${(casas * 1.5).toFixed(1)} m`, x2, y2);
+    ctx.restore();
+  }
+
+  const regua = VTT_FERRAMENTAS.reguaAtual;
+  if (regua) {
+    const [x, y] = px(regua);
+    const [x2, y2] = px({ x: regua.x2, y: regua.y2 });
+    ctx.save();
+    ctx.strokeStyle = cor;
+    ctx.fillStyle = cor;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    [[x, y], [x2, y2]].forEach(([cx, cy]) => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    const casas = distanciaCasasVTT(regua, { x: regua.x2, y: regua.y2 });
+    rotuloSobreposicaoVTT(ctx, `${casas.toFixed(1)} casas · ${(casas * 1.5).toFixed(1)} m`, x2, y2);
+    ctx.restore();
+  }
+}
+
+function rotuloSobreposicaoVTT(ctx, texto, x, y) {
+  ctx.save();
+  ctx.font = 'bold 15px sans-serif';
+  const largura = ctx.measureText(texto).width + 16;
+  const rx = Math.max(2, Math.min(ctx.canvas.width - largura - 2, x + 10));
+  const ry = Math.max(2, Math.min(ctx.canvas.height - 26, y - 30));
+  ctx.fillStyle = 'rgba(10,8,18,0.88)';
+  ctx.fillRect(rx, ry, largura, 24);
+  ctx.fillStyle = '#fff';
+  ctx.fillText(texto, rx + 8, ry + 17);
+  ctx.restore();
+}
+
+function transmitirVTT(evento, payload) {
+  if (window.MAMUS_REALTIME?.send) window.MAMUS_REALTIME.send(evento, payload);
+  else if (canalMesa) canalMesa.send({ type: 'broadcast', event: evento, payload: { ...payload, campanha_id: obterCampanhaIdAtual() } });
+}
+
+function limparAreaVTT(transmitir = true) {
+  VTT_FERRAMENTAS.areaAtual = null;
+  desenharSobreposicaoVTT();
+  if (transmitir) transmitirVTT('vtt_area', { forma: 'limpar', x: 0, y: 0, x2: 0, y2: 0 });
+}
+window.limparAreaVTT = limparAreaVTT;
+
+function receberAreaVTT(dados) {
+  if (!dados || dados.forma === 'limpar') { VTT_FERRAMENTAS.areaAtual = null; }
+  else VTT_FERRAMENTAS.areaAtual = dados;
+  desenharSobreposicaoVTT();
+}
+window.receberAreaVTT = receberAreaVTT;
+
+function receberReguaVTT(dados) {
+  VTT_FERRAMENTAS.reguaAtual = dados && dados.ativo ? dados : null;
+  desenharSobreposicaoVTT();
+}
+window.receberReguaVTT = receberReguaVTT;
+
+function sanitizarTracoFogVTT(traco) {
+  if (!traco || !Array.isArray(traco.pontos)) return null;
+  const pontos = traco.pontos.slice(0, 400)
+    .filter(p => Array.isArray(p) && Number.isFinite(Number(p[0])) && Number.isFinite(Number(p[1])))
+    .map(p => [Math.max(0, Math.min(100, Number(p[0]))), Math.max(0, Math.min(100, Number(p[1])))]);
+  if (!pontos.length) return null;
+  return {
+    modo: traco.modo === 'revelar' ? 'revelar' : 'esconder',
+    raio: Math.max(1, Math.min(25, Number(traco.raio) || 6)),
+    pontos
+  };
+}
+
+function receberFogVTT(tracos) {
+  VTT_FERRAMENTAS.fogTracos = (Array.isArray(tracos) ? tracos : [])
+    .slice(-300).map(sanitizarTracoFogVTT).filter(Boolean);
+  desenharFogVTT();
+}
+window.receberFogVTT = receberFogVTT;
+
+function receberTracoFogVTT(traco) {
+  const limpo = sanitizarTracoFogVTT(traco);
+  if (!limpo) return;
+  VTT_FERRAMENTAS.fogTracos.push(limpo);
+  if (VTT_FERRAMENTAS.fogTracos.length > 300) VTT_FERRAMENTAS.fogTracos.splice(0, VTT_FERRAMENTAS.fogTracos.length - 300);
+  desenharFogVTT();
+}
+window.receberTracoFogVTT = receberTracoFogVTT;
+
+async function salvarFogVTT() {
+  if (!supabaseClient || !ehMestreDaCampanhaAtual()) return;
+  const campanhaId = obterCampanhaIdAtual();
+  if (!campanhaId) return;
+  let consulta = supabaseClient.from('mapas').update({ fog: VTT_FERRAMENTAS.fogTracos }).eq('campanha_id', campanhaId);
+  if (VTT_FERRAMENTAS.mapaId) consulta = consulta.eq('id', VTT_FERRAMENTAS.mapaId);
+  const { error } = await consulta;
+  if (error && !VTT_FERRAMENTAS.fogSqlAvisado) {
+    VTT_FERRAMENTAS.fogSqlAvisado = true;
+    mostrarPopup('Fog vale nesta sessão e para quem está online; persistir exige aplicar sql-mapa-normal-fog.sql no Supabase.');
+    console.error('Erro ao salvar fog do mapa:', error);
+  }
+}
+
+function agendarSalvarFogVTT() {
+  clearTimeout(VTT_FERRAMENTAS.fogSalvarTimer);
+  VTT_FERRAMENTAS.fogSalvarTimer = setTimeout(salvarFogVTT, 600);
+}
+
+function desfazerFogVTT() {
+  if (!ehMestreDaCampanhaAtual() || !VTT_FERRAMENTAS.fogTracos.length) return;
+  VTT_FERRAMENTAS.fogTracos.pop();
+  desenharFogVTT();
+  transmitirVTT('vtt_fog', { tracos: VTT_FERRAMENTAS.fogTracos });
+  agendarSalvarFogVTT();
+}
+window.desfazerFogVTT = desfazerFogVTT;
+
+function limparFogVTT() {
+  if (!ehMestreDaCampanhaAtual()) return;
+  VTT_FERRAMENTAS.fogTracos = [];
+  desenharFogVTT();
+  transmitirVTT('vtt_fog', { tracos: [] });
+  agendarSalvarFogVTT();
+  mostrarPopup('Névoa limpa.');
+}
+window.limparFogVTT = limparFogVTT;
+
+function aplicarFogCarregadoVTT(mapaId, fog) {
+  VTT_FERRAMENTAS.mapaId = mapaId || null;
+  VTT_FERRAMENTAS.fogTracos = (Array.isArray(fog) ? fog : [])
+    .slice(-300).map(sanitizarTracoFogVTT).filter(Boolean);
+  requestAnimationFrame(() => { desenharFogVTT(); desenharSobreposicaoVTT(); });
+}
+window.aplicarFogCarregadoVTT = aplicarFogCarregadoVTT;
+
+function configurarInteracaoMapaVTT() {
+  const canvas = document.getElementById('vtt-canvas');
+  if (!canvas || canvas.dataset.interacaoVtt) return;
+  canvas.dataset.interacaoVtt = 'true';
+  const ponteiros = new Map();
+  let gesto = null; // {tipo, inicio, ultimoClient, traco, distanciaPinca, zoomInicial}
+  let ultimoEnvio = 0;
+
+  const enviarThrottled = (evento, payload) => {
+    const agora = performance.now();
+    if (agora - ultimoEnvio < 60) return;
+    ultimoEnvio = agora;
+    transmitirVTT(evento, payload);
+  };
+
+  canvas.addEventListener('pointerdown', e => {
+    if (e.target.closest('.vtt-token')) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    ponteiros.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    canvas.setPointerCapture?.(e.pointerId);
+    const ponto = pontoMapaVTT(e.clientX, e.clientY);
+    if (!ponto) return;
+    if (ponteiros.size === 2) {
+      const [a, b] = [...ponteiros.values()];
+      gesto = { tipo: 'pinca', distancia: Math.hypot(a.x - b.x, a.y - b.y), zoom: MAMUS_STATE.tabletop.zoom };
+      return;
+    }
+    const ferramenta = VTT_FERRAMENTAS.ferramenta;
+    if (ferramenta === 'ping') {
+      darPingNoMapa(e);
+      gesto = { tipo: 'ping' };
+    } else if (ferramenta === 'regua') {
+      VTT_FERRAMENTAS.reguaAtual = { ...ponto, x2: ponto.x, y2: ponto.y };
+      gesto = { tipo: 'regua' };
+      desenharSobreposicaoVTT();
+    } else if (ferramenta === 'area') {
+      VTT_FERRAMENTAS.areaAtual = { forma: VTT_FERRAMENTAS.areaForma, ...ponto, x2: ponto.x, y2: ponto.y };
+      gesto = { tipo: 'area' };
+      desenharSobreposicaoVTT();
+    } else if (ferramenta === 'fog' && ehMestreDaCampanhaAtual()) {
+      const traco = { modo: VTT_FERRAMENTAS.fogModo, raio: VTT_FERRAMENTAS.fogRaio, pontos: [[ponto.x, ponto.y]] };
+      VTT_FERRAMENTAS.fogTracos.push(traco);
+      gesto = { tipo: 'fog', traco };
+      desenharFogVTT();
+    } else {
+      gesto = { tipo: 'pan', inicioX: e.clientX - MAMUS_STATE.tabletop.panX, inicioY: e.clientY - MAMUS_STATE.tabletop.panY };
+      canvas.style.cursor = 'grabbing';
+    }
+    e.preventDefault();
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!ponteiros.has(e.pointerId)) return;
+    ponteiros.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (!gesto) return;
+    if (gesto.tipo === 'pinca' && ponteiros.size === 2) {
+      const [a, b] = [...ponteiros.values()];
+      const distancia = Math.hypot(a.x - b.x, a.y - b.y);
+      if (gesto.distancia > 0) {
+        MAMUS_STATE.tabletop.zoom = Math.max(50, Math.min(300, Math.round(gesto.zoom * distancia / gesto.distancia)));
+        atualizarTransformMapaVTT();
+        const slider = document.getElementById('vtt-zoom-slider');
+        if (slider) slider.value = MAMUS_STATE.tabletop.zoom;
+      }
+      e.preventDefault();
+      return;
+    }
+    const ponto = pontoMapaVTT(e.clientX, e.clientY);
+    if (gesto.tipo === 'pan') {
+      MAMUS_STATE.tabletop.panX = e.clientX - gesto.inicioX;
+      MAMUS_STATE.tabletop.panY = e.clientY - gesto.inicioY;
+      atualizarTransformMapaVTT();
+    } else if (!ponto) return;
+    else if (gesto.tipo === 'regua' && VTT_FERRAMENTAS.reguaAtual) {
+      VTT_FERRAMENTAS.reguaAtual.x2 = ponto.x;
+      VTT_FERRAMENTAS.reguaAtual.y2 = ponto.y;
+      desenharSobreposicaoVTT();
+      enviarThrottled('vtt_regua', { ...VTT_FERRAMENTAS.reguaAtual, ativo: true });
+    } else if (gesto.tipo === 'area' && VTT_FERRAMENTAS.areaAtual) {
+      VTT_FERRAMENTAS.areaAtual.x2 = ponto.x;
+      VTT_FERRAMENTAS.areaAtual.y2 = ponto.y;
+      desenharSobreposicaoVTT();
+      enviarThrottled('vtt_area', { ...VTT_FERRAMENTAS.areaAtual });
+    } else if (gesto.tipo === 'fog' && gesto.traco) {
+      const ultimo = gesto.traco.pontos[gesto.traco.pontos.length - 1];
+      if (!ultimo || Math.hypot(ponto.x - ultimo[0], ponto.y - ultimo[1]) > 0.4) {
+        gesto.traco.pontos.push([ponto.x, ponto.y]);
+        if (gesto.traco.pontos.length > 400) gesto.traco.pontos.splice(0, gesto.traco.pontos.length - 400);
+        desenharFogVTT();
+      }
+    }
+    e.preventDefault();
+  });
+
+  const terminar = e => {
+    ponteiros.delete(e.pointerId);
+    if (!gesto) return;
+    if (gesto.tipo === 'regua' && VTT_FERRAMENTAS.reguaAtual) {
+      transmitirVTT('vtt_regua', { ...VTT_FERRAMENTAS.reguaAtual, ativo: true });
+    } else if (gesto.tipo === 'area' && VTT_FERRAMENTAS.areaAtual) {
+      transmitirVTT('vtt_area', { ...VTT_FERRAMENTAS.areaAtual });
+    } else if (gesto.tipo === 'fog' && gesto.traco) {
+      transmitirVTT('vtt_fog_traco', { traco: gesto.traco });
+      agendarSalvarFogVTT();
+    }
+    if (ponteiros.size === 0) {
+      gesto = null;
+      canvas.style.cursor = VTT_FERRAMENTAS.ferramenta === 'mover' ? 'grab' : 'crosshair';
+    }
+  };
+  canvas.addEventListener('pointerup', terminar);
+  canvas.addEventListener('pointercancel', terminar);
+
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const delta = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+    const fator = Math.exp(-Math.max(-120, Math.min(120, delta)) * 0.0015);
+    MAMUS_STATE.tabletop.zoom = Math.max(50, Math.min(300, Math.round(MAMUS_STATE.tabletop.zoom * fator)));
+    atualizarTransformMapaVTT();
+    const slider = document.getElementById('vtt-zoom-slider');
+    if (slider) slider.value = MAMUS_STATE.tabletop.zoom;
+  }, { passive: false });
+
+  if (!window.__vttEscConfigurado) {
+    window.__vttEscConfigurado = true;
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (VTT_FERRAMENTAS.areaAtual) limparAreaVTT();
+      if (VTT_FERRAMENTAS.reguaAtual) {
+        VTT_FERRAMENTAS.reguaAtual = null;
+        desenharSobreposicaoVTT();
+        transmitirVTT('vtt_regua', { x: 0, y: 0, x2: 0, y2: 0, ativo: false });
+      }
+    });
+  }
+}
