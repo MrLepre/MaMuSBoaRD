@@ -4,6 +4,31 @@
 -- Idempotente. Aplicar no SQL Editor do Supabase (MesaRPG-Grupo).
 begin;
 
+-- A coluna real de campanha_membros é user_id (não usuario_id).
+create or replace function public.eh_membro_da_campanha(p_campanha uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select public.eh_master_global()
+      or exists (
+        select 1
+        from public.campanha_membros cm
+        where cm.campanha_id = p_campanha
+          and cm.user_id = auth.uid()
+      )
+      or exists (
+        select 1
+        from public.campanhas c
+        where c.id = p_campanha
+          and c.mestre_id = auth.uid()
+      );
+$$;
+
+grant execute on function public.eh_membro_da_campanha(uuid) to authenticated;
+
 alter table public.sistemas enable row level security;
 
 drop policy if exists "Sistemas visiveis para autenticados" on public.sistemas;

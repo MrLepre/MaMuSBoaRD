@@ -50,5 +50,6 @@ assert(index.includes('btn-importar-guia') && index.includes('importador-guia-ar
 assert(app.includes('async function salvarSistema()'), 'salvarSistema existe (botão não é morto)');
 assert(edge.includes('AI_API_KEY') && edge.includes('IA_NAO_CONFIGURADA') && !/sk-[A-Za-z0-9]/.test(edge), 'IA sem chave no código');
 assert(sql.includes('privado_campanha') && sql.includes('eh_membro_da_campanha'), 'RLS privado por campanha');
+assert(sql.includes('cm.user_id = auth.uid()') && !sql.includes('cm.usuario_id'), 'campanha_membros usa user_id');
 assert(css.includes('@media(max-width:700px)') && css.includes('.importador-guia .builder-acoes button'), 'mobile do importador');
 console.log('importador-guia ok');
