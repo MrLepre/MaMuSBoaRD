@@ -23,5 +23,5 @@ assert(app.includes("btn.setAttribute('aria-label', 'Jogar — escolher campanha
 assert(systems.includes('skeleton-sistemas'),'skeleton sistemas em grade');
 assert(tabletop.includes('skeleton-mapa')&&tabletop.includes('mapa-vazio'),'mapa skeleton e vazio desenhado');
 assert(cofre.includes('data-cofre-limpar-busca'),'notas vazio com limpar busca');
-assert(sw.includes('mamus-cache-v99'),'cache v92');
+assert(sw.includes('mamus-cache-v100'),'cache v92');
 console.log('qa-estrutural-v25 ok');

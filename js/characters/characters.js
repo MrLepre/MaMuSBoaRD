@@ -14,6 +14,20 @@
   function sistemaAtual() { return state.system.current; }
   function userIdAtual() { return global.usuarioAtualId || state.auth.user?.id || null; }
 
+  // Abre ficha no iframe e entrega sistema+dados ao carregar.
+  // Sem isto a ficha generica (World Trigger) dependia so da query
+  // propria ao Supabase e ficava em "Carregando configuracao".
+  global.abrirFichaGenericaNoIframe = function (iframe, url, sistema, dados, modo) {
+    if (!iframe) return;
+    iframe.addEventListener('load', function enviarSistemaUmaVez() {
+      try {
+        iframe.contentWindow.postMessage({ type: 'cronicas-camelot-carregar-sistema', sistema }, window.location.origin);
+        if (dados) iframe.contentWindow.postMessage({ type: 'cronicas-camelot-carregar-ficha', dados, modo: modo || 'edicao' }, window.location.origin);
+      } catch (e) { /* iframe trocou; query propria da ficha cobre */ }
+    }, { once: true });
+    iframe.src = url;
+  };
+
 // --- FICHA DO PERSONAGEM ---
 function importarArquivoJSON(event) {
   const file = event.target.files[0];

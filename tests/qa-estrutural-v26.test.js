@@ -17,5 +17,5 @@ assert(v26.includes('button:disabled[data-tooltip]:hover::after'),'tooltip desab
 assert(!/:(#[0-9a-fA-F]{3,8})\b/.test(v26.replace(/\/\*[\s\S]*?\*\//g,'')),'sem cor fixa v26');
 assert(html.includes('style.css?v=design-v32')&&html.includes('nav-v20'),'cache bust v26');
 assert(nav.includes('nav-mais-aviso'),'aviso mais no nav');
-assert(sw.includes('mamus-cache-v99'),'cache v93');
+assert(sw.includes('mamus-cache-v100'),'cache v93');
 console.log('qa-estrutural-v26 ok');
