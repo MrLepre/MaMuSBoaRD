@@ -1176,7 +1176,7 @@ function renderizarListaCampanhas() {
     const membroConhecido = MAMUS_STATE.campaign.current?.id === campanha.id || souMestre || (window.campanhasMembroIds instanceof Set && window.campanhasMembroIds.has(campanha.id));
     let acao = 'solicitarEntradaCampanha';
     let textoBotao = 'Solicitar entrada';
-    if (MAMUS_STATE.campaign.current?.id === campanha.id) { acao = 'desselecionarCampanha'; textoBotao = encerrada ? 'Sair da visualização' : 'Sair desta campanha'; }
+    if (MAMUS_STATE.campaign.current?.id === campanha.id) { acao = null; textoBotao = 'Campanha ativa'; }
     else if (pedido) { acao = null; textoBotao = 'Pedido pendente'; }
     else if (membroConhecido) { acao = 'selecionarCampanha'; textoBotao = encerrada ? 'Visualizar campanha encerrada' : 'Entrar nesta campanha'; }
     card.innerHTML = `
@@ -1188,7 +1188,7 @@ function renderizarListaCampanhas() {
  </div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         ${MAMUS_STATE.campaign.current?.id === campanha.id ? '<span class="status-campanha-ativa" aria-current="true">Campanha ativa</span>' : ''}
-        ${acao ? `<button type="button" class="${acao === 'desselecionarCampanha' ? 'btn-secundario' : 'btn-selecionar-campanha'}" onclick="${acao === 'desselecionarCampanha' ? 'desselecionarCampanha()' : `${acao}('${campanha.id}')`}">${textoBotao}</button>` : `<button type="button" class="btn-selecionar-campanha" disabled>${textoBotao}</button>`}
+        ${acao ? `<button type="button" class="btn-selecionar-campanha" onclick="${acao}('${campanha.id}')">${textoBotao}</button>` : (MAMUS_STATE.campaign.current?.id === campanha.id ? '' : `<button type="button" class="btn-selecionar-campanha" disabled>${textoBotao}</button>`)}
         ${souMestre ? `${!encerrada ? `<button type="button" class="btn-secundario" onclick="abrirEditarCampanha('${campanha.id}', event)">Editar</button>` : ''}${encerrada ? `<button type="button" class="btn-perigo-campanha" onclick="apagarCampanha('${campanha.id}', event)">Apagar</button>` : `<button type="button" class="btn-encerrar-campanha" onclick="encerrarCampanha('${campanha.id}', event)">Encerrar</button><button type="button" class="btn-perigo-campanha" onclick="apagarCampanha('${campanha.id}', event)">Apagar</button>`}` : ''}
  </div>`;
     lista.appendChild(card);
@@ -2370,7 +2370,7 @@ function atualizarEditorDiarioUI(){
 async function carregarDiarioAtual(){
   if(!supabaseClient || !obterCampanhaIdAtual()) return atualizarEditorDiarioUI();
   if(!MAMUS_STATE.session.current) await carregarSessaoAtual();
-  if(!MAMUS_STATE.session.current){ atualizarEditorDiarioUI(); carregarHistoricoDiarioPessoal(); return; }
+  if(!MAMUS_STATE.session.current){ atualizarEditorDiarioUI(); const hp=document.getElementById('diario-historico-pessoal'); if(hp) hp.style.display='none'; return; }
   const {data,error}=await supabaseClient.from('sessao_diarios').select('*').eq('sessao_id',MAMUS_STATE.session.current.id).eq('user_id',window.usuarioAtualId).maybeSingle();
   if(error){ atualizarEditorDiarioUI(); const painel=document.getElementById('diario-historico-pessoal'),box=document.getElementById('lista-diario-historico'); if(painel&&box){painel.style.display='block';box.innerHTML=`<div class="diario-erro" role="alert"><p>${escaparHTML(mensagemAmigavelDiario(error))}</p><button type="button" class="btn-secundario" onclick="carregarDiarioAtual()">Tentar de novo</button></div>`;} return; }
   diarioAtual=data||null; diarioImagens=Array.isArray(data?.imagens)?data.imagens:[];
@@ -2434,11 +2434,11 @@ async function removerImagemDiario(index){
 async function carregarHistoricoDiarioPessoal(){
   const box=document.getElementById('lista-diario-historico'), painel=document.getElementById('diario-historico-pessoal'); if(!box||!painel) return;
   if(!supabaseClient||!obterCampanhaIdAtual()||!window.usuarioAtualId){painel.style.display='none';return;}
-  painel.style.display='block'; box.innerHTML='<div class="skeleton-linhas" aria-live="polite" aria-label="Carregando seus registros"><span></span><span></span><span></span></div>';
+  painel.style.display='block'; box.innerHTML='<div class="skeleton-linhas skeleton-diario" aria-live="polite" aria-label="Carregando seus registros"><span></span><span></span><span></span><span></span></div>';
   const {data,error}=await supabaseClient.from('sessao_diarios').select('id,sessao_id,titulo,conteudo,imagens,atualizado_em,sessoes_campanha(numero,nome,encerrada_em)').eq('campanha_id',obterCampanhaIdAtual()).eq('user_id',window.usuarioAtualId).order('atualizado_em',{ascending:false}).limit(30);
   if(error){painel.style.display='block';box.innerHTML=`<div class="diario-erro"><p>${escaparHTML(mensagemAmigavelDiario(error,'carregar seus registros'))}</p><button type="button" class="btn-secundario" onclick="carregarHistoricoDiarioPessoal()">Tentar de novo</button></div>`;return;}
   painel.style.display='block';
-  box.innerHTML=data?.length?data.map(x=>`<article class="diario-registro"><h4> ${escaparHTML(x.titulo||'Registro')}</h4><div class="diario-registro-meta">Sessão ${Number(x.sessoes_campanha?.numero)||'—'} · ${escaparHTML(x.sessoes_campanha?.nome||'')} · ${x.atualizado_em?new Date(x.atualizado_em).toLocaleString('pt-BR'):''}</div><div class="diario-registro-conteudo">${escaparHTML(x.conteudo||'')}</div><div class="diario-registro-imagens" data-diario-id="${x.id}"></div></article>`).join(''):'<div class="estado-galeria">Você ainda não possui registros de diário nesta campanha.</div>';
+  box.innerHTML=data?.length?data.map(x=>`<article class="diario-registro"><h4> ${escaparHTML(x.titulo||'Registro')}</h4><div class="diario-registro-meta">Sessão ${Number(x.sessoes_campanha?.numero)||'—'} · ${escaparHTML(x.sessoes_campanha?.nome||'')} · ${x.atualizado_em?new Date(x.atualizado_em).toLocaleString('pt-BR'):''}</div><div class="diario-registro-conteudo">${escaparHTML(x.conteudo||'')}</div><div class="diario-registro-imagens" data-diario-id="${x.id}"></div></article>`).join(''):'<div class="estado-galeria estado-vazio-desenhado"><span class="estado-vazio-losango" aria-hidden="true"></span><p>Você ainda não possui registros de diário nesta campanha.</p></div>';
   for(const x of data||[]){
     const target=box.querySelector(`[data-diario-id="${x.id}"]`); if(!target) continue;
     for(const im of (Array.isArray(x.imagens)?x.imagens:[])){ const r=im.storage_path?await supabaseClient.storage.from('sessao-notas').createSignedUrl(im.storage_path,3600):{data:{signedUrl:im.url||''}}; if(r.data?.signedUrl){const el=document.createElement('img');el.src=r.data.signedUrl;el.alt=im.nome||'Imagem do diário';el.loading='lazy';target.appendChild(el);} }
@@ -3357,7 +3357,7 @@ async function fazerUploadImagem() {
   const storagePath = `${campanhaId}/${pasta}/${Date.now()}_${identificador}.${extensao}`;
   const bucketGaleria = publica ? 'galeria' : 'galeria-privada';
 
-  const btn = document.querySelector('.btn-publicar-galeria');
+  const btn = document.getElementById('btn-adicionar-biblioteca');
   const textoOriginal = btn?.textContent || 'Adicionar à Biblioteca';
   if (btn) { btn.disabled = true; btn.textContent = 'Enviando imagem...'; }
   if (status) status.textContent = 'Enviando arquivo...';
@@ -3421,7 +3421,7 @@ async function fazerUploadImagem() {
 
     tocarSom('success');
     mostrarPopup(publica ? 'Imagem publicada e adicionada à galeria.' : 'Imagem salva na pasta oculta e adicionada à galeria.');
-    if (input) input.value = '';
+    if (input) input.value = ''; const nomeArq=document.getElementById('arquivo-imagem-nome'); if(nomeArq) nomeArq.textContent='Nenhuma imagem escolhida';
     if (nomeInput) nomeInput.value = '';
   } catch (error) {
     console.error('Erro no upload da galeria:', error);
@@ -3433,7 +3433,7 @@ async function fazerUploadImagem() {
     if (status) status.textContent = 'Erro ao salvar';
     mostrarPopup('Não foi possível adicionar a imagem: ' + (error.message || 'erro desconhecido'));
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = textoOriginal; }
+    if (btn) { btn.textContent = textoOriginal; btn.disabled = !(input && input.files && input.files.length); }
     if (status && !status.textContent?.startsWith('Erro')) {
       status.textContent = `${dadosGaleriaAtual.length} recurso${dadosGaleriaAtual.length === 1 ? '' : 's'}`;
     }

@@ -13,8 +13,8 @@ const social=fs.readFileSync('js/social/social.js','utf8');
 const cofre=fs.readFileSync('js/notas/cofre.js','utf8');
 
 /* SW: network-first no-cache, skipWaiting/claim, registro com update+reload unico */
-assert(sw.includes('mamus-cache-v95')&&sw.includes("cache:'no-cache'")&&sw.includes('skipWaiting')&&sw.includes('clients.claim')&&sw.includes('SKIP_WAITING'),'SW v78');
-assert(html.includes('design-v28')&&html.includes('updateViaCache:"none"')&&html.includes('reg.update()')&&html.includes('controllerchange')&&html.includes('mamus_sw_reload_v15'),'registro SW update');
+assert(sw.includes('mamus-cache-v96')&&sw.includes("cache:'no-cache'")&&sw.includes('skipWaiting')&&sw.includes('clients.claim')&&sw.includes('SKIP_WAITING'),'SW v78');
+assert(html.includes('design-v29')&&html.includes('updateViaCache:"none"')&&html.includes('reg.update()')&&html.includes('controllerchange')&&html.includes('mamus_sw_reload_v15'),'registro SW update');
 assert(html.includes('nav-v20')&&html.includes('cofre-v22')&&html.includes('social-v6'),'assets versionados');
 
 /* Sessao: campo certo nos dois consumidores + alias */
@@ -30,7 +30,7 @@ assert(html.includes('Carregando sua rede…'),'rede inicial');
 assert(social.includes("c.textContent='—'"),'erro de rede nao vira 0');
 
 /* Sair visivel + nav um ativo */
-assert(nav.includes('data-hub="sair"')&&nav.includes('Sair da campanha'),'sair no hub');
+assert(!nav.includes('data-hub="sair"'),'sair so na barra de contexto (v29)');
 assert(nav.includes("querySelectorAll('.abas-navegacao .nav-grupo button"),'nav limpa ativo dos grupos');
 const v11=css.slice(css.indexOf('Estrutural (design-v11)'));
 assert(v11.includes('max-width:1180px')&&v11.includes('.btn-contexto-sair'),'container 1180 + sair');

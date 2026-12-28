@@ -5983,3 +5983,56 @@ body.sem-campanha-ativa #painel-pedidos-campanha{display:none!important}
 .barra-pastas-galeria>.btn-atualizar-galeria{flex:none}
 .galeria-item figcaption strong{display:block;-webkit-line-clamp:none;
   overflow:visible;overflow-wrap:anywhere;min-height:0}
+
+/* ============================================================
+   design-v29 — auditoria live v28. So variaveis do tema
+   sistema/campanha; sem cor fixa nova; sem box-in-box.
+   ============================================================ */
+/* Diario: respiro entre cartoes irmaos (sobreposicao). */
+#aba-diario>.card-secao{margin-top:20px}
+#aba-diario>#diario-historico-pessoal{margin-top:28px}
+#diario-historico-pessoal>h3{margin-bottom:16px}
+/* Skeleton com shimmer de verdade e forma do registro. */
+.skeleton-linhas span,.skeleton-lista span,.skeleton-grade span,
+.skeleton-sistemas span,.skeleton-central span{
+  background:linear-gradient(100deg,var(--ds-sunken) 40%,
+    color-mix(in srgb,var(--ds-text) 14%,var(--ds-sunken)) 50%,
+    var(--ds-sunken) 60%)!important;
+  background-size:200% 100%!important;
+  animation:mamus-skeleton 1.4s ease-in-out infinite}
+.skeleton-diario span::before{display:none}
+.skeleton-diario span::after{left:20px;right:20px;top:20px;height:14px;
+  box-shadow:0 30px 0 color-mix(in srgb,var(--ds-text) 10%,transparent),
+             0 58px 0 color-mix(in srgb,var(--ds-text) 8%,transparent),
+             0 82px 0 color-mix(in srgb,var(--ds-text) 6%,transparent)}
+/* Jogar: canvas com teto de altura, sem faixa gigante. */
+#tts-mapa-wrap{width:min(100%,calc(68dvh*900/560));margin-inline:auto}
+#tts-canvas{max-height:68dvh}
+#vtt-canvas{max-height:68dvh}
+#grid-size-label{display:none}
+.mapa-dados-barra{justify-content:flex-start}
+/* Central: uma medida, checklist na largura do pai, logo uma vez. */
+.onboarding-inicio{max-width:none}
+.onboarding-checklist{max-width:none}
+.sidebar-cabecalho-marca{display:none!important}
+.logo-layer{display:none}
+.logo-layer-original{display:block}
+body.tema-sistema .logo-layer-original,body.tema-base .logo-layer-original{display:block}
+.logo-mamusboard.atual{border-bottom:none!important}
+.nav-item-principal.atual,.mobile-nav-item.atual{background:transparent}
+/* Checkbox/radio visiveis no tema (v28 apagava). */
+body.tema-sistema input[type="checkbox"],body.tema-sistema input[type="radio"]{
+  background:var(--ds-sunken)!important;
+  border:2px solid var(--ds-border-strong)!important;box-shadow:none!important}
+body.tema-sistema input[type="checkbox"]:checked,
+body.tema-sistema input[type="radio"]:checked{
+  background:var(--ds-accent)!important;border-color:var(--ds-accent)!important;
+  box-shadow:inset 0 0 0 4px var(--ds-bg)!important}
+/* Amigos/busca: pagina rola, sem corte no meio da linha. */
+#social-amigos,#social-resultados-busca{max-height:none;overflow:visible}
+/* Nativos: select/option e arquivo no tema em qualquer estado. */
+select{color-scheme:dark}
+select option{background:var(--ds-sunken);color:var(--ds-text)}
+input[type="file"]{background:transparent!important;border:none!important;
+  box-shadow:none!important}
+#btn-adicionar-biblioteca:disabled{opacity:.45;cursor:not-allowed}

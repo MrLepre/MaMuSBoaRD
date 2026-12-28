@@ -146,7 +146,7 @@ async function carregarFichaDoUsuario(userId) {
 
   if (!data?.dados_ficha) {
     const c=document.getElementById('container-ficha-carregada');
-    if(c) c.innerHTML='<p class="texto-vazio">'+(obterCampanhaIdAtual()?'Você ainda não tem ficha nesta campanha. Crie uma acima ou importe o JSON.':'Escolha uma campanha para carregar sua ficha.')+'</p>';
+    if(c) c.innerHTML='<div class="estado-galeria estado-vazio-desenhado"><span class="estado-vazio-losango" aria-hidden="true"></span><p>'+(obterCampanhaIdAtual()?'Você ainda não tem ficha nesta campanha. Crie uma acima ou importe o JSON.':'Escolha uma campanha para carregar sua ficha.')+'</p></div>';
     return;
   }
   if (data && data.dados_ficha) {
@@ -306,7 +306,7 @@ async function buscarDadosFichaGrupo(item, botao) {
 
 function renderizarFichasGrupo(lista, data, meuUserId) {
   if (!data || data.length === 0) {
-    lista.innerHTML = '<p class="texto-vazio">Nenhuma ficha encontrada no grupo ainda.</p>';
+    lista.innerHTML = '<div class="estado-galeria estado-vazio-desenhado"><span class="estado-vazio-losango" aria-hidden="true"></span><p>Nenhuma ficha encontrada no grupo ainda.</p></div>';
     return;
   }
   lista.innerHTML = '';
@@ -366,7 +366,7 @@ async function carregarFichasDoGrupo() {
   };
   if (!campanhaId) {
     lista.removeAttribute('aria-busy');
-    lista.innerHTML = '<p class="texto-vazio">Selecione uma campanha para ver as fichas do grupo.</p>';
+    lista.innerHTML = '<div class="estado-galeria estado-vazio-desenhado"><span class="estado-vazio-losango" aria-hidden="true"></span><p>Selecione uma campanha para ver as fichas do grupo.</p></div>';
     return;
   }
   if (!supabase()) return falhar();

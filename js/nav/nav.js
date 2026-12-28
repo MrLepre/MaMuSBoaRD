@@ -246,7 +246,6 @@
       '<button type="button" class="btn-secundario nav-hub-btn" data-hub="site" data-requer-campanha>Jogar no site</button>' +
       '<button type="button" class="btn-secundario nav-hub-btn" data-hub="tabletop" data-requer-mestre-campanha>Conectar Tabletop</button>' +
       '<button type="button" class="btn-secundario nav-hub-btn" data-hub="sessoes" data-requer-mestre-campanha>Sessões</button>' +
-      '<button type="button" class="btn-secundario nav-hub-btn nav-hub-sair" data-hub="sair" data-requer-campanha>Sair da campanha</button>' +
       '</div>' +
       '<p class="nav-hub-nota">Tabletop é opcional. A mesa funciona inteira no site.</p>' +
       '<div id="campanha-hub-agenda"></div>';

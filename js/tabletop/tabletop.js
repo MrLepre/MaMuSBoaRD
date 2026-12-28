@@ -142,8 +142,8 @@ function exibirMapaNaTela(url) {
 
       ${zoomControlHTML}
 
- <div class="mapa-controle-slider"><span>Grid:</span><input type="range" min="20" max="80" value="${MAMUS_STATE.tabletop.gridSize}" oninput="ajustarGridTamanhoVTT(this.value)" aria-label="Tamanho da grade">
- <span id="grid-size-label" class="mapa-slider-valor">${MAMUS_STATE.tabletop.gridSize}px</span>
+ <div class="mapa-controle-slider"><span>Grade:</span><input type="range" min="20" max="80" value="${MAMUS_STATE.tabletop.gridSize}" oninput="ajustarGridTamanhoVTT(this.value)" aria-label="Tamanho da grade">
+ <span id="grid-size-label" class="mapa-slider-valor" aria-hidden="true"></span>
  </div>
  </div>
     ${worldTriggerAtivo() ? '<div id="wt-mesa-painel-host">' + renderizarPainelWorldTrigger() + '</div>' : ''}
@@ -284,8 +284,6 @@ function atualizarTransformMapaVTT() {
 
 function ajustarGridTamanhoVTT(valor) {
   MAMUS_STATE.tabletop.gridSize = parseInt(valor);
-  const label = document.getElementById('grid-size-label');
-  if (label) label.innerText = `${MAMUS_STATE.tabletop.gridSize}px`;
 
   const gridDiv = document.getElementById('vtt-grid-camada');
   if (gridDiv) {

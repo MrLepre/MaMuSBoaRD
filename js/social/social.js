@@ -158,7 +158,7 @@
 
   function renderSearchResults(){
     const el=document.getElementById('social-resultados-busca'); if(!el) return;
-    if(!state.social.searchResults.length){ el.innerHTML=buscaRealizada?'<p class="texto-vazio">Nenhum jogador encontrado para essa busca.</p>':'<p class="texto-vazio">Procure jogadores para adicionar à sua rede.</p>'; return; }
+    if(!state.social.searchResults.length){ el.innerHTML=buscaRealizada?'<div class="estado-galeria estado-vazio-desenhado"><span class="estado-vazio-losango" aria-hidden="true"></span><p>Nenhum jogador encontrado para essa busca.</p></div>':'<div class="estado-galeria estado-vazio-desenhado"><span class="estado-vazio-losango" aria-hidden="true"></span><p>Procure jogadores para adicionar à sua rede.</p></div>'; return; }
     const friendIds=new Set((state.social.friends||[]).map(x=>x.id));
     el.innerHTML=state.social.searchResults.map(p=>`<div class="social-user-row"><div class="social-user-info" onclick="abrirPerfilPublico('${p.id}')" role="button" tabindex="0"><strong>${esc(p.display_name||p.username)}</strong><small>@${esc(p.username)}${p.cidade?' · '+esc(p.cidade):''}</small><span class="social-selos">${selosPerfil(p).map(x=>`<span class="social-badge">${esc(x)}</span>`).join('')}</span></div>${friendIds.has(p.id)?'<span class="social-badge">AMIGO</span>':`<button type="button" class="btn-secundario btn-social" onclick="enviarSolicitacaoAmizade('${p.id}')">Adicionar</button>`}</div>`).join('');
   }
@@ -195,7 +195,7 @@
     const f=state.social.friends||[];
     const contador=document.getElementById('social-amigos-count');
     if(contador) contador.textContent=String(f.length);
-    el.innerHTML=f.length?f.map(p=>`<div class="social-user-row"><div class="social-user-info" onclick="abrirPerfilPublico('${p.id}')" role="button" tabindex="0"><strong>${esc(p.display_name||p.username)}</strong><small>@${esc(p.username)} · ${esc(PAPEL_LABEL[p.papel]||'Jogador')}${p.cidade?' · '+esc(p.cidade):''}</small></div><button type="button" class="btn-secundario btn-social" onclick="verCampanhasAmigoSocial('${p.id}','${esc(p.display_name||p.username)}')">Ver mesas</button></div>`).join(''):'<p class="texto-vazio">Você ainda não adicionou amigos.</p>';
+    el.innerHTML=f.length?f.map(p=>`<div class="social-user-row"><div class="social-user-info" onclick="abrirPerfilPublico('${p.id}')" role="button" tabindex="0"><strong>${esc(p.display_name||p.username)}</strong><small>@${esc(p.username)} · ${esc(PAPEL_LABEL[p.papel]||'Jogador')}${p.cidade?' · '+esc(p.cidade):''}</small></div><button type="button" class="btn-secundario btn-social" onclick="verCampanhasAmigoSocial('${p.id}','${esc(p.display_name||p.username)}')">Ver mesas</button></div>`).join(''):'<div class="estado-galeria estado-vazio-desenhado"><span class="estado-vazio-losango" aria-hidden="true"></span><p>Você ainda não adicionou amigos.</p></div>';
   }
 
   function fecharPerfilPublico(){
