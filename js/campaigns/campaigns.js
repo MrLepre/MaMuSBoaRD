@@ -5,7 +5,7 @@
     const supabase=db(); if(!supabase||!userId) return;
     window.__mamusCampanhasCarregando=true; window.aplicarEstadoCampanhaUI?.();
     const lista=document.getElementById('lista-campanhas'); if(lista) lista.innerHTML='<div class="estado-galeria">Carregando campanhas disponíveis...</div>';
-    const {data,error}=await supabase.from('campanhas').select('id,nome,descricao,sistema_id,mestre_id,status,encerrada_at,created_at,updated_at,sistemas(id,nome,descricao,configuracao)').order('created_at',{ascending:true});
+    const {data,error}=await supabase.from('campanhas').select('id,nome,descricao,sistema_id,mestre_id,status,encerrada_at,created_at,updated_at,sistemas!campanhas_sistema_id_fkey(id,nome,descricao,configuracao)').order('created_at',{ascending:true});
     if(error){ console.error('Erro ao carregar campanhas:',error); window.__mamusCampanhasCarregando=false; if(lista) lista.innerHTML='<div class="estado-galeria">Não foi possível carregar as campanhas. <button type="button" class="btn-secundario" onclick="carregarCampanhasDoUsuario(window.usuarioAtualId)">Tentar de novo</button></div>'; window.aplicarEstadoCampanhaUI?.(); return; }
     const pedidos=await supabase.from('campanha_pedidos').select('id,campanha_id,status,created_at,resolved_at').eq('user_id',userId).order('created_at',{ascending:false});
     const membros=await supabase.from('campanha_membros').select('campanha_id,papel').eq('user_id',userId);

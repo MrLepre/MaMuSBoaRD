@@ -173,5 +173,15 @@ const clienteFake = {
     assert.ok(pages.includes(trecho), 'allowlist contem: ' + trecho);
   }
 
+  // 7) Embed campanhas->sistemas: duas FKs (campanhas.sistema_id e
+  // sistemas.campanha_id) tornam 'sistemas(...)' ambíguo (PGRST201,
+  // campanhas não carregavam em 28/12). FK explícita sempre.
+  const campanhasJs = ler('js/campaigns/campaigns.js');
+  for (const fonte of [app, campanhasJs]) {
+    assert.ok(!fonte.includes('sistemas(id,nome'), 'sem embed ambiguo sistemas(...)');
+    assert.ok(fonte.includes('sistemas!campanhas_sistema_id_fkey(id,nome,descricao,configuracao)'),
+      'embed com FK explicita');
+  }
+
   console.log('qa-seguranca ok');
 })().catch(e => { console.error(e); process.exit(1); });

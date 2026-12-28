@@ -1264,7 +1264,7 @@ async function salvarEdicaoCampanha(campanhaId) {
   const { data, error } = await supabaseClient.from('campanhas')
     .update({ nome, descricao, sistema_id: sistemaId, updated_at: new Date().toISOString() })
     .eq('id', campanhaId)
-    .select('id,nome,descricao,sistema_id,mestre_id,status,encerrada_at,created_at,updated_at,sistemas(id,nome,descricao,configuracao)')
+    .select('id,nome,descricao,sistema_id,mestre_id,status,encerrada_at,created_at,updated_at,sistemas!campanhas_sistema_id_fkey(id,nome,descricao,configuracao)')
     .single();
   if (error) return mostrarPopup('Não foi possível salvar a campanha: ' + error.message);
   const idx = MAMUS_STATE.campaign.available.findIndex(c => c.id === campanhaId);
@@ -1293,7 +1293,7 @@ async function encerrarCampanha(campanhaId, evento) {
   const { data, error } = await supabaseClient.from('campanhas')
     .update({ status:'encerrada', encerrada_at:new Date().toISOString(), updated_at:new Date().toISOString() })
     .eq('id', campanhaId)
-    .select('id,nome,descricao,sistema_id,mestre_id,status,encerrada_at,created_at,updated_at,sistemas(id,nome,descricao,configuracao)')
+    .select('id,nome,descricao,sistema_id,mestre_id,status,encerrada_at,created_at,updated_at,sistemas!campanhas_sistema_id_fkey(id,nome,descricao,configuracao)')
     .single();
   if (error) return mostrarPopup('Não foi possível encerrar a campanha: ' + error.message);
   const idx = MAMUS_STATE.campaign.available.findIndex(c => c.id === campanhaId);
@@ -1393,7 +1393,7 @@ async function criarNovaCampanha() {
   const { data, error } = await supabaseClient
     .from('campanhas')
     .insert({ nome, descricao, sistema_id: sistemaId, mestre_id: session.user.id })
-    .select('id,nome,descricao,sistema_id,mestre_id,status,encerrada_at,created_at,updated_at,sistemas(id,nome,descricao,configuracao)')
+    .select('id,nome,descricao,sistema_id,mestre_id,status,encerrada_at,created_at,updated_at,sistemas!campanhas_sistema_id_fkey(id,nome,descricao,configuracao)')
     .single();
 
   if (error) return mostrarPopup('Não foi possível criar a campanha: ' + error.message);
