@@ -6433,3 +6433,34 @@ input[type="time"]::-webkit-calendar-picker-indicator{
   .builder-preview .preview-grid.cols-3,.builder-preview .preview-grid.cols-4{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .builder-preview .preview-campo label{font-size:.8rem}
 }
+
+/* Checkbox marcado nitido (design-v46): fundo do tema + check claro. */
+body input[type="checkbox"],body input[type="radio"],
+body.tema-sistema input[type="checkbox"],body.tema-sistema input[type="radio"]{
+  appearance:none;-webkit-appearance:none;position:relative;display:inline-grid;
+  place-content:center;flex:none;width:24px;height:24px;margin:0;padding:0!important;
+  border:2px solid var(--ds-border-strong)!important;border-radius:5px;
+  background:var(--ds-sunken)!important;box-shadow:none!important;
+  cursor:pointer;vertical-align:middle;font-size:20px}
+body input[type="radio"],body.tema-sistema input[type="radio"]{border-radius:50%}
+body input[type="checkbox"]::before,body input[type="radio"]::before{
+  content:"";width:.72em;height:.72em;transform:scale(0);
+  transition:transform .12s ease-out;background:var(--ds-on-primary,#fff)}
+body input[type="checkbox"]::before{
+  clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0%,43% 62%)}
+body input[type="radio"]::before{border-radius:50%}
+body input[type="checkbox"]:checked,body input[type="radio"]:checked,
+body.tema-sistema input[type="checkbox"]:checked,
+body.tema-sistema input[type="radio"]:checked{
+  background:var(--ds-primary)!important;border-color:var(--ds-accent)!important;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--ds-accent) 42%,transparent)!important}
+body input[type="checkbox"]:checked::before,
+body input[type="radio"]:checked::before{transform:scale(1)}
+body input[type="checkbox"]:focus-visible,body input[type="radio"]:focus-visible{
+  outline:3px solid var(--ds-accent);outline-offset:3px}
+body input[type="checkbox"]:disabled,body input[type="radio"]:disabled{
+  opacity:.45;cursor:not-allowed}
+label:has(>input[type="checkbox"]:checked){color:var(--ds-text);font-weight:700}
+.importador-direitos input[type="checkbox"]{font-size:23px}
+@media(prefers-reduced-motion:reduce){
+  body input[type="checkbox"]::before,body input[type="radio"]::before{transition:none}}

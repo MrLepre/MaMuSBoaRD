@@ -20,7 +20,7 @@ assert.ok(sql.trimEnd().endsWith('commit;'), 'sql termina em commit');
 
 const cofre = ler('js/notas/cofre.js'), index = ler('index.html'), sw = ler('service-worker.js');
 assert.ok(index.includes('cofre.js?v=cofre-v24'), 'cofre-v24');
-assert.ok(sw.includes('mamus-cache-v115'), 'cache renovado');
+assert.ok(sw.includes('mamus-cache-v116'), 'cache renovado');
 for (const trecho of [
   "eq('campanha_id',campanhaId)",
   ".or(`publica.eq.true,dono_id.eq.${uid},compartilhada.eq.true`)",

@@ -98,3 +98,6 @@ assert(app.includes("sec_recursos") && app.indexOf("sec_recursos") < app.indexOf
 assert(css.includes('.preview-grid.cols-3{grid-template-columns:repeat(3') && css.includes('.preview-grupo-recurso .preview-numero'), 'grade compacta e recurso destaque');
 assert(css.includes('@media(max-width:700px)') && css.includes('.preview-identidade .preview-nome{grid-column:span 2}'), 'mobile legivel 2 colunas');
 console.log('importador-guia previa-ficha ok');
+
+assert(css.includes('body input[type="checkbox"]:checked::before') && css.includes('clip-path:polygon(14% 44%') && css.includes('background:var(--ds-primary)!important') && css.includes('outline:3px solid var(--ds-accent)'), 'checkbox marcado nitido com check claro e foco');
+console.log('checkbox-marcado ok');
