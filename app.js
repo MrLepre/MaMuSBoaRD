@@ -7,6 +7,19 @@ const SUPABASE_KEY = 'sb_publishable_mJmJfELKk4O1HCTzoKxDdw_EWaiv4j1';
 
 let supabaseClient = window.MAMUS_SUPABASE || null;
 let canalMesa = null;
+// Canal realtime privado por campanha: trocar/sair/login/logout
+// reassina o topico 'campanha:<uuid>' e atualiza canalMesa, que
+// tabletop/world-trigger usam direto para enviar broadcast.
+async function sincronizarCanalMesa() {
+  try {
+    canalMesa = await window.MAMUS_REALTIME?.trocarCampanha?.(obterCampanhaIdAtual()) || null;
+  } catch (err) {
+    canalMesa = null;
+    console.error('[MaMuS] Falha ao sincronizar canal da campanha:', err);
+  }
+  return canalMesa;
+}
+window.sincronizarCanalMesa = sincronizarCanalMesa;
 let audioContext = null;
 let abasCarregadas = { mapa: false, galeria: false };
 
@@ -384,6 +397,7 @@ window.MAMUS_AUTH_HOOKS = {
     limparEstadoPersistenciaTokens();
     document.getElementById('vtt-tokens-camada')?.replaceChildren();
     MAMUS_STATE.campaign.current = null;
+    sincronizarCanalMesa();
     MAMUS_STATE.system.current = null;
     window.sincronizarMesaAoVivo?.();
     atualizarInterfaceAuth(null);
@@ -1051,6 +1065,7 @@ async function selecionarCampanha(campanhaId, mostrarFeedback = true) {
   window.__mamusCampanhaSemAcesso = null;
   try { localStorage.removeItem('mamus_sem_campanha_explicito'); } catch (err) {}
   MAMUS_STATE.campaign.current = campanha;
+  sincronizarCanalMesa();
   aplicarEstadoCampanhaUI();
 
   // O relacionamento campanhas -> sistemas pode estar nulo/órfão em bancos
@@ -1135,6 +1150,7 @@ function desselecionarCampanha() {
   if (!MAMUS_STATE.campaign.current) return;
   const nome = MAMUS_STATE.campaign.current.nome || 'campanha';
   MAMUS_STATE.campaign.current = null;
+  sincronizarCanalMesa();
   MAMUS_STATE.system.current = null;
   MAMUS_STATE.character.current = null;
   MAMUS_STATE.session.current = null;
@@ -2221,7 +2237,7 @@ function rolarDadoNoctavell(){
   if(!sistemaEhNoctavell()) return mostrarPopup('Selecione uma campanha Noctavell.');
   const n=1+Math.floor(Math.random()*6), f=NOCTAVELL_FACES[n], el=document.getElementById('noctavell-resultado-dado');
   if(el) el.innerHTML=`<b>${f[0]}</b><br><span class="texto-vazio">${f[1]}</span>`;
-  try{ supabaseClient?.channel?.('sala-rpg-geral')?.send({type:'broadcast',event:'noctavell_dado',payload:{campanha_id:obterCampanhaIdAtual(),resultado:n,rotulo:f[0]}}); }catch(e){}
+  try{ window.MAMUS_REALTIME?.send?.('noctavell_dado',{campanha_id:obterCampanhaIdAtual(),resultado:n,rotulo:f[0]}); }catch(e){}
   return n;
 }
 function batidaNoctavell(nome){

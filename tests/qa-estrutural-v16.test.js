@@ -9,7 +9,7 @@ assert(chars.includes('skeleton-linhas')&&chars.includes('12000'),'fichas skelet
 assert(css.includes('min-height:100dvh'),'fundo altura total');
 assert(idx.includes('data-tooltip="Novidades"')&&app.includes("setAttribute('data-tooltip', motivo)"),'tooltip sino/desabilitado');
 assert(idx.includes('design-v38')&&idx.includes('nav-v21')&&idx.includes('marco6-characters-v8'),'versoes v16');
-assert(sw.includes('mamus-cache-v106'),'cache v83');
+assert(sw.includes('mamus-cache-v107'),'cache v83');
 const bloco=css.slice(css.indexOf('design-v16'),css.indexOf('design-v17'));
 assert(!/#[0-9a-fA-F]{3,8}\b/.test(bloco.replace('#000','')),'sem cor fixa nova v16');
 console.log('qa-estrutural-v16 ok');

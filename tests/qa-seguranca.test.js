@@ -48,50 +48,95 @@ const handlers = {};
 const enviados = [];
 const ctx = { console, setTimeout, URL, document: { getElementById: () => null } };
 ctx.window = ctx;
-ctx.obterCampanhaIdAtual = () => 'camp-1';
+const CAMP1='11111111-1111-4111-8111-111111111111';
+const CAMP2='22222222-2222-4222-8222-222222222222';
+ctx.obterCampanhaIdAtual = () => CAMP1;
 const chamadas = [];
 for (const fn of ['exibirMapaNaTela', 'abrirImagemMestre', 'criarEfeitoPing', 'registrarRolagemHistorico', 'chatAoReceberNovaMensagem', 'centralAdicionarAtividade', 'mostrarPopup', 'atualizarStatusConexao']) {
   ctx[fn] = (...a) => chamadas.push([fn, ...a]);
 }
 vm.createContext(ctx);
 vm.runInContext(realtime, ctx);
-const canalFake = {
-  on(tipo, filtro, cb) { handlers[filtro.event] = cb; return this; },
-  subscribe(cb) { cb('SUBSCRIBED'); },
-  send(msg) { enviados.push(msg); return Promise.resolve('ok'); }
+const canaisCriados = [];
+const removidos = [];
+function novoCanalFake(nome, opts) {
+  const canal = {
+    nome, opts,
+    on(tipo, filtro, cb) { handlers[filtro.event] = cb; return this; },
+    subscribe(cb) { cb('SUBSCRIBED'); },
+    send(msg) { enviados.push(msg); return Promise.resolve('ok'); }
+  };
+  canaisCriados.push(canal);
+  return canal;
+}
+const clienteFake = {
+  channel: novoCanalFake,
+  removeChannel: async (c) => { removidos.push(c.nome); },
+  auth: { getSession: async () => ({ data: { session: { access_token: 'jwt-fake' } } }) },
+  realtime: { setAuth(t) { clienteFake._auth = t; } }
 };
 (async () => {
-  await ctx.MAMUS_REALTIME.connect({ channel: () => canalFake, removeChannel: async () => {} });
+  await ctx.MAMUS_REALTIME.connect(clienteFake);
+  // Canal privado por campanha, nunca o publico antigo.
+  assert.strictEqual(canaisCriados.length, 1, 'um canal ao conectar');
+  assert.strictEqual(canaisCriados[0].nome, 'campanha:' + CAMP1, 'topico por campanha');
+  assert.strictEqual(JSON.stringify(canaisCriados[0].opts), JSON.stringify({ config: { private: true } }), 'canal privado');
+  assert.strictEqual(clienteFake._auth, 'jwt-fake', 'JWT aplicado ao realtime');
+  assert.ok(!realtime.includes('sala-rpg-geral'), 'sem canal publico no realtime');
+  assert.ok(!ler('app.js').includes('sala-rpg-geral'), 'sem canal publico no app');
   const dispara = (evento, payload) => handlers[evento]({ payload });
 
   // sem campanha_id: rejeita (era o furo)
   dispara('novo_mapa', { url: 'https://x.example/mapa.png' });
   dispara('chat_nova_mensagem', {});
   // campanha errada: rejeita
-  dispara('novo_mapa', { campanha_id: 'camp-2', url: 'https://x.example/mapa.png' });
+  dispara('novo_mapa', { campanha_id: CAMP2, url: 'https://x.example/mapa.png' });
   assert.strictEqual(chamadas.filter(c => c[0] === 'exibirMapaNaTela').length, 0, 'mapa sem/outra campanha rejeitado');
   assert.strictEqual(chamadas.filter(c => c[0] === 'chatAoReceberNovaMensagem').length, 0, 'chat sem campanha rejeitado');
 
   // campanha certa + https: aceita; http/javascript: rejeita
-  dispara('novo_mapa', { campanha_id: 'camp-1', url: 'https://x.example/mapa.png' });
-  dispara('novo_mapa', { campanha_id: 'camp-1', url: 'http://x.example/mapa.png' });
-  dispara('galeria_mostrar_imagem', { campanha_id: 'camp-1', url: 'javascript:alert(1)', nome: 'x' });
+  dispara('novo_mapa', { campanha_id: CAMP1, url: 'https://x.example/mapa.png' });
+  dispara('novo_mapa', { campanha_id: CAMP1, url: 'http://x.example/mapa.png' });
+  dispara('galeria_mostrar_imagem', { campanha_id: CAMP1, url: 'javascript:alert(1)', nome: 'x' });
   assert.strictEqual(chamadas.filter(c => c[0] === 'exibirMapaNaTela').length, 1, 'mapa https da campanha aceito');
   assert.strictEqual(chamadas.filter(c => c[0] === 'abrirImagemMestre').length, 0, 'imagem javascript: rejeitada');
 
   // ping fora do intervalo e limitado; tipo errado rejeitado
-  dispara('vtt_ping', { campanha_id: 'camp-1', x: 9999, y: -5 });
-  dispara('vtt_ping', { campanha_id: 'camp-1', x: 'abc', y: 10 });
+  dispara('vtt_ping', { campanha_id: CAMP1, x: 9999, y: -5 });
+  dispara('vtt_ping', { campanha_id: CAMP1, x: 'abc', y: 10 });
   const pings = chamadas.filter(c => c[0] === 'criarEfeitoPing');
   assert.strictEqual(pings.length, 1, 'ping invalido rejeitado');
   assert.deepStrictEqual(pings[0].slice(1), [100, 0], 'ping limitado a 0..100');
 
   // send injeta campanha_id; sem campanha nao envia
   await ctx.MAMUS_REALTIME.send('galeria_mostrar_imagem', { url: 'https://x.example/a.png' });
-  assert.strictEqual(enviados[0].payload.campanha_id, 'camp-1', 'send injeta campanha_id');
+  assert.strictEqual(enviados[0].payload.campanha_id, CAMP1, 'send injeta campanha_id');
   ctx.obterCampanhaIdAtual = () => null;
   await ctx.MAMUS_REALTIME.send('chat_nova_mensagem', {});
   assert.strictEqual(enviados.length, 1, 'sem campanha nao envia');
+
+  // Envio para outra campanha pelo canal atual: recusado no cliente.
+  await ctx.MAMUS_REALTIME.send('chat_nova_mensagem', { campanha_id: CAMP2 });
+  assert.strictEqual(enviados.length, 1, 'outra campanha nao envia pelo canal atual');
+
+  // Trocar de campanha: remove o canal antigo e assina o novo privado.
+  ctx.obterCampanhaIdAtual = () => CAMP2;
+  await ctx.MAMUS_REALTIME.trocarCampanha(CAMP2);
+  assert.deepStrictEqual(removidos, ['campanha:' + CAMP1], 'canal antigo removido');
+  assert.strictEqual(canaisCriados[1].nome, 'campanha:' + CAMP2, 'novo topico');
+  assert.strictEqual(JSON.stringify(canaisCriados[1].opts), JSON.stringify({ config: { private: true } }), 'novo canal privado');
+  await ctx.MAMUS_REALTIME.send('chat_nova_mensagem', {});
+  assert.strictEqual(enviados[1].payload.campanha_id, CAMP2, 'envia na campanha nova');
+
+  // Sair da campanha: nenhum canal assinado, nada envia.
+  await ctx.MAMUS_REALTIME.trocarCampanha(null);
+  assert.strictEqual(ctx.MAMUS_REALTIME.getChannel(), null, 'sem canal sem campanha');
+  await ctx.MAMUS_REALTIME.send('chat_nova_mensagem', { campanha_id: CAMP2 });
+  assert.strictEqual(enviados.length, 2, 'sem canal nao envia');
+
+  // Id que nao e UUID nao vira topico (policy exige uuid).
+  assert.strictEqual(ctx.MAMUS_REALTIME.topicoCampanha('camp-1'), null, 'topico exige uuid');
+  assert.strictEqual(ctx.MAMUS_REALTIME.topicoCampanha(CAMP1), 'campanha:' + CAMP1, 'topico uuid ok');
 
   // 5) SQL corretivo: pecas obrigatorias presentes e idempotentes.
   for (const trecho of [

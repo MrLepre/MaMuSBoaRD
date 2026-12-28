@@ -11,5 +11,5 @@ assert(v34.includes('#posts-lista .nota-card header small{white-space:nowrap'),'
 assert(v34.includes('padding-bottom:calc(168px'),'FAB nao cobre fim do conteudo');
 assert(v34.includes('.acoes-rapidas{bottom:calc(84px'),'FAB acima da barra inferior');
 assert(!/:(#[0-9a-fA-F]{3,8})\b/.test(v34.replace(/\/\*[\s\S]*?\*\//g,'')),'sem cor fixa v34');
-assert(html.includes('style.css?v=design-v38')&&sw.includes('mamus-cache-v106'),'cache bust v34');
+assert(html.includes('style.css?v=design-v38')&&sw.includes('mamus-cache-v107'),'cache bust v34');
 console.log('qa-mobile-perfil-v34 ok');

@@ -1,24 +1,32 @@
 /**
  * MaMuSBoaRD - Realtime
  *
- * Canal broadcast da mesa. Seguranca (28/12/2026): o canal ainda e
- * publico (canal privado por campanha exige policies em
- * realtime.messages aplicadas no banco antes; ver
- * sql-seguranca-varredura-2026-12-28.sql), entao TODO payload recebido
- * e tratado como nao confiavel:
+ * Canal broadcast PRIVADO por campanha: topico 'campanha:<uuid>'
+ * com config.private=true. As policies em realtime.messages
+ * (sql-seguranca-varredura-2026-12-28.sql, aplicadas) so deixam
+ * membro da campanha ouvir/enviar; anonimo e membro de outra
+ * campanha sao recusados no servidor. Trocar/sair de campanha
+ * remove o canal antigo e assina o novo. Mesmo assim TODO payload
+ * recebido e tratado como nao confiavel (membro pode forjar):
  *  - sem campanha_id, ou campanha_id diferente da campanha atual:
  *    descartado (antes, payload sem campanha era aceito);
  *  - tipos validados e numeros limitados por evento;
  *  - URL de mapa/imagem/token so https.
- * Quem conhece o UUID da campanha ainda consegue forjar broadcast
- * nela ate o canal privado entrar; isso e residual conhecido.
  */
 (function (global) {
   'use strict';
 
-  const CHANNEL_NAME = 'sala-rpg-geral';
+  const UUID_RE = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
   let channel = null;
   let client = null;
+  let campanhaCanal = null;
+  let geracao = 0;
+
+  function topicoCampanha(campanhaId) {
+    return typeof campanhaId === 'string' && UUID_RE.test(campanhaId)
+      ? 'campanha:' + campanhaId
+      : null;
+  }
 
   function getCampaignId() {
     try {
@@ -78,7 +86,7 @@
     call('atualizarStatusConexao', status, text);
     try {
       global.MAMUS_STATE_API?.set('realtime.connected', status === 'online');
-      global.MAMUS_STATE_API?.set('realtime.channel', channel ? CHANNEL_NAME : null);
+      global.MAMUS_STATE_API?.set('realtime.channel', channel ? topicoCampanha(campanhaCanal) : null);
     } catch (_) {}
   }
 
@@ -230,53 +238,88 @@
       });
   }
 
-  async function connect(supabase) {
-    if (!supabase) {
-      updateConnection('offline', 'Modo local — Supabase indisponível.');
+  async function removerCanalAtual() {
+    const antigo = channel;
+    channel = null;
+    campanhaCanal = null;
+    if (antigo && client) {
+      try { await client.removeChannel(antigo); } catch (err) { console.warn('[MaMuS Realtime] erro ao sair do canal:', err); }
+    }
+  }
+
+  // Assina o canal privado da campanha (ou nenhum, sem campanha).
+  // Retorna o canal atual para o shell guardar em canalMesa.
+  async function trocarCampanha(campanhaId) {
+    const alvo = topicoCampanha(campanhaId) ? campanhaId : null;
+    if (!client) return null;
+    if (channel && campanhaCanal === alvo) return channel;
+    const minhaGeracao = ++geracao;
+    await removerCanalAtual();
+    if (minhaGeracao !== geracao) return channel;
+    if (!alvo) {
+      updateConnection('offline', 'Escolha uma campanha para sincronizar');
       return null;
     }
-
-    if (channel) return channel;
-
-    client = supabase;
     try {
-      channel = client.channel(CHANNEL_NAME);
+      // Canal privado exige JWT do usuario no realtime; garante o
+      // token da sessao atual antes de assinar (login/troca de conta).
+      try {
+        const { data } = await client.auth.getSession();
+        if (data?.session?.access_token) client.realtime?.setAuth?.(data.session.access_token);
+      } catch (_) {}
+      if (minhaGeracao !== geracao) return channel;
+      campanhaCanal = alvo;
+      channel = client.channel(topicoCampanha(alvo), { config: { private: true } });
       registerHandlers(channel);
+      const meuCanal = channel;
       channel.subscribe((status) => {
+        if (channel !== meuCanal) return;
         if (status === 'SUBSCRIBED') updateConnection('online', 'Távola sincronizada');
         else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') updateConnection('offline', 'Sincronização indisponível');
       });
       return channel;
     } catch (err) {
       channel = null;
+      campanhaCanal = null;
       updateConnection('offline', 'Erro de conexão');
       console.error('[MaMuS Realtime] erro ao conectar:', err);
       return null;
     }
   }
 
+  async function connect(supabase, campanhaId) {
+    if (!supabase) {
+      updateConnection('offline', 'Modo local — Supabase indisponível.');
+      return null;
+    }
+    client = supabase;
+    return trocarCampanha(campanhaId === undefined ? getCampaignId() : campanhaId);
+  }
+
   function send(event, payload) {
     if (!channel) return Promise.resolve(null);
     const dados = (payload && typeof payload === 'object') ? { ...payload } : {};
     if (!dados.campanha_id) dados.campanha_id = getCampaignId();
-    // Sem campanha o receptor descarta; nem envia.
-    if (!dados.campanha_id) return Promise.resolve(null);
+    // Sem campanha, ou campanha diferente da do canal privado
+    // assinado, o servidor recusaria; nem envia.
+    if (!dados.campanha_id || dados.campanha_id !== campanhaCanal) return Promise.resolve(null);
     return channel.send({ type: 'broadcast', event, payload: dados });
   }
 
   async function disconnect() {
-    if (!channel || !client) return;
-    try { await client.removeChannel(channel); } catch (err) { console.warn('[MaMuS Realtime] erro ao desconectar:', err); }
-    channel = null;
+    geracao++;
+    await removerCanalAtual();
     client = null;
   }
 
   global.MAMUS_REALTIME = Object.freeze({
-    channelName: CHANNEL_NAME,
+    topicoCampanha,
     connect,
+    trocarCampanha,
     disconnect,
     send,
     getChannel: () => channel,
+    getCampanhaCanal: () => campanhaCanal,
     isCurrentCampaign,
     _validar: Object.freeze({ texto, numero, urlHttps })
   });
