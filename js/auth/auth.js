@@ -36,6 +36,7 @@
     const ajuda = document.getElementById('auth-ajuda');
     const nick = document.getElementById('auth-nick');
     if (email) email.style.display = authModoAtual === 'cadastro' ? '' : 'none';
+    const aceite=document.getElementById('auth-aceite-lgpd'); if(aceite) aceite.style.display=authModoAtual==='cadastro'?'flex':'none';
     if (nick) nick.placeholder = authModoAtual === 'cadastro' ? 'Seu nick (sem @)' : 'Nick ou e-mail';
     if (ajuda) ajuda.textContent = authModoAtual === 'cadastro'
       ? 'Conta nova: nick, e-mail real e senha de 8+ caracteres. Depois você entra pelo e-mail.'
@@ -116,6 +117,9 @@
     modos.innerHTML = '<button type="button" data-auth-modo="login">Entrar</button><button type="button" data-auth-modo="cadastro">Criar conta</button>';
     modos.querySelectorAll('[data-auth-modo]').forEach(b=>b.addEventListener('click',()=>mamusAuthModo(b.dataset.authModo)));
     form.insertBefore(modos, form.firstChild);
+    const aceite=document.createElement('label'); aceite.id='auth-aceite-lgpd'; aceite.className='auth-aceite-lgpd'; aceite.style.display='none';
+    aceite.innerHTML='<input type="checkbox" id="auth-aceite-termos"> <span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a>. Tenho 18 anos ou autorização do responsável.</span>';
+    form.appendChild(aceite);
     const ajuda = document.createElement('p');
     ajuda.id = 'auth-ajuda'; ajuda.className = 'auth-ajuda';
     form.appendChild(ajuda);
@@ -162,13 +166,14 @@
     const password = document.getElementById('auth-senha')?.value;
     if (!nick || nick.includes('@')) return erroAuth('Informe um nick para a conta nova, sem @.', 'auth-nick');
     if (!emailValido(email)) return erroAuth('Informe um e-mail real válido para criar a conta.', 'auth-email');
+    if (!document.getElementById('auth-aceite-termos')?.checked) return erroAuth('Aceite os Termos e a Privacidade para criar a conta.', 'auth-aceite-termos');
     if (!password || password.length < 8) return erroAuth('Crie uma senha com pelo menos 8 caracteres.', 'auth-senha');
     if (await nickJaUsado(supabase, nick)) return erroAuth('Esse nick já está em uso. Escolha outro.', 'auth-nick');
 
     const { error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { display_name: nick, username: nick } }
+      options: { data: { display_name: nick, username: nick, aceite_termos_versao: '2026-12-28', aceite_termos_em: new Date().toISOString() } }
     });
     if (error) {
       const mensagem = String(error.message || '').toLowerCase();
@@ -495,6 +500,23 @@
     abrirPedidoReset, verificarTrocaObrigatoria, abrirPedidosReset
   };
   window.nickParaEmail = nickParaEmail;
+  async function exportarMeusDados(){
+    const supabase=client(); const {data:{user}} = await supabase.auth.getUser(); if(!user) return popup('Entre para exportar seus dados.');
+    const tabelas=[['perfil','perfis','id'],['notas','notas_pessoais','dono_id'],['diarios','sessao_diarios','user_id'],['mensagens_enviadas','mensagens_diretas','de_usuario'],['mensagens_recebidas','mensagens_diretas','para_usuario'],['campanhas_membro','campanha_membros','user_id'],['pedidos_campanha','campanha_pedidos','user_id']];
+    const saida={exportado_em:new Date().toISOString(),conta:{id:user.id,email:user.email,criada_em:user.created_at,metadados:user.user_metadata}};
+    for(const [nome,tabela,coluna] of tabelas){ const {data,error}=await supabase.from(tabela).select('*').eq(coluna,user.id); saida[nome]=error?{erro:'não foi possível ler agora'}:data; }
+    const blob=new Blob([JSON.stringify(saida,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='mamusboard-meus-dados.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }
+  async function excluirMinhaConta(){
+    const supabase=client(); const {data:{user}} = await supabase.auth.getUser(); if(!user) return popup('Entre para excluir sua conta.');
+    const senha=prompt('Excluir conta é irreversível. Digite sua senha para confirmar:'); if(!senha) return;
+    if(prompt('Digite EXCLUIR para confirmar a exclusão definitiva:')!=='EXCLUIR') return popup('Exclusão cancelada.');
+    const email=user.email; const {error:erroSenha}=await supabase.auth.signInWithPassword({email,password:senha}); if(erroSenha) return popup('Senha incorreta. Conta não excluída.');
+    const {error}=await supabase.functions.invoke('excluir-conta',{body:{confirmacao:'EXCLUIR'}});
+    if(error) return popup('Não foi possível excluir agora. Fale pelo canal de privacidade.');
+    await supabase.auth.signOut(); popup('Conta excluída.'); location.reload();
+  }
+  window.exportarMeusDados=exportarMeusDados; window.excluirMinhaConta=excluirMinhaConta;
   window.fazerCadastro = fazerCadastro;
   window.fazerLogin = fazerLogin;
   window.fazerLogout = fazerLogout;

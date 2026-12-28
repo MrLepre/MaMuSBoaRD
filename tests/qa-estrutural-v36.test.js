@@ -13,5 +13,5 @@ assert(onb.includes('d.mestre, d.atual && d.atual.nome'),'assinatura inclui pape
 assert(cof.includes('galeria-item-abrir carregando')&&cof.includes("classList.remove('carregando')"),'galeria pendente com estado');
 assert(v36.includes('Carregando imagem')&&v36.includes('border-radius:2px!important'),'pendente no tema, thumb retangular');
 assert(!/:(#[0-9a-fA-F]{3,8})\b/.test(v36.replace(/\/\*[\s\S]*?\*\//g,'')),'sem cor fixa v36');
-assert(html.includes('style.css?v=design-v39')&&html.includes('vida.js?v=vida-v8')&&html.includes('onboarding.js?v=onboarding-v6')&&html.includes('cofre.js?v=cofre-v24')&&sw.includes('mamus-cache-v108'),'cache bust v36');
+assert(html.includes('style.css?v=design-v39')&&html.includes('vida.js?v=vida-v8')&&html.includes('onboarding.js?v=onboarding-v6')&&html.includes('cofre.js?v=cofre-v24')&&sw.includes('mamus-cache-v109'),'cache bust v36');
 console.log('qa-estrutural-v36 ok');

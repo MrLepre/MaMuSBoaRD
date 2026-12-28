@@ -24,5 +24,5 @@ assert(camp.includes("painel.style.display='none'")&&camp.includes('estado-vazio
 assert(v28.includes('body.sem-campanha-ativa #painel-pedidos-campanha{display:none!important}'),'pedidos some sem campanha');
 assert(!/:(#[0-9a-fA-F]{3,8})\b/.test(v28.replace(/\/\*[\s\S]*?\*\//g,'')),'sem cor fixa v28');
 assert(html.includes('style.css?v=design-v39')&&html.includes('nav-v21')&&html.includes('cofre-v24')&&html.includes('campaigns-v4')&&html.includes('seguranca-v1'),'cache bust v28');
-assert(sw.includes('mamus-cache-v108'),'cache v95');
+assert(sw.includes('mamus-cache-v109'),'cache v95');
 console.log('qa-estrutural-v28 ok');
