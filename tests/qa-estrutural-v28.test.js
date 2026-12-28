@@ -19,10 +19,10 @@ assert(v28.includes('.diario-registro:only-child{grid-column:1/-1}'),'diario car
 assert(cofre.includes('atualizarContadorGaleria(lista.length)'),'contador segue busca');
 assert(cofre.includes('galeria-lightbox-nome')&&v28.includes('.galeria-lightbox-nome strong'),'lightbox nome topo');
 assert(v28.includes('#galeria-busca{flex:1 1 260px'),'busca galeria larga');
-assert(app.includes("painel-pedidos-campanha'); if (pp) pp.style.display='none'"),'sem campanha sem pedidos');
-assert(camp.includes("painel.style.display='none'")&&camp.includes('estado-vazio-desenhado'),'pedidos vazio desenhado');
-assert(v28.includes('body.sem-campanha-ativa #painel-pedidos-campanha{display:none!important}'),'pedidos some sem campanha');
+assert(!app.includes("painel-pedidos-campanha'); if (pp) pp.style.display='none'"),'pedidos visiveis sem campanha');
+assert(camp.includes('renderizarPedidosCampanha')&&camp.includes('estado-vazio-desenhado'),'pedidos vazio desenhado');
+assert(!css.includes('body.sem-campanha-ativa #painel-pedidos-campanha'),'pedidos nao somem sem campanha');
 assert(!/:(#[0-9a-fA-F]{3,8})\b/.test(v28.replace(/\/\*[\s\S]*?\*\//g,'')),'sem cor fixa v28');
-assert(html.includes('style.css?v=design-v50')&&html.includes('nav-v22')&&html.includes('cofre-v24')&&html.includes('campaigns-v5')&&html.includes('vtt-normal-v3'),'cache bust v28');
-assert(sw.includes('mamus-cache-v120'),'cache v95');
+assert(html.includes('style.css?v=design-v51')&&html.includes('nav-v22')&&html.includes('cofre-v24')&&html.includes('campaigns-v6')&&html.includes('vtt-normal-v3'),'cache bust v28');
+assert(sw.includes('mamus-cache-v121'),'cache v95');
 console.log('qa-estrutural-v28 ok');

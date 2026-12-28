@@ -5,29 +5,53 @@
   async function me(){ const c=sb(); if(!c) return null; const {data}=await c.auth.getUser(); return data?.user?.id || null; }
 
   /* ---------- Notificações ---------- */
+  let ultimoResumoNotificacoes={amizade:0,mensagens:0,pedidos:0};
   async function atualizarNotificacoes(){
     const c=sb(), uid=await me(), badge=document.getElementById('notif-badge');
-    if(!c||!badge) return;
-    if(!uid){ badge.style.display='none'; return; }
+    if(!c||!badge) return ultimoResumoNotificacoes;
+    if(!uid){ badge.style.display='none'; ultimoResumoNotificacoes={amizade:0,mensagens:0,pedidos:0}; return ultimoResumoNotificacoes; }
     try{
-      const [sol, dm, minhas] = await Promise.all([
+      /* Pedidos: RLS devolve os das campanhas em que sou mestre
+         (global ou dono, qualquer campanha, selecionada ou nao)
+         mais os meus, excluidos pelo neq. */
+      const [sol, dm, pedidosR] = await Promise.all([
         c.from('solicitacoes_amizade').select('id',{count:'exact',head:true}).eq('para_usuario',uid).eq('status','pendente'),
         c.from('mensagens_diretas').select('id',{count:'exact',head:true}).eq('para_usuario',uid).is('lida_em',null),
-        c.from('campanhas').select('id').eq('mestre_id',uid)
+        c.from('campanha_pedidos').select('id',{count:'exact',head:true}).eq('status','pendente').neq('user_id',uid)
       ]);
-      let pedidos=0;
-      const ids=(minhas.data||[]).map(x=>x.id);
-      if(ids.length){
-        const r=await c.from('campanha_pedidos').select('id',{count:'exact',head:true}).in('campanha_id',ids).eq('status','pendente');
-        pedidos=r.count||0;
-      }
-      const total=(sol.count||0)+(dm.count||0)+pedidos;
+      const pedidos=pedidosR.count||0;
+      ultimoResumoNotificacoes={amizade:sol.count||0,mensagens:dm.count||0,pedidos};
+      const total=ultimoResumoNotificacoes.amizade+ultimoResumoNotificacoes.mensagens+pedidos;
       badge.textContent=total>99?'99+':String(total);
       badge.style.display=total?'inline-flex':'none';
       const btn=document.getElementById('btn-notificacoes');
-      if(btn) btn.title=total?`${total} novidade(s): ${sol.count||0} solicitação(ões), ${dm.count||0} mensagem(ns), ${pedidos} pedido(s) de mesa`:'Sem novidades';
-    }catch(_){ /* silencioso */ }
+      if(btn){
+        btn.title=total?`${total} notificação(ões): ${pedidos} solicitação(ões) de campanha, ${ultimoResumoNotificacoes.amizade} de amizade, ${ultimoResumoNotificacoes.mensagens} mensagem(ns)`:'Sem notificações';
+        btn.setAttribute('aria-label',btn.title);
+        btn.removeAttribute('data-tooltip');
+      }
+      const resumo=document.getElementById('notificacoes-resumo-social');
+      if(resumo) resumo.textContent=(ultimoResumoNotificacoes.amizade||ultimoResumoNotificacoes.mensagens)
+        ? `${ultimoResumoNotificacoes.amizade} solicitação(ões) de amizade · ${ultimoResumoNotificacoes.mensagens} mensagem(ns) não lida(s).`
+        : 'Nenhuma solicitação de amizade ou mensagem nova.';
+      return ultimoResumoNotificacoes;
+    }catch(_){ return ultimoResumoNotificacoes; }
   }
+  async function abrirNotificacoes(){
+    const modal=document.getElementById('modal-notificacoes'); if(!modal) return;
+    modal.style.display='block';
+    document.getElementById('btn-notificacoes')?.setAttribute('aria-expanded','true');
+    modal.querySelector('.modal-perfil-fechar')?.focus();
+    await Promise.all([atualizarNotificacoes(), window.carregarPedidosComoMestre?.()]);
+  }
+  function fecharNotificacoes(){
+    const modal=document.getElementById('modal-notificacoes'); if(modal) modal.style.display='none';
+    const btn=document.getElementById('btn-notificacoes');
+    btn?.setAttribute('aria-expanded','false'); btn?.focus();
+  }
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&document.getElementById('modal-notificacoes')?.style.display==='block') fecharNotificacoes();
+  });
 
   /* ---------- Notas pessoais (cofre simples) ---------- */
   const TIPO_LABEL={ideia:'Ideia',npc:'NPC',lugar:'Lugar',item:'Item',sessao:'Sessão',campanha:'Campanha'};
@@ -225,5 +249,5 @@
     setInterval(atualizarNotificacoes, 60000);
   }
   document.addEventListener('DOMContentLoaded', ()=>setTimeout(iniciar, 800));
-  Object.assign(window,{atualizarNotificacoes,carregarNotas,salvarNota,limparNota,editarNota,apagarNota,alternarSeguir,publicarPost,carregarPosts,carregarVitrine,carregarPrimeirosPassos,carregarAgenda,agendarSessao,confirmarPresenca,alternarElogio,carregarNotasCampanha});
+  Object.assign(window,{atualizarNotificacoes,abrirNotificacoes,fecharNotificacoes,carregarNotas,salvarNota,limparNota,editarNota,apagarNota,alternarSeguir,publicarPost,carregarPosts,carregarVitrine,carregarPrimeirosPassos,carregarAgenda,agendarSessao,confirmarPresenca,alternarElogio,carregarNotasCampanha});
 })();

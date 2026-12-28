@@ -5967,7 +5967,6 @@ input[type="file"]::file-selector-button:hover{border-color:var(--ds-accent)}
   .galeria-lightbox-fechar{margin-top:0;justify-self:stretch}
   #status-galeria{text-align:left;white-space:normal}}
 /* Sem campanha: Pedidos nao aparece; tema base explicado. */
-body.sem-campanha-ativa #painel-pedidos-campanha{display:none!important}
 #painel-pedidos-campanha{width:100%;max-width:none}
 #lista-pedidos-campanha{width:100%;display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -6556,3 +6555,33 @@ body.mapa-mobile #container-mapa #vtt-canvas{height:100%!important}
 @media(prefers-reduced-motion:reduce){.vtt-mapa-palco .mapa-dados-barra{backdrop-filter:none}}
 @media(max-width:900px){.vtt-ajustes summary::after{content:none!important}.mapa-toolbar-vtt{width:fit-content;max-width:calc(100% - 14px)}}
 @media(max-width:900px){.vtt-toolbar-corpo{flex:none}.vtt-ferramentas{flex:none}}
+
+/* Notificacoes e solicitacoes de campanha (design-v51): sino abre
+   painel proprio, pedidos visiveis sem selecionar campanha. */
+.modal-notificacoes{position:fixed;inset:0;z-index:1400}
+.modal-notificacoes-card{position:relative;max-width:620px;max-height:88dvh;overflow:auto;margin:5dvh auto;padding:22px;background:var(--ds-surface);color:var(--ds-text);border:1px solid var(--ds-border);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.modal-notificacoes-card h3{margin:2px 40px 14px 0}
+.notificacoes-secao{padding:16px 0;border-top:1px solid var(--ds-border);display:grid;gap:12px}
+.notificacoes-secao h4{margin:0}
+.notificacoes-acoes{display:flex;gap:8px;flex-wrap:wrap}
+.notificacoes-acoes button,.notificacoes-secao>button{min-height:44px}
+.pedidos-campanha-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.pedidos-campanha-topo h3,.pedidos-campanha-topo h4{margin:0}
+.pedidos-count{min-width:26px;height:26px;padding:0 8px;align-items:center;justify-content:center;border-radius:999px;background:var(--ds-primary);color:var(--ds-on-primary);font-weight:800}
+.lista-pedidos-campanha{display:grid;gap:0}
+.pedido-campanha-item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-top:1px solid var(--ds-border)}
+.pedido-campanha-item:first-child{border-top:none}
+.pedido-campanha-avatar{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.pedido-campanha-avatar-fallback{display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ds-primary) 22%,transparent);color:var(--ds-accent);font-weight:900}
+.pedido-campanha-texto{display:grid;gap:2px;min-width:0}
+.pedido-campanha-texto small,.pedido-campanha-texto span{color:var(--ds-muted);overflow-wrap:anywhere}
+.pedido-campanha-acoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pedido-campanha-acoes button{min-height:44px;padding-inline:16px}
+.painel-pedidos-campanha .lista-campanhas{display:grid;gap:0}
+@media(max-width:700px){
+  .modal-notificacoes-card{margin:0;max-width:none;height:100dvh;max-height:100dvh;border:none;border-radius:0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+  .pedido-campanha-item{grid-template-columns:44px minmax(0,1fr)}
+  .pedido-campanha-acoes{grid-column:1/-1;justify-content:stretch}
+  .pedido-campanha-acoes button{flex:1}
+  .notificacoes-acoes button{flex:1}
+}

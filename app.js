@@ -286,7 +286,6 @@ function aplicarEstadoCampanhaUI() {
     body.dataset.faseCampanha = estado.fase;
   }
   document.getElementById('aba-inicio')?.classList.toggle('sem-campanha', !estado.temCampanha);
-  if (!estado.temCampanha) { const pp=document.getElementById('painel-pedidos-campanha'); if (pp) pp.style.display='none'; }
   document.getElementById('aba-inicio')?.classList.toggle('com-campanha-ativa', estado.temCampanha);
 
   document.querySelectorAll('[data-requer-campanha],[data-requer-login],[data-requer-mestre-campanha],[data-requer-mestre-global]').forEach(el => {
@@ -1142,7 +1141,7 @@ async function selecionarCampanha(campanhaId, mostrarFeedback = true) {
   if (MAMUS_STATE.ui.currentTab === 'inicio') carregarResumoCentralCampanha(true);
 
   atualizarInterfacePapelCampanha();
-  if (ehMestreDaCampanhaAtual()) carregarPedidosComoMestre();
+  carregarPedidosComoMestre();
   if (mostrarFeedback) mostrarPopup(`Campanha ativa: ${campanha.nome}`);
 }
 
@@ -3315,6 +3314,7 @@ function mudarAba(nomeAba, evento) {
   if (nomeAba === 'inicio' || nomeAba === 'campanhas') { window.carregarAgenda?.(); }
   if (nomeAba === 'inicio') { renderizarCentralCampanha(); carregarResumoCentralCampanha(); }
   if (nomeAba === 'comunidade') { window.MAMUS_SOCIAL?.load?.(); }
+  if (nomeAba === 'campanhas') { window.carregarPedidosComoMestre?.(); window.atualizarNotificacoes?.(); }
   if (nomeAba === 'grupo' && typeof carregarFichasDoGrupo === 'function') carregarFichasDoGrupo();
 
   // Carregamento sob demanda: a mesa abre mais rápido e cada recurso é

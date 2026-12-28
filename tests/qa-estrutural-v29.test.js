@@ -18,5 +18,5 @@ assert(html.includes('id="btn-adicionar-biblioteca"')&&html.includes('disabled>A
 assert(app.includes("getElementById('btn-adicionar-biblioteca')")&&!app.includes("querySelector('.btn-publicar-galeria')"),'upload desabilita botao certo');
 assert(v29.includes('select option{background:var(--ds-sunken)'),'select nativo tema');
 assert(!/:(#[0-9a-fA-F]{3,8})\b/.test(v29.replace(/\/\*[\s\S]*?\*\//g,'')),'sem cor fixa v29');
-assert(html.includes('style.css?v=design-v50')&&sw.includes('mamus-cache-v120'),'cache bust v29');
+assert(html.includes('style.css?v=design-v51')&&sw.includes('mamus-cache-v121'),'cache bust v29');
 console.log('qa-estrutural-v29 ok');
