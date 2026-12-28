@@ -13,8 +13,8 @@ assert(camada.includes('var(--ds-primary)')&&camada.includes('var(--ds-accent)')
 assert(!/:\s*#[0-9a-fA-F]{3,8}\b/.test(camada),'nenhuma cor fixa nova na camada');
 assert(camada.includes('prefers-reduced-motion'),'reduced motion');
 assert(camada.includes('@media(max-width:430px)'),'mobile estreito');
-assert(html.includes('style.css?v=design-v30'),'style design-v5');
-assert(sw.includes('mamus-cache-v97'),'cache v75');
+assert(html.includes('style.css?v=design-v31'),'style design-v5');
+assert(sw.includes('mamus-cache-v98'),'cache v75');
 console.log('identidade-visual OK');
 // refino v4: estrutura, não só camada
 const app=fs.readFileSync('app.js','utf8');

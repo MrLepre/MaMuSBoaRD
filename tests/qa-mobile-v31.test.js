@@ -1,0 +1,10 @@
+const fs=require('fs'),assert=require('assert');
+const css=fs.readFileSync('style.css','utf8'),html=fs.readFileSync('index.html','utf8');
+const sw=fs.readFileSync('service-worker.js','utf8');
+const v31=css.slice(css.indexOf('design-v31'));
+assert(v31.includes('.topo-mesa{height:auto'),'header cresce, sem sobrepor login');
+assert(v31.includes('#form-login .btn-esqueci-senha{min-height:44px'),'toque 44 esqueci');
+assert(v31.includes('#form-login input{grid-column:1/-1;min-height:48px}'),'mobile login empilhado');
+assert(!/:(#[0-9a-fA-F]{3,8})\b/.test(v31.replace(/\/\*[\s\S]*?\*\//g,'')),'sem cor fixa v31');
+assert(html.includes('style.css?v=design-v31')&&sw.includes('mamus-cache-v98'),'cache bust v31');
+console.log('qa-mobile-v31 ok');
