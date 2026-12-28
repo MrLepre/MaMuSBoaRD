@@ -115,6 +115,11 @@ const canalFake = {
   const sqlSemComentario = sql.split('\n').filter(l => !l.trim().startsWith('--')).join('\n');
   assert.ok(!/using\s*\(\s*true\s*\)/.test(sqlSemComentario), 'SQL sem policy using(true)');
 
+  // 5b) Upload: pasta da galeria sem path traversal.
+  const app = ler('app.js');
+  assert.ok(app.includes(".replace(/\\.{2,}/g, '')"), 'pasta sem ..');
+  assert.ok(fs.existsSync('.gitignore') && ler('.gitignore').includes('.env'), '.gitignore cobre .env');
+
   // 6) Pages: allowlist, nada de publicar a raiz inteira.
   assert.ok(pages.includes('path: _site'), 'artefato e _site');
   assert.ok(!/path:\s*\.\s*$/m.test(pages), 'nao publica raiz');

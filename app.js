@@ -3382,6 +3382,7 @@ function registrarRolagemHistorico(descricao, resultado, veioDoBroadcast = false
 function normalizarPastaGaleria(valor) {
   const limpa = String(valor || 'Geral')
     .replace(/[<>:"/\\|?*\x00-\x1F]/g, '')
+    .replace(/\.{2,}/g, '')
     .replace(/\s+/g, ' ')
     .trim();
   return (limpa || 'Geral').slice(0, 60);
