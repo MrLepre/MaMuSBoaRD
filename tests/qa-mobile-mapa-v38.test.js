@@ -3,8 +3,8 @@ const css=fs.readFileSync('style.css','utf8'),html=fs.readFileSync('index.html',
 const mm=fs.readFileSync('js/mapa-mobile/mapa-mobile.js','utf8');
 const tts=fs.readFileSync('js/tts/tts.js','utf8'),sw=fs.readFileSync('service-worker.js','utf8');
 const v38=css.slice(css.indexOf('design-v38'));
-assert(html.includes('style.css?v=design-v52')&&html.includes('mapa-mobile-v6')&&html.includes('tts-v40'),'versoes v38');
-assert(sw.includes('mamus-cache-v122'),'cache v105');
+assert(html.includes('style.css?v=design-v53')&&html.includes('mapa-mobile-v6')&&html.includes('tts-v40'),'versoes v38');
+assert(sw.includes('mamus-cache-v123'),'cache v105');
 assert(mm.includes("matchMedia('(max-width: 900px)')"),'mq mobile 900');
 assert(mm.includes("getElementById('contexto-campanha')")&&mm.includes('MutationObserver(sincronizar)'),'liga quando campanha carrega depois');
 assert(v38.includes('body.mapa-mobile #topo-geral')&&v38.includes('#contexto-campanha'),'topo e campanha somem no Jogar');

@@ -489,6 +489,8 @@
       const mapaAbrir=ev.target.closest('[data-cofre-mapa-abrir]');
       const mapaLigadas=ev.target.closest('[data-cofre-mapa-ligadas]');
       const imgGal=ev.target.closest('[data-cofre-imagem-galeria]');
+      const retry=ev.target.closest('[data-cofre-retry]');
+      if(retry){ ev.preventDefault(); carregar(); return; }
       if(imgGal){ ev.preventDefault(); abrirImagemNaGaleria(imgGal.dataset.cofreImagemGaleria); return; }
       if(mapaAbrir){ ev.preventDefault(); abrirNota(mapaAbrir.dataset.cofreMapaAbrir); return; }
       if(mapaLigadas){ ev.preventDefault(); irMapa('nota',null,mapaLigadas.dataset.cofreMapaLigadas); return; }
@@ -514,20 +516,47 @@
     document.getElementById('aba-notas')?.scrollIntoView({block:'start'});
   }
 
-  async function carregar(){
+  // Rede/auth travada nunca pode virar skeleton eterno: toda espera
+  // tem teto, falha vira erro honesto com "Tentar de novo" e uma
+  // retentativa automática curta cobre soluço de conexão do player.
+  const comTimeout=(promessa,ms,rotulo)=>Promise.race([
+    Promise.resolve(promessa),
+    new Promise((_,rej)=>setTimeout(()=>rej(new Error(rotulo||'tempo esgotado')),ms))
+  ]);
+  function erroCarregar(lista,msg){
+    carregandoNotas=false;
+    if(!lista) return;
+    lista.removeAttribute&&lista.removeAttribute('aria-busy');
+    lista.innerHTML=`<div class="cofre-vazio"><p><strong>${msg}</strong></p><p>Confira a conexão e tente de novo. Suas notas não foram apagadas.</p><button type="button" class="btn-ficha-principal" data-cofre-retry="1">Tentar de novo</button></div>`;
+  }
+
+  async function carregar(tentativa){
+    tentativa=tentativa||0;
     carregandoNotas=true;
     if(!montarUI()){carregandoNotas=false;return;}
     renderLista();
     const c=sb(); const lista=document.getElementById('cofre-lista');
-    if(!c){ carregandoNotas=false; lista.removeAttribute('aria-busy'); lista.innerHTML='<p class="texto-vazio">Sem conexão com o banco.</p>'; return; }
-    const {data:u}=await c.auth.getUser(); uid=u?.user?.id||null;
-    const campanhaId=uid?campanhaAtualId():null;
+    if(!c){ erroCarregar(lista,'Sem conexão com o banco.'); return; }
+    let campanhaId=null;
+    try{
+      // Sessão local primeiro; ida à rede travada segurava o
+      // skeleton pra sempre.
+      if(typeof c.auth.getSession==='function'){
+        const {data:sess}=await comTimeout(c.auth.getSession(),8000,'sessão demorou demais');
+        uid=sess?.session?.user?.id||null;
+      }else{
+        const {data:u}=await comTimeout(c.auth.getUser(),8000,'sessão demorou demais');
+        uid=u?.user?.id||null;
+      }
+      campanhaId=uid?campanhaAtualId():null;
+    }catch(e){
+      if(tentativa<1){ await new Promise(r=>setTimeout(r,1500)); return carregar(tentativa+1); }
+      erroCarregar(lista,'Não foi possível confirmar seu login.'); return;
+    }
     const subtitulo=document.getElementById('cofre-subtitulo');
     if(subtitulo) subtitulo.textContent=campanhaId
       ? `Notas de ${campanhaAtualNome()} — só desta campanha. Ligue uma nota na outra e ache tudo depois.`
       : 'Escolha uma campanha para ver as notas dela. Cada campanha tem o seu cofre.';
-    // Trocar de campanha troca o cofre inteiro: limpa lista, busca,
-    // assunto, nota aberta e mapa antes de carregar a nova.
     if(campanhaCarregadaId!==campanhaId){
       campanhaCarregadaId=campanhaId;
       notas=[]; abertaId=null; filtroAssunto=''; limiteLista=300;
@@ -544,24 +573,35 @@
     }
     // Só notas da campanha ativa, paginando sem teto, numa consulta só:
     // públicas dela, minhas nela e compartilhadas dela (OR), sem baixar
-    // a mesma nota duas vezes em consultas sobrepostas. Nada de outra
-    // campanha. Página de 1000 = teto do PostgREST.
+    // a mesma nota duas vezes. Colunas nomeadas: nada de select('*').
     const buscarTudo=async(montar)=>{
       const todas=[]; const passo=1000;
       for(let de=0;;de+=passo){
-        const r=await montar().range(de,de+passo-1);
+        const r=await comTimeout(montar().range(de,de+passo-1),20000,'notas demoraram demais');
         if(r.error) return {data:todas,error:r.error};
         todas.push(...(r.data||[]));
         if(!r.data||r.data.length<passo) return {data:todas,error:null};
       }
     };
-    const resultado = await buscarTudo(()=>c.from('notas_pessoais').select('*')
-      .eq('campanha_id',campanhaId)
-      .or(`publica.eq.true,dono_id.eq.${uid},compartilhada.eq.true`)
-      .order('atualizado_em',{ascending:false}).order('id',{ascending:true}));
+    let resultado;
+    try{
+      resultado = await buscarTudo(()=>c.from('notas_pessoais')
+        .select('id,titulo,conteudo,tipo,categoria,publica,compartilhada,dono_id,campanha_id,chave_publica,atualizado_em')
+        .eq('campanha_id',campanhaId)
+        .or(`publica.eq.true,dono_id.eq.${uid},compartilhada.eq.true`)
+        .order('atualizado_em',{ascending:false}).order('id',{ascending:true}));
+    }catch(e){
+      resultado={data:[],error:e};
+    }
     if(campanhaCarregadaId!==campanhaId) return; // trocou no meio
+    if(resultado.error&&!(resultado.data||[]).length){
+      if(tentativa<1){ await new Promise(r=>setTimeout(r,1500)); return carregar(tentativa+1); }
+      // Com notas já na tela, mantém a lista em vez de apagar tudo.
+      if(notas.length){ carregandoNotas=false; renderLista(); return; }
+      erroCarregar(lista,'Não foi possível carregar as notas.');
+      return;
+    }
     carregandoNotas=false;
-    if(resultado.error&&!(resultado.data||[]).length){ lista.innerHTML='<p class="texto-vazio">Não foi possível carregar as notas.</p>'; return; }
     const porId=new Map();
     (resultado.data||[])
       .filter(n=>n.campanha_id===campanhaId)
