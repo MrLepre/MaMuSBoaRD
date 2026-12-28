@@ -154,7 +154,7 @@
     const rel=caminhoLimpo(caminho);
     const partes=rel.split('/');
     const arquivo=partes[partes.length-1]||'Sem nome';
-    const titulo=arquivo.replace(/\.md$/i,'').trim().slice(0,120)||'Sem nome';
+    const titulo=arquivo.replace(/\.(md|markdown)$/i,'').trim().slice(0,120)||'Sem nome';
     const pasta=partes.slice(0,-1).join('/');
     let conteudo=String(texto??'').replace(/\r\n?/g,'\n');
     // Frontmatter do Obsidian: tags viram #assunto no fim, resto sai.
@@ -195,11 +195,13 @@
     const caminhos=tirarRaizComum(arquivos.map(a=>a.caminho));
     const prontas=[]; const vistas=new Set();
     let ignoradas=0, imagens=0;
+    const detalhe={config:0,naoNota:0,duplicadas:0};
     arquivos.forEach((a,i)=>{
       const rel=caminhos[i];
-      if(!/\.md$/i.test(rel)||caminhoIgnorado(rel)){ ignoradas++; return; }
+      if(caminhoIgnorado(rel)){ ignoradas++; detalhe.config++; return; }
+      if(!/\.(md|markdown)$/i.test(rel)){ ignoradas++; detalhe.naoNota++; return; }
       const nota=prepararNotaImportada(rel,a.texto);
-      if(vistas.has(nota.chave_importacao)){ ignoradas++; return; }
+      if(vistas.has(nota.chave_importacao)){ ignoradas++; detalhe.duplicadas++; return; }
       vistas.add(nota.chave_importacao);
       imagens+=nota.imagens;
       prontas.push(nota);
@@ -209,6 +211,7 @@
       novas:prontas.filter(n=>!existentes.has(n.chave_importacao)).length,
       atualizar:prontas.filter(n=>existentes.has(n.chave_importacao)).length,
       ignoradas,
+      detalhe,
       imagens
     };
   }
@@ -310,7 +313,7 @@
     }
     const arquivos=[]; let ignoradas=0;
     for(const e of entradas){
-      const ehNota=/\.md$/i.test(e.nome), ehImg=incluirImagens&&IMG_EXT.test(e.nome);
+      const ehNota=/\.(md|markdown)$/i.test(e.nome), ehImg=incluirImagens&&IMG_EXT.test(e.nome);
       if(e.nome.endsWith('/')||(!ehNota&&!ehImg)||caminhoIgnorado(e.nome)){ ignoradas++; continue; }
       const p=e.offsetLocal;
       if(dv.getUint32(p,true)!==0x04034b50){ ignoradas++; continue; }
@@ -462,8 +465,8 @@
     sec.querySelector('#cofre-imagens-abrir').addEventListener('click',()=>abrirImportador('imagens'));
     sec.querySelector('#cofre-importar-pasta').addEventListener('click',()=>document.getElementById('cofre-importar-input-pasta').click());
     sec.querySelector('#cofre-importar-zip').addEventListener('click',()=>document.getElementById('cofre-importar-input-zip').click());
-    sec.querySelector('#cofre-importar-input-pasta').addEventListener('change',ev=>modoImportacao==='imagens'?prepararImagens(ev.target.files,'pasta'):prepararImportacao(ev.target.files,'pasta'));
-    sec.querySelector('#cofre-importar-input-zip').addEventListener('change',ev=>modoImportacao==='imagens'?prepararImagens(ev.target.files,'zip'):prepararImportacao(ev.target.files,'zip'));
+    sec.querySelector('#cofre-importar-input-pasta').addEventListener('change',ev=>{const f=ev.target.files; ev.target.value=''; modoImportacao==='imagens'?prepararImagens(f,'pasta'):prepararImportacao(f,'pasta');});
+    sec.querySelector('#cofre-importar-input-zip').addEventListener('change',ev=>{const f=ev.target.files; ev.target.value=''; modoImportacao==='imagens'?prepararImagens(f,'zip'):prepararImportacao(f,'zip');});
     sec.querySelectorAll('[data-cofre-nivel]').forEach(b=>b.addEventListener('click',()=>filtrarNivel(b.dataset.cofreNivel)));
     sec.querySelectorAll('[data-cofre-modelo]').forEach(b=>b.addEventListener('click',()=>criarNota(MODELOS[b.dataset.cofreModelo])));
     sec.querySelector('#cofre-busca').addEventListener('input',()=>{ limiteLista=300; renderLista(); });
@@ -962,6 +965,25 @@
     mostrarTela('lista');
   }
 
+  // Erro real em linguagem simples, sem vazar dado: código + causa provável.
+  function descreverErroImportacao(error){
+    const codigo=String(error?.code||error?.status||'').trim();
+    const msg=String(error?.message||error||'');
+    if(codigo==='42501'||/row-level security|permission denied/i.test(msg))
+      return {codigo:codigo||'42501',mensagem:'o banco recusou por permissão: você precisa ser membro aceito desta campanha para importar notas nela. Peça para o mestre aceitar seu pedido de entrada e tente de novo.'};
+    if(codigo==='42P10'||/on conflict|unique.*index|no unique/i.test(msg))
+      return {codigo:codigo||'42P10',mensagem:'o banco ainda não tem o índice de importação sem duplicar. Avise o mestre do site para aplicar o SQL do importador.'};
+    if(codigo==='PGRST204'||/column.*does not exist|schema cache/i.test(msg))
+      return {codigo:codigo||'PGRST204',mensagem:'o banco está sem uma coluna que o importador usa. Avise o mestre do site para aplicar o SQL do importador.'};
+    if(codigo==='23514'||/check constraint/i.test(msg))
+      return {codigo:codigo||'23514',mensagem:'alguma nota passou do limite do banco (título ou tamanho do texto).'};
+    if(codigo==='23505'||/duplicate key/i.test(msg))
+      return {codigo:codigo||'23505',mensagem:'nota duplicada no banco.'};
+    if(/failed to fetch|network|timeout|abort/i.test(msg))
+      return {codigo:codigo||'rede',mensagem:'falha de conexão com o banco. Confira a internet e continue — não duplica.'};
+    return {codigo:codigo||'desconhecido',mensagem:msg.slice(0,180)||'erro sem detalhe do banco.'};
+  }
+
   /* ---------- importar Obsidian: prévia, lotes, progresso ---------- */
   let importacaoPendente=null; // {prontas, restantes}
   function previaImportacao(html){
@@ -977,12 +999,13 @@
     if(!campanhaId){ previaImportacao('<p class="texto-vazio"> Escolha uma campanha primeiro: as notas importadas entram só nela.</p>'); return; }
     previaImportacao('<p class="texto-vazio">Lendo suas notas…</p>');
     try{
-      let arquivos=[], ignoradasLeitura=0;
+      let arquivos=[], ignoradasLeitura=0, recebidos=arquivosEscolhidos.length;
       if(origem==='zip'){
         const lido=await lerZip(await arquivosEscolhidos[0].arrayBuffer());
         arquivos=lido.arquivos; ignoradasLeitura=lido.ignoradas;
+        recebidos=arquivos.length+ignoradasLeitura;
       } else {
-        const mds=arquivosEscolhidos.filter(f=>/\.md$/i.test(f.name));
+        const mds=arquivosEscolhidos.filter(f=>/\.(md|markdown)$/i.test(f.name));
         ignoradasLeitura=arquivosEscolhidos.length-mds.length;
         for(const f of mds){
           arquivos.push({caminho:f.webkitRelativePath||f.name, texto:await f.text()});
@@ -992,13 +1015,29 @@
       const plano=planejarImportacao(arquivos,chaves);
       plano.ignoradas+=ignoradasLeitura;
       if(!plano.prontas.length){
-        previaImportacao('<p class="texto-vazio"> Não achei nenhuma nota (.md) aí. Confira se escolheu a pasta do cofre certa.</p>');
+        previaImportacao(`<p class="texto-vazio"> Recebi ${recebidos} arquivo(s) e não achei nenhuma nota (.md) aí. Confira se escolheu a pasta do cofre certa — a que tem as pastas das notas dentro, não uma subpasta.</p>`);
         return;
+      }
+      // Pré-checagem de membro: sem vínculo aceito o banco recusa tudo (RLS).
+      const c=sb();
+      if(c&&!ehMaster()){
+        try{
+          const [mem,camp]=await Promise.all([
+            c.from('campanha_membros').select('user_id').eq('campanha_id',campanhaId).eq('user_id',uid).limit(1),
+            c.from('campanhas').select('mestre_id').eq('id',campanhaId).limit(1)
+          ]);
+          const ehMembro=!!mem.data?.length, ehDono=camp.data?.[0]?.mestre_id===uid;
+          if(!mem.error&&!camp.error&&!ehMembro&&!ehDono){
+            previaImportacao(`<p>Encontrei <strong>${plano.prontas.length} notas</strong>, mas você ainda <strong>não é membro aceito</strong> desta campanha, então o banco recusaria a importação. Peça para o mestre aceitar seu pedido de entrada e importe de novo.</p>`);
+            return;
+          }
+        }catch(_){ /* pré-checagem falhou: segue e o erro real aparece na gravação */ }
       }
       importacaoPendente={prontas:plano.prontas, restantes:plano.prontas, campanhaId};
       previaImportacao(`
- <p>Encontrei <strong>${plano.prontas.length} notas</strong>:
- <strong>${plano.novas} novas</strong>${plano.atualizar?`, <strong>${plano.atualizar} já estavam aqui</strong> (vão ser atualizadas, sem duplicar)`:''}${plano.ignoradas?`, ${plano.ignoradas} arquivos ignorados (não são nota)`:''}.</p>
+ <p>Recebi ${recebidos} arquivo(s) e encontrei <strong>${plano.prontas.length} notas</strong>:
+ <strong>${plano.novas} novas</strong>${plano.atualizar?`, <strong>${plano.atualizar} já estavam aqui</strong> (vão ser atualizadas, sem duplicar)`:''}${plano.ignoradas?`, ${plano.ignoradas} ignorados (${plano.detalhe.config} de configuração .obsidian, ${plano.detalhe.naoNota+ignoradasLeitura} que não são nota .md${plano.detalhe.duplicadas?`, ${plano.detalhe.duplicadas} duplicados`:''})`:''}.</p>
+        ${plano.prontas.length<10?'<p class="texto-vazio">Poucas notas? Confira se escolheu a pasta-raiz do cofre (a que guarda todas as pastas), não uma subpasta.</p>':''}
         ${plano.imagens?`<p class="texto-vazio"> ${plano.imagens} imagens embutidas viram referência no texto por enquanto — a imagem em si não sobe nesta etapa.</p>`:''}
  <p class="texto-vazio">Entram  só suas. Nota sua que já está no site e não está no cofre não é apagada.</p>
  <button type="button" class="btn-ficha-principal cofre-nova-grande" id="cofre-importar-confirmar"> Importar ${plano.prontas.length} notas</button>`);
@@ -1012,44 +1051,71 @@
   async function executarImportacao(){
     const c=sb(); if(!c||!uid||!importacaoPendente) return;
     const total=importacaoPendente.prontas.length;
-    let feitas=total-importacaoPendente.restantes.length;
     const botao=document.getElementById('cofre-importar-confirmar');
     if(botao) botao.disabled=true;
-    const LOTE=50;
-    while(importacaoPendente.restantes.length){
-      const lote=importacaoPendente.restantes.slice(0,LOTE).map(n=>({
-        dono_id:uid,
-        campanha_id:importacaoPendente.campanhaId,
-        chave_importacao:n.chave_importacao,
-        titulo:n.titulo,
-        conteudo:n.conteudo,
-        tipo:n.tipo,
-        categoria:n.categoria,
-        atualizado_em:new Date().toISOString()
-      }));
-      const {error}=await c.from('notas_pessoais')
-        .upsert(lote,{onConflict:'dono_id,campanha_id,chave_importacao'});
-      if(error){
-        previaImportacao(`
- <p> Parou no meio: <strong>${feitas} de ${total}</strong> notas já entraram e estão salvas.
-          Confira a internet e continue — não duplica.</p>
- <button type="button" class="btn-ficha-principal cofre-nova-grande" id="cofre-importar-confirmar">▶ Continuar importando (${importacaoPendente.restantes.length} faltam)</button>`);
-        document.getElementById('cofre-importar-confirmar')?.addEventListener('click',executarImportacao);
-        await carregar();
-        return;
+    const linha=n=>({
+      dono_id:uid,
+      campanha_id:importacaoPendente.campanhaId,
+      chave_importacao:n.chave_importacao,
+      titulo:n.titulo,
+      conteudo:n.conteudo,
+      tipo:n.tipo,
+      categoria:n.categoria,
+      atualizado_em:new Date().toISOString()
+    });
+    const gravar=async notasLote=>{
+      // timeout de 30s por chamada: rede travada não congela a importação
+      const ctrl=typeof AbortController!=='undefined'?new AbortController():null;
+      const timer=ctrl?setTimeout(()=>ctrl.abort(),30000):null;
+      try{
+        let q=c.from('notas_pessoais').upsert(notasLote.map(linha),{onConflict:'dono_id,campanha_id,chave_importacao'});
+        if(ctrl&&q.abortSignal) q=q.abortSignal(ctrl.signal);
+        return await q;
+      }catch(e){ return {error:e}; }
+      finally{ if(timer) clearTimeout(timer); }
+    };
+    const falhas=[]; let feitas=0;
+    const pendentes=[...importacaoPendente.restantes];
+    const jaSalvas=total-pendentes.length;
+    const LOTE=20;
+    for(let i=0;i<pendentes.length;i+=LOTE){
+      const lote=pendentes.slice(i,i+LOTE);
+      let {error}=await gravar(lote);
+      if(error&&/failed to fetch|network|timeout|abort/i.test(String(error.message||error))){
+        await new Promise(r=>setTimeout(r,1500));
+        ({error}=await gravar(lote)); // uma retentativa em soluço de rede
       }
-      importacaoPendente.restantes=importacaoPendente.restantes.slice(LOTE);
-      feitas+=lote.length;
+      if(!error){ feitas+=lote.length; }
+      else{
+        // Lote falhou: tenta nota a nota para uma nota ruim não travar todas
+        // e para o erro real aparecer com nome e código.
+        for(const n of lote){
+          const r=await gravar([n]);
+          if(r.error) falhas.push({nota:n,erro:descreverErroImportacao(r.error)});
+          else feitas++;
+        }
+      }
+      const processadas=Math.min(i+LOTE,pendentes.length);
       previaImportacao(`
- <p>Importando… <strong>${feitas} de ${total}</strong> notas.</p>
- <div class="cofre-progresso" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${feitas}">
- <div style="width:${Math.round(feitas/total*100)}%"></div>
+ <p>Importando… <strong>${processadas} de ${pendentes.length}</strong> notas${falhas.length?` · ${falhas.length} com erro`:''}.</p>
+ <div class="cofre-progresso" role="progressbar" aria-valuemin="0" aria-valuemax="${pendentes.length}" aria-valuenow="${processadas}">
+ <div style="width:${Math.round(processadas/pendentes.length*100)}%"></div>
  </div>`);
-      // respira entre lotes para a tela não travar
       await new Promise(r=>setTimeout(r,0));
     }
-    importacaoPendente=null;
     await carregar();
+    if(falhas.length){
+      importacaoPendente.restantes=falhas.map(f=>f.nota);
+      const exemplos=falhas.slice(0,5).map(f=>`<li>“${esc(f.nota.titulo)}” — ${esc(f.erro.mensagem)} (código ${esc(f.erro.codigo)})</li>`).join('');
+      previaImportacao(`
+ <p><strong>${jaSalvas+feitas} de ${total}</strong> notas entraram e estão salvas. <strong>${falhas.length} falharam</strong>:</p>
+ <ul>${exemplos}</ul>
+ ${falhas.length>5?`<p class="texto-vazio">…e mais ${falhas.length-5} com o mesmo tipo de erro.</p>`:''}
+ <button type="button" class="btn-ficha-principal cofre-nova-grande" id="cofre-importar-confirmar">▶ Tentar de novo as ${falhas.length} que faltam</button>`);
+      document.getElementById('cofre-importar-confirmar')?.addEventListener('click',executarImportacao);
+      return;
+    }
+    importacaoPendente=null;
     filtrarNivel('minhas');
     previaImportacao(`<p> Pronto! <strong>${total} notas</strong> do seu Obsidian estão aqui,  só suas.
       Ache qualquer uma na busca acima. Reimportar depois só atualiza, não duplica.</p>`);
@@ -1676,5 +1742,5 @@
   window.limparNota=()=>criarNota(MODELOS.branco);
   window.editarNota=abrirNota;
   window.apagarNota=async id=>{ abertaId=id; await apagarAberta(); };
-  window.__cofreTest={abrirLightboxGaleria,fecharLightboxGaleria,extrairReferenciasImagem,resolverImagem,planejarImagens,extrairWikilinks,extrairTags,renderMarkdown,montarGrafo,backlinksDe,norm,MODELOS,previa,nivelDe,NIVEL_LABEL,CAT_ORDEM,prepararNotaImportada,planejarImportacao,caminhoIgnorado,tirarRaizComum,lerZip,MAPA_MAX_NOS,assuntoDaNota,agruparAssuntos,vizinhasDe,MAPA_MAX_ASSUNTO};
+  window.__cofreTest={abrirLightboxGaleria,fecharLightboxGaleria,extrairReferenciasImagem,resolverImagem,planejarImagens,extrairWikilinks,extrairTags,renderMarkdown,montarGrafo,backlinksDe,norm,MODELOS,previa,nivelDe,NIVEL_LABEL,CAT_ORDEM,prepararNotaImportada,planejarImportacao,descreverErroImportacao,caminhoIgnorado,tirarRaizComum,lerZip,MAPA_MAX_NOS,assuntoDaNota,agruparAssuntos,vizinhasDe,MAPA_MAX_ASSUNTO};
 })();

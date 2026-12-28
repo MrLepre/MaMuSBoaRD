@@ -5,7 +5,7 @@ const idx=fs.readFileSync('index.html','utf8');
 assert.ok(cofre.includes(".or(`publica.eq.true,dono_id.eq.${uid},compartilhada.eq.true`)"),'OR publica/minhas/compartilhadas');
 assert.ok(cofre.includes('const passo=1000'),'pagina 1000');
 assert.ok(!cofre.includes("eq('publica',true).order('titulo'"),'sem consulta publica separada');
-assert.ok(idx.includes('cofre.js?v=cofre-v25'),'cofre-v25 no index');
+assert.ok(idx.includes('cofre.js?v=cofre-v26'),'cofre-v26 no index');
 console.log('qa-estresse-notas ok');
 /* Player 28/12 noite: skeleton eterno. Carregar tem timeout, retry e erro honesto. */
 assert.ok(cofre.includes('comTimeout(c.auth.getSession(),8000'),'sessao local com timeout, sem getUser na rede');

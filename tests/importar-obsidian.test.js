@@ -125,10 +125,39 @@ function montarZip(entradas) {
     'UI: botão importar + escolher pasta');
   ok(codigo.includes('accept=".zip') && codigo.includes('Importar ${plano.prontas.length} notas'),
     'UI: zip + prévia com botão Importar N notas');
-  ok(codigo.includes('Continuar importando') && codigo.includes('onConflict'),
+  ok(codigo.includes('Tentar de novo as') && codigo.includes('onConflict'),
     'lotes com continuar sem duplicar');
   ok(codigo.includes('MAPA_MAX_NOS=300') && codigo.includes('Ver só assuntos'),
     'mapa com teto e aviso simples');
+
+  // Cofre do player: 82 notas em pastas + config + anexos.
+  const cofre82=[];
+  const pastas=['Campanha','Cultos','Mobs','Personagens - NPCs','Sistema'];
+  for(let i=0;i<82;i++) cofre82.push({caminho:`RPG-MOONFALL/${pastas[i%5]}/Nota ${i}.md`,texto:`# Nota ${i}\n\nTexto [[Nota ${(i+1)%82}]].`});
+  cofre82.push({caminho:'RPG-MOONFALL/.obsidian/app.json',texto:'{}'});
+  cofre82.push({caminho:'RPG-MOONFALL/.obsidian/plugins/x/main.js',texto:'x'});
+  cofre82.push({caminho:'RPG-MOONFALL/Campanha/mapa.canvas',texto:'{}'});
+  cofre82.push({caminho:'RPG-MOONFALL/Campanha/foto.png',texto:'x'});
+  cofre82.push({caminho:'RPG-MOONFALL/Sistema/extra.markdown',texto:'nota markdown'});
+  const plano82=T.planejarImportacao(cofre82,new Set());
+  ok(plano82.prontas.length===83,`cofre 82+1 markdown: ${plano82.prontas.length} prontas`);
+  ok(plano82.detalhe.config===2&&plano82.detalhe.naoNota===2,
+    `diagnóstico ignorados: config=${plano82.detalhe.config} naoNota=${plano82.detalhe.naoNota}`);
+  ok(new Set(plano82.prontas.map(n=>n.chave_importacao)).size===83,'82 chaves únicas, sem dedupe errado');
+
+  // Erro real traduzido, sem esconder código.
+  const eRls=T.descreverErroImportacao({code:'42501',message:'new row violates row-level security policy'});
+  ok(eRls.codigo==='42501'&&/membro aceito/.test(eRls.mensagem),'erro RLS vira explicação de membro');
+  const eIdx=T.descreverErroImportacao({code:'42P10',message:'no unique index matching ON CONFLICT'});
+  ok(/SQL do importador/.test(eIdx.mensagem),'erro índice vira aviso de SQL');
+  ok(codigo.includes('Tentar de novo as')&&codigo.includes('falhas.push'),
+    'lote que falha tenta nota a nota e lista falhas');
+  ok(codigo.includes("ev.target.value=''"),'reselect mesma pasta dispara de novo');
+  ok(codigo.includes('não é membro aceito'),'pré-checagem de membro antes de importar');
+  const sqlPlayer=fs.readFileSync(path.join(raiz,'sql-importar-obsidian-player.sql'),'utf8');
+  ok(sqlPlayer.includes('(dono_id, campanha_id, chave_importacao)')&&sqlPlayer.includes('eh_membro_da_campanha'),
+    'SQL player: índice upsert + policy membro');
+  ok(sqlPlayer.trimEnd().endsWith('commit;'),'SQL player termina em commit;');
 
   console.log(falhas ? `\n${falhas} falha(s)` : '\nTudo certo.');
   process.exit(falhas ? 1 : 0);

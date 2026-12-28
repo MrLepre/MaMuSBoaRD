@@ -1,4 +1,4 @@
-/* Regressoes do teste detalhado Noites Em Tokyo (tts-v39/cofre-v25):
+/* Regressoes do teste detalhado Noites Em Tokyo (tts-v39/cofre-v26):
    clique no fundo limpa selecao (tambem na ferramenta Mover), pan nao;
    zoom/pan persistem sair/voltar de aba na mesma campanha (inclusive
    id transitoriamente nulo), troca de campanha/centralizar reseta;
@@ -289,9 +289,9 @@ async function testarCofre() {
   const idx = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8');
   const css = fs.readFileSync(path.join(raiz, 'style.css'), 'utf8');
   const sw = fs.readFileSync(path.join(raiz, 'service-worker.js'), 'utf8');
-  ok(idx.includes('tts.js?v=tts-v40') && idx.includes('cofre.js?v=cofre-v25')
-    && idx.includes('style.css?v=design-v53'), 'versoes novas no index');
-  ok(sw.includes('mamus-cache-v123'), 'cache renovado');
+  ok(idx.includes('tts.js?v=tts-v40') && idx.includes('cofre.js?v=cofre-v26')
+    && idx.includes('style.css?v=design-v54'), 'versoes novas no index');
+  ok(sw.includes('mamus-cache-v124'), 'cache renovado');
   ok(css.includes('.galeria-lightbox') && css.includes('@media (max-width:760px)')
     && css.includes('.galeria-lightbox-fechar'), 'lightbox com CSS mobile');
   console.log(falhas ? `\n${falhas} falha(s)` : '\nTudo certo.');
