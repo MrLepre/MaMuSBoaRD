@@ -18,7 +18,7 @@
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
  <script>try{if(Object.keys(localStorage).some(k=>/auth-token$/.test(k)))document.documentElement.classList.add('auth-verificando')}catch(e){}</script>
- <link rel="stylesheet" href="style.css?v=design-v57">
+ <link rel="stylesheet" href="style.css?v=design-v58">
  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
  <script src="js/vendor/supabase-2.121.0.js"></script>
  <script src="js/core/supabase.js?v=oauth-v1"></script>
@@ -26,7 +26,7 @@
  <script src="js/core/state.js?v=marco1-core-v2"></script>
  <script src="js/core/bootstrap.js?v=marco1-core-v1"></script>
  <script src="js/realtime.js?v=seguranca-v3"></script>
- <script src="js/auth/auth.js?v=oauth-v1"></script>
+ <script src="js/auth/auth.js?v=oauth-v2"></script>
  <script src="js/campaigns/campaigns.js?v=campaigns-v7"></script>
  <script src="js/social/social.js?v=social-v7"></script>
  <script src="js/systems/systems.js?v=marco5-systems-v5"></script>
@@ -431,8 +431,32 @@
  <p class="subtexto-galeria">Crie sistemas reutilizáveis. O sistema define a estrutura da ficha; a campanha guarda os personagens.</p>
  </div>
  <div class="acoes-sistemas">
+ <button id="btn-modelos-padroes" class="btn-nova-campanha" style="display:none;" onclick="abrirModelosPadroes()">Modelos prontos</button>
+ <button id="btn-importar-ficha-pdf" class="btn-nova-campanha" style="display:none;" onclick="abrirImportadorFichaPdf()">Importar ficha PDF</button>
  <button id="btn-importar-guia" class="btn-nova-campanha" style="display:none;" onclick="abrirImportadorGuia()">Importar guia</button>
  <button id="btn-novo-sistema" class="btn-nova-campanha" style="display:none;" onclick="abrirNovoSistema()">Novo Sistema</button>
+ </div>
+ </div>
+ <div id="painel-modelos-padroes" class="card-secao card-nova-campanha modelos-padroes" style="display:none;">
+ <h3>Modelos prontos</h3>
+ <p>Sistemas conhecidos já montados como estrutura genérica: você abre, revisa no criador e salva a sua cópia. São modelos não oficiais, sem afiliação e sem texto dos livros.</p>
+ <div id="lista-modelos-padroes" class="lista-modelos-padroes"></div>
+ </div>
+ <div id="painel-importar-ficha-pdf" class="card-secao card-nova-campanha importador-guia" style="display:none;">
+ <h3>Importar ficha PDF editável</h3>
+ <p>Envie a ficha em PDF com campos editáveis (tipo D&amp;D). O site lê os campos no seu aparelho e propõe atributos, perícias, recursos e campos para você revisar antes de salvar. O arquivo não fica guardado. PDF comum, sem campos, não entra aqui: para ele, use Importar guia.</p>
+ <div class="form-sistema">
+ <label><span>Arquivo da ficha (PDF editável, até 12 MB)</span><input id="ficha-pdf-arquivo" type="file" accept=".pdf,application/pdf"></label>
+ <label><span>Quem pode ver o sistema salvo</span><select id="ficha-pdf-visibilidade">
+ <option value="privado_campanha" selected>Privado da campanha atual</option>
+ <option value="somente_criador">Só eu</option>
+ <option value="publico">Qualquer usuário logado</option>
+ </select></label>
+ <label class="importador-direitos" for="ficha-pdf-direitos"><input id="ficha-pdf-direitos" type="checkbox"> <span>Tenho direito de usar esta ficha na minha mesa e não vou publicar conteúdo protegido de terceiros.</span></label>
+ <p id="ficha-pdf-status" class="importador-status" aria-live="polite"></p>
+ <div class="builder-acoes">
+ <button type="button" class="btn-ficha-principal" onclick="analisarFichaPdf()">Ler campos da ficha</button>
+ </div>
  </div>
  </div>
  <div id="painel-importador-guia" class="card-secao card-nova-campanha importador-guia" style="display:none;">
@@ -967,8 +991,10 @@
  <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
  <script src="js/chat/chat.js?v=fase1-chat-v2"></script>
 <script src="js/tts/tts.js?v=tts-v41"></script>
- <script src="app.js?v=design-v57"></script>
-<script src="js/systems/importador-guia.js?v=importador-guia-v6"></script>
+ <script src="app.js?v=design-v58"></script>
+<script src="js/systems/importador-guia.js?v=importador-guia-v7"></script>
+<script src="js/systems/modelos-padroes.js?v=modelos-padroes-v1"></script>
+<script src="js/systems/importador-ficha-pdf.js?v=ficha-pdf-v1"></script>
  <script>/* SW design-v19: update forcado + reload unico seguro quando um
    worker novo assume uma pagina ja controlada (usuario antigo sem
    Ctrl+Shift+R). Primeira instalacao nao recarrega. */

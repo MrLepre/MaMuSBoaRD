@@ -54,7 +54,7 @@
     const p = bruta && typeof bruta === 'object' ? bruta : {};
     const classes = listaLimpa(p.classes, 12, (x) => campoBase(x, 'texto')).map((x) => x.nome);
     const itens = listaLimpa(p.itens, 24, (x) => campoBase(x, 'texto')).map((x) => x.nome);
-    const campos = listaLimpa(p.campos, 40, (x) => campoBase(x, x?.tipo || 'texto'));
+    const campos = listaLimpa(p.campos, 80, (x) => campoBase(x, x?.tipo || 'texto'));
     if (classes.length && !campos.some((c) => /^classe$/i.test(c.nome)))
       campos.unshift(campoBase({ nome: 'Classe', tipo: 'select', opcoes: classes, secao: 'Identidade e estilo' }, 'select'));
     if (itens.length && !campos.some((c) => /equipamento|inventário|inventario|itens/i.test(c.nome)))
@@ -66,7 +66,7 @@
       atributos: listaLimpa(p.atributos, 12, (x) => campoBase({ ...(typeof x === 'object' ? x : { nome: x }), tipo: 'numero' }, 'numero')),
       recursos: listaLimpa(p.recursos, 8, (x) => campoBase({ ...(typeof x === 'object' ? x : { nome: x }), tipo: 'numero' }, 'numero')),
       pericias: listaLimpa(p.pericias, 30, (x) => campoBase({ ...(typeof x === 'object' ? x : { nome: x }), tipo: 'numero' }, 'numero')),
-      campos: campos.slice(0, 40), classes, itens,
+      campos: campos.slice(0, 80), classes, itens,
       secoes: Array.isArray(p.secoes) ? p.secoes.slice(0, 12).map((sec) => ({ titulo: textoLimpo(sec?.titulo, 60), colunas: Math.min(4, Math.max(1, Number(sec?.colunas || 2))), campos: (Array.isArray(sec?.campos) ? sec.campos : []).map((x) => textoLimpo(x, 60)).filter(Boolean).slice(0, 60) })).filter((sec) => sec.titulo && sec.campos.length) : [],
       regras: (Array.isArray(p.regras) ? p.regras : []).map((x) => textoLimpo(x, 300)).filter(Boolean).slice(0, 40),
       avisos: (Array.isArray(p.avisos) ? p.avisos : []).map((x) => textoLimpo(x, 240)).filter(Boolean).slice(0, 12),
@@ -650,7 +650,7 @@
     if (painel.style.display === 'block') painel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  global.MAMUS_IMPORTADOR_GUIA = { analisarTextoLocal, sanitizarProposta, extrairTextoPdf, LIMITE_ARQUIVO, LIMITE_TEXTO_IA };
+  global.MAMUS_IMPORTADOR_GUIA = { analisarTextoLocal, sanitizarProposta, extrairTextoPdf, aplicarProposta, status, LIMITE_ARQUIVO, LIMITE_TEXTO_IA };
   global.abrirImportadorGuia = abrirImportador;
   global.analisarGuiaLocal = analisarLocal;
   global.analisarGuiaComIA = analisarComIA;

@@ -615,6 +615,8 @@
       document.getElementById('btn-aba-sistemas')?.style.setProperty('display', 'inline-flex');
       document.getElementById('btn-novo-sistema')?.style.setProperty('display', 'inline-flex');
       document.getElementById('btn-importar-guia')?.style.setProperty('display', 'inline-flex');
+      document.getElementById('btn-modelos-padroes')?.style.setProperty('display', 'inline-flex');
+      document.getElementById('btn-importar-ficha-pdf')?.style.setProperty('display', 'inline-flex');
       window.atualizarInterfacePapelCampanha?.(); window.atualizarGruposNavegacao?.();
       // Login novo e sessão restaurada passam pela mesma trava.
       verificarTrocaObrigatoria(user);
@@ -628,6 +630,8 @@
       document.getElementById('btn-aba-sistemas')?.style.setProperty('display', 'none');
       document.getElementById('btn-novo-sistema')?.style.setProperty('display', 'none');
       document.getElementById('btn-importar-guia')?.style.setProperty('display', 'none');
+      document.getElementById('btn-modelos-padroes')?.style.setProperty('display', 'none');
+      document.getElementById('btn-importar-ficha-pdf')?.style.setProperty('display', 'none');
       window.atualizarGruposNavegacao?.();
       if (form) form.style.display = 'flex';
       if (status) status.style.display = 'none';
