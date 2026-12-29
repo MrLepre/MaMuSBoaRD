@@ -562,8 +562,7 @@ function renderizarTriggersAtivosNoMapa(){
 function usarTriggerWorldTrigger(nome){
   if(!worldTriggerAtivo()) return;
   if(!(worldTriggerEstado.triggersAtivos||[]).some(x=>String(x).toLowerCase()===String(nome).toLowerCase())) return mostrarPopup('Esse Trigger não está equipado na sua ficha.');
-  const t=obterDefinicaoTriggerWT(nome); const custo=t?.custo??t?.custoBase??'—';
-  mostrarPopup(` ${nome} está equipado. Custo: ${custo}. A mecânica específica desse Trigger será aplicada pelo módulo de combate.`);
+  armarUsoTriggerWT(nome);
 }
 
 function renderizarSquadNPCsNoMapaWT(){
@@ -641,6 +640,7 @@ function renderizarPainelWorldTrigger() {
         ${renderizarControlesMapaTaticoWT()}<label class="wt-fov-controle"> FOV <input id="wt-fov-range" type="range" min="3" max="20" step="1" value="${worldTriggerEstado.campoVisaoCelulas || 8}" oninput="alterarCampoVisaoWorldTrigger(this.value)"> <span id="wt-fov-label">${worldTriggerEstado.campoVisaoCelulas || 8}c</span></label>
  </div>
       ${renderizarTriggersAtivosNoMapa()}
+      ${renderizarEfeitosTriggerWT()}
       ${renderizarSquadNPCsNoMapaWT()}
  <div class="wt-radar-lista" id="wt-radar-lista"><div class="wt-radar-vazio">Aguardando sinais...</div></div>
  </div>`;
@@ -771,3 +771,144 @@ window.MAMUS_WT_MODULE = {
 };
 
 window.MAMUS_RPG_MODULES?.register('world_trigger', window.MAMUS_WT_MODULE);
+
+// --- USOS DE TRIGGER NO MAPA (a partir do arsenal cadastrado) ---
+// Cada Trigger equipado vira um uso desenhado no mapa, compartilhado
+// com a campanha e persistido (vtt_tokens tipo wt_efeito, dono =
+// quem usou; mestre apaga qualquer um). Sem regra inventada: forma
+// segue o efeito cadastrado no sistema.
+const USOS_TRIGGER_WT = {
+  'kogetsu':      { forma:'linha',  rotulo:'Corte', instrucao:'clique no alvo/direção do corte' },
+  'scorpion':     { forma:'linha',  rotulo:'Lâmina', instrucao:'clique no alvo da lâmina' },
+  'raygust':      { forma:'linha',  rotulo:'Avanço/escudo', instrucao:'clique na direção do avanço' },
+  'asteroid':     { forma:'linha',  rotulo:'Disparo', instrucao:'clique no alvo do disparo' },
+  'hound':        { forma:'curva',  rotulo:'Projéteis guiados', instrucao:'clique no alvo; os projéteis seguem até ele' },
+  'viper':        { forma:'segmento', rotulo:'Trajetória', instrucao:'clique em 2 pontos da trajetória definida' },
+  'meteor':       { forma:'area',   rotulo:'Dano em área', instrucao:'clique no centro da área' },
+  'lightning':    { forma:'linha',  rotulo:'Tiro rápido', instrucao:'clique no alvo do tiro' },
+  'egret':        { forma:'linha',  rotulo:'Tiro', instrucao:'clique no alvo do tiro' },
+  'ibis':         { forma:'linha',  rotulo:'Tiro pesado', instrucao:'clique no alvo do tiro' },
+  'shield':       { forma:'segmento', rotulo:'Barreira de Trion', instrucao:'clique nos 2 pontos da barreira' },
+  'spider':       { forma:'segmento', rotulo:'Fio', instrucao:'clique nos 2 pontos onde o fio fica preso' },
+  'lead bullet':  { forma:'marcador', rotulo:'Peso', instrucao:'clique no alvo que vai ficar pesado' },
+  'thruster':     { forma:'marcador', rotulo:'Impulso', instrucao:'clique no destino do impulso' },
+  'bail out':     { forma:'marcador', rotulo:'Retirada', instrucao:'clique onde o agente sai de combate' }
+};
+let wtUsoArmado = null; // {nome, forma, pontos:[]}
+let wtEfeitosMapa = []; // [{id,nome,forma,x,y,x2,y2,autor,ownerUserId}]
+
+function armarUsoTriggerWT(nome) {
+  const uso = USOS_TRIGGER_WT[String(nome).toLowerCase()];
+  if (!uso) return mostrarPopup(`${nome}: uso no mapa ainda não mapeado.`);
+  if (!document.getElementById('vtt-mapa-scaler')) return mostrarPopup('Publique/abre o mapa primeiro para usar o Trigger nele.');
+  wtUsoArmado = { nome, forma: uso.forma, pontos: [] };
+  mostrarPopup(`${nome} — ${uso.rotulo}: ${uso.instrucao}.`);
+  renderizarPainelWTSeNecessario();
+}
+function cancelarUsoTriggerWT() { wtUsoArmado = null; renderizarPainelWTSeNecessario(); }
+window.cancelarUsoTriggerWT = cancelarUsoTriggerWT;
+
+function origemUsoTriggerWT() {
+  const meu = obterMeuTokenWT();
+  const p = meu ? obterCoordenadasTokenWT(meu) : null;
+  return p && Number.isFinite(p.x) ? { x:p.x, y:p.y } : { x:50, y:50 };
+}
+
+// Clique no mapa com uso armado (captura antes de pan/ferramentas).
+document.addEventListener('click', (event) => {
+  if (!wtUsoArmado || !worldTriggerAtivo()) return;
+  const scaler = event.target.closest?.('#vtt-mapa-scaler');
+  if (!scaler || event.target.closest('.vtt-token')) return;
+  const rect = scaler.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const ponto = { x: Math.max(0,Math.min(100,((event.clientX-rect.left)/rect.width)*100)),
+                  y: Math.max(0,Math.min(100,((event.clientY-rect.top)/rect.height)*100)) };
+  event.preventDefault(); event.stopPropagation();
+  wtUsoArmado.pontos.push(ponto);
+  const precisa = wtUsoArmado.forma === 'segmento' ? 2 : 1;
+  if (wtUsoArmado.pontos.length < precisa) { mostrarPopup(`${wtUsoArmado.nome}: clique no segundo ponto.`); return; }
+  const { nome, forma, pontos } = wtUsoArmado;
+  wtUsoArmado = null;
+  const origem = forma === 'segmento' ? pontos[0] : origemUsoTriggerWT();
+  const destino = forma === 'segmento' ? pontos[1] : pontos[0];
+  registrarEfeitoTriggerWT({ nome, forma, x:origem.x, y:origem.y, x2:destino.x, y2:destino.y });
+}, true);
+
+async function registrarEfeitoTriggerWT(efeito) {
+  const id = 'wt_efeito_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+  const registro = { ...efeito, id, autor: obterMeuNickWT(), ownerUserId: window.usuarioAtualId || '' };
+  wtEfeitosMapa.push(registro);
+  renderizarEfeitosNoMapaWT(); renderizarPainelWTSeNecessario();
+  mostrarPopup(`${efeito.nome} marcado no mapa para a campanha.`);
+  if (canalMesa) canalMesa.send({ type:'broadcast', event:'wt_efeito', payload:{ campanha_id:obterCampanhaIdAtual(), efeito:registro } });
+  if (supabaseClient && obterCampanhaIdAtual()) {
+    const { error } = await supabaseClient.from('vtt_tokens').insert({
+      campanha_id: obterCampanhaIdAtual(), id, nome: efeito.nome, tipo:'wt_efeito',
+      owner_user_id: window.usuarioAtualId || null, owner_nick: registro.autor,
+      x: efeito.x, y: efeito.y, tamanho: 0, hp_atual: 0, hp_max: 0,
+      triggers: [registro], atualizado_em: new Date().toISOString()
+    });
+    if (error) mostrarPopup('Efeito visível agora, mas não salvou para depois: ' + error.message);
+  }
+}
+
+function aplicarEfeitoRecebidoWT(efeito) {
+  if (!efeito?.id || wtEfeitosMapa.some(e => e.id === efeito.id)) return;
+  wtEfeitosMapa.push(efeito);
+  renderizarEfeitosNoMapaWT(); renderizarPainelWTSeNecessario();
+}
+window.aplicarEfeitoRecebidoWT = aplicarEfeitoRecebidoWT;
+function removerEfeitoRecebidoWT(id) {
+  wtEfeitosMapa = wtEfeitosMapa.filter(e => e.id !== id);
+  renderizarEfeitosNoMapaWT(); renderizarPainelWTSeNecessario();
+}
+window.removerEfeitoRecebidoWT = removerEfeitoRecebidoWT;
+
+async function removerEfeitoTriggerWT(id) {
+  const efeito = wtEfeitosMapa.find(e => e.id === id);
+  if (!efeito) return;
+  if (!ehMestreDaCampanhaAtual() && efeito.ownerUserId && efeito.ownerUserId !== window.usuarioAtualId) {
+    return mostrarPopup('Só quem usou o Trigger (ou o mestre) apaga esse efeito.');
+  }
+  wtEfeitosMapa = wtEfeitosMapa.filter(e => e.id !== id);
+  renderizarEfeitosNoMapaWT(); renderizarPainelWTSeNecessario();
+  if (canalMesa) canalMesa.send({ type:'broadcast', event:'wt_efeito_remover', payload:{ campanha_id:obterCampanhaIdAtual(), id } });
+  if (supabaseClient) {
+    const { error } = await supabaseClient.from('vtt_tokens').delete().eq('campanha_id', obterCampanhaIdAtual()).eq('id', id);
+    if (error) mostrarPopup('Efeito apagado da tela, mas não do banco: ' + error.message);
+  }
+}
+window.removerEfeitoTriggerWT = removerEfeitoTriggerWT;
+
+function carregarEfeitosTriggerWT(linhas) {
+  wtEfeitosMapa = (linhas || []).map(t => {
+    const e = Array.isArray(t.triggers) ? t.triggers[0] : null;
+    return e?.id ? { ...e, ownerUserId: t.owner_user_id || e.ownerUserId || '' } : null;
+  }).filter(Boolean);
+  renderizarEfeitosNoMapaWT();
+}
+window.carregarEfeitosTriggerWT = carregarEfeitosTriggerWT;
+
+function renderizarEfeitosNoMapaWT() {
+  const camada = document.getElementById('vtt-efeitos-camada');
+  if (!camada) return;
+  const formas = wtEfeitosMapa.map(e => {
+    const n = escaparHTML(e.nome || 'Trigger');
+    if (e.forma === 'area') return `<circle class="wt-efeito-area" cx="${e.x2}" cy="${e.y2}" r="8"/><text class="wt-efeito-rotulo" x="${e.x2}" y="${Math.max(2,e.y2-9)}">${n}</text>`;
+    if (e.forma === 'marcador') return `<circle class="wt-efeito-marcador" cx="${e.x2}" cy="${e.y2}" r="2.2"/><text class="wt-efeito-rotulo" x="${e.x2}" y="${Math.max(2,e.y2-3.5)}">${n}</text>`;
+    if (e.forma === 'curva') {
+      const mx = (e.x+e.x2)/2, my = Math.min(e.y,e.y2)-12;
+      return `<path class="wt-efeito-linha curva" d="M ${e.x} ${e.y} Q ${mx} ${my} ${e.x2} ${e.y2}"/><circle class="wt-efeito-marcador" cx="${e.x2}" cy="${e.y2}" r="1.6"/><text class="wt-efeito-rotulo" x="${e.x2}" y="${Math.max(2,e.y2-3)}">${n}</text>`;
+    }
+    return `<line class="wt-efeito-linha ${e.forma==='segmento'?'segmento':''}" x1="${e.x}" y1="${e.y}" x2="${e.x2}" y2="${e.y2}"/><circle class="wt-efeito-marcador" cx="${e.x2}" cy="${e.y2}" r="1.6"/><text class="wt-efeito-rotulo" x="${(e.x+e.x2)/2}" y="${Math.max(2,(e.y+e.y2)/2-2)}">${n}</text>`;
+  }).join('');
+  camada.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${formas}</svg>`;
+}
+window.renderizarEfeitosNoMapaWT = renderizarEfeitosNoMapaWT;
+
+function renderizarEfeitosTriggerWT() {
+  const armado = wtUsoArmado ? `<div class="wt-uso-armado">${escaparHTML(wtUsoArmado.nome)} armado: clique no mapa. <button type="button" onclick="cancelarUsoTriggerWT()">Cancelar</button></div>` : '';
+  if (!wtEfeitosMapa.length) return armado;
+  return armado + `<div class="wt-efeitos-lista"><strong>Efeitos no mapa</strong>${wtEfeitosMapa.map(e =>
+    `<span class="wt-efeito-item">${escaparHTML(e.nome)} · ${escaparHTML(e.autor||'')} <button type="button" aria-label="Apagar efeito ${escaparHTML(e.nome)}" onclick="removerEfeitoTriggerWT('${escaparHTML(e.id)}')">×</button></span>`).join('')}</div>`;
+}

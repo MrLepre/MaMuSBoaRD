@@ -10,5 +10,5 @@ assert(v22.includes('.skeleton-grade')&&cofre.includes('skeleton-grade'),'skelet
 assert(v22.includes('.skeleton-linhas')&&chars.includes('skeleton-linhas'),'skeleton fichas linhas reais');
 assert(v22.includes('object-fit:cover'),'galeria retangular');
 assert(!/:(#[0-9a-fA-F]{3,8})\b/.test(v22.replace(/\/\*[\s\S]*?\*\//g,'')),'sem cor fixa nova v22');
-assert(html.includes('style.css?v=design-v65')&&html.includes('cofre-v26'),'cache bust v22');
+assert(html.includes('style.css?v=design-v66')&&html.includes('cofre-v26'),'cache bust v22');
 console.log('qa-estrutural-v22 ok');

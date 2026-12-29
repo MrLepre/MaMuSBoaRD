@@ -4,43 +4,96 @@
  */
 
 // --- MAPA E MINI-VTT (OTIMIZADO PARA MOBILE) ---
-async function fazerUploadMapa() {
-  if (!supabaseClient) return alert('Supabase não conectado.');
-  const input = document.getElementById('arquivo-mapa');
-  if (!input.files || input.files.length === 0) return alert('Selecione uma imagem para o mapa!');
+function mostrarArquivoMapaEscolhido(input) {
+  const rotulo = document.getElementById('arquivo-mapa-nome');
+  const f = input?.files?.[0];
+  if (rotulo) rotulo.textContent = f ? `${f.name} · ${(f.size/1048576).toFixed(1)} MB` : 'PNG, JPG, WEBP ou GIF.';
+  definirStatusPublicarMapa('');
+}
+window.mostrarArquivoMapaEscolhido = mostrarArquivoMapaEscolhido;
 
-  const file = input.files[0];
-  if (!file.type.startsWith('image/')) return mostrarPopup('O mapa precisa ser uma imagem.');
-  if (file.size > 12 * 1024 * 1024) return mostrarPopup('O mapa deve ter no máximo 12 MB.');
-  const extensao = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
-  const campanhaId = obterCampanhaIdAtual();
-  if (!campanhaId) return alert('Selecione uma campanha antes de publicar o mapa.');
-  const fileName = `mapa_${Date.now()}_${crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)}.${extensao}`;
-  const caminho = `${campanhaId}/${fileName}`;
-
-  const { error } = await supabaseClient.storage
-    .from('galeria')
-    .upload(caminho, file);
-
-  if (error) return alert('Erro ao subir imagem: ' + error.message);
-
-  const { data } = supabaseClient.storage
-    .from('galeria')
-    .getPublicUrl(caminho);
-  const publicUrl = data.publicUrl;
-
-
-  const { data: mapaExistente } = await supabaseClient.from('mapas').select('id').eq('campanha_id', campanhaId).limit(1).maybeSingle();
-    if (mapaExistente?.id) await supabaseClient.from('mapas').update({ url_mapa: publicUrl }).eq('id', mapaExistente.id).eq('campanha_id', campanhaId);
-    else await supabaseClient.from('mapas').insert({ url_mapa: publicUrl, campanha_id: campanhaId });
-  exibirMapaNaTela(publicUrl, [], null);
-  if (canalMesa) {
-    canalMesa.send({ type: 'broadcast', event: 'novo_mapa', payload: { url: publicUrl, campanha_id: obterCampanhaIdAtual() } });
-  }
-  mostrarPopup('Mapa atualizado com sucesso!');
+function definirStatusPublicarMapa(texto, erro) {
+  const el = document.getElementById('status-publicar-mapa');
+  if (!el) return;
+  el.textContent = texto || '';
+  el.classList.toggle('erro', !!erro);
 }
 
-async function carregarMapaAtual() { 
+// Imagem grande demais: reduz no navegador (GIF fica como está, para
+// não perder animação). Devolve Blob pronto ou lança com causa clara.
+async function prepararArquivoMapa(file) {
+  const LIMITE = 12 * 1024 * 1024;
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  const tipo = file.type || ({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif'}[ext] || '');
+  if (!['image/png','image/jpeg','image/webp','image/gif'].includes(tipo)) {
+    throw new Error('Formato não aceito. Envie PNG, JPG, WEBP ou GIF.');
+  }
+  if (file.size <= LIMITE) return { blob: file, extensao: ext === 'jpeg' ? 'jpg' : (ext || tipo.split('/')[1]), tipo };
+  if (tipo === 'image/gif') throw new Error(`GIF com ${(file.size/1048576).toFixed(1)} MB passa do limite de 12 MB e não pode ser comprimido sem perder a animação. Envie um GIF menor ou PNG/JPG.`);
+  definirStatusPublicarMapa(`Mapa com ${(file.size/1048576).toFixed(1)} MB: comprimindo para caber nos 12 MB…`);
+  const bmp = await createImageBitmap(file).catch(() => null);
+  if (!bmp) throw new Error('Não consegui ler essa imagem para comprimir. Tente exportar como JPG ou PNG.');
+  const escala = Math.min(1, 2048 / Math.max(bmp.width, bmp.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(bmp.width * escala));
+  canvas.height = Math.max(1, Math.round(bmp.height * escala));
+  canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.85));
+  if (!blob || blob.size > LIMITE) throw new Error('Mesmo comprimido o mapa passou de 12 MB. Reduza a resolução e tente de novo.');
+  return { blob, extensao: 'jpg', tipo: 'image/jpeg' };
+}
+
+async function fazerUploadMapa() {
+  const botao = document.getElementById('btn-publicar-mapa');
+  try {
+    if (!supabaseClient) throw new Error('Supabase não conectado. Recarregue a página e tente de novo.');
+    const input = document.getElementById('arquivo-mapa');
+    const file = input?.files?.[0];
+    if (!file) throw new Error('Nenhum arquivo escolhido. Toque em Procurar, escolha a imagem do mapa e só depois publique.');
+    const campanhaId = obterCampanhaIdAtual();
+    if (!campanhaId) throw new Error('Nenhuma campanha selecionada. Escolha a campanha antes de publicar o mapa.');
+    if (botao) { botao.disabled = true; botao.textContent = 'Publicando mapa…'; }
+    definirStatusPublicarMapa(`Enviando ${file.name}…`);
+
+    const { blob, extensao, tipo } = await prepararArquivoMapa(file);
+    const caminho = `${campanhaId}/mapa_${Date.now()}_${crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)}.${extensao}`;
+    const { error: erroUpload } = await supabaseClient.storage.from('galeria')
+      .upload(caminho, blob, { contentType: tipo, upsert: false });
+    if (erroUpload) throw new Error('Falha ao enviar a imagem: ' + (erroUpload.message || erroUpload) + (/row-level|policy|permission/i.test(erroUpload.message||'') ? ' (só o mestre da campanha pode publicar mapa)' : ''));
+
+    const publicUrl = supabaseClient.storage.from('galeria').getPublicUrl(caminho).data.publicUrl;
+    definirStatusPublicarMapa('Imagem enviada. Vinculando à campanha…');
+
+    const { data: existente, error: erroBusca } = await supabaseClient.from('mapas')
+      .select('id').eq('campanha_id', campanhaId).limit(1).maybeSingle();
+    if (erroBusca) throw new Error('Imagem enviada, mas falhou ao consultar o mapa atual: ' + erroBusca.message);
+    const gravacao = existente?.id
+      ? await supabaseClient.from('mapas').update({ url_mapa: publicUrl }).eq('id', existente.id).eq('campanha_id', campanhaId).select('id,url_mapa').maybeSingle()
+      : await supabaseClient.from('mapas').insert({ url_mapa: publicUrl, campanha_id: campanhaId }).select('id,url_mapa').maybeSingle();
+    if (gravacao.error) throw new Error('Imagem enviada, mas o mapa não foi salvo na campanha: ' + gravacao.error.message + (/row-level|policy|permission/i.test(gravacao.error.message||'') ? ' (permissão de mestre da campanha)' : ''));
+    if (!gravacao.data?.url_mapa) throw new Error('O banco não confirmou o mapa salvo (nenhuma linha alterada). Confira se você é mestre desta campanha e tente de novo.');
+
+    // Confirma relendo: sucesso só com o mapa gravado de verdade.
+    const { data: conferido } = await supabaseClient.from('mapas')
+      .select('id,url_mapa').eq('campanha_id', campanhaId).limit(1).maybeSingle();
+    const urlFinal = conferido?.url_mapa || gravacao.data.url_mapa;
+    try { exibirMapaNaTela(urlFinal, [], conferido?.id || gravacao.data.id); }
+    catch (e) { console.error('Mapa salvo, mas a tela falhou ao desenhar:', e); carregarMapaAtual(); }
+    if (canalMesa) canalMesa.send({ type: 'broadcast', event: 'novo_mapa', payload: { url: urlFinal, campanha_id: campanhaId } });
+    definirStatusPublicarMapa('Mapa publicado para o grupo.');
+    mostrarPopup('Mapa atualizado com sucesso!');
+  } catch (e) {
+    console.error('Publicar mapa falhou:', e);
+    definirStatusPublicarMapa(e.message || 'Não foi possível publicar o mapa.', true);
+    mostrarPopup(e.message || 'Não foi possível publicar o mapa.');
+  } finally {
+    if (botao) { botao.disabled = false; botao.textContent = 'Publicar mapa para o grupo'; }
+  }
+}
+
+let _carregarMapaSeq = 0;
+async function carregarMapaAtual() {
+  const _seq = ++_carregarMapaSeq;
   if (!supabaseClient) return;
   const campanhaId = obterCampanhaIdAtual();
   const container = document.getElementById('container-mapa');
@@ -70,6 +123,7 @@ async function carregarMapaAtual() {
       .maybeSingle());
   }
 
+  if (_seq !== _carregarMapaSeq) return; // carga antiga não apaga mapa recém-publicado
   if (error) {
     console.error('Erro ao carregar mapa da campanha:', error);
     if (container) {
@@ -184,6 +238,7 @@ function exibirMapaNaTela(url, fog, mapaId) {
  <div id="vtt-obstaculos-camada" class="wt-obstaculos-camada" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:3;"></div>
  <div id="vtt-grid-camada" class="vtt-grid ${MAMUS_STATE.tabletop.gridAtivo ? 'ativo' : ''}" style="background-size: ${MAMUS_STATE.tabletop.gridSize}px ${MAMUS_STATE.tabletop.gridSize}px; position: absolute; top:0; left:0; width:100%; height:100%; pointer-events: none;"></div>
  <canvas id="vtt-fog-camada" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:4;"></canvas>
+ <div id="vtt-efeitos-camada" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:3;"></div>
  <div id="vtt-tokens-camada" style="position: absolute; top:0; left:0; width:100%; height:100%; pointer-events: none;z-index:5;"></div>
  <canvas id="vtt-sobreposicao-camada" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:6;"></canvas>
  </div>
@@ -208,6 +263,7 @@ function exibirMapaNaTela(url, fog, mapaId) {
     setTimeout(atualizarVisibilidadeTodosTokensWT, 0);
   }
   setTimeout(() => carregarTokensCampanha(), 40);
+  if (worldTriggerAtivo()) setTimeout(() => window.renderizarEfeitosNoMapaWT?.(), 60);
 }
 
 // Interacao do mapa normal: pan/zoom/pinca + ferramentas.
@@ -547,7 +603,8 @@ async function carregarTokensCampanha(forcar = false) {
     // definiu para um token da mesa ao vivo do Tabletop; nao sao tokens
     // do Mapa Tatico e nao devem ser desenhados aqui.
     const tokensDoMapa = (data || []).filter(t =>
-      t.tipo !== 'tts_imagem' && !String(t.id || '').startsWith('tts-guid:'));
+      t.tipo !== 'tts_imagem' && t.tipo !== 'wt_efeito' && !String(t.id || '').startsWith('tts-guid:'));
+    if (worldTriggerAtivo()) window.carregarEfeitosTriggerWT?.((data || []).filter(t => t.tipo === 'wt_efeito'));
 
     const idsDoBanco = new Set(tokensDoMapa.map(t => String(t.id)));
     Array.from(camada.querySelectorAll('.vtt-token')).forEach(el => {

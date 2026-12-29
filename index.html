@@ -18,7 +18,7 @@
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
  <script>try{if(Object.keys(localStorage).some(k=>/auth-token$/.test(k)))document.documentElement.classList.add('auth-verificando')}catch(e){}</script>
- <link rel="stylesheet" href="style.css?v=design-v65">
+ <link rel="stylesheet" href="style.css?v=design-v66">
  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
  <script src="js/vendor/supabase-2.121.0.js"></script>
  <script src="js/core/supabase.js?v=oauth-v1"></script>
@@ -723,8 +723,9 @@
           Painel do Mestre — enviar novo mapa
  </summary>
  <div class="painel-upload-corpo">
- <label class="campo-arquivo">Arquivo do mapa<input type="file" id="arquivo-mapa" accept="image/*"><small>PNG, JPG, WEBP ou GIF.</small></label>
- <button type="button" class="btn-ficha-principal" data-requer-mestre-campanha onclick="fazerUploadMapa()">Publicar mapa para o grupo</button>
+ <label class="campo-arquivo">Arquivo do mapa<input type="file" id="arquivo-mapa" accept="image/png,image/jpeg,image/webp,image/gif" onchange="mostrarArquivoMapaEscolhido(this)"><small id="arquivo-mapa-nome">PNG, JPG, WEBP ou GIF.</small></label>
+ <button type="button" id="btn-publicar-mapa" class="btn-ficha-principal" data-requer-mestre-campanha onclick="fazerUploadMapa()">Publicar mapa para o grupo</button>
+ <p id="status-publicar-mapa" class="status-publicar-mapa" role="status" aria-live="polite"></p>
  </div>
  </details>
 
@@ -989,7 +990,7 @@
  <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
  <script src="js/chat/chat.js?v=fase1-chat-v2"></script>
 <script src="js/tts/tts.js?v=tts-v41"></script>
- <script src="app.js?v=design-v65"></script>
+ <script src="app.js?v=design-v66"></script>
 <script src="js/systems/importador-guia.js?v=importador-guia-v7"></script>
 <script src="js/systems/modelos-padroes.js?v=modelos-padroes-v1"></script>
 <script src="js/systems/importador-ficha-pdf.js?v=ficha-pdf-v1"></script>

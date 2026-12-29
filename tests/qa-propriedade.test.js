@@ -32,7 +32,7 @@ const index = ler('index.html');
 assert.ok(index.includes('rodape-legal'), 'rodape legal no site');
 assert.ok(index.includes('href="termos.html"'), 'link termos');
 assert.ok(index.includes('href="privacidade.html"'), 'link privacidade');
-assert.ok(index.includes('style.css?v=design-v65'), 'cache-bust design-v65');
+assert.ok(index.includes('style.css?v=design-v66'), 'cache-bust design-v66');
 
 // Sem source map publicado.
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e =>

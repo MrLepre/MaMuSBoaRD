@@ -101,6 +101,15 @@
         setTimeout(() => call('carregarTokensCampanha', true), 120);
         call('mostrarPopup', 'O Mestre atualizou o Mapa de Batalha!');
       })
+      .on('broadcast', { event: 'wt_efeito' }, (message) => {
+        if (!isCurrentCampaign(message)) return;
+        const e = message.payload.efeito;
+        if (e && typeof e === 'object' && e.id) call('aplicarEfeitoRecebidoWT', e);
+      })
+      .on('broadcast', { event: 'wt_efeito_remover' }, (message) => {
+        if (!isCurrentCampaign(message)) return;
+        if (message.payload.id) call('removerEfeitoRecebidoWT', String(message.payload.id));
+      })
       .on('broadcast', { event: 'wt_mapa_tatico' }, (message) => {
         if (!isCurrentCampaign(message)) return;
         const mapaTatico = objetoSimples(message.payload.mapaTatico, 1000000);
