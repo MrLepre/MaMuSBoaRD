@@ -1,8 +1,7 @@
-/* MaMuSBoaRD — Guia SRD 5.1 (D&D 5e) na aba Guia da Campanha.
- * Texto original em inglês do System Reference Document 5.1, licenciado
- * CC-BY-4.0 (atribuição exibida no rodapé do leitor). Capítulos em JSON
- * carregados sob demanda (lazy); busca carrega os capítulos uma vez.
- * UI em português; títulos de capítulo traduzidos só como rótulo. */
+/* MaMuSBoaRD — Guia SRD 5.1 (D&D 5e) em português brasileiro na aba Guia.
+ * Tradução/adaptação própria do System Reference Document 5.1, licenciado
+ * CC-BY-4.0 (atribuição e alteração indicadas no rodapé do leitor).
+ * Capítulos JSON lazy; busca aceita português e alias comum em inglês. */
 (function (global) {
   'use strict';
   const BASE = 'guias/srd-dnd5e/';
@@ -14,6 +13,26 @@
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   const semAcento = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const ALIAS_BUSCA = {
+    fireball: 'bola de fogo', grappled: 'agarrado', grapple: 'agarrar',
+    blinded: 'cego', charmed: 'enfeiticado', deafened: 'surdo', frightened: 'amedrontado',
+    incapacitated: 'incapacitado', invisible: 'invisivel', paralyzed: 'paralisado',
+    petrified: 'petrificado', poisoned: 'envenenado', prone: 'caido', restrained: 'restrito',
+    stunned: 'atordoado', unconscious: 'inconsciente', exhaustion: 'exaustao',
+    'long rest': 'descanso longo', 'short rest': 'descanso curto', initiative: 'iniciativa',
+    'armor class': 'classe de armadura', 'hit points': 'pontos de vida',
+    'saving throw': 'teste de resistencia', 'ability check': 'teste de atributo',
+    'spell slot': 'espaco de magia', cantrip: 'truque', advantage: 'vantagem',
+    disadvantage: 'desvantagem', barbarian: 'barbaro', bard: 'bardo', cleric: 'clerigo',
+    druid: 'druida', fighter: 'guerreiro', monk: 'monge', paladin: 'paladino',
+    ranger: 'patrulheiro', rogue: 'ladino', sorcerer: 'feiticeiro', warlock: 'bruxo',
+    wizard: 'mago', dwarf: 'anao', elf: 'elfo', human: 'humano', dragonborn: 'draconato',
+    gnome: 'gnomo', 'half-elf': 'meio-elfo', 'half-orc': 'meio-orc'
+  };
+  function resolverBusca(termo) {
+    const t = semAcento(String(termo || '').trim());
+    return ALIAS_BUSCA[t] || t;
+  }
 
   function sistemaEhDnd(sistema) {
     const cfg = sistema?.configuracao || {};
@@ -78,7 +97,7 @@
     const titulo = document.getElementById('srd-capitulo-titulo');
     if (!corpo || termo.trim().length < 3) return;
     corpo.innerHTML = '<p class="estado-galeria">Buscando no guia inteiro…</p>';
-    const alvo = semAcento(termo.trim());
+    const alvo = resolverBusca(termo);
     const resultados = [];
     for (const meta of indice.capitulos) {
       const dados = await carregarCapitulo(meta.id);
@@ -89,11 +108,11 @@
     if (titulo) titulo.textContent = `Busca: “${termo.trim()}” — ${resultados.length} trecho(s)`;
     corpo.innerHTML = resultados.length
       ? resultados.slice(0, 120).map((r) =>
-          `<article class="srd-resultado"><button type="button" class="btn-secundario" data-srd-ir="${esc(r.meta.id)}">${esc(r.meta.titulo)}</button>${renderBlocos([r.bloco], termo.trim())}</article>`).join('')
+          `<article class="srd-resultado"><button type="button" class="btn-secundario" data-srd-ir="${esc(r.meta.id)}">${esc(r.meta.titulo)}</button>${renderBlocos([r.bloco], alvo)}</article>`).join('')
         + (resultados.length > 120 ? '<p class="estado-galeria">Mostrando os primeiros 120 trechos. Refine a busca.</p>' : '')
-      : '<p class="estado-galeria">Nada encontrado no SRD para esse termo (busca em inglês, como o texto original).</p>';
+      : '<p class="estado-galeria">Nada encontrado no SRD para esse termo.</p>';
     corpo.querySelectorAll('[data-srd-ir]').forEach((b) =>
-      b.addEventListener('click', () => mostrarCapitulo(b.dataset.srdIr, termo.trim())));
+      b.addEventListener('click', () => mostrarCapitulo(b.dataset.srdIr, alvo)));
   }
 
   async function abrirGuiaSrdDnd() {
@@ -110,10 +129,10 @@
     lista.innerHTML = `
       <div class="srd-leitor">
         <div class="srd-barra">
-          <strong>D&amp;D 5e — Guia SRD 5.1</strong>
-          <span class="srd-nota">Texto original em inglês · CC-BY-4.0</span>
+          <strong>D&amp;D 5e — Guia SRD 5.1 em português</strong>
+          <span class="srd-nota">Tradução MaMuSBoaRD do SRD 5.1 · CC-BY-4.0</span>
           <label class="srd-busca"><span>Buscar no guia</span>
-            <input id="srd-busca" type="search" placeholder="Ex.: grappled, fireball, long rest" autocomplete="off">
+            <input id="srd-busca" type="search" placeholder="Ex.: bola de fogo, agarrado, descanso longo (fireball também acha)" autocomplete="off">
           </label>
         </div>
         <div class="srd-layout">
@@ -122,10 +141,10 @@
           </nav>
           <div class="srd-pagina">
             <h3 id="srd-capitulo-titulo"></h3>
-            <div id="srd-corpo" class="srd-corpo" lang="en"></div>
+            <div id="srd-corpo" class="srd-corpo" lang="pt-BR"></div>
           </div>
         </div>
-        <footer class="srd-atribuicao" lang="en">${esc(indice.atribuicao)}
+        <footer class="srd-atribuicao">${esc(indice.atribuicao)}
           <a href="${esc(indice.licenca)}" target="_blank" rel="noopener">CC-BY-4.0</a> ·
           <a href="${esc(indice.fonte)}" target="_blank" rel="noopener">PDF oficial</a>
         </footer>
@@ -144,6 +163,6 @@
     mostrarCapitulo(capituloAtual || 'racas');
   }
 
-  global.MAMUS_GUIA_SRD_DND = { sistemaEhDnd, abrirGuiaSrdDnd };
+  global.MAMUS_GUIA_SRD_DND = { sistemaEhDnd, abrirGuiaSrdDnd, resolverBusca };
   global.abrirGuiaSrdDnd = abrirGuiaSrdDnd;
 })(window);

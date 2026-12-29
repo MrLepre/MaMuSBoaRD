@@ -11,16 +11,19 @@ for (const cap of indice.capitulos) {
   assert(dados.blocos.length > 0, 'capítulo com texto: ' + cap.id);
   total += cap.bytes;
 }
-assert(total < 1600000, 'payload total contido: ' + total);
+assert(total < 1700000, 'payload total contido: ' + total);
 const magias = JSON.parse(fs.readFileSync('guias/srd-dnd5e/capitulos/magias.json', 'utf8'));
-assert(magias.blocos.some((b) => /fireball/i.test(b)), 'busca acha Fireball');
+assert(magias.blocos.some((b) => /bola de fogo/i.test(b)), 'busca acha Bola de Fogo');
+assert(indice.idioma === 'pt-BR' && /Tradução e adaptação/.test(indice.atribuicao), 'tradução indicada na atribuição');
 const combate = JSON.parse(fs.readFileSync('guias/srd-dnd5e/capitulos/combate.json', 'utf8'));
-assert(combate.blocos.some((b) => /grappled|initiative/i.test(b)), 'combate com regras');
+assert(combate.blocos.some((b) => /agarrado|iniciativa/i.test(b)), 'combate traduzido');
 
 /* Detecção de sistema D&D: modelo novo, já salvo e nome; não D&D fora. */
 const janela = {};
 vm.runInNewContext(fs.readFileSync('js/systems/guia-srd-dnd.js', 'utf8'), { window: janela, console });
 const eh = janela.MAMUS_GUIA_SRD_DND.sistemaEhDnd;
+assert(janela.MAMUS_GUIA_SRD_DND.resolverBusca('fireball') === 'bola de fogo', 'alias fireball');
+assert(janela.MAMUS_GUIA_SRD_DND.resolverBusca('grappled') === 'agarrado', 'alias grappled');
 assert(eh({ nome: 'Minha mesa', configuracao: { importacao: { modelo: 'dnd5e' } } }), 'modelo marcado');
 assert(eh({ nome: 'D&D 5e', configuracao: { importacao: { fonte: 'modelo padrão dnd5e' } } }), 'já salvo pela fonte');
 assert(eh({ nome: 'Dungeons and Dragons caseiro', configuracao: {} }), 'pelo nome');

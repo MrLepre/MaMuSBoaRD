@@ -16,5 +16,5 @@ assert(v21.includes('.card-sistema-acoes{margin-top:auto'),'sistemas acoes na ba
 assert(sys.includes('skeleton-sistemas')&&cofre.includes('skeleton-grade'),'skeleton sistemas/galeria');
 assert(app.includes('aria-label="Carregando seus registros"'),'skeleton diario');
 assert(ficha.includes('.classe-opcao-camelot{')&&ficha.includes('.select-classe-camelot{display:none}'),'chips ficha separados');
-assert(html.includes('design-v63')&&html.includes('nav-v22'),'cache bust v21');
+assert(html.includes('design-v64')&&html.includes('nav-v22'),'cache bust v21');
 console.log('qa-estrutural-v21 ok');
