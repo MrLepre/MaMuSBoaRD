@@ -1,0 +1,10 @@
+const fs=require('fs');const assert=require('assert');
+const s=fs.readFileSync('js/systems/systems.js','utf8');
+assert(s.includes('TIPOS_OFICIAIS')&&s.includes("'elarion'"),'oficiais listados');
+assert(s.includes('podeApagar = podeEditar && !TIPOS_OFICIAIS.includes(cfg.tipo)'),'botao so nao-oficial dono/master');
+assert(s.includes('data-sistema-acao="apagar"'),'botao apagar');
+assert(s.includes("digitado.trim() !== data.nome"),'confirmacao nome');
+assert(s.includes(".eq('sistema_id', id)"),'conta campanhas');
+assert(s.includes("from('sistemas').delete()"),'delete');
+assert(s.includes('Você só pode apagar sistemas que criou'),'permissao');
+console.log('apagar-sistema ok');

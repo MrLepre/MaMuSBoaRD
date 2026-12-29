@@ -7,6 +7,7 @@
   'use strict';
 
   let cargaEmCurso = null;
+  const TIPOS_OFICIAIS = ['legado','elarion','eter_brasas','noctavell','olimpia_pangeia','noites_em_tokyo','sobreviventes_fronteira','world_trigger'];
   const API = {
     load() {
       if (cargaEmCurso) return cargaEmCurso;
@@ -115,6 +116,33 @@
       nome?.focus();
     },
 
+    async remove(id) {
+      const sb = global.MAMUS_SUPABASE;
+      if (!sb || !id) return;
+      const { data, error } = await sb.from('sistemas').select('id,nome,criado_por,configuracao').eq('id', id).single();
+      if (error || !data) return global.mostrarPopup?.('Sistema não encontrado.');
+      const userId = global.MAMUS_STATE?.auth?.user?.id || global.usuarioAtualId;
+      if (data.criado_por !== userId && !global.ehMestreGlobal?.())
+        return global.mostrarPopup?.('Você só pode apagar sistemas que criou.');
+      if (TIPOS_OFICIAIS.includes(data.configuracao?.tipo))
+        return global.mostrarPopup?.('Sistema oficial do MaMuSBoaRD não pode ser apagado.');
+      let campanhas = 0;
+      try {
+        const r = await sb.from('campanhas').select('id', { count: 'exact', head: true }).eq('sistema_id', id);
+        campanhas = r.count || 0;
+      } catch (e) { /* aviso segue sem contagem */ }
+      const aviso = campanhas
+        ? `\n\n⚠ ${campanhas} campanha(s) usam este sistema e ficarão sem sistema vinculado. Fichas criadas com ele podem perder a referência.`
+        : '\n\nFichas criadas com ele podem perder a referência.';
+      const digitado = global.prompt?.(`Apagar o sistema "${data.nome}" para sempre?${aviso}\n\nDigite o nome do sistema para confirmar:`);
+      if (digitado === null || digitado === undefined) return;
+      if (digitado.trim() !== data.nome) return global.mostrarPopup?.('Nome não confere. Exclusão cancelada.');
+      const { error: erroDelete } = await sb.from('sistemas').delete().eq('id', id);
+      if (erroDelete) return global.mostrarPopup?.('Não foi possível apagar: ' + (erroDelete.message || erroDelete.code || 'erro no banco'));
+      global.mostrarPopup?.(`Sistema "${data.nome}" apagado.`);
+      API.load();
+    },
+
     async openSheet(id) {
       const data = await this.select(id);
       if (!data) return;
@@ -185,8 +213,9 @@
       const safe = global.escaparHTML || ((v) => String(v ?? ''));
       const userId = global.MAMUS_STATE?.auth?.user?.id || global.usuarioAtualId;
       const podeEditar = s.criado_por === userId || global.ehMestreGlobal?.();
+      const podeApagar = podeEditar && !TIPOS_OFICIAIS.includes(cfg.tipo);
 
-      card.innerHTML = `<div class="card-sistema-topo"><div><h3> ${safe(s.nome)}</h3><p>${safe(s.descricao || 'Sem descrição.')}</p><div class="card-sistema-meta">${safe(resumo)}</div></div>${cfg.tipo === 'legado' ? '<span class="badge-legado">LEGADO</span>' : ''}${cfg.visibilidade && cfg.visibilidade !== 'publico' ? '<span class="badge-legado">PRIVADO</span>' : ''}</div><div class="card-sistema-acoes"><button class="btn-sistema-acao" data-sistema-acao="ficha" data-id="${safe(s.id)}"> Abrir Ficha</button>${podeEditar ? `<button class="btn-sistema-acao" data-sistema-acao="editar" data-id="${safe(s.id)}"> Editar</button>` : ''}</div>`;
+      card.innerHTML = `<div class="card-sistema-topo"><div><h3> ${safe(s.nome)}</h3><p>${safe(s.descricao || 'Sem descrição.')}</p><div class="card-sistema-meta">${safe(resumo)}</div></div>${cfg.tipo === 'legado' ? '<span class="badge-legado">LEGADO</span>' : ''}${cfg.visibilidade && cfg.visibilidade !== 'publico' ? '<span class="badge-legado">PRIVADO</span>' : ''}</div><div class="card-sistema-acoes"><button class="btn-sistema-acao" data-sistema-acao="ficha" data-id="${safe(s.id)}"> Abrir Ficha</button>${podeEditar ? `<button class="btn-sistema-acao" data-sistema-acao="editar" data-id="${safe(s.id)}"> Editar</button>` : ''}${podeApagar ? `<button class="btn-sistema-acao btn-sistema-apagar" data-sistema-acao="apagar" data-id="${safe(s.id)}"> Apagar</button>` : ''}</div>`;
       lista.appendChild(card);
     });
 
@@ -194,6 +223,7 @@
       button.addEventListener('click', () => {
         const id = button.dataset.id;
         if (button.dataset.sistemaAcao === 'editar') API.edit(id);
+        else if (button.dataset.sistemaAcao === 'apagar') API.remove(id);
         else API.openSheet(id);
       });
     });
@@ -202,5 +232,6 @@
   global.MAMUS_SYSTEMS = API;
   global.carregarSistemas = API.load;
   global.editarSistema = API.edit;
+  global.apagarSistema = API.remove;
   global.abrirFichaDoSistema = API.openSheet;
 })(window);

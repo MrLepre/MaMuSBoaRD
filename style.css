@@ -6585,3 +6585,5 @@ body.mapa-mobile #container-mapa #vtt-canvas{height:100%!important}
   .pedido-campanha-acoes button{flex:1}
   .notificacoes-acoes button{flex:1}
 }
+
+.btn-sistema-apagar{color:var(--ds-danger);border-color:color-mix(in srgb,var(--ds-danger) 55%,transparent)}
