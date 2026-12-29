@@ -43,6 +43,33 @@ async function prepararArquivoMapa(file) {
   return { blob, extensao: 'jpg', tipo: 'image/jpeg' };
 }
 
+// Salva o mapa da campanha sem colidir com a linha legada de outra
+// campanha: mapas.id nasceu como mapa único (default fixo), então insert
+// sem id numa campanha nova viola mapas_pkey. Existente nesta campanha
+// atualiza (tokens/fog/efeitos ficam); nova insere e, se o default
+// colidir, repete com id único explícito.
+async function salvarMapaCampanha(publicUrl, campanhaId) {
+  const { data: existente, error: erroBusca } = await supabaseClient.from('mapas')
+    .select('id').eq('campanha_id', campanhaId).limit(1).maybeSingle();
+  if (erroBusca) throw new Error('Imagem enviada, mas falhou ao consultar o mapa atual: ' + erroBusca.message);
+  if (existente?.id != null) {
+    return supabaseClient.from('mapas').update({ url_mapa: publicUrl })
+      .eq('id', existente.id).eq('campanha_id', campanhaId).select('id,url_mapa').maybeSingle();
+  }
+  let gravacao = await supabaseClient.from('mapas')
+    .insert({ url_mapa: publicUrl, campanha_id: campanhaId }).select('id,url_mapa').maybeSingle();
+  for (let tentativa = 0; gravacao.error && /duplicate key|mapas_pkey/i.test(gravacao.error.message || '') && tentativa < 5; tentativa++) {
+    const idUnico = Math.floor(Date.now() / 1000) * 1000 + Math.floor(Math.random() * 1000);
+    gravacao = await supabaseClient.from('mapas')
+      .insert({ id: idUnico, url_mapa: publicUrl, campanha_id: campanhaId }).select('id,url_mapa').maybeSingle();
+    if (gravacao.error && /invalid input syntax for type uuid/i.test(gravacao.error.message || '')) {
+      gravacao = await supabaseClient.from('mapas')
+        .insert({ id: crypto.randomUUID(), url_mapa: publicUrl, campanha_id: campanhaId }).select('id,url_mapa').maybeSingle();
+    }
+  }
+  return gravacao;
+}
+
 async function fazerUploadMapa() {
   const botao = document.getElementById('btn-publicar-mapa');
   try {
@@ -64,12 +91,7 @@ async function fazerUploadMapa() {
     const publicUrl = supabaseClient.storage.from('galeria').getPublicUrl(caminho).data.publicUrl;
     definirStatusPublicarMapa('Imagem enviada. Vinculando à campanha…');
 
-    const { data: existente, error: erroBusca } = await supabaseClient.from('mapas')
-      .select('id').eq('campanha_id', campanhaId).limit(1).maybeSingle();
-    if (erroBusca) throw new Error('Imagem enviada, mas falhou ao consultar o mapa atual: ' + erroBusca.message);
-    const gravacao = existente?.id
-      ? await supabaseClient.from('mapas').update({ url_mapa: publicUrl }).eq('id', existente.id).eq('campanha_id', campanhaId).select('id,url_mapa').maybeSingle()
-      : await supabaseClient.from('mapas').insert({ url_mapa: publicUrl, campanha_id: campanhaId }).select('id,url_mapa').maybeSingle();
+    const gravacao = await salvarMapaCampanha(publicUrl, campanhaId);
     if (gravacao.error) throw new Error('Imagem enviada, mas o mapa não foi salvo na campanha: ' + gravacao.error.message + (/row-level|policy|permission/i.test(gravacao.error.message||'') ? ' (permissão de mestre da campanha)' : ''));
     if (!gravacao.data?.url_mapa) throw new Error('O banco não confirmou o mapa salvo (nenhuma linha alterada). Confira se você é mestre desta campanha e tente de novo.');
 

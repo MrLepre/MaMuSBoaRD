@@ -14,5 +14,8 @@ assert(wt.includes('armarUsoTriggerWT')&&wt.includes("tipo:'wt_efeito'"),'arma e
 assert(tt.includes('vtt-efeitos-camada')&&tt.includes("t.tipo !== 'wt_efeito'"),'camada efeitos, fora dos tokens');
 assert(rt.includes("'wt_efeito'")&&rt.includes("'wt_efeito_remover'"),'realtime efeitos');
 assert(css.includes('.wt-efeito-linha')&&css.includes('.status-publicar-mapa.erro'),'css efeitos/status');
-assert(idx.includes('design-v66'),'versao');
+// duplicate mapas_pkey: campanha nova nao colide com mapa legado de outra
+assert(tt.includes('salvarMapaCampanha')&&tt.includes('mapas_pkey')&&tt.includes('id: idUnico'),'retry id unico duplicate');
+assert(!tt.includes(".insert({ url_mapa: publicUrl, campanha_id: campanhaId }).select('id,url_mapa').maybeSingle();\n    if (gravacao.error)"),'insert cru fora do helper');
+assert(idx.includes('design-v67'),'versao');
 console.log('mapa-publicar-wt-triggers ok');
