@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8">
  <meta name="referrer" content="no-referrer">
- <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src 'self' about:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://discord.com; frame-src 'self' about:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
  <meta name="theme-color" content="#12070a" id="meta-theme-color">
  <meta name="color-scheme" content="dark">
@@ -18,7 +18,7 @@
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
  <script>try{if(Object.keys(localStorage).some(k=>/auth-token$/.test(k)))document.documentElement.classList.add('auth-verificando')}catch(e){}</script>
- <link rel="stylesheet" href="style.css?v=design-v59">
+ <link rel="stylesheet" href="style.css?v=design-v60">
  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
  <script src="js/vendor/supabase-2.121.0.js"></script>
  <script src="js/core/supabase.js?v=oauth-v1"></script>
@@ -26,9 +26,10 @@
  <script src="js/core/state.js?v=marco1-core-v2"></script>
  <script src="js/core/bootstrap.js?v=marco1-core-v1"></script>
  <script src="js/realtime.js?v=seguranca-v3"></script>
- <script src="js/auth/auth.js?v=oauth-v2"></script>
+ <script src="js/auth/auth.js?v=oauth-v3"></script>
  <script src="js/campaigns/campaigns.js?v=campaigns-v7"></script>
- <script src="js/social/social.js?v=social-v7"></script>
+ <script src="js/social/social.js?v=social-v8"></script>
+ <script src="js/social/discord-servidores.js?v=discord-guilds-v1"></script>
  <script src="js/systems/systems.js?v=marco5-systems-v5"></script>
 </head>
 <body>
@@ -309,7 +310,7 @@
  <label>Disponibilidade<input id="social-disponibilidade" maxlength="120" placeholder="Ex.: sáb e dom à noite"></label>
  <label class="social-toggle"><input id="social-procurando-mesa" type="checkbox"><span>Estou procurando mesa</span></label>
  <label class="social-toggle"><input id="social-procurando-jogadores" type="checkbox"><span>Estou procurando jogadores</span></label>
- <button type="button" class="btn-ficha-principal" onclick="salvarPerfilSocial()">Salvar perfil</button><div class="contas-vinculadas"><h4>Contas vinculadas</h4><p>Entre com Google ou Discord sem criar outra conta. Vincular aqui mantém campanhas, fichas e notas desta conta.</p><div class="contas-vinculadas-acoes"><button type="button" class="btn-secundario" data-vincular-oauth="google" onclick="vincularContaOAuth('google')">Vincular Google</button><button type="button" class="btn-secundario" data-vincular-oauth="discord" onclick="vincularContaOAuth('discord')">Vincular Discord</button></div><p id="contas-vinculadas-status" class="contas-vinculadas-status" aria-live="polite">Carregando vínculos…</p></div><div class="privacidade-conta"><h4>Privacidade e seus dados</h4><p>Exporte uma cópia dos dados ligados à sua conta ou exclua a conta definitivamente. Conteúdo compartilhado em campanha de terceiros pode permanecer anonimizado ou ser removido conforme as regras da campanha.</p><button type="button" class="btn-secundario" onclick="exportarMeusDados()">Exportar meus dados</button> <button type="button" class="btn-perigo" onclick="excluirMinhaConta()">Excluir minha conta</button></div>
+ <button type="button" class="btn-ficha-principal" onclick="salvarPerfilSocial()">Salvar perfil</button><div class="contas-vinculadas"><h4>Contas vinculadas</h4><p>Entre com Google ou Discord sem criar outra conta. Vincular aqui mantém campanhas, fichas e notas desta conta.</p><div class="contas-vinculadas-acoes"><button type="button" class="btn-secundario" data-vincular-oauth="google" onclick="vincularContaOAuth('google')">Vincular Google</button><button type="button" class="btn-secundario" data-vincular-oauth="discord" onclick="vincularContaOAuth('discord')">Vincular Discord</button></div><p id="contas-vinculadas-status" class="contas-vinculadas-status" aria-live="polite">Carregando vínculos…</p></div><div class="do-seu-discord"><h4>Do seu Discord</h4><p>Quem está nos mesmos servidores que você e já usa o MaMuSBoaRD aparece aqui. Só com sua autorização: guardamos nome e ID dos servidores, nunca sua lista de amigos.</p><div id="discord-sugestoes-lista" class="social-lista"><p class="texto-vazio">Carregando sugestões…</p></div><p id="discord-sugestoes-status" class="contas-vinculadas-status" aria-live="polite"></p><div class="contas-vinculadas-acoes"><button type="button" id="discord-autorizar-servidores" class="btn-secundario" onclick="autorizarServidoresDiscord()">Autorizar servidores do Discord</button><button type="button" id="discord-desligar-sugestoes" class="btn-perigo" style="display:none" onclick="desligarSugestoesDiscord()">Desligar e apagar servidores</button></div></div><div class="privacidade-conta"><h4>Privacidade e seus dados</h4><p>Exporte uma cópia dos dados ligados à sua conta ou exclua a conta definitivamente. Conteúdo compartilhado em campanha de terceiros pode permanecer anonimizado ou ser removido conforme as regras da campanha.</p><button type="button" class="btn-secundario" onclick="exportarMeusDados()">Exportar meus dados</button> <button type="button" class="btn-perigo" onclick="excluirMinhaConta()">Excluir minha conta</button></div>
  </div>
  </section>
 
@@ -991,7 +992,7 @@
  <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
  <script src="js/chat/chat.js?v=fase1-chat-v2"></script>
 <script src="js/tts/tts.js?v=tts-v41"></script>
- <script src="app.js?v=design-v59"></script>
+ <script src="app.js?v=design-v60"></script>
 <script src="js/systems/importador-guia.js?v=importador-guia-v7"></script>
 <script src="js/systems/modelos-padroes.js?v=modelos-padroes-v1"></script>
 <script src="js/systems/importador-ficha-pdf.js?v=ficha-pdf-v1"></script>

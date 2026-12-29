@@ -484,7 +484,7 @@
     if(contador && !(social.friends||[]).length) contador.textContent='0';
     try{
       assinarMensagensDiretas();
-      const results=await Promise.allSettled([ensureProfile(),loadFriends(),loadRequests(),carregarDescobertaSocial(),carregarNovidadesSocial(),carregarPublicacaoAtual(),carregarConversas()]);
+      const results=await Promise.allSettled([ensureProfile(),loadFriends(),loadRequests(),carregarDescobertaSocial(),carregarNovidadesSocial(),carregarPublicacaoAtual(),carregarConversas(),global.carregarSugestoesDiscord?.()]);
       const failed=results.filter(r=>r.status==='rejected');
       if(failed.length){
         console.error('[Social] falhas ao carregar comunidade:',failed);

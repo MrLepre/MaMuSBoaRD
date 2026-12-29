@@ -8,7 +8,7 @@ assert.ok(!index.includes('id="btn-notificacoes" class="btn-notificacoes" onclic
 assert.ok(index.includes('id="modal-notificacoes"')&&index.includes('id="lista-notificacoes-pedidos"'),'painel notificacoes');
 assert.ok(index.includes('Solicitações para entrar nas suas campanhas'),'secao clara');
 assert.ok(index.includes('id="pedidos-campanha-count"'),'badge campanhas');
-assert.ok(index.includes('design-v59')&&index.includes('campaigns-v7')&&index.includes('vida-v10'),'cache bust');
+assert.ok(index.includes('design-v60')&&index.includes('campaigns-v7')&&index.includes('vida-v10'),'cache bust');
 assert.ok(!camp.includes('ehMestreDaCampanhaAtual?.()||!supabase'),'pedidos sem campanha atual');
 assert.ok(!app.includes("painel-pedidos-campanha'); if (pp) pp.style.display='none'"),'sem esconder painel sem campanha');
 assert.ok(app.includes("nomeAba === 'campanhas'")&&app.includes('carregarPedidosComoMestre'),'aba campanhas carrega pedidos');

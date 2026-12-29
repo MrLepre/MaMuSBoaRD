@@ -6599,3 +6599,8 @@ body.mapa-mobile #container-mapa #vtt-canvas{height:100%!important}
 .modelo-padrao .modelo-meta{margin-top:6px;font-size:.8rem;color:var(--ds-faint,var(--ds-muted))}
 .modelo-usar{flex:0 0 auto;min-height:48px}
 @media(max-width:700px){.lista-modelos-padroes{grid-template-columns:1fr}.modelo-padrao{flex-direction:column}.modelo-usar{width:100%}}
+
+.do-seu-discord{grid-column:1/-1;border-top:1px solid var(--ds-linha);padding-top:var(--ds-s3,12px)}
+.do-seu-discord p{color:var(--ds-muted);line-height:1.45}
+.do-seu-discord .contas-vinculadas-acoes button{min-height:48px}
+@media(max-width:700px){.do-seu-discord .contas-vinculadas-acoes button{flex:1 1 160px}}

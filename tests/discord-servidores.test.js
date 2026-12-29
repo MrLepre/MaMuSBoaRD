@@ -1,0 +1,16 @@
+const fs=require('fs');const assert=require('assert');
+const auth=fs.readFileSync('js/auth/auth.js','utf8');
+const mod=fs.readFileSync('js/social/discord-servidores.js','utf8');
+const index=fs.readFileSync('index.html','utf8');
+const sql=fs.readFileSync('sql-discord-servidores-comuns.sql','utf8');
+assert((auth.match(/identify email guilds/g)||[]).length>=2,'escopo guilds login+vinculo');
+assert(index.includes('Do seu Discord')&&index.includes('discord-servidores.js'),'secao perfil');
+assert(index.includes('https://discord.com;'),'CSP discord');
+assert(mod.includes('provider_token')&&mod.includes('/users/@me/guilds'),'busca guilds');
+assert(mod.includes('salvar_discord_servidores')&&mod.includes('sugestoes_discord_servidores'),'rpcs');
+assert(mod.includes('desligarSugestoesDiscord')&&mod.includes(".delete()"),'opt-out apaga');
+assert(!mod.includes('localStorage'),'token nao persistido');
+assert(sql.includes('enable row level security')&&sql.includes('user_id = auth.uid()'),'RLS proprio');
+assert(sql.includes('security definer')&&sql.includes('servidor_comum'),'rpc cruzamento');
+assert(!sql.includes('grant select on public.discord_servidores_usuario to authenticated')||sql.includes('revoke all'),'sem leitura ampla');
+console.log('discord-servidores ok');

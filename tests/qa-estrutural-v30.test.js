@@ -20,5 +20,5 @@ assert(v30.includes('.ficha-grupo-linha{min-height:96px'),'fichas altura igual')
 assert(v30.includes('#aba-diario.ativo{display:grid;gap:20px'),'diario sem vao');
 assert(cofre.includes('galeria-meta')&&v30.includes('.galeria-item img,.galeria-item-abrir img{filter:none;opacity:1}'),'galeria meta/sem cinza');
 assert(!/:(#[0-9a-fA-F]{3,8})\b/.test(v30.replace(/\/\*[\s\S]*?\*\//g,'')),'sem cor fixa v30');
-assert(html.includes('style.css?v=design-v59')&&sw.includes('mamus-cache-v130'),'cache bust v30');
+assert(html.includes('style.css?v=design-v60')&&sw.includes('mamus-cache-v131'),'cache bust v30');
 console.log('qa-estrutural-v30 ok');

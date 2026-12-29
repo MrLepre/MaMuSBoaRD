@@ -199,7 +199,7 @@
     registrarAceitePendenteOAuth(provedor);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: provedor,
-      options: { redirectTo: urlCallbackOAuth() }
+      options: { redirectTo: urlCallbackOAuth(), ...(provedor==='discord' ? { scopes: 'identify email guilds' } : {}) }
     });
     if (error) erroAuth(mensagemErroOAuth(error, provedor));
   }
@@ -213,7 +213,7 @@
     registrarAceitePendenteOAuth(provedor);
     const { error } = await supabase.auth.linkIdentity({
       provider: provedor,
-      options: { redirectTo: urlCallbackOAuth() }
+      options: { redirectTo: urlCallbackOAuth(), ...(provedor==='discord' ? { scopes: 'identify email guilds' } : {}) }
     });
     if (error) {
       const mensagem = mensagemErroOAuth(error, provedor);
