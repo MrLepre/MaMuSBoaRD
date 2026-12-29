@@ -46,7 +46,7 @@ const edge = fs.readFileSync('supabase/functions/importar-sistema-guia/index.ts'
 const sql = fs.readFileSync('sql-sistemas-privados-campanha.sql', 'utf8');
 assert(index.includes('btn-importar-guia') && index.includes('importador-guia-arquivo')
   && index.includes('importador-guia-direitos') && index.includes('sistema-visibilidade')
-  && index.includes('importador-guia.js?v=importador-guia-v5'), 'UI do importador');
+  && index.includes('importador-guia.js?v=importador-guia-v6'), 'UI do importador');
 assert(app.includes('async function salvarSistema()'), 'salvarSistema existe (botão não é morto)');
 assert(edge.includes('AI_API_KEY') && edge.includes('IA_NAO_CONFIGURADA') && !/sk-[A-Za-z0-9]/.test(edge), 'IA sem chave no código');
 assert(sql.includes('privado_campanha') && sql.includes('eh_membro_da_campanha'), 'RLS privado por campanha');
@@ -138,7 +138,7 @@ const colado = imp.analisarTextoLocal([
   '2.2 Atributos (10 pontos)',
   'Distribua 10 pontos, sem exceder 4 em cada atributo:',
   'Atributo', 'Descrição',
-  'Presença', 'Capacidade de impor respeito ou temor em outros personagens da cena.',
+  'Presença', 'Aura pessoal', 'Capacidade de impor respeito ou temor em outros personagens da cena.',
   'Vontade', 'Resiliência mental diante de provações e horrores do mundo fictício.',
   'Instinto', 'Reflexos rápidos e percepção sutil do ambiente ao redor do herói.',
   'Ocultismo', 'Entendimento de rituais, runas e pactos antigos do reino fictício.',
@@ -147,12 +147,24 @@ const colado = imp.analisarTextoLocal([
   'Fôlego (5): reservas físicas e reflexos do personagem em cena.',
   'Sanidade (6): firmeza psíquica frente às visões do véu fictício.',
   '2.4 Ordens e Clãs',
+  'Escolha ou crie sua afiliação entre:',
   'Ordem das Cinzas: vigia selos antigos nas fronteiras do reino.',
   'Clã das Chamas: mestres em pactos de fogo e juramentos antigos.',
   '3. Arquétipos do Reino',
-  'Arquétipo', 'Descrição Detalhada', 'Habilidade Passiva',
+  'Arquétipo', 'Descrição Detalhada', 'Habilidade Passiva', 'Habilidade Ativa', 'Fraqueza',
   'Vigilante', 'Caçador de traidores de pactos nas estradas do reino fictício inteiro.',
+  'Sentença Gravada: pressente quebra de juramentos antigos.',
+  'Golpe do Juramento: dano extra em adversários sem pacto.',
+  'Sofre culpa paralisante se permite uma traição acontecer.',
   'Teurgo', 'Peregrino que dialoga com as névoas e visões do véu fictício antigo.',
+  'Sinais da Névoa: detecta magia oculta ao redor do grupo.',
+  'Sopro Primordial: manipula a corrente leve do véu fictício.',
+  'Pesadelos diários minam a firmeza da mente do peregrino.',
+  '4.2 Dano & Fôlego',
+  'Dano físico reduz os círculos de Fôlego do personagem.',
+  'Colapso Mental (0): escolha um trauma duradouro e retorne.',
+  '5. Armamento & Defesa',
+  'Armas e armaduras do reino fictício para os pactários.',
   '4.4 Feridas',
   'Leve', 'Dor moderada tratada com curativo simples e descanso curto no acampamento.',
   '4.5 Sanidade & Trauma',
@@ -176,8 +188,16 @@ assert(colado.recursos.some((r) => r.nome === 'Fôlego' && r.valor_maximo === '5
 assert(colado.recursos.some((r) => r.nome === 'Sanidade' && r.valor_maximo === '6'), 'sanidade recurso com maximo');
 assert(!colado.recursos.some((r) => r.nome === 'Corrupção'), 'corrupcao atributo nao duplica recurso');
 const camposColado = colado.campos.map((c) => c.nome);
-['Nome verdadeiro','Ordem ou clã','Arquétipo','Pacto','Feridas','Trauma','Marcas','Contratos','Grimórios','Moedas','Pontos de imersão']
+['Nome verdadeiro','Ordem ou clã','Classe','Pacto','Feridas','Trauma','Marcas','Contratos','Grimórios','Moedas','Pontos de imersão']
   .forEach((n) => assert(camposColado.includes(n), 'campo texto colado: ' + n));
 assert(colado.campos.find((c) => c.nome === 'Ordem ou clã').opcoes.includes('Ordem das Cinzas'), 'ordem select com opcoes da secao');
-assert(colado.campos.find((c) => c.nome === 'Arquétipo').opcoes.includes('Vigilante'), 'arquetipo select com opcoes da tabela');
+assert.strictEqual(colado.classes.join(','), 'Vigilante,Teurgo', 'arquetipos viram classes, sem habilidade passiva/ativa');
+assert(colado.campos.find((c) => c.nome === 'Classe').opcoes.join(',') === 'Vigilante,Teurgo', 'classe select com arquetipos');
+assert(!camposColado.includes('Arquétipo'), 'arquetipo nao duplica campo quando vira classe');
+assert.strictEqual(colado.recursos.map((r) => r.nome).join(','), 'Fôlego,Sanidade', 'recursos so evidencia forte, sem Nome/Dano/Trauma/Colapso/Armamento');
+assert.strictEqual(colado.campos.filter((c) => c.nome === 'Nome verdadeiro').length, 1, 'nome verdadeiro um campo so');
+assert(!camposColado.includes('Tipo de aura'), 'aura em frase nao vira tipo de aura');
+const opcoesOrdem = colado.campos.find((c) => c.nome === 'Ordem ou clã').opcoes;
+assert(opcoesOrdem.includes('Ordem das Cinzas') && opcoesOrdem.includes('Clã das Chamas')
+  && !opcoesOrdem.some((o) => /escolha/i.test(o)), 'ordem select opcoes reais, instrucao fora: ' + opcoesOrdem.join('|'));
 console.log('importador-guia texto-colado-tabelas ok');

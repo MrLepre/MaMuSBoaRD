@@ -101,6 +101,7 @@ Deno.serve(async (req) => {
     '"recursos":[{"nome":"","sigla":"","formula":"","calculado":false}],"pericias":[{"nome":"","atributo":""}],',
     '"campos":[{"nome":"","tipo":"texto|area|numero|select","opcoes":[],"secao":"Identidade e estilo|Poderes e técnicas|Evolução e estado|Registro","placeholder":"","ajuda":""}],"classes":[],"itens":[],"regras":[],"avisos":[]}',
     "Guia completo não é só atributo e perícia: detecte também origem, subclasse, especialidade, estilo, arquétipo, posição, aura, armas, habilidades, movimentos, técnicas, talentos, poderes, magias, motivação, fluxo, despertar, treinamentos, evolução, condições, sinergia/relações, aliados e metas quando existirem no guia. Escolha única vira select com opções nomeadas; lista repetível vira campo area (uma por linha).",
+    "Recursos só com evidência forte (pontos/reserva/valor máximo no guia): título de seção X & Y não basta, e nome/dano/armamento/trauma/colapso não são recursos. Um nome, um campo: nada duplicado entre atributos, recursos, perícias e campos. Select só com opções reais nomeadas no guia, nunca instrução (escolha/crie...). Sem classes mas com arquétipos nomeados, arquétipos vão em classes.",
     "Regras: não copie trechos longos do guia; só nomes de atributos/perícias/classes/itens e fórmulas curtas.",
     "Não invente o que não estiver no texto; o que faltar, registre em avisos. Máximo: 40 atributos, 80 perícias, 40 classes, 80 itens.",
     "GUIA:",

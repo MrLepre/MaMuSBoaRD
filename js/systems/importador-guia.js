@@ -42,7 +42,7 @@
       atributo: textoLimpo(item?.atributo, 40), largura: tipo === 'area' ? 2 : 1,
       obrigatorio: !!item?.obrigatorio, placeholder: textoLimpo(item?.placeholder, 80),
       valor_padrao: textoLimpo(item?.valor_padrao, 40),
-      opcoes: (Array.isArray(item?.opcoes) ? item.opcoes : []).map((x) => textoLimpo(x, 60)).filter(Boolean).slice(0, 60),
+      opcoes: (Array.isArray(item?.opcoes) ? item.opcoes : []).map((x) => textoLimpo(x, 60)).filter((x) => x && !/^(escolha|selecione|crie|marque|distribua|defina|informe|preencha)\b/i.test(x) && !/:$/.test(x)).slice(0, 60),
       formula: formulaSegura(item?.formula), calculado: !!item?.calculado && !!formulaSegura(item?.formula),
       rolagem: /^[0-9dD+\-*/().\sA-Za-zÀ-ÿ_]{0,60}$/.test(textoLimpo(item?.rolagem, 60)) ? textoLimpo(item?.rolagem, 60) : '',
       valor_maximo: textoLimpo(item?.valor_maximo, 20), ajuda: textoLimpo(item?.ajuda, 240),
@@ -72,6 +72,17 @@
       avisos: (Array.isArray(p.avisos) ? p.avisos : []).map((x) => textoLimpo(x, 240)).filter(Boolean).slice(0, 12),
       fonte: textoLimpo(fonte || p.fonte, 120)
     };
+    // Um nome, um campo: recurso/pericia nao duplica atributo nem campo de
+    // identidade (Nome Verdadeiro numerico + texto era o sintoma).
+    const chaveNome = (n) => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const nomesAtributos = new Set(proposta.atributos.map((c) => chaveNome(c.nome)));
+    proposta.campos = proposta.campos.filter((c) => !nomesAtributos.has(chaveNome(c.nome)) && !/^(nome|n[íi]vel)$/i.test(c.nome));
+    const nomesCampos = new Set(proposta.campos.map((c) => chaveNome(c.nome)));
+    const recursoLixo = /^(nome|nome verdadeiro|nome p[úu]blico|dano|armamento|defesa|colapso( mental)?|tipo|efeito|classe|n[íi]vel)$/i;
+    proposta.recursos = proposta.recursos.filter((c) => !recursoLixo.test(c.nome) && !nomesAtributos.has(chaveNome(c.nome)) && !nomesCampos.has(chaveNome(c.nome)));
+    const nomesRecursos = new Set(proposta.recursos.map((c) => chaveNome(c.nome)));
+    proposta.pericias = proposta.pericias.filter((c) => !nomesAtributos.has(chaveNome(c.nome)) && !nomesCampos.has(chaveNome(c.nome)) && !nomesRecursos.has(chaveNome(c.nome)));
+    proposta.campos.forEach((c) => { if (c.tipo === 'select' && c.opcoes.length < 2) c.tipo = 'texto'; });
     const idsUsados = new Set();
     [...proposta.atributos, ...proposta.recursos, ...proposta.pericias, ...proposta.campos].forEach((c) => {
       let id = c.id || slug(c.nome); let n = 2;
@@ -168,8 +179,8 @@
       if (!nome) return;
       const chave = semAcento(nome);
       const atual = candidatos[grupo].get(chave);
-      if (atual) { atual.score += pontos; if (extra?.sigla && !atual.sigla) atual.sigla = extra.sigla; if (extra?.valor_maximo && !atual.valor_maximo) atual.valor_maximo = extra.valor_maximo; }
-      else candidatos[grupo].set(chave, { nome, score: pontos, ordem: ordem++, sigla: extra?.sigla || '', valor_maximo: extra?.valor_maximo || '' });
+      if (atual) { atual.score += pontos; if (extra?.forte) atual.forte = true; if (extra?.sigla && !atual.sigla) atual.sigla = extra.sigla; if (extra?.valor_maximo && !atual.valor_maximo) atual.valor_maximo = extra.valor_maximo; }
+      else candidatos[grupo].set(chave, { nome, score: pontos, ordem: ordem++, sigla: extra?.sigla || '', valor_maximo: extra?.valor_maximo || '', forte: !!extra?.forte });
     };
     const ehRuido = (l) => /^---\s*p[áa]gina/i.test(l) || /~\s*pg\.?\s*\d+/i.test(l) || /^cap[íi]tulo\s+\d+/i.test(l);
     const nomeDefinicao = (l) => {
@@ -186,7 +197,10 @@
     };
     const coletarJanela = (grupo, inicio, esperado) => {
       let achados = 0;
+      const consumidas = new Set();
+      const nomeTabela = (n) => n && n.split(/\s+/).every((w) => /^[A-ZÀ-Ý]/.test(w) || /^(de|da|do|das|dos|e|ou)$/i.test(w));
       for (let j = inicio; j < Math.min(linhas.length, inicio + 48); j++) {
+        if (consumidas.has(j)) continue;
         const l = linhas[j];
         if (ehRuido(l)) continue;
         const outraSecao = Object.values(PALAVRA_SECAO).some((palavra) =>
@@ -198,13 +212,21 @@
         const bullet = l.match(/^[-*•·]\s+(.+)$/);
         const def = nomeDefinicao(l);
         const caixa = nomeCaixaAlta(l);
-        if (bullet) { const n = nomeValido(bullet[1].split(/\s+(?:—|–|-)\s+|:\s+/)[0]); if (n) { somar(grupo, n, 4); achados++; } }
-        else if (def && !/^(nota|exemplo|obs|aten[çc][ãa]o|regra|teste|dano|custo|efeito|posi[çc][õo]es)$/i.test(def)) { somar(grupo, def, 5); achados++; }
-        else if (caixa && !/^(cap[íi]tulo|p[áa]gina|sum[áa]rio|índice|indice)$/i.test(caixa)) { somar(grupo, caixa, 5); achados++; }
+        if (bullet) { const n = nomeValido(bullet[1].split(/\s+(?:—|–|-)\s+|:\s+/)[0]); if (n) { somar(grupo, n, 4, { forte: grupo === 'recursos' }); achados++; } }
+        else if (def && !/^(nota|exemplo|obs|aten[çc][ãa]o|regra|teste|dano|custo|efeito|posi[çc][õo]es)$/i.test(def)) { somar(grupo, def, 5, { forte: grupo === 'recursos' }); achados++; }
+        else if (caixa && !/^(cap[íi]tulo|p[áa]gina|sum[áa]rio|índice|indice)$/i.test(caixa)) { somar(grupo, caixa, 5, { forte: grupo === 'recursos' }); achados++; }
         else {
           const nome = nomeValido(l);
           const proxima = linhas[j + 1] || '';
-          if (nome && !CABECALHO_TABELA.test(nome) && proxima.length >= 30 && !ehTituloNumerado(proxima)) { somar(grupo, nome, 5); achados++; }
+          const seguinte = linhas[j + 2] || '';
+          // Descricao de tabela quebrada em fragmento curto + resto longo:
+          // o nome e a linha de cima, o fragmento nao vira campo.
+          const fragmento = proxima.length < 30 && seguinte.length >= 30 && !nomeTabela(nomeValido(proxima));
+          if (nome && nomeTabela(nome) && !CABECALHO_TABELA.test(nome)
+            && (proxima.length >= 30 || fragmento) && !ehTituloNumerado(proxima)) {
+            somar(grupo, nome, 5, { forte: grupo === 'recursos' }); achados++;
+            if (fragmento) consumidas.add(j + 1);
+          }
         }
         if (esperado && achados >= esperado) break;
       }
@@ -216,7 +238,7 @@
         // "Atributos: Força, Destreza, Inteligência" na mesma linha
         const inline = linha.match(new RegExp('^(?:' + palavra + ')\\s*:\\s*(.+)$', 'i'));
         if (inline && inline[1].includes(',')) {
-          inline[1].split(/[,;]/).forEach((x) => somar(grupo, x.replace(/\s+e\s+[^,]+$/, (m) => m), 5));
+          inline[1].split(/[,;]/).forEach((x) => somar(grupo, x.replace(/\s+e\s+[^,]+$/, (m) => m), 5, { forte: grupo === 'recursos' }));
           inline[1].split(/[,;]/).forEach((x) => x.split(/\s+e\s+/).forEach((y) => somar(grupo, y, 1)));
           continue;
         }
@@ -235,11 +257,20 @@
         }
       }
       // "-4 em Fortitude, Dominar e Cruzamento." revela perícias ligadas
-      const recursoValor = linha.match(/^([A-ZÀ-Ý][A-Za-zÀ-ÿ' -]{1,30}?)\s*\((\d+)\)\s*:/);
-      if (recursoValor) somar('recursos', recursoValor[1], 5, { valor_maximo: recursoValor[2] });
+      // Recurso exige evidencia forte: nome conhecido de recurso, secao
+      // Recursos, ou definicao com valor/reserva. Titulo "X & Y" sozinho
+      // nao basta (Nome & Nome Verdadeiro, Dano & Folego, Armamento &
+      // Defesa viravam recurso lixo) e "Colapso Mental (0):" nao e recurso.
+      const RECURSO_CONHECIDO = /^(vida|pontos? de vida|pv|hp|mana|energia|f[ôo]lego|sanidade|aura|pontos? de aura|estamina|foco|pontos? de foco|chakra|ki|sa[úu]de|ess[êe]ncia|sangue|humanidade|estresse|determina[çc][ãa]o)$/i;
+      const recursoValor = linha.match(/^([A-ZÀ-Ý][A-Za-zÀ-ÿ' -]{1,30}?)\s*\((\d+)\)\s*:\s*(.*)$/);
+      if (recursoValor && Number(recursoValor[2]) > 0
+        && (RECURSO_CONHECIDO.test(recursoValor[1].trim()) || /reserva|pontos?|c[íi]rculos?|m[áa]ximo|medida|gasto|recupera/i.test(recursoValor[3])))
+        somar('recursos', recursoValor[1], 5, { valor_maximo: recursoValor[2], forte: true });
       if (ehTituloNumerado(linha)) {
         const par = semNumeracao(linha).match(/^([A-ZÀ-Ý][A-Za-zÀ-ÿ' -]{1,24}?)\s*&\s*([A-ZÀ-Ý][A-Za-zÀ-ÿ' -]{1,24})$/);
-        if (par) { somar('recursos', par[1], 5); somar('recursos', par[2], 5); }
+        if (par) [par[1], par[2]].forEach((nomePar) => {
+          if (RECURSO_CONHECIDO.test(nomePar.trim())) somar('recursos', nomePar, 5, { forte: true });
+        });
       }
       const penalidade = linha.match(/-\d+\s+em\s+([A-ZÀ-Ý][^.]{2,80})\./);
       if (penalidade) penalidade[1].split(/,|\s+e\s+/).forEach((x) => somar('pericias', x, 4));
@@ -269,7 +300,7 @@
     ];
     recursosConhecidos.forEach(([nome, sigla, re]) => {
       const mencoes = contar(re);
-      if (mencoes >= 10) somar('recursos', nome, Math.min(6, 2 + mencoes / 3), { sigla });
+      if (mencoes >= 10) somar('recursos', nome, Math.min(6, 2 + mencoes / 3), { sigla, forte: true });
     });
 
 
@@ -319,8 +350,19 @@
     ];
     const temSecao = (padrao) => linhas.some((l) => {
       const limpa = l.replace(/^#{1,4}\s*/, '').replace(/^\d+(?:\.\d+)*\.?\s+/, '').replace(/[:.]+$/, '').trim();
-      if (padrao.test(limpa) && limpa.length <= 60 && (limpa === limpa.toUpperCase() || /^(cap[íi]tulo\s+\d+\s*:\s*)?/i.test(limpa) && limpa.split(/\s+/).length <= 6)) return true;
-      return new RegExp('^(?:' + padrao.source + ')\\s*~\\s*pg', 'i').test(limpa);
+      if (new RegExp('^(?:' + padrao.source + ')\\b[^~]{0,40}~\\s*pg', 'i').test(limpa)) return true;
+      if (!padrao.test(limpa) || limpa.length > 70) return false;
+      if (/^\d+(?:\.\d+)*\.?\s+/.test(l) || /^#{1,4}\s/.test(l)) return true;
+      const letras = limpa.replace(/[^A-Za-zÀ-ÿ]/g, '');
+      if (letras.length >= 4 && letras === letras.toUpperCase()) return true;
+      // Titulo curto comecando pela palavra da colecao, sem cara de frase:
+      // "Habilidades Gerais" entra, "Aura pessoal" nao.
+      const palavrasTitulo = limpa.split(/\s+/);
+      if (palavrasTitulo.length <= 4 && !/[:;,]$/.test(limpa)
+        && (palavrasTitulo.every((w) => /^[A-ZÀ-Ý]/.test(w) || /^(de|da|do|das|dos|e|ou)$/i.test(w))
+          || /^tipos? de\s+/i.test(limpa))
+        && new RegExp('^(?:tipos? de\\s+)?(?:' + padrao.source + ')\\b', 'i').test(limpa)) return true;
+      return false;
     });
     const opcoesDaSecao = (nome) => {
       const opcoes = []; const vistos = new Set();
@@ -341,6 +383,8 @@
       if (!opcoes.length) {
         const nomeOpcao = (brutoNome) => {
           const n = textoLimpo(String(brutoNome || ''), 60).replace(/[:;,]+$/, '').trim();
+          if (/^(escolha|selecione|crie|marque|distribua|defina|informe|preencha|anote|registre)\b/i.test(n)) return '';
+          if (/\bentre$/i.test(n) || /:$/.test(String(brutoNome || '').trim())) return '';
           return n.length >= 2 && n.length <= 60 && n.split(/\s+/).length <= 6 && /^[A-ZÀ-Ý]/.test(n) && !/\d/.test(n) ? n : '';
         };
         const padrao = COLECOES.find((c) => c.nome === nome)?.padrao;
@@ -348,16 +392,28 @@
           for (let i = 0; i < linhas.length; i++) {
             const titulo = linhas[i].replace(/^#{1,4}\s*/, '').replace(/^\d+(?:\.\d+)*\.?\s+/, '').trim();
             if (!padrao.test(titulo) || titulo.length > 70) continue;
-            for (let j = i + 1; j < Math.min(linhas.length, i + 60); j++) {
+            const defs = []; const tabela = [];
+            const vistosSecao = new Set();
+            const addSecao = (lista, n) => {
+              if (n && !CABECALHO_TABELA.test(n) && !vistosSecao.has(semAcento(n))) { vistosSecao.add(semAcento(n)); lista.push(n); }
+            };
+            for (let j = i + 1; j < Math.min(linhas.length, i + 90); j++) {
               const l = linhas[j];
-              if (/^\d+(?:\.\d+)*\.?\s+[A-ZÀ-Ý]/.test(l) && l.length <= 70) break;
+              if (/^\d+(?:\.\d+)*\.?\s+[A-ZÀ-Ý]/.test(l) && l.length <= 70 && (defs.length || tabela.length)) break;
+              const bullet = l.match(/^[-*•·]\s+(.+)$/);
+              if (bullet) { addSecao(defs, nomeOpcao(bullet[1].split(/\s+(?:—|–|-)\s+|:\s+/)[0])); continue; }
               const def = l.match(/^([A-ZÀ-Ý][A-Za-zÀ-ÿ' -]{1,50}?)(?:\s*\(\d+\))?\s*:\s+\S/);
-              if (def) { const n = nomeOpcao(def[1]); if (n && !vistos.has(semAcento(n)) && opcoes.length < 30) { vistos.add(semAcento(n)); opcoes.push(n); } continue; }
+              if (def) { addSecao(defs, nomeOpcao(def[1])); continue; }
               const proxima = linhas[j + 1] || '';
               const n = nomeOpcao(l);
-              if (n && proxima.length >= 30 && !/^(atributo|descri[çc][ãa]o|nome|tipo|habilidade|fraqueza)$/i.test(n)
-                && !vistos.has(semAcento(n)) && opcoes.length < 30) { vistos.add(semAcento(n)); opcoes.push(n); }
+              if (n && n.split(/\s+/).every((w) => /^[A-ZÀ-Ý]/.test(w) || /^(de|da|do|das|dos|e|ou)$/i.test(w)) && proxima.length >= 35 && !/^\d+(?:\.\d+)*\.?\s+/.test(proxima)) addSecao(tabela, n);
             }
+            // Arquétipo em tabela: nome+descricao sao as opcoes; as definicoes
+            // seguintes sao habilidade passiva/ativa, nao opcao. Nas outras
+            // colecoes (ordens, clas) a definicao "Nome: descricao" e a opcao.
+            const escolhidas = nome === 'Arquétipo' && tabela.length >= 2 ? tabela
+              : defs.length >= 2 ? defs : [...defs, ...tabela];
+            escolhidas.slice(0, 30).forEach((n) => { if (!vistos.has(semAcento(n))) { vistos.add(semAcento(n)); opcoes.push(n); } });
             if (opcoes.length) break;
           }
         }
@@ -381,9 +437,22 @@
       .slice(0, TETOS[grupo])
       .sort((a, b) => a.ordem - b.ordem)
       .map((c) => (c.sigla || c.valor_maximo ? { nome: c.nome, sigla: c.sigla, valor_maximo: c.valor_maximo } : c.nome));
+    const atributosColetados = escolher('atributos').filter((x) => !camposColecao.some((c) => semAcento(c.nome) === semAcento(x.nome || x)));
+    let classesColetadas = escolher('classes').filter((x) => !/^futebol\b/i.test(x.nome || x) && !camposColecao.some((c) => semAcento(c.nome) === semAcento(x.nome || x)));
+    // Sem classes mas com arquétipos nomeados: arquétipo e a classe do
+    // sistema, vira Classe com opcoes e nao duplica campo Arquétipo.
+    if (!classesColetadas.length) {
+      const idxArq = camposColecao.findIndex((c) => c.nome === 'Arquétipo' && c.tipo === 'select' && c.opcoes.length >= 2);
+      if (idxArq >= 0) { classesColetadas = camposColecao[idxArq].opcoes.slice(0, 12); camposColecao.splice(idxArq, 1); }
+    }
     const coletado = {
-      atributos: escolher('atributos').filter((x) => !camposColecao.some((c) => semAcento(c.nome) === semAcento(x.nome || x))), pericias: escolher('pericias'),
-      recursos: escolher('recursos').filter((x) => !escolher('atributos').some((a) => semAcento(a.nome || a) === semAcento(x.nome || x))), classes: escolher('classes').filter((x) => !/^futebol\b/i.test(x.nome || x) && !camposColecao.some((c) => semAcento(c.nome) === semAcento(x.nome || x))), itens: escolher('itens')
+      atributos: atributosColetados, pericias: escolher('pericias'),
+      recursos: [...candidatos.recursos.values()].filter((c) => c.forte && c.score >= 4)
+        .sort((a, b) => a.ordem - b.ordem).slice(0, TETOS.recursos)
+        .map((c) => (c.sigla || c.valor_maximo ? { nome: c.nome, sigla: c.sigla, valor_maximo: c.valor_maximo } : c.nome))
+        .filter((x) => !atributosColetados.some((a) => semAcento(a.nome || a) === semAcento(x.nome || x))
+          && !camposColecao.some((c) => semAcento(c.nome) === semAcento(x.nome || x))),
+      classes: classesColetadas, itens: escolher('itens')
     };
 
     const dados = [...new Set([...bruto.matchAll(/\b(?:\d+)?d(4|6|8|10|12|20|100)\b/gi)].map((m) => 'd' + m[1]))];
