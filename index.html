@@ -18,7 +18,7 @@
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
  <script>try{if(Object.keys(localStorage).some(k=>/auth-token$/.test(k)))document.documentElement.classList.add('auth-verificando')}catch(e){}</script>
- <link rel="stylesheet" href="style.css?v=design-v61">
+ <link rel="stylesheet" href="style.css?v=design-v62">
  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
  <script src="js/vendor/supabase-2.121.0.js"></script>
  <script src="js/core/supabase.js?v=oauth-v1"></script>
@@ -28,7 +28,7 @@
  <script src="js/realtime.js?v=seguranca-v3"></script>
  <script src="js/auth/auth.js?v=oauth-v3"></script>
  <script src="js/campaigns/campaigns.js?v=campaigns-v7"></script>
- <script src="js/social/social.js?v=social-v9"></script>
+ <script src="js/social/social.js?v=social-v10"></script>
  <script src="js/social/discord-servidores.js?v=discord-guilds-v1"></script>
  <script src="js/systems/systems.js?v=marco5-systems-v5"></script>
 </head>
@@ -384,13 +384,10 @@
  </div>
  </section>
  </div>
- <div id="modal-perfil-publico" class="modal-perfil-publico" style="display:none;" role="dialog" aria-label="Perfil do jogador">
- <div class="modal-perfil-fundo" onclick="fecharPerfilPublico()"></div>
- <section class="modal-perfil-card">
- <button type="button" class="modal-perfil-fechar" onclick="fecharPerfilPublico()" aria-label="Fechar">✕</button>
+ <section id="aba-perfil-publico" class="painel painel-perfil-publico" aria-label="Perfil do jogador">
+ <button type="button" class="btn-secundario perfil-publico-voltar" onclick="fecharPerfilPublico()">← Voltar</button>
  <div id="perfil-publico-conteudo"><p class="texto-vazio">Carregando perfil...</p></div>
  </section>
- </div>
  <section id="aba-campanhas" class="painel"><p class="aviso-sem-campanha"><strong>Nenhuma campanha selecionada.</strong> Jogar abre a Central para você escolher. Notas, Galeria e Mapa liberam ao entrar numa campanha abaixo. A cor do site volta ao tema da campanha ao entrar.</p>
  <div class="cabecalho-campanhas">
  <div>
@@ -992,7 +989,7 @@
  <script src="js/systems-modules/world-trigger.js?v=marco8-modules-v1"></script>
  <script src="js/chat/chat.js?v=fase1-chat-v2"></script>
 <script src="js/tts/tts.js?v=tts-v41"></script>
- <script src="app.js?v=design-v61"></script>
+ <script src="app.js?v=design-v62"></script>
 <script src="js/systems/importador-guia.js?v=importador-guia-v7"></script>
 <script src="js/systems/modelos-padroes.js?v=modelos-padroes-v1"></script>
 <script src="js/systems/importador-ficha-pdf.js?v=ficha-pdf-v1"></script>

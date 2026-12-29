@@ -20,7 +20,7 @@
     campanhas: 'campanha',
     notas: 'notas',
     galeria: 'galeria',
-    comunidade: 'perfil'
+    comunidade: 'perfil', 'perfil-publico': 'perfil'
   };
 
   function destinoJogar(temCampanha) {

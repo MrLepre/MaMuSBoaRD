@@ -6615,3 +6615,15 @@ body.mapa-mobile #container-mapa #vtt-canvas{height:100%!important}
   .modal-perfil-publico .modal-perfil-card{width:calc(100vw - 20px);max-height:calc(100dvh - 20px);margin:10px auto}
   #perfil-publico-conteudo{max-height:calc(100dvh - 20px);padding:24px 18px calc(24px + env(safe-area-inset-bottom))}
 }
+
+/* design-v62 — perfil publico em pagina completa, sem modal cortado */
+.painel-perfil-publico{max-width:880px;margin:0 auto;padding:24px 20px calc(96px + env(safe-area-inset-bottom));box-sizing:border-box}
+.perfil-publico-voltar{min-height:48px;margin-bottom:20px}
+#perfil-publico-conteudo{max-height:none;overflow:visible;padding:0}
+.painel-perfil-publico .social-perfil-topo{align-items:center;gap:20px}
+.painel-perfil-publico .social-avatar{width:112px;height:112px;flex-basis:112px}
+.painel-perfil-publico .perfil-publico-nome{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.1;overflow-wrap:anywhere}
+.painel-perfil-publico .social-bio{font-size:1.05rem;line-height:1.6;max-width:65ch}
+.perfil-publico-acoes{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.perfil-publico-acoes button{min-height:48px}
+@media(max-width:600px){.painel-perfil-publico{padding:16px 14px calc(110px + env(safe-area-inset-bottom))}.painel-perfil-publico .social-avatar{width:84px;height:84px;flex-basis:84px}.perfil-publico-acoes button{flex:1 1 140px}}

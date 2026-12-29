@@ -1,9 +1,10 @@
 const fs=require('fs');const assert=require('assert');
-const css=fs.readFileSync('style.css','utf8'),js=fs.readFileSync('js/social/social.js','utf8'),html=fs.readFileSync('index.html','utf8');
-assert(css.includes('.modal-perfil-publico{z-index:1700}'),'modal acima do header');
-assert(css.includes('#perfil-publico-conteudo{max-height:calc(100dvh - 32px);overflow-y:auto'),'scroll interno');
-assert(css.includes('width:min(560px,calc(100vw - 32px))'),'largura segura');
-assert((js.match(/scrollTop=0/g)||[]).length>=4,'reset scroll ao abrir e renderizar');
-assert(js.includes("focus({preventScroll:true})"),'foco sem rolar');
-assert(html.includes('design-v61'));
-console.log('modal-perfil-publico ok');
+const css=fs.readFileSync('style.css','utf8'),js=fs.readFileSync('js/social/social.js','utf8'),html=fs.readFileSync('index.html','utf8'),app=fs.readFileSync('app.js','utf8');
+assert(!html.includes('id="modal-perfil-publico"'),'sem modal perfil');
+assert(html.includes('id="aba-perfil-publico" class="painel painel-perfil-publico"'),'pagina completa');
+assert(html.includes('perfil-publico-voltar'),'botao voltar');
+assert(js.includes("mudarAba('perfil-publico')"),'abre pagina');
+assert(app.includes("'perfil-publico'"),'aba valida');
+assert(css.includes('.painel-perfil-publico{max-width:880px'),'layout pagina');
+assert(html.includes('design-v62'));
+console.log('perfil-publico-pagina ok');

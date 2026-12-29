@@ -4,7 +4,7 @@
    cache). Cache e so fallback offline. skipWaiting + clients.claim +
    mensagem SKIP_WAITING: usuario antigo recebe a versao nova sem
    Ctrl+Shift+R. */
-const CACHE_NAME = 'mamus-cache-v132';
+const CACHE_NAME = 'mamus-cache-v133';
 const VERSAO = 'design-v15';
 const SHELL = ['./','./index.html?v='+VERSAO,'./style.css?v='+VERSAO,'./app.js?v='+VERSAO,'./manifest.json','./js/core/state.js','./js/core/bootstrap.js','./js/vendor/supabase-2.121.0.js','./js/core/supabase.js','./js/realtime.js','./js/auth/auth.js','./js/campaigns/campaigns.js','./js/systems/systems.js','./js/systems/importador-guia.js','./js/systems/modelos-padroes.js','./js/systems/importador-ficha-pdf.js','./js/characters/characters.js','./js/tabletop/tabletop.js','./js/systems-modules/registry.js','./js/systems-modules/world-trigger.js','./js/social/social.js','./js/social/discord-servidores.js','./js/notas/cofre.js','./js/onboarding/onboarding.js','./js/nav/nav.js','./js/mapa-mobile/mapa-mobile.js'];
 self.addEventListener('install', event => {

@@ -202,19 +202,18 @@
     }));
   }
 
+  let abaAntesPerfilPublico='comunidade';
   function fecharPerfilPublico(){
-    const modal=document.getElementById('modal-perfil-publico');
-    if(modal) modal.style.display='none';
+    if(typeof global.mudarAba==='function') global.mudarAba(abaAntesPerfilPublico||'comunidade');
   }
   async function abrirPerfilPublico(id){
     const sb=client(), me=uid();
-    const modal=document.getElementById('modal-perfil-publico');
     const box=document.getElementById('perfil-publico-conteudo');
-    if(!sb||!modal||!box) return;
-    modal.style.display='block';
-    const card=modal.querySelector('.modal-perfil-card'); if(card) card.scrollTop=0; box.scrollTop=0;
+    if(!sb||!box) return;
+    const atual=global.MAMUS_STATE?.ui?.currentTab;
+    if(atual&&atual!=='perfil-publico') abaAntesPerfilPublico=atual;
+    if(typeof global.mudarAba==='function') global.mudarAba('perfil-publico');
     box.innerHTML='<p class="texto-vazio">Carregando perfil...</p>';
-    modal.querySelector('.modal-perfil-fechar')?.focus({preventScroll:true});
     const {data:p,error}=await sb.from('perfis')
       .select('id,username,display_name,bio,avatar_url,papel,cidade,sistemas_joga,sistemas_mestra,disponibilidade,procurando_mesa,procurando_jogadores,created_at')
       .eq('id',id).maybeSingle();
@@ -233,7 +232,7 @@
  <div class="social-perfil-topo">
         ${p.avatar_url?`<img class="social-avatar" src="${esc(p.avatar_url)}" alt="Foto de ${esc(p.display_name||p.username)}">`:`<div class="social-avatar social-avatar-fallback" aria-hidden="true">${esc(String(p.display_name||p.username||'?').trim().charAt(0).toUpperCase()||'?')}</div>`}
  <div class="social-perfil-resumo">
- <h3 class="perfil-publico-nome">${esc(p.display_name||p.username)}</h3>
+ <h2 class="perfil-publico-nome">${esc(p.display_name||p.username)}</h2>
  <small>@${esc(p.username)}</small>
  <div class="social-selos">${selosPerfil(p).map(x=>`<span class="social-badge">${esc(x)}</span>`).join('')}</div>
  </div>
@@ -246,7 +245,6 @@
  </div>
  <h4 class="perfil-publico-subtitulo">Mesas públicas</h4>
       ${(mesas||[]).length?(mesas||[]).map(c=>`<article class="social-mesa"><div class="social-mesa-top"><div><span class="social-mesa-sistema">${esc(systems.find(x=>x.id===c.sistema_id)?.nome||'Sistema não informado')}</span><h4>${esc(c.nome)}</h4></div>${c.procurando_jogadores?`<span class="social-vagas">${Number(c.vagas_jogadores)||0} vaga(s)</span>`:''}</div><p>${esc(c.descricao||'Uma nova aventura está procurando jogadores.')}</p><div class="social-mesa-meta"><span> ${esc(c.horario_texto||'Horário a combinar')}</span></div>${c.procurando_jogadores&&id!==me?`<button type="button" class="btn-ficha-principal" onclick="solicitarEntradaMesaSocial('${c.id}')">Quero jogar</button>`:''}</article>`).join(''):'<p class="texto-vazio">Nenhuma mesa pública por aqui.</p>'}`;
-    if(card) card.scrollTop=0; box.scrollTop=0;
     box.querySelector('[data-mensagem-direta]')?.addEventListener('click',()=>{
       fecharPerfilPublico();
       abrirConversaDireta(p.id,p.display_name||p.username);

@@ -175,7 +175,7 @@ const ABAS_REQUEREM_CAMPANHA = new Set([
   'ficha','grupo','mapa','rolagens','notas','galeria','diario','sessoes',
   'bestiario','guias','economia','jornais','calendario','noctavell'
 ]);
-const ABAS_REQUEREM_LOGIN = new Set(['campanhas','comunidade','sistemas', ...ABAS_REQUEREM_CAMPANHA]);
+const ABAS_REQUEREM_LOGIN = new Set(['campanhas','comunidade','perfil-publico','sistemas', ...ABAS_REQUEREM_CAMPANHA]);
 
 function estadoCampanha() {
   const logado = usuarioAutenticado();
@@ -3243,7 +3243,7 @@ async function carregarResumoCentralCampanha(force = false) {
 
 // --- NAVEGAÇÃO DE ABAS ---
 function mudarAba(nomeAba, evento) {
-  const abasValidas = ['inicio', 'luvas', 'notas', 'ficha', 'comunidade', 'campanhas', 'sistemas', 'bestiario', 'guias', 'economia', 'jornais', 'calendario', 'noctavell', 'grupo', 'mapa', 'rolagens', 'diario', 'sessoes', 'galeria'];
+  const abasValidas = ['inicio', 'luvas', 'notas', 'ficha', 'comunidade', 'perfil-publico', 'campanhas', 'sistemas', 'bestiario', 'guias', 'economia', 'jornais', 'calendario', 'noctavell', 'grupo', 'mapa', 'rolagens', 'diario', 'sessoes', 'galeria'];
 
   // PROTEÇÃO CONTRA ABERTURA ACIDENTAL DO SALÃO DE DADOS.
   // 'Rolagens' é uma ação deliberada: só entra por seu botão da navegação,
