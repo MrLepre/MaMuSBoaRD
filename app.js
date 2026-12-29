@@ -1172,6 +1172,9 @@ function desselecionarCampanha() {
 }
 window.desselecionarCampanha = desselecionarCampanha;
 
+function abrirCampanhaAtual() { mudarAba('inicio'); }
+window.abrirCampanhaAtual = abrirCampanhaAtual;
+
 function renderizarListaCampanhas() {
   const lista = document.getElementById('lista-campanhas');
   if (!lista) return;
@@ -1191,9 +1194,9 @@ function renderizarListaCampanhas() {
     const membroConhecido = MAMUS_STATE.campaign.current?.id === campanha.id || souMestre || (window.campanhasMembroIds instanceof Set && window.campanhasMembroIds.has(campanha.id));
     let acao = 'solicitarEntradaCampanha';
     let textoBotao = 'Solicitar entrada';
-    if (MAMUS_STATE.campaign.current?.id === campanha.id) { acao = null; textoBotao = 'Campanha ativa'; }
-    else if (pedido) { acao = null; textoBotao = 'Pedido pendente'; }
+    if (MAMUS_STATE.campaign.current?.id === campanha.id) { acao = 'abrirCampanhaAtual'; textoBotao = 'Abrir campanha'; }
     else if (membroConhecido) { acao = 'selecionarCampanha'; textoBotao = encerrada ? 'Visualizar campanha encerrada' : 'Entrar nesta campanha'; }
+    else if (pedido) { acao = null; textoBotao = 'Pedido pendente'; }
     card.innerHTML = `
  <div class="card-campanha-conteudo">
  <span class="card-campanha-indice" aria-hidden="true">${String(indice + 1).padStart(2, '0')}</span>
@@ -1202,7 +1205,7 @@ function renderizarListaCampanhas() {
  <span class="card-campanha-meta">${escaparHTML(sistema)} · ${membroConhecido ? 'Você tem acesso' : 'Acesso mediante aprovação do Mestre'}</span></div>
  </div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        ${acao ? `<button type="button" class="btn-selecionar-campanha" onclick="${acao}('${campanha.id}')">${textoBotao}</button>` : (MAMUS_STATE.campaign.current?.id === campanha.id ? '' : `<button type="button" class="btn-selecionar-campanha" disabled>${textoBotao}</button>`)}
+        ${acao ? `<button type="button" class="btn-selecionar-campanha" onclick="${acao}('${campanha.id}')">${textoBotao}</button>` : `<button type="button" class="btn-selecionar-campanha" disabled>${textoBotao}</button>`}
         ${souMestre ? `${!encerrada ? `<button type="button" class="btn-secundario" onclick="abrirEditarCampanha('${campanha.id}', event)">Editar</button>` : ''}<details class="campanha-mais-acoes"><summary>Mais ações</summary><div>${encerrada ? '' : `<button type="button" class="btn-encerrar-campanha" onclick="encerrarCampanha('${campanha.id}', event)">Encerrar campanha</button>`}<button type="button" class="btn-perigo-campanha" onclick="apagarCampanha('${campanha.id}', event)">Apagar campanha</button></div></details>` : ''}
  </div>`;
     lista.appendChild(card);
