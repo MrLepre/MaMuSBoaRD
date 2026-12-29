@@ -6604,3 +6604,14 @@ body.mapa-mobile #container-mapa #vtt-canvas{height:100%!important}
 .do-seu-discord p{color:var(--ds-muted);line-height:1.45}
 .do-seu-discord .contas-vinculadas-acoes button{min-height:48px}
 @media(max-width:700px){.do-seu-discord .contas-vinculadas-acoes button{flex:1 1 160px}}
+
+/* design-v61 — modal perfil publico: nunca cortado sob header, scroll interno resetado */
+.modal-perfil-publico{z-index:1700}
+.modal-perfil-publico .modal-perfil-card{width:min(560px,calc(100vw - 32px));max-width:560px;max-height:calc(100dvh - 32px);margin:16px auto;padding:0;overflow:hidden;box-sizing:border-box}
+#perfil-publico-conteudo{max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;padding:28px 24px;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--ds-border-strong) transparent}
+.modal-perfil-publico .modal-perfil-fechar{top:12px;right:12px;width:44px;height:44px;z-index:2;background:var(--ds-surface)}
+.modal-perfil-publico .social-perfil-topo{padding-right:48px}
+@media(max-width:600px){
+  .modal-perfil-publico .modal-perfil-card{width:calc(100vw - 20px);max-height:calc(100dvh - 20px);margin:10px auto}
+  #perfil-publico-conteudo{max-height:calc(100dvh - 20px);padding:24px 18px calc(24px + env(safe-area-inset-bottom))}
+}

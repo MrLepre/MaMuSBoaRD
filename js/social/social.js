@@ -212,7 +212,9 @@
     const box=document.getElementById('perfil-publico-conteudo');
     if(!sb||!modal||!box) return;
     modal.style.display='block';
+    const card=modal.querySelector('.modal-perfil-card'); if(card) card.scrollTop=0; box.scrollTop=0;
     box.innerHTML='<p class="texto-vazio">Carregando perfil...</p>';
+    modal.querySelector('.modal-perfil-fechar')?.focus({preventScroll:true});
     const {data:p,error}=await sb.from('perfis')
       .select('id,username,display_name,bio,avatar_url,papel,cidade,sistemas_joga,sistemas_mestra,disponibilidade,procurando_mesa,procurando_jogadores,created_at')
       .eq('id',id).maybeSingle();
@@ -244,6 +246,7 @@
  </div>
  <h4 class="perfil-publico-subtitulo">Mesas públicas</h4>
       ${(mesas||[]).length?(mesas||[]).map(c=>`<article class="social-mesa"><div class="social-mesa-top"><div><span class="social-mesa-sistema">${esc(systems.find(x=>x.id===c.sistema_id)?.nome||'Sistema não informado')}</span><h4>${esc(c.nome)}</h4></div>${c.procurando_jogadores?`<span class="social-vagas">${Number(c.vagas_jogadores)||0} vaga(s)</span>`:''}</div><p>${esc(c.descricao||'Uma nova aventura está procurando jogadores.')}</p><div class="social-mesa-meta"><span> ${esc(c.horario_texto||'Horário a combinar')}</span></div>${c.procurando_jogadores&&id!==me?`<button type="button" class="btn-ficha-principal" onclick="solicitarEntradaMesaSocial('${c.id}')">Quero jogar</button>`:''}</article>`).join(''):'<p class="texto-vazio">Nenhuma mesa pública por aqui.</p>'}`;
+    if(card) card.scrollTop=0; box.scrollTop=0;
     box.querySelector('[data-mensagem-direta]')?.addEventListener('click',()=>{
       fecharPerfilPublico();
       abrirConversaDireta(p.id,p.display_name||p.username);
