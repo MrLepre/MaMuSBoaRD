@@ -14,5 +14,5 @@ assert(v35.includes('repeat(6,minmax(0,1fr))'),'seis itens sem overflow');
 assert(v35.includes('min-height:56px'),'toque 56px barra');
 assert(v35.includes('.mobile-more-cabecalho button{width:48px;height:48px'),'fechar 48px');
 assert(!/:(#[0-9a-fA-F]{3,8})\b/.test(v35.replace(/\/\*[\s\S]*?\*\//g,'')),'sem cor fixa v35');
-assert(html.includes('style.css?v=design-v64')&&html.includes('nav.js?v=nav-v22')&&sw.includes('mamus-cache-v135'),'cache bust v35');
+assert(html.includes('style.css?v=design-v65')&&html.includes('nav.js?v=nav-v22')&&sw.includes('mamus-cache-v136'),'cache bust v35');
 console.log('qa-mobile-mais-v35 ok');

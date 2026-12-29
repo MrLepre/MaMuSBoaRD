@@ -13,10 +13,33 @@ for (const cap of indice.capitulos) {
 }
 assert(total < 1700000, 'payload total contido: ' + total);
 const magias = JSON.parse(fs.readFileSync('guias/srd-dnd5e/capitulos/magias.json', 'utf8'));
-assert(magias.blocos.some((b) => /bola de fogo/i.test(b)), 'busca acha Bola de Fogo');
+const textoBloco = (b) => typeof b === 'string' ? b
+  : [b.titulo || '', ...(b.cabecalho || []), ...(b.linhas || []).flat()].join(' ');
+assert(magias.blocos.some((b) => /bola de fogo/i.test(textoBloco(b))), 'busca acha Bola de Fogo');
+/* Tabelas reconstruídas: formato válido, acólito legível, sem dado solto. */
+let tabelas = 0;
+for (const cap of indice.capitulos) {
+  const dados = JSON.parse(fs.readFileSync(cap.arquivo, 'utf8'));
+  for (const b of dados.blocos) {
+    if (typeof b === 'string') {
+      assert(!/^d\d+( \d+[-–]?\d*)+$/i.test(b.trim()), 'sem tabela achatada em ' + cap.id + ': ' + b);
+    } else {
+      tabelas++;
+      assert(b.tipo === 'tabela' && Array.isArray(b.cabecalho) && Array.isArray(b.linhas), 'tabela válida em ' + cap.id);
+      for (const linha of b.linhas) assert(linha.length === b.cabecalho.length, 'linha completa em ' + cap.id);
+    }
+  }
+}
+assert(tabelas >= 250, 'tabelas reconstruídas: ' + tabelas);
+const antecedentes = JSON.parse(fs.readFileSync('guias/srd-dnd5e/capitulos/antecedentes.json', 'utf8'));
+const tracos = antecedentes.blocos.find((b) => b.tipo === 'tabela' && /Traço de Personalidade/.test((b.cabecalho || []).join(' ')));
+assert(tracos && tracos.linhas.length === 8 && tracos.linhas[0][0] === '1', 'traços do acólito em tabela d8');
+const classes = JSON.parse(fs.readFileSync('guias/srd-dnd5e/capitulos/classes.json', 'utf8'));
+assert(classes.blocos.filter((b) => b.tipo === 'tabela').length === 12, '12 progressões de classe');
+assert(classes.blocos.filter((b) => b.tipo === 'tabela').every((b) => b.linhas.length === 20), 'progressões com 20 níveis');
 assert(indice.idioma === 'pt-BR' && /Tradução e adaptação/.test(indice.atribuicao), 'tradução indicada na atribuição');
 const combate = JSON.parse(fs.readFileSync('guias/srd-dnd5e/capitulos/combate.json', 'utf8'));
-assert(combate.blocos.some((b) => /agarrado|iniciativa/i.test(b)), 'combate traduzido');
+assert(combate.blocos.some((b) => /agarrado|iniciativa/i.test(textoBloco(b))), 'combate traduzido');
 
 /* Detecção de sistema D&D: modelo novo, já salvo e nome; não D&D fora. */
 const janela = {};
@@ -24,6 +47,10 @@ vm.runInNewContext(fs.readFileSync('js/systems/guia-srd-dnd.js', 'utf8'), { wind
 const eh = janela.MAMUS_GUIA_SRD_DND.sistemaEhDnd;
 assert(janela.MAMUS_GUIA_SRD_DND.resolverBusca('fireball') === 'bola de fogo', 'alias fireball');
 assert(janela.MAMUS_GUIA_SRD_DND.resolverBusca('grappled') === 'agarrado', 'alias grappled');
+const htmlTabela = janela.MAMUS_GUIA_SRD_DND.renderBlocos(
+  [{ tipo: 'tabela', titulo: 'Teste', cabecalho: ['d6', 'Ideal'], linhas: [['1', 'Tradição']] }], 'tradição');
+assert(htmlTabela.includes('<table class="srd-tabela">') && htmlTabela.includes('<mark>Tradição</mark>'), 'renderiza tabela com destaque');
+assert(janela.MAMUS_GUIA_SRD_DND.textoDoBloco({ tipo: 'tabela', titulo: 'T', cabecalho: ['d6'], linhas: [['1', 'Tradição']] }).includes('Tradição'), 'busca lê tabela');
 assert(eh({ nome: 'Minha mesa', configuracao: { importacao: { modelo: 'dnd5e' } } }), 'modelo marcado');
 assert(eh({ nome: 'D&D 5e', configuracao: { importacao: { fonte: 'modelo padrão dnd5e' } } }), 'já salvo pela fonte');
 assert(eh({ nome: 'Dungeons and Dragons caseiro', configuracao: {} }), 'pelo nome');

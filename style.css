@@ -6648,6 +6648,13 @@ body.mapa-mobile #container-mapa #vtt-canvas{height:100%!important}
 .srd-titulo{margin:20px 0 8px;font-family:var(--ds-font-display);color:var(--ds-primary)}
 .srd-corpo mark{background:var(--ds-primary-soft);color:inherit;padding:0 2px}
 .srd-resultado{padding:12px 0;border-bottom:1px solid var(--ds-border)}
+.srd-tabela-wrap{overflow-x:auto;margin:14px 0 18px;-webkit-overflow-scrolling:touch}
+.srd-tabela{border-collapse:collapse;width:100%;min-width:340px;font-size:.92rem;line-height:1.45}
+.srd-tabela caption{text-align:left;font-family:var(--ds-font-display);color:var(--ds-primary);font-weight:700;padding:0 0 8px}
+.srd-tabela th,.srd-tabela td{padding:7px 10px;border-bottom:1px solid var(--ds-border);text-align:left;vertical-align:top}
+.srd-tabela thead th{border-bottom:2px solid var(--ds-primary);color:var(--ds-primary);font-family:var(--ds-font-display);white-space:nowrap}
+.srd-tabela tbody th{font-weight:600}
+.srd-tabela tbody tr:nth-child(even){background:var(--ds-primary-soft)}
 .srd-atribuicao{margin-top:22px;padding-top:12px;border-top:1px solid var(--ds-border);color:var(--ds-muted);font-size:.8rem;line-height:1.6}
 .srd-atribuicao a{color:var(--ds-primary)}
 @media(max-width:760px){.srd-layout{grid-template-columns:1fr}.srd-indice{flex-direction:row;overflow-x:auto;padding-bottom:6px}.srd-indice button{white-space:nowrap;border-bottom:none}.srd-busca{margin-left:0;width:100%}.srd-busca input{flex:1}}

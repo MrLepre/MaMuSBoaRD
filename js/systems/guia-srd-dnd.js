@@ -62,15 +62,42 @@
   function ehTitulo(bloco) {
     return bloco.length <= 70 && !/[.!?;:]$/.test(bloco) && !/^\d/.test(bloco);
   }
+  /* Bloco pode ser texto ou tabela reconstruída:
+   * { tipo:'tabela', titulo, cabecalho:[...], linhas:[[...]] } */
+  function textoDoBloco(b) {
+    if (typeof b === 'string') return b;
+    if (b && b.tipo === 'tabela') {
+      return [b.titulo || '', ...(b.cabecalho || []),
+        ...(b.linhas || []).flat()].join(' ');
+    }
+    return '';
+  }
+  function destacar(texto, alvo, termo) {
+    const s = String(texto == null ? '' : texto);
+    if (!alvo) return esc(s);
+    const pos = semAcento(s).indexOf(alvo);
+    if (pos < 0) return esc(s);
+    return esc(s.slice(0, pos)) + '<mark>' + esc(s.slice(pos, pos + termo.length)) +
+      '</mark>' + esc(s.slice(pos + termo.length));
+  }
+  function renderTabela(b, alvo, termo) {
+    const cab = (b.cabecalho || []).map((c) => `<th scope="col">${destacar(c, alvo, termo)}</th>`).join('');
+    const linhas = (b.linhas || []).map((linha) =>
+      '<tr>' + linha.map((cel, i) => i === 0
+        ? `<th scope="row">${destacar(cel, alvo, termo)}</th>`
+        : `<td>${destacar(cel, alvo, termo)}</td>`).join('') + '</tr>').join('');
+    const titulo = b.titulo ? `<caption>${destacar(b.titulo, alvo, termo)}</caption>` : '';
+    return `<div class="srd-tabela-wrap"><table class="srd-tabela">${titulo}` +
+      (cab ? `<thead><tr>${cab}</tr></thead>` : '') +
+      `<tbody>${linhas}</tbody></table></div>`;
+  }
   function renderBlocos(blocos, termo) {
     const alvo = termo ? semAcento(termo) : '';
     return blocos.map((b) => {
-      let html = esc(b);
-      if (alvo) {
-        const pos = semAcento(b).indexOf(alvo);
-        if (pos >= 0) html = esc(b.slice(0, pos)) + '<mark>' + esc(b.slice(pos, pos + termo.length)) + '</mark>' + esc(b.slice(pos + termo.length));
-      }
-      return ehTitulo(b) ? `<h4 class="srd-titulo">${html}</h4>` : `<p>${html}</p>`;
+      if (b && b.tipo === 'tabela') return renderTabela(b, alvo, termo);
+      const texto = textoDoBloco(b);
+      const html = destacar(texto, alvo, termo);
+      return ehTitulo(texto) ? `<h4 class="srd-titulo">${html}</h4>` : `<p>${html}</p>`;
     }).join('');
   }
 
@@ -102,7 +129,7 @@
     for (const meta of indice.capitulos) {
       const dados = await carregarCapitulo(meta.id);
       dados.blocos.forEach((b, i) => {
-        if (semAcento(b).includes(alvo)) resultados.push({ meta, bloco: b, i });
+        if (semAcento(textoDoBloco(b)).includes(alvo)) resultados.push({ meta, bloco: b, i });
       });
     }
     if (titulo) titulo.textContent = `Busca: “${termo.trim()}” — ${resultados.length} trecho(s)`;
@@ -163,6 +190,6 @@
     mostrarCapitulo(capituloAtual || 'racas');
   }
 
-  global.MAMUS_GUIA_SRD_DND = { sistemaEhDnd, abrirGuiaSrdDnd, resolverBusca };
+  global.MAMUS_GUIA_SRD_DND = { sistemaEhDnd, abrirGuiaSrdDnd, resolverBusca, renderBlocos, textoDoBloco };
   global.abrirGuiaSrdDnd = abrirGuiaSrdDnd;
 })(window);
