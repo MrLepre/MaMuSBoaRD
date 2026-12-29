@@ -6,5 +6,5 @@ assert(v24.includes('.estado-galeria::before'),'um losango vazio');
 assert(v24.includes('.builder-etapa.ativo'),'builder aba unica');
 assert(v24.includes('.card-sistema-acoes .btn-sistema-acao:first-child'),'um primario sistemas');
 assert(!/:(#[0-9a-fA-F]{3,8})\b/.test(v24.replace(/\/\*[\s\S]*?\*\//g,'')),'sem cor fixa v24');
-assert(html.includes('style.css?v=design-v67'),'cache bust v24');
+assert(html.includes('style.css?v=design-v68'),'cache bust v24');
 console.log('qa-estrutural-v24 ok');

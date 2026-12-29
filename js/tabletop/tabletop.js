@@ -59,7 +59,7 @@ async function salvarMapaCampanha(publicUrl, campanhaId) {
   let gravacao = await supabaseClient.from('mapas')
     .insert({ url_mapa: publicUrl, campanha_id: campanhaId }).select('id,url_mapa').maybeSingle();
   for (let tentativa = 0; gravacao.error && /duplicate key|mapas_pkey/i.test(gravacao.error.message || '') && tentativa < 5; tentativa++) {
-    const idUnico = Math.floor(Date.now() / 1000) * 1000 + Math.floor(Math.random() * 1000);
+    const idUnico = 1 + Math.floor(Math.random() * 2147483646); // mapas.id é integer: timestamp estoura a faixa
     gravacao = await supabaseClient.from('mapas')
       .insert({ id: idUnico, url_mapa: publicUrl, campanha_id: campanhaId }).select('id,url_mapa').maybeSingle();
     if (gravacao.error && /invalid input syntax for type uuid/i.test(gravacao.error.message || '')) {
