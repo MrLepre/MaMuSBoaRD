@@ -32,9 +32,9 @@ const sw = fs.readFileSync(path.join(root, 'service-worker.js'), 'utf8');
 
 /* Versões novas servidas, antigas preservadas onde importa. */
 assert(index.includes('js/nav/nav.js?v=nav-v22'));
-assert(index.includes('style.css?v=design-v55') && index.includes('app.js?v=design-v55'));
+assert(index.includes('style.css?v=design-v56') && index.includes('app.js?v=design-v56'));
 assert(index.includes('tts-v41') && index.includes('cofre-v26') && index.includes('onboarding-v6'));
-assert(sw.includes('mamus-cache-v126') && sw.includes('js/nav/nav.js'));
+assert(sw.includes('mamus-cache-v127') && sw.includes('js/nav/nav.js'));
 
 /* Nenhuma função apagada: botões antigos seguem no index com ids. */
 ['btn-aba-bestiario', 'btn-aba-guias', 'btn-aba-noctavell', 'btn-aba-economia',

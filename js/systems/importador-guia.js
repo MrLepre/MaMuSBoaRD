@@ -98,7 +98,7 @@
     atributos: 'atributos?|attributes?|caracter[íi]sticas',
     pericias: 'per[íi]cias?|skills?',
     recursos: 'recursos?|resources?',
-    classes: 'classes?|arqu[ée]tipos?|profiss[õo]es|origens?',
+    classes: 'classes?|profiss[õo]es',
     itens: 'itens?|equipamentos?|armas?|armaduras?|invent[áa]rio'
   };
   const semAcento = (v) => String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -128,6 +128,12 @@
   function extrairTituloGuia(linhas, bruto, nomeArquivo) {
     const md = linhas.find((l) => /^#\s+/.test(l))?.replace(/^#\s+/, '');
     if (md && nomeValido(md)) return textoLimpo(md, 100);
+    for (const l of linhas.slice(0, 6)) {
+      const limpa = l.replace(/^[^A-Za-zÀ-ÿ]+/, '').trim();
+      const guia = limpa.match(/^guia\s+(?:completo\s+)?(?:de|do|da)\s+(.+)$/i);
+      const candidato = guia ? guia[1].trim() : '';
+      if (candidato && candidato.length >= 3 && candidato.length <= 60 && /[A-ZÀ-Ý]/.test(candidato)) return textoLimpo(candidato, 100);
+    }
     const padroes = [
       /([A-ZÀ-Ý][\wÀ-ÿ'& -]{2,40}?)\s+RPG\s+(?:é|e)\s+um\s+sistema/,
       /([A-ZÀ-Ý][\wÀ-ÿ'& -]{2,40}?)\s+(?:é|e)\s+um\s+RPG\b/,
@@ -162,14 +168,17 @@
       if (!nome) return;
       const chave = semAcento(nome);
       const atual = candidatos[grupo].get(chave);
-      if (atual) { atual.score += pontos; if (extra?.sigla && !atual.sigla) atual.sigla = extra.sigla; }
-      else candidatos[grupo].set(chave, { nome, score: pontos, ordem: ordem++, sigla: extra?.sigla || '' });
+      if (atual) { atual.score += pontos; if (extra?.sigla && !atual.sigla) atual.sigla = extra.sigla; if (extra?.valor_maximo && !atual.valor_maximo) atual.valor_maximo = extra.valor_maximo; }
+      else candidatos[grupo].set(chave, { nome, score: pontos, ordem: ordem++, sigla: extra?.sigla || '', valor_maximo: extra?.valor_maximo || '' });
     };
     const ehRuido = (l) => /^---\s*p[áa]gina/i.test(l) || /~\s*pg\.?\s*\d+/i.test(l) || /^cap[íi]tulo\s+\d+/i.test(l);
     const nomeDefinicao = (l) => {
-      const m = l.match(/^([A-ZÀ-Ý][A-Za-zÀ-ÿ' -]{1,38}?)\s*:\s+\S/);
+      const m = l.match(/^([A-ZÀ-Ý][A-Za-zÀ-ÿ' -]{1,38}?)(?:\s*\(\d+\))?\s*:\s+\S/);
       return m ? nomeValido(m[1]) : '';
     };
+    const semNumeracao = (l) => l.replace(/^#{1,4}\s*/, '').replace(/^\d+(?:\.\d+)*\.?\s+/, '').trim();
+    const ehTituloNumerado = (l) => /^\d+(?:\.\d+)*\.?\s+[A-ZÀ-Ý]/.test(l) && l.length <= 70;
+    const CABECALHO_TABELA = /^(atributo|descri[çc][ãa]o|nome|tipo|dano|vantagem|desvantagem|efeito|tratamento|habilidade passiva|habilidade ativa|fraqueza|absor[çc][ãa]o|benef[íi]cio|penalidade|dom[íi]nio|promessa.*|risco.*|sinal.*|grau|perigo|recompensas?|pacto imposto|efeito principal|conseq[üu][êe]ncia.*)$/i;
     const nomeCaixaAlta = (l) => {
       const limpa = l.replace(/[:.]+$/, '').trim();
       return limpa.length <= 32 && limpa === limpa.toUpperCase() && /[A-ZÀ-Ý]{3}/.test(limpa)
@@ -185,12 +194,18 @@
           || new RegExp('^(?:#{1,4}\\s*)?(?:' + palavra + ')$', 'i').test(l)
           || new RegExp('\\d+\\s*(?:' + palavra + ')\\b[^.]{0,50}?(?:sendo eles|sendo elas|s[ãa]o|seguintes)\\s*:?\\s*$', 'i').test(l));
         if (outraSecao && achados) break;
+        if (achados && ehTituloNumerado(l)) break;
         const bullet = l.match(/^[-*•·]\s+(.+)$/);
         const def = nomeDefinicao(l);
         const caixa = nomeCaixaAlta(l);
         if (bullet) { const n = nomeValido(bullet[1].split(/\s+(?:—|–|-)\s+|:\s+/)[0]); if (n) { somar(grupo, n, 4); achados++; } }
         else if (def && !/^(nota|exemplo|obs|aten[çc][ãa]o|regra|teste|dano|custo|efeito|posi[çc][õo]es)$/i.test(def)) { somar(grupo, def, 5); achados++; }
         else if (caixa && !/^(cap[íi]tulo|p[áa]gina|sum[áa]rio|índice|indice)$/i.test(caixa)) { somar(grupo, caixa, 5); achados++; }
+        else {
+          const nome = nomeValido(l);
+          const proxima = linhas[j + 1] || '';
+          if (nome && !CABECALHO_TABELA.test(nome) && proxima.length >= 30 && !ehTituloNumerado(proxima)) { somar(grupo, nome, 5); achados++; }
+        }
         if (esperado && achados >= esperado) break;
       }
     };
@@ -213,8 +228,19 @@
         const secaoExata = linha.match(new RegExp('^(#{1,4}\\s*)?(?:' + palavra + ')(\\s*:)?$', 'i'));
         if (secaoExata && (secaoExata[1] || secaoExata[2] || linha === linha.toUpperCase()))
           coletarJanela(grupo, i + 1, 0);
+        else if (ehTituloNumerado(linha) || /^#{1,4}\s/.test(linha)) {
+          const titulo = semNumeracao(linha).replace(/\s*\([^)]*\)\s*$/, '');
+          if (new RegExp('^(?:' + palavra + ')\\b', 'i').test(titulo) && titulo.split(/\s+/).length <= 5)
+            coletarJanela(grupo, i + 1, 0);
+        }
       }
       // "-4 em Fortitude, Dominar e Cruzamento." revela perícias ligadas
+      const recursoValor = linha.match(/^([A-ZÀ-Ý][A-Za-zÀ-ÿ' -]{1,30}?)\s*\((\d+)\)\s*:/);
+      if (recursoValor) somar('recursos', recursoValor[1], 5, { valor_maximo: recursoValor[2] });
+      if (ehTituloNumerado(linha)) {
+        const par = semNumeracao(linha).match(/^([A-ZÀ-Ý][A-Za-zÀ-ÿ' -]{1,24}?)\s*&\s*([A-ZÀ-Ý][A-Za-zÀ-ÿ' -]{1,24})$/);
+        if (par) { somar('recursos', par[1], 5); somar('recursos', par[2], 5); }
+      }
       const penalidade = linha.match(/-\d+\s+em\s+([A-ZÀ-Ý][^.]{2,80})\./);
       if (penalidade) penalidade[1].split(/,|\s+e\s+/).forEach((x) => somar('pericias', x, 4));
     });
@@ -278,11 +304,22 @@
       { nome: 'Condições', secao: 'Evolução e estado', tipo: 'area', padrao: /condi[çc][õo]es/i, placeholder: 'Condições ativas, uma por linha' },
       { nome: 'Sinergia e relações', secao: 'Evolução e estado', tipo: 'area', padrao: /sinergia|rela[çc][õo]es/i, placeholder: 'Aliados, tipo de relação e sinergia' },
       { nome: 'Aliados', secao: 'Evolução e estado', tipo: 'area', padrao: /\baliados\b/i, placeholder: 'Um aliado por linha' },
-      { nome: 'Metas', secao: 'Evolução e estado', tipo: 'area', padrao: /\bmetas\b/i, placeholder: 'Metas atuais do personagem' }
+      { nome: 'Metas', secao: 'Evolução e estado', tipo: 'area', padrao: /\bmetas\b/i, placeholder: 'Metas atuais do personagem' },
+      { nome: 'Nome verdadeiro', secao: 'Identidade e estilo', tipo: 'texto', padrao: /nome verdadeiro/i, placeholder: 'Nome verdadeiro (se o sistema usa)' },
+      { nome: 'Ordem ou clã', secao: 'Identidade e estilo', tipo: 'select', padrao: /[óo]rdenes|ordens|cl[ãa]s|fac[çc][õo]es/i },
+      { nome: 'Pacto', secao: 'Poderes e técnicas', tipo: 'area', padrao: /pactos?\b/i, placeholder: 'Pacto atual: declaração, risco e recompensa' },
+      { nome: 'Armaduras', secao: 'Poderes e técnicas', tipo: 'area', padrao: /armaduras/i, placeholder: 'Uma armadura por linha' },
+      { nome: 'Feridas', secao: 'Evolução e estado', tipo: 'area', padrao: /feridas/i, placeholder: 'Feridas atuais e tratamento' },
+      { nome: 'Trauma', secao: 'Evolução e estado', tipo: 'area', padrao: /traumas?/i, placeholder: 'Traumas atuais' },
+      { nome: 'Marcas', secao: 'Evolução e estado', tipo: 'area', padrao: /marcas\b/i, placeholder: 'Marcas atuais' },
+      { nome: 'Contratos', secao: 'Evolução e estado', tipo: 'area', padrao: /contratos/i, placeholder: 'Contratos ativos, cláusulas e prazos' },
+      { nome: 'Grimórios', secao: 'Poderes e técnicas', tipo: 'area', padrao: /grim[óo]rios/i, placeholder: 'Grimórios e efeitos' },
+      { nome: 'Moedas', secao: 'Evolução e estado', tipo: 'numero', padrao: /moedas\b/i },
+      { nome: 'Pontos de imersão', secao: 'Evolução e estado', tipo: 'numero', padrao: /pontos de imers[ãa]o|imers[ãa]o/i }
     ];
     const temSecao = (padrao) => linhas.some((l) => {
-      const limpa = l.replace(/^#{1,4}\s*/, '').replace(/[:.]+$/, '').trim();
-      if (padrao.test(limpa) && limpa.length <= 60 && (limpa === limpa.toUpperCase() || /^(cap[íi]tulo\s+\d+\s*:\s*)?/i.test(limpa) && limpa.split(/\s+/).length <= 5)) return true;
+      const limpa = l.replace(/^#{1,4}\s*/, '').replace(/^\d+(?:\.\d+)*\.?\s+/, '').replace(/[:.]+$/, '').trim();
+      if (padrao.test(limpa) && limpa.length <= 60 && (limpa === limpa.toUpperCase() || /^(cap[íi]tulo\s+\d+\s*:\s*)?/i.test(limpa) && limpa.split(/\s+/).length <= 6)) return true;
       return new RegExp('^(?:' + padrao.source + ')\\s*~\\s*pg', 'i').test(limpa);
     });
     const opcoesDaSecao = (nome) => {
@@ -301,6 +338,30 @@
           if (m) [...m[1].matchAll(/\(([^)]+)\)/g)].forEach((g) => g[1].split(/\s+e\s+|,\s*/).forEach(add));
         }
       });
+      if (!opcoes.length) {
+        const nomeOpcao = (brutoNome) => {
+          const n = textoLimpo(String(brutoNome || ''), 60).replace(/[:;,]+$/, '').trim();
+          return n.length >= 2 && n.length <= 60 && n.split(/\s+/).length <= 6 && /^[A-ZÀ-Ý]/.test(n) && !/\d/.test(n) ? n : '';
+        };
+        const padrao = COLECOES.find((c) => c.nome === nome)?.padrao;
+        if (padrao) {
+          for (let i = 0; i < linhas.length; i++) {
+            const titulo = linhas[i].replace(/^#{1,4}\s*/, '').replace(/^\d+(?:\.\d+)*\.?\s+/, '').trim();
+            if (!padrao.test(titulo) || titulo.length > 70) continue;
+            for (let j = i + 1; j < Math.min(linhas.length, i + 60); j++) {
+              const l = linhas[j];
+              if (/^\d+(?:\.\d+)*\.?\s+[A-ZÀ-Ý]/.test(l) && l.length <= 70) break;
+              const def = l.match(/^([A-ZÀ-Ý][A-Za-zÀ-ÿ' -]{1,50}?)(?:\s*\(\d+\))?\s*:\s+\S/);
+              if (def) { const n = nomeOpcao(def[1]); if (n && !vistos.has(semAcento(n)) && opcoes.length < 30) { vistos.add(semAcento(n)); opcoes.push(n); } continue; }
+              const proxima = linhas[j + 1] || '';
+              const n = nomeOpcao(l);
+              if (n && proxima.length >= 30 && !/^(atributo|descri[çc][ãa]o|nome|tipo|habilidade|fraqueza)$/i.test(n)
+                && !vistos.has(semAcento(n)) && opcoes.length < 30) { vistos.add(semAcento(n)); opcoes.push(n); }
+            }
+            if (opcoes.length) break;
+          }
+        }
+      }
       return opcoes;
     };
     const camposColecao = [];
@@ -319,10 +380,10 @@
       .sort((a, b) => b.score - a.score || a.ordem - b.ordem)
       .slice(0, TETOS[grupo])
       .sort((a, b) => a.ordem - b.ordem)
-      .map((c) => (c.sigla ? { nome: c.nome, sigla: c.sigla } : c.nome));
+      .map((c) => (c.sigla || c.valor_maximo ? { nome: c.nome, sigla: c.sigla, valor_maximo: c.valor_maximo } : c.nome));
     const coletado = {
       atributos: escolher('atributos').filter((x) => !camposColecao.some((c) => semAcento(c.nome) === semAcento(x.nome || x))), pericias: escolher('pericias'),
-      recursos: escolher('recursos'), classes: escolher('classes').filter((x) => !/^futebol\b/i.test(x.nome || x) && !camposColecao.some((c) => semAcento(c.nome) === semAcento(x.nome || x))), itens: escolher('itens')
+      recursos: escolher('recursos').filter((x) => !escolher('atributos').some((a) => semAcento(a.nome || a) === semAcento(x.nome || x))), classes: escolher('classes').filter((x) => !/^futebol\b/i.test(x.nome || x) && !camposColecao.some((c) => semAcento(c.nome) === semAcento(x.nome || x))), itens: escolher('itens')
     };
 
     const dados = [...new Set([...bruto.matchAll(/\b(?:\d+)?d(4|6|8|10|12|20|100)\b/gi)].map((m) => 'd' + m[1]))];

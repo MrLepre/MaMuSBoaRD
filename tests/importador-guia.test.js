@@ -46,7 +46,7 @@ const edge = fs.readFileSync('supabase/functions/importar-sistema-guia/index.ts'
 const sql = fs.readFileSync('sql-sistemas-privados-campanha.sql', 'utf8');
 assert(index.includes('btn-importar-guia') && index.includes('importador-guia-arquivo')
   && index.includes('importador-guia-direitos') && index.includes('sistema-visibilidade')
-  && index.includes('importador-guia.js?v=importador-guia-v4'), 'UI do importador');
+  && index.includes('importador-guia.js?v=importador-guia-v5'), 'UI do importador');
 assert(app.includes('async function salvarSistema()'), 'salvarSistema existe (botão não é morto)');
 assert(edge.includes('AI_API_KEY') && edge.includes('IA_NAO_CONFIGURADA') && !/sk-[A-Za-z0-9]/.test(edge), 'IA sem chave no código');
 assert(sql.includes('privado_campanha') && sql.includes('eh_membro_da_campanha'), 'RLS privado por campanha');
@@ -125,3 +125,59 @@ const idsValidos = new Set([...completo.atributos, ...completo.recursos, ...comp
 assert(completo.secoes.every((s) => s.campos.every((id) => idsValidos.has(id))), 'secoes apontam para campos reais');
 assert(app.includes('camposPorSecao') && app.includes("secao: campo?.secao"), 'builder agrupa campos pela secao do guia');
 console.log('importador-guia guia-completo ok');
+
+// Texto colado com tabelas nome/descricao e titulos numerados (estrutura tipo guia narrativo)
+const colado = imp.analisarTextoLocal([
+  '📖 Guia Completo de Reino Teste',
+  '1. Introdução ao Reino',
+  'Texto de abertura do mundo fictício usado só para testar o parser.',
+  '2. Criação de Personagem',
+  '2.1 Nome & Nome Verdadeiro',
+  'Nome Público: identidade usada nas feiras da capital fictícia.',
+  'Nome Verdadeiro: essência secreta registrada no véu do mundo.',
+  '2.2 Atributos (10 pontos)',
+  'Distribua 10 pontos, sem exceder 4 em cada atributo:',
+  'Atributo', 'Descrição',
+  'Presença', 'Capacidade de impor respeito ou temor em outros personagens da cena.',
+  'Vontade', 'Resiliência mental diante de provações e horrores do mundo fictício.',
+  'Instinto', 'Reflexos rápidos e percepção sutil do ambiente ao redor do herói.',
+  'Ocultismo', 'Entendimento de rituais, runas e pactos antigos do reino fictício.',
+  'Corrupção', 'Grau de contaminação pelo véu; influencia desvantagens e loucuras.',
+  '2.3 Fôlego & Sanidade',
+  'Fôlego (5): reservas físicas e reflexos do personagem em cena.',
+  'Sanidade (6): firmeza psíquica frente às visões do véu fictício.',
+  '2.4 Ordens e Clãs',
+  'Ordem das Cinzas: vigia selos antigos nas fronteiras do reino.',
+  'Clã das Chamas: mestres em pactos de fogo e juramentos antigos.',
+  '3. Arquétipos do Reino',
+  'Arquétipo', 'Descrição Detalhada', 'Habilidade Passiva',
+  'Vigilante', 'Caçador de traidores de pactos nas estradas do reino fictício inteiro.',
+  'Teurgo', 'Peregrino que dialoga com as névoas e visões do véu fictício antigo.',
+  '4.4 Feridas',
+  'Leve', 'Dor moderada tratada com curativo simples e descanso curto no acampamento.',
+  '4.5 Sanidade & Trauma',
+  'Perda de Sanidade ocorre ao enfrentar horrores do véu fictício.',
+  '7. Corrupção & Marcas do Véu',
+  'Magias instáveis podem gerar marcas permanentes no personagem.',
+  '8. Pactos Iniciais',
+  'Voto da Lança: benefício em combate com risco de queimaduras eternas.',
+  '9. Contratos do Reino',
+  'Cada contrato inclui entidade, cláusula, preço e termo oculto.',
+  '10. Grimórios Juramentados',
+  'Artefatos vivos ligados a pactos antigos do reino fictício.',
+  '11.1 Moedas do Reino',
+  'Ganho ao cumprir contrato e manter o pacto por sessões.',
+  '12. Mecânicas de Imersão',
+  'Pontos de Imersão (máx 3): reroll e bônus narrativo na cena.'
+].join('\n'), 'texto colado');
+assert.strictEqual(colado.nome, 'Reino Teste', 'titulo Guia Completo de X');
+assert.strictEqual(colado.atributos.map((a) => a.nome).join(','), 'Presença,Vontade,Instinto,Ocultismo,Corrupção', 'atributos da tabela colada');
+assert(colado.recursos.some((r) => r.nome === 'Fôlego' && r.valor_maximo === '5'), 'folego recurso com maximo');
+assert(colado.recursos.some((r) => r.nome === 'Sanidade' && r.valor_maximo === '6'), 'sanidade recurso com maximo');
+assert(!colado.recursos.some((r) => r.nome === 'Corrupção'), 'corrupcao atributo nao duplica recurso');
+const camposColado = colado.campos.map((c) => c.nome);
+['Nome verdadeiro','Ordem ou clã','Arquétipo','Pacto','Feridas','Trauma','Marcas','Contratos','Grimórios','Moedas','Pontos de imersão']
+  .forEach((n) => assert(camposColado.includes(n), 'campo texto colado: ' + n));
+assert(colado.campos.find((c) => c.nome === 'Ordem ou clã').opcoes.includes('Ordem das Cinzas'), 'ordem select com opcoes da secao');
+assert(colado.campos.find((c) => c.nome === 'Arquétipo').opcoes.includes('Vigilante'), 'arquetipo select com opcoes da tabela');
+console.log('importador-guia texto-colado-tabelas ok');
