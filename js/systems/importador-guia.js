@@ -70,7 +70,8 @@
       secoes: Array.isArray(p.secoes) ? p.secoes.slice(0, 12).map((sec) => ({ titulo: textoLimpo(sec?.titulo, 60), colunas: Math.min(4, Math.max(1, Number(sec?.colunas || 2))), campos: (Array.isArray(sec?.campos) ? sec.campos : []).map((x) => textoLimpo(x, 60)).filter(Boolean).slice(0, 60) })).filter((sec) => sec.titulo && sec.campos.length) : [],
       regras: (Array.isArray(p.regras) ? p.regras : []).map((x) => textoLimpo(x, 300)).filter(Boolean).slice(0, 40),
       avisos: (Array.isArray(p.avisos) ? p.avisos : []).map((x) => textoLimpo(x, 240)).filter(Boolean).slice(0, 12),
-      fonte: textoLimpo(fonte || p.fonte, 120)
+      fonte: textoLimpo(fonte || p.fonte, 120),
+      modelo: textoLimpo(p.modelo, 40) || null
     };
     // Um nome, um campo: recurso/pericia nao duplica atributo nem campo de
     // identidade (Nome Verdadeiro numerico + texto era o sintoma).
@@ -576,7 +577,7 @@
     global.iniciarBuilderSistema?.({
       tipo: 'generico', dados: p.dados, atributos: p.atributos, recursos: p.recursos,
       pericias: p.pericias, campos: p.campos, secoes: p.secoes?.length ? p.secoes.map((sec) => ({ ...sec, icone: '◆' })) : undefined,
-      especial: { importacao: { origem, fonte: p.fonte, classes: p.classes, itens: p.itens, regras: p.regras, importado_em: new Date().toISOString() } }
+      especial: { importacao: { origem, fonte: p.fonte, modelo: p.modelo || null, classes: p.classes, itens: p.itens, regras: p.regras, importado_em: new Date().toISOString() } }
     });
     const visibilidade = document.getElementById('sistema-visibilidade');
     const escolha = document.getElementById('importador-guia-visibilidade')?.value;

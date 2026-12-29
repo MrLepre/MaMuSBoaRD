@@ -191,7 +191,7 @@
       pericias: modelo.pericias, classes: modelo.classes, campos: modelo.campos,
       secoes: secoesDe(modelo),
       avisos: ['Modelo pronto: revise nomes e campos e salve a sua cópia. O modelo em si não é apagável nem fica duplicado no banco.'],
-      fonte: 'modelo padrão ' + modelo.id
+      fonte: 'modelo padrão ' + modelo.id, modelo: modelo.id
     };
   }
 

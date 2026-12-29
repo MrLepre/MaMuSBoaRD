@@ -1,0 +1,184 @@
+{
+ "titulo": "D&D 5e — Guia SRD 5.1",
+ "fonte": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf",
+ "atribuicao": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+ "licenca": "https://creativecommons.org/licenses/by/4.0/legalcode",
+ "capitulos": [
+  {
+   "id": "licenca",
+   "titulo": "Licença e atribuição",
+   "tituloOriginal": "Legal Information",
+   "arquivo": "guias/srd-dnd5e/capitulos/licenca.json",
+   "blocos": 3,
+   "bytes": 1257
+  },
+  {
+   "id": "racas",
+   "titulo": "Raças",
+   "tituloOriginal": "Races",
+   "arquivo": "guias/srd-dnd5e/capitulos/racas.json",
+   "blocos": 39,
+   "bytes": 19571
+  },
+  {
+   "id": "classes",
+   "titulo": "Classes",
+   "tituloOriginal": "Classes",
+   "arquivo": "guias/srd-dnd5e/capitulos/classes.json",
+   "blocos": 657,
+   "bytes": 135114
+  },
+  {
+   "id": "alem-1-nivel",
+   "titulo": "Além do 1º nível",
+   "tituloOriginal": "Beyond 1st Level",
+   "arquivo": "guias/srd-dnd5e/capitulos/alem-1-nivel.json",
+   "blocos": 27,
+   "bytes": 11140
+  },
+  {
+   "id": "alinhamento",
+   "titulo": "Alinhamento",
+   "tituloOriginal": "Alignment",
+   "arquivo": "guias/srd-dnd5e/capitulos/alinhamento.json",
+   "blocos": 3,
+   "bytes": 3574
+  },
+  {
+   "id": "idiomas",
+   "titulo": "Idiomas",
+   "tituloOriginal": "Languages",
+   "arquivo": "guias/srd-dnd5e/capitulos/idiomas.json",
+   "blocos": 10,
+   "bytes": 2876
+  },
+  {
+   "id": "antecedentes",
+   "titulo": "Antecedentes",
+   "tituloOriginal": "Backgrounds",
+   "arquivo": "guias/srd-dnd5e/capitulos/antecedentes.json",
+   "blocos": 16,
+   "bytes": 7560
+  },
+  {
+   "id": "equipamento",
+   "titulo": "Equipamento",
+   "tituloOriginal": "Equipment",
+   "arquivo": "guias/srd-dnd5e/capitulos/equipamento.json",
+   "blocos": 136,
+   "bytes": 52768
+  },
+  {
+   "id": "talentos",
+   "titulo": "Talentos",
+   "tituloOriginal": "Feats",
+   "arquivo": "guias/srd-dnd5e/capitulos/talentos.json",
+   "blocos": 2,
+   "bytes": 1365
+  },
+  {
+   "id": "atributos",
+   "titulo": "Usando os atributos",
+   "tituloOriginal": "Using Ability Scores",
+   "arquivo": "guias/srd-dnd5e/capitulos/atributos.json",
+   "blocos": 63,
+   "bytes": 31041
+  },
+  {
+   "id": "aventura",
+   "titulo": "Aventura",
+   "tituloOriginal": "Adventuring",
+   "arquivo": "guias/srd-dnd5e/capitulos/aventura.json",
+   "blocos": 38,
+   "bytes": 21204
+  },
+  {
+   "id": "combate",
+   "titulo": "Combate",
+   "tituloOriginal": "Combat",
+   "arquivo": "guias/srd-dnd5e/capitulos/combate.json",
+   "blocos": 87,
+   "bytes": 41284
+  },
+  {
+   "id": "conjuracao",
+   "titulo": "Conjuração",
+   "tituloOriginal": "Spellcasting",
+   "arquivo": "guias/srd-dnd5e/capitulos/conjuracao.json",
+   "blocos": 44,
+   "bytes": 19077
+  },
+  {
+   "id": "magias",
+   "titulo": "Listas e descrições de magias",
+   "tituloOriginal": "Spell Lists & Descriptions",
+   "arquivo": "guias/srd-dnd5e/capitulos/magias.json",
+   "blocos": 693,
+   "bytes": 333397
+  },
+  {
+   "id": "armadilhas",
+   "titulo": "Armadilhas, doenças, loucura e venenos",
+   "tituloOriginal": "Traps, Diseases, Madness & Poisons",
+   "arquivo": "guias/srd-dnd5e/capitulos/armadilhas.json",
+   "blocos": 71,
+   "bytes": 38028
+  },
+  {
+   "id": "itens-magicos",
+   "titulo": "Itens mágicos",
+   "tituloOriginal": "Magic Items",
+   "arquivo": "guias/srd-dnd5e/capitulos/itens-magicos.json",
+   "blocos": 521,
+   "bytes": 195227
+  },
+  {
+   "id": "monstros",
+   "titulo": "Monstros",
+   "tituloOriginal": "Monsters",
+   "arquivo": "guias/srd-dnd5e/capitulos/monstros.json",
+   "blocos": 3135,
+   "bytes": 348790
+  },
+  {
+   "id": "apendice-condicoes",
+   "titulo": "Apêndice PH-A: Condições",
+   "tituloOriginal": "Appendix PH-A: Conditions",
+   "arquivo": "guias/srd-dnd5e/capitulos/apendice-condicoes.json",
+   "blocos": 20,
+   "bytes": 6063
+  },
+  {
+   "id": "apendice-deuses",
+   "titulo": "Apêndice PH-B: Deuses do multiverso",
+   "tituloOriginal": "Appendix PH-B: Gods of the Multiverse",
+   "arquivo": "guias/srd-dnd5e/capitulos/apendice-deuses.json",
+   "blocos": 31,
+   "bytes": 8146
+  },
+  {
+   "id": "apendice-planos",
+   "titulo": "Apêndice PH-C: Os planos de existência",
+   "tituloOriginal": "Appendix PH-C: The Planes of Existence",
+   "arquivo": "guias/srd-dnd5e/capitulos/apendice-planos.json",
+   "blocos": 12,
+   "bytes": 9632
+  },
+  {
+   "id": "apendice-criaturas",
+   "titulo": "Apêndice MM-A: Criaturas diversas",
+   "tituloOriginal": "Appendix MM-A: Miscellaneous Creatures",
+   "arquivo": "guias/srd-dnd5e/capitulos/apendice-criaturas.json",
+   "blocos": 1390,
+   "bytes": 74285
+  },
+  {
+   "id": "apendice-npcs",
+   "titulo": "Apêndice MM-B: Personagens não jogadores",
+   "tituloOriginal": "Appendix MM-B: Nonplayer Characters",
+   "arquivo": "guias/srd-dnd5e/capitulos/apendice-npcs.json",
+   "blocos": 311,
+   "bytes": 26358
+  }
+ ]
+}
