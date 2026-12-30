@@ -18,5 +18,5 @@ assert(css.includes('.wt-efeito-linha')&&css.includes('.status-publicar-mapa.err
 assert(tt.includes('salvarMapaCampanha')&&tt.includes('mapas_pkey')&&tt.includes('id: idUnico'),'retry id unico duplicate');
 assert(!tt.includes(".insert({ url_mapa: publicUrl, campanha_id: campanhaId }).select('id,url_mapa').maybeSingle();\n    if (gravacao.error)"),'insert cru fora do helper');
 assert(tt.includes('2147483646')&&!tt.includes('Math.floor(Date.now() / 1000) * 1000'),'id fallback dentro da faixa integer');
-assert(idx.includes('design-v68'),'versao');
+assert(idx.includes('design-v69'),'versao');
 console.log('mapa-publicar-wt-triggers ok');

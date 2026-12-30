@@ -34,6 +34,25 @@ function worldTriggerAtivo() {
   return !!(mod.trion?.ativo && mod.triggers?.ativo && mod.radar?.ativo);
 }
 
+
+// NPC salvo em versao antiga volta sem triggers_ativos (salvarEstado so
+// gravava indice/bagworm/chameleon): normaliza sempre, nunca undefined.
+function normalizarNPCRuntimeWT(n,i){
+  n=(n&&typeof n==='object')?n:{};
+  const lados=(n.trigger_lados&&typeof n.trigger_lados==='object')?n.trigger_lados:{};
+  const lista=v=>Array.isArray(v)?v.map(String).filter(Boolean):[];
+  return {...n,indice:i,nome:String(n.nome||`NPC ${i+1}`),funcao:String(n.funcao||''),
+    trion:Number(n.trion)||0,hpMax:Number(n.hpMax||n.hp_max)||50,
+    imagem:String(n.imagem||n.imagem_url||''),
+    triggers_ativos:lista(n.triggers_ativos),
+    trigger_lados:{principal:lista(lados.principal),secundario:lista(lados.secundario)},
+    bagwormAtivo:!!n.bagwormAtivo,chameleonAtivo:!!n.chameleonAtivo};
+}
+function npcTemTriggerWT(n,nome){
+  return (Array.isArray(n?.triggers_ativos)?n.triggers_ativos:[])
+    .some(x=>String(x).toLowerCase()===String(nome).toLowerCase());
+}
+
 function carregarEstadoWorldTrigger() {
   if (!worldTriggerAtivo()) {
     worldTriggerEstado = { meuSquad:'', bagworm:false, chameleon:false, triggersAtivos:[], scans:{}, tokens:{}, squadNpcs:[], campoVisaoCelulas:8, mapaTatico:{paredes:{},coberturas:{}} };
@@ -49,7 +68,7 @@ function carregarEstadoWorldTrigger() {
       triggersAtivos: Array.isArray(salvo.triggersAtivos) ? salvo.triggersAtivos.map(String) : [],
       scans: salvo.scans || {},
       tokens: {},
-      squadNpcs: Array.isArray(salvo.squadNpcs) ? salvo.squadNpcs.map((n,i)=>({ ...n, indice:i, bagwormAtivo:!!n.bagwormAtivo, chameleonAtivo:!!n.chameleonAtivo })) : [],
+      squadNpcs: Array.isArray(salvo.squadNpcs) ? salvo.squadNpcs.map((n,i)=>normalizarNPCRuntimeWT(n,i)) : [],
       campoVisaoCelulas: Math.max(3, Math.min(20, Number(salvo.campoVisaoCelulas) || 8)),
       mapaTatico: normalizarMapaTaticoWT(salvo.mapaTatico)
     };
@@ -68,7 +87,7 @@ function salvarEstadoWorldTrigger() {
       chameleon: worldTriggerEstado.chameleon,
       triggersAtivos: worldTriggerEstado.triggersAtivos,
       scans: worldTriggerEstado.scans,
-      squadNpcs: (worldTriggerEstado.squadNpcs || []).map(n=>({ indice:n.indice, bagwormAtivo:!!n.bagwormAtivo, chameleonAtivo:!!n.chameleonAtivo })),
+      squadNpcs: (worldTriggerEstado.squadNpcs || []).map((n,i)=>{ const m=normalizarNPCRuntimeWT(n,i); return { indice:m.indice, nome:m.nome, funcao:m.funcao, trion:m.trion, hpMax:m.hpMax, imagem:m.imagem, triggers_ativos:m.triggers_ativos, trigger_lados:m.trigger_lados, bagwormAtivo:m.bagwormAtivo, chameleonAtivo:m.chameleonAtivo }; }),
       campoVisaoCelulas: worldTriggerEstado.campoVisaoCelulas,
       mapaTatico: worldTriggerEstado.mapaTatico || {paredes:{}, coberturas:{}}
     }));
@@ -488,7 +507,7 @@ function sincronizarSquadNPCsEstadoWT(dados){
   return worldTriggerEstado.squadNpcs;
 }
 function obterSquadNPCsWorldTrigger(){
-  if((worldTriggerEstado.squadNpcs||[]).length===3) return worldTriggerEstado.squadNpcs;
+  if((worldTriggerEstado.squadNpcs||[]).length===3){ worldTriggerEstado.squadNpcs=worldTriggerEstado.squadNpcs.map((n,i)=>normalizarNPCRuntimeWT(n,i)); return worldTriggerEstado.squadNpcs; }
   if(Array.isArray(MAMUS_STATE.character.current?.wt_squad_npcs) && MAMUS_STATE.character.current.wt_squad_npcs.length===3) return sincronizarSquadNPCsEstadoWT(MAMUS_STATE.character.current);
   return [];
 }
@@ -569,8 +588,8 @@ function renderizarSquadNPCsNoMapaWT(){
   const npcs=obterSquadNPCsWorldTrigger();
   if(!npcs.length) return '';
   return `<div class="wt-squad-roster"><div class="wt-squad-roster-head"><strong> Seu Squad — 3 NPCs</strong><small>Você controla os três agentes junto com o seu personagem.</small></div><div class="wt-squad-roster-grid">${npcs.map((n,i)=>{
-    const bag=n.triggers_ativos.some(x=>x.toLowerCase()==='bagworm');
-    const cham=n.triggers_ativos.some(x=>x.toLowerCase()==='chameleon');
+    const bag=npcTemTriggerWT(n,'bagworm');
+    const cham=npcTemTriggerWT(n,'chameleon');
     return `<div class="wt-npc-card"><div><strong>${escaparHTML(n.nome||`NPC ${i+1}`)}</strong><small>${escaparHTML(n.funcao||'Função não definida')} · Trion ${escaparHTML(n.trion||'?')}</small></div><div class="wt-npc-actions">${bag?`<button type="button" class="${n.bagwormAtivo?'ativo':''}" onclick="alternarBagwormNPCWorldTrigger(${i})"> ${n.bagwormAtivo?'ON':'OFF'}</button>`:''}${cham?`<button type="button" class="${n.chameleonAtivo?'ativo':''}" onclick="alternarChameleonNPCWorldTrigger(${i})"> ${n.chameleonAtivo?'ON':'OFF'}</button>`:''}<button type="button" onclick="usarTriggerNPCWorldTrigger(${i})"> Triggers</button></div></div>`;
   }).join('')}</div></div>`;
 }
@@ -591,12 +610,12 @@ function atualizarTokenNPCWorldTrigger(indice){
 }
 function alternarBagwormNPCWorldTrigger(indice){
   const n=obterSquadNPCsWorldTrigger()[indice]; if(!n)return;
-  if(!n.triggers_ativos.some(x=>x.toLowerCase()==='bagworm'))return mostrarPopup('Esse NPC não possui Bagworm equipado.');
+  if(!npcTemTriggerWT(n,'bagworm'))return mostrarPopup('Esse NPC não possui Bagworm equipado.');
   n.bagwormAtivo=!n.bagwormAtivo; salvarEstadoWorldTrigger(); atualizarTokenNPCWorldTrigger(indice); renderizarPainelWTSeNecessario(); mostrarPopup(` ${n.nome}: Bagworm ${n.bagwormAtivo?'ativado':'desativado'}.`);
 }
 function alternarChameleonNPCWorldTrigger(indice){
   const n=obterSquadNPCsWorldTrigger()[indice]; if(!n)return;
-  if(!n.triggers_ativos.some(x=>x.toLowerCase()==='chameleon'))return mostrarPopup('Esse NPC não possui Chameleon equipado.');
+  if(!npcTemTriggerWT(n,'chameleon'))return mostrarPopup('Esse NPC não possui Chameleon equipado.');
   n.chameleonAtivo=!n.chameleonAtivo; salvarEstadoWorldTrigger(); atualizarTokenNPCWorldTrigger(indice); renderizarPainelWTSeNecessario(); mostrarPopup(` ${n.nome}: Chameleon ${n.chameleonAtivo?'ativado':'desativado'}.`);
 }
 function usarTriggerNPCWorldTrigger(indice){

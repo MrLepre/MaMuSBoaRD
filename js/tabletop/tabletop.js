@@ -89,6 +89,7 @@ async function fazerUploadMapa() {
     if (erroUpload) throw new Error('Falha ao enviar a imagem: ' + (erroUpload.message || erroUpload) + (/row-level|policy|permission/i.test(erroUpload.message||'') ? ' (só o mestre da campanha pode publicar mapa)' : ''));
 
     const publicUrl = supabaseClient.storage.from('galeria').getPublicUrl(caminho).data.publicUrl;
+    if (!urlMapaValida(publicUrl)) throw new Error('O storage não devolveu uma URL pública válida do mapa. Tente publicar de novo.');
     definirStatusPublicarMapa('Imagem enviada. Vinculando à campanha…');
 
     const gravacao = await salvarMapaCampanha(publicUrl, campanhaId);
@@ -113,6 +114,31 @@ async function fazerUploadMapa() {
   }
 }
 
+
+// URL de mapa so vale publica https (storage/CDN). file://, blob: de outra
+// sessao ou texto solto no banco nao desenham: erro claro, sem skeleton eterno.
+function urlMapaValida(url){
+  try{ const u=new URL(String(url||'')); return u.protocol==='https:'; }catch(e){ return false; }
+}
+function comTimeoutMapa(promessa, ms, mensagem){
+  return Promise.race([promessa, new Promise((_,rej)=>setTimeout(()=>rej(new Error(mensagem)), ms||15000))]);
+}
+function erroCarregarImagemMapa(img){
+  const canvas=document.getElementById('vtt-canvas');
+  if(!canvas || canvas.querySelector('.mapa-erro-carga')) return;
+  const div=document.createElement('div');
+  div.className='mapa-erro-carga estado-galeria';
+  div.innerHTML='<strong>Não foi possível carregar a imagem do mapa.</strong><br><small>A URL salva não respondeu. Tente de novo ou publique o mapa outra vez no painel do Mestre.</small><br><button type="button" class="btn-ficha-principal" onclick="carregarMapaAtual()">Tentar de novo</button>';
+  canvas.appendChild(div);
+}
+window.erroCarregarImagemMapa=erroCarregarImagemMapa;
+// Botao/clique de movimento: ativa a ferramenta Mover (arrastar mapa/token).
+function alternarMovimentoMapa(){
+  definirFerramentaVTT('mover');
+  return VTT_FERRAMENTAS.ferramenta;
+}
+window.alternarMovimentoMapa=alternarMovimentoMapa;
+
 let _carregarMapaSeq = 0;
 async function carregarMapaAtual() {
   const _seq = ++_carregarMapaSeq;
@@ -129,20 +155,25 @@ async function carregarMapaAtual() {
   }
 
   // Sempre consulta o mapa vinculado explicitamente à campanha atual.
-  let { data, error } = await supabaseClient
-    .from('mapas')
-    .select('id,url_mapa,fog')
-    .eq('campanha_id', campanhaId)
-    .limit(1)
-    .maybeSingle();
-  if (error && /fog/.test(error.message || '')) {
-    // sql-mapa-normal-fog.sql ainda nao aplicado: mapa carrega sem fog.
-    ({ data, error } = await supabaseClient
+  let data, error;
+  try {
+    ({ data, error } = await comTimeoutMapa(supabaseClient
       .from('mapas')
-      .select('id,url_mapa')
+      .select('id,url_mapa,fog')
       .eq('campanha_id', campanhaId)
       .limit(1)
-      .maybeSingle());
+      .maybeSingle(), 15000, 'A consulta do mapa demorou demais (15s). Confira a conexão e tente de novo.'));
+  } catch (e) { data = null; error = e; }
+  if (error && /fog/.test(error.message || '')) {
+    // sql-mapa-normal-fog.sql ainda nao aplicado: mapa carrega sem fog.
+    try {
+      ({ data, error } = await comTimeoutMapa(supabaseClient
+        .from('mapas')
+        .select('id,url_mapa')
+        .eq('campanha_id', campanhaId)
+        .limit(1)
+        .maybeSingle(), 15000, 'A consulta do mapa demorou demais (15s). Confira a conexão e tente de novo.'));
+    } catch (e) { data = null; error = e; }
   }
 
   if (_seq !== _carregarMapaSeq) return; // carga antiga não apaga mapa recém-publicado
@@ -152,12 +183,21 @@ async function carregarMapaAtual() {
       container.innerHTML = `
  <div class="estado-galeria">
  <strong>Não foi possível carregar o mapa.</strong><br>
- <small>${escaparHTML(error.message || 'Erro desconhecido do Supabase.')}</small>
+ <small>${escaparHTML(error.message || 'Erro desconhecido do Supabase.')}</small><br>
+ <button type="button" class="btn-ficha-principal" onclick="carregarMapaAtual()">Tentar de novo</button>
  </div>`;
     }
     return;
   }
 
+  if (data?.url_mapa && !urlMapaValida(data.url_mapa)) {
+    console.error('url_mapa invalida salva na campanha (nao e https publica):', String(data.url_mapa).slice(0,80));
+    if (container) {
+      container.removeAttribute('aria-busy');
+      container.innerHTML = `<div class="estado-galeria"><strong>O mapa salvo nesta campanha tem um endereço inválido.</strong><br><small>Ele não é uma URL pública (https), então o navegador não consegue abrir. Publique o mapa de novo no painel do Mestre; campanha e tokens não foram apagados.</small><br><button type="button" class="btn-ficha-principal" onclick="carregarMapaAtual()">Tentar de novo</button></div>`;
+    }
+    return;
+  }
   if (data?.url_mapa) {
     exibirMapaNaTela(data.url_mapa, data.fog, data.id);
     setTimeout(() => carregarTokensCampanha(true), 80);
@@ -197,6 +237,11 @@ async function carregarMapaAtual() {
 function exibirMapaNaTela(url, fog, mapaId) {
   const container = document.getElementById('container-mapa');
   if (!container) return;
+  if (!urlMapaValida(url)) {
+    container.removeAttribute('aria-busy');
+    container.innerHTML = `<div class="estado-galeria"><strong>O mapa salvo nesta campanha tem um endereço inválido.</strong><br><small>Ele não é uma URL pública (https). Publique o mapa de novo no painel do Mestre.</small><br><button type="button" class="btn-ficha-principal" onclick="carregarMapaAtual()">Tentar de novo</button></div>`;
+    return;
+  }
   container.removeAttribute('aria-busy');
 
   resgatarDadosMapa(container);
@@ -255,7 +300,7 @@ function exibirMapaNaTela(url, fog, mapaId) {
     
  <div id="vtt-canvas" class="vtt-wrapper" style="overflow: hidden; position: relative; width: 100%; height: ${alturaMapa}; border: 1px solid var(--ds-border); border-radius: 6px; background: var(--ds-sunken); display: flex; justify-content: center; align-items: center; touch-action: none; cursor: grab; transition: height 0.3s ease;">
  <div id="vtt-mapa-scaler" style="position: relative; width: 100%; transform: translate(${MAMUS_STATE.tabletop.panX}px, ${MAMUS_STATE.tabletop.panY}px) scale(${MAMUS_STATE.tabletop.zoom / 100}); transform-origin: center center; transition: transform 0.05s ease-out; display: flex; justify-content: center; align-items: center;">
- <img src="${escaparHTML(url)}" class="vtt-mapa-img" alt="Mapa Tático" decoding="async" fetchpriority="high" onload="renderizarObstaculosMapaWT(); renderizarFovWorldTrigger(); desenharFogVTT(); desenharSobreposicaoVTT();" style="width: 100%; display: block; height: auto; pointer-events: none;">
+ <img src="${escaparHTML(url)}" class="vtt-mapa-img" alt="Mapa Tático" decoding="async" fetchpriority="high" onerror="erroCarregarImagemMapa(this)" onload="renderizarObstaculosMapaWT(); renderizarFovWorldTrigger(); desenharFogVTT(); desenharSobreposicaoVTT();" style="width: 100%; display: block; height: auto; pointer-events: none;">
  <div id="vtt-fov-camada" class="wt-fov-camada" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:2;"></div>
  <div id="vtt-obstaculos-camada" class="wt-obstaculos-camada" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:3;"></div>
  <div id="vtt-grid-camada" class="vtt-grid ${MAMUS_STATE.tabletop.gridAtivo ? 'ativo' : ''}" style="background-size: ${MAMUS_STATE.tabletop.gridSize}px ${MAMUS_STATE.tabletop.gridSize}px; position: absolute; top:0; left:0; width:100%; height:100%; pointer-events: none;"></div>
@@ -284,6 +329,7 @@ function exibirMapaNaTela(url, fog, mapaId) {
     renderizarFovWorldTrigger();
     setTimeout(atualizarVisibilidadeTodosTokensWT, 0);
   }
+  setTimeout(() => { const img = container.querySelector('.vtt-mapa-img'); if (img && (!img.complete || !img.naturalWidth)) erroCarregarImagemMapa(img); }, 20000);
   setTimeout(() => carregarTokensCampanha(), 40);
   if (worldTriggerAtivo()) setTimeout(() => window.renderizarEfeitosNoMapaWT?.(), 60);
 }

@@ -14,6 +14,6 @@ assert(v27.includes('background-size:9px 9px'),'select chevron');
 assert(v27.includes('#btn-nav-mais.aberto:not(.atual):hover'),'mais nao segundo ativo');
 assert(v27.includes('.campo-galeria input[type="file"]')&&v27.includes('width:fit-content'),'arquivo sem segmento vazio');
 assert(!/:(#[0-9a-fA-F]{3,8})\b/.test(v27.replace(/\/\*[\s\S]*?\*\//g,'')),'sem cor fixa v27');
-assert(html.includes('style.css?v=design-v68')&&html.includes('nav-v22')&&html.includes('vtt-normal-v4'),'cache bust v27');
-assert(sw.includes('mamus-cache-v139'),'cache v94');
+assert(html.includes('style.css?v=design-v69')&&html.includes('nav-v22')&&html.includes('vtt-normal-v4'),'cache bust v27');
+assert(sw.includes('mamus-cache-v140'),'cache v94');
 console.log('qa-estrutural-v27 ok');
