@@ -449,14 +449,20 @@ function atualizarBotaoTokenMapa() {
 }
 function acaoBotaoTokenMapa() {
   const meu = meuTokenNoMapa();
-  if (!meu) { abrirModalConfigToken(); return; }
+  if (!meu) {
+    Promise.resolve(abrirModalConfigToken()).catch(err => {
+      console.error('Erro ao abrir criação de token:', err);
+      mostrarPopup('Não foi possível abrir a criação do token: ' + (err?.message || err));
+    });
+    return;
+  }
   meu.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
   meu.classList.add('vtt-token-destaque');
   setTimeout(() => meu.classList.remove('vtt-token-destaque'), 1600);
   mostrarPopup('Seu token está aqui. Para trocar imagem/tamanho: Ajustes → Meu Token.');
 }
+window.acaoBotaoTokenMapa = acaoBotaoTokenMapa;
 async function abrirModalConfigToken() {
-  if (worldTriggerAtivo()) { await carregarTriggersDaFichaWorldTrigger(); }
   let modal = document.getElementById('modal-config-token');
   if (!modal) {
     modal = document.createElement('div');
@@ -464,10 +470,15 @@ async function abrirModalConfigToken() {
     modal.style.cssText = 'position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); display: flex; justify-content: center; align-items: center; z-index: 9999; padding: 15px; box-sizing: border-box;';
     document.body.appendChild(modal);
   }
+  // Feedback imediato do clique: modal abre antes de qualquer await.
+  modal.innerHTML = '<div style="background: var(--ds-surface); border: 2px solid var(--ds-primary); padding: 18px; border-radius: 8px; color: var(--ds-text); font-family: serif;">Abrindo criação do token…</div>';
+  modal.style.display = 'flex';
+  try { if (worldTriggerAtivo()) { await carregarTriggersDaFichaWorldTrigger(); } } catch (e) { console.warn('Triggers WT não carregaram:', e); }
 
   let imagensHtml = '<p style="color: var(--ds-muted); font-size: 0.85rem;">Carregando galeria...</p>';
   if (supabaseClient) {
-    const { data } = await supabaseClient.from('galeria_imagens').select('*').eq('campanha_id', obterCampanhaIdAtual()).order('criado_em', { ascending: false });
+    let data = null;
+    try { ({ data } = await supabaseClient.from('galeria_imagens').select('*').eq('campanha_id', obterCampanhaIdAtual()).order('criado_em', { ascending: false })); } catch (e) { console.warn('Galeria do token não carregou:', e); }
     if (data && data.length > 0) {
       imagensHtml = `
  <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; max-height: 120px; overflow-y: auto; background: var(--ds-sunken); padding: 6px; border-radius: 4px; border: 1px solid var(--ds-border);">
@@ -517,9 +528,9 @@ async function abrirModalConfigToken() {
 
  <div style="margin-bottom: 8px;">
  <label style="display: block; font-size: 0.8rem; color: #e6ca88; margin-bottom: 2px;">Escolher Imagem:</label>
- <input type="hidden" id="token-url-escolhida" value=">
- <input type="hidden" id="token-imagem-storage-path" value=">
- <input type="hidden" id="token-imagem-bucket" value=">
+ <input type="hidden" id="token-url-escolhida" value="">
+ <input type="hidden" id="token-imagem-storage-path" value="">
+ <input type="hidden" id="token-imagem-bucket" value="">
  <input type="hidden" id="token-imagem-publico" value="true">
         ${imagensHtml}
  </div>
@@ -1830,7 +1841,7 @@ function configurarInteracaoMapaVTT() {
   };
 
   canvas.addEventListener('pointerdown', e => {
-    if (e.target.closest('.vtt-token')) return;
+    if (e.target.closest('.vtt-token, .vtt-sem-token, button, a, input, select, textarea, label, summary')) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     ponteiros.set(e.pointerId, { x: e.clientX, y: e.clientY });
     canvas.setPointerCapture?.(e.pointerId);

@@ -118,5 +118,5 @@ run(`VISAO_TOKEN.ligado = null;`);
 assert(sql.includes('direcao') && sql.includes('angulo_visao') && sql.includes('alcance_visao') && sql.includes('visao_limitada'), 'sql colunas');
 assert(realtime.includes('vtt_visao_config') && realtime.includes('anguloVisao'), 'realtime visao');
 assert(tabletop.includes('vtt-visao-camada') && tabletop.includes('girarTokenVisao'), 'canvas+girar');
-assert(idx.includes('design-v72'), 'versao design-v72');
+assert(idx.includes('design-v73'), 'versao design-v73');
 console.log('campo-visao-tokens ok');
