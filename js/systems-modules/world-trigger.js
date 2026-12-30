@@ -143,7 +143,7 @@ function normalizarMapaTaticoWT(mapa) {
     });
     return out;
   };
-  return { paredes: normalizar(src.paredes), coberturas: normalizar(src.coberturas) };
+  return { paredes: normalizar(src.paredes), coberturas: normalizar(src.coberturas), partida: normalizarPartidaWT(src.partida) };
 }
 
 function obterMapaTaticoWT() {
@@ -270,7 +270,8 @@ function transmitirMapaTaticoWT() {
 }
 
 async function persistirMapaTaticoSupabaseWT() {
-  if (!supabaseClient || !ehMestreDaCampanhaAtual() || !obterCampanhaIdAtual()) return;
+  if (!supabaseClient || !obterCampanhaIdAtual()) return;
+  if (!ehMestreDaCampanhaAtual() && !obterPartidaWT()?.ativa) return;
   try {
     await supabaseClient.from('mapas').update({ dados_taticos: serializarMapaTaticoWT() }).eq('campanha_id', obterCampanhaIdAtual());
   } catch (err) { console.warn('Mapa tático: coluna dados_taticos ainda não disponível ou atualização falhou.', err); }
@@ -283,6 +284,8 @@ async function carregarMapaTaticoSupabaseWT() {
     if (!error && data?.dados_taticos) {
       worldTriggerEstado.mapaTatico=normalizarMapaTaticoWT(data.dados_taticos);
       salvarEstadoWorldTrigger();
+      aplicarPartidaNosTokensWT();
+      renderizarPainelWTSeNecessario();
       renderizarObstaculosMapaWT();
       agendarRecalculoVisibilidadeWT();
     }
@@ -431,7 +434,8 @@ function garantirTimerRadarWT() {
   }, 400);
 }
 function sinalRadarVisivelWT(token) {
-  if (!token || tokenEstaOcultoNoRadar(token)) return false;
+  if (!token || agenteEliminadoWT(token?.dataset?.tokenId || token?.id)) return false;
+  if (tokenEstaOcultoNoRadar(token)) return false;
   if (ehMestreDaCampanhaAtual() && !(typeof VISAO_TOKEN !== 'undefined' && VISAO_TOKEN.preview)) return true;
   if (ehTokenDoMeuSquad(token)) return true;
   const nome = String(token?.dataset?.tokenNome || token?.nome || '').trim().toLowerCase();
@@ -457,6 +461,7 @@ function renderizarBlipsRadarWT() {
 
 function tokenVisivelParaMim(token) {
   if (!worldTriggerAtivo()) return true;
+  if (agenteEliminadoWT(token?.dataset?.tokenId || token?.id) && !ehMestreDaCampanhaAtual()) return false;
   const previa = typeof VISAO_TOKEN !== 'undefined' && VISAO_TOKEN.preview;
   if (ehMestreDaCampanhaAtual() && !previa) return true;
   if (previa && VISAO_TOKEN.previewTokenId) {
@@ -645,7 +650,7 @@ function renderizarTriggersAtivosNoMapa(){
     const n=escaparHTML(nome);
     if(String(nome).toLowerCase()==='bagworm') return `<button type="button" class="wt-trigger-btn ${worldTriggerEstado.bagworm?'ativo':''}" onclick="alternarBagwormWorldTrigger()"> ${n}${worldTriggerEstado.bagworm?' · ATIVO':''}</button>`;
     if(String(nome).toLowerCase()==='chameleon') return `<button type="button" class="wt-trigger-btn ${worldTriggerEstado.chameleon?'ativo':''}" onclick="alternarChameleonWorldTrigger()"> ${n}${worldTriggerEstado.chameleon?' · ATIVO':''}</button>`;
-    return `<button type="button" class="wt-trigger-btn" onclick="usarTriggerWorldTrigger('${n}')"> ${n}<small>Custo ${escaparHTML(custo)}</small></button>`;
+    return `<button type="button" class="wt-trigger-btn" onclick="usarTriggerWorldTrigger('${n}')"> ${n}<small>${escaparHTML(rotuloCustoAlcanceWT(nome))}</small></button>`;
   }).join('')}</div></div>`;
 }
 function usarTriggerWorldTrigger(nome){
@@ -661,7 +666,7 @@ function renderizarSquadNPCsNoMapaWT(){
     const bag=npcTemTriggerWT(n,'bagworm');
     const cham=npcTemTriggerWT(n,'chameleon');
     const qtd=(n.triggers_ativos||[]).length;
-    return `<div class="wt-npc-card"><div class="wt-npc-info"><strong>${escaparHTML(n.nome||`NPC ${i+1}`)}</strong><small>${escaparHTML(n.funcao||'Função não definida')} · Trion ${escaparHTML(n.trion||'?')}</small></div><div class="wt-npc-actions">${bag?`<button type="button" class="${n.bagwormAtivo?'ativo':''}" aria-pressed="${!!n.bagwormAtivo}" title="Bagworm do NPC" onclick="alternarBagwormNPCWorldTrigger(${i})">Bagworm ${n.bagwormAtivo?'ON':'OFF'}</button>`:''}${cham?`<button type="button" class="${n.chameleonAtivo?'ativo':''}" aria-pressed="${!!n.chameleonAtivo}" title="Chameleon do NPC" onclick="alternarChameleonNPCWorldTrigger(${i})">Chameleon ${n.chameleonAtivo?'ON':'OFF'}</button>`:''}<button type="button" onclick="usarTriggerNPCWorldTrigger(${i})">Triggers${qtd?` (${qtd})`:''}</button></div></div>`;
+    return `<div class="wt-npc-card"><div class="wt-npc-info"><strong>${escaparHTML(n.nome||`NPC ${i+1}`)}</strong><small>${escaparHTML(n.funcao||'Função não definida')} · ${escaparHTML(rotuloTrionNPCWT(i,n))}</small></div><div class="wt-npc-actions">${bag?`<button type="button" class="${n.bagwormAtivo?'ativo':''}" aria-pressed="${!!n.bagwormAtivo}" title="Bagworm do NPC" onclick="alternarBagwormNPCWorldTrigger(${i})">Bagworm ${n.bagwormAtivo?'ON':'OFF'}</button>`:''}${cham?`<button type="button" class="${n.chameleonAtivo?'ativo':''}" aria-pressed="${!!n.chameleonAtivo}" title="Chameleon do NPC" onclick="alternarChameleonNPCWorldTrigger(${i})">Chameleon ${n.chameleonAtivo?'ON':'OFF'}</button>`:''}<button type="button" aria-expanded="${wtNpcTriggersAberto===i}" onclick="usarTriggerNPCWorldTrigger(${i})">Triggers${qtd?` (${qtd})`:''}</button></div>${wtNpcTriggersAberto===i?`<div class="wt-npc-triggers-lista">${(n.triggers_ativos||[]).filter(t=>!['bagworm','chameleon'].includes(String(t).toLowerCase())).map(t=>`<button type="button" onclick="usarTriggerDoNPCWT(${i},'${escaparHTML(t)}')">${escaparHTML(t)}<small>${escaparHTML(rotuloCustoAlcanceWT(t))}</small></button>`).join('')||'<small>Sem Trigger de ação equipado.</small>'}</div>`:''}</div>`;
   }).join('')}</div></div>`;
 }
 function atualizarTokenNPCWorldTrigger(indice){
@@ -689,11 +694,19 @@ function alternarChameleonNPCWorldTrigger(indice){
   if(!npcTemTriggerWT(n,'chameleon'))return mostrarPopup('Esse NPC não possui Chameleon equipado.');
   n.chameleonAtivo=!n.chameleonAtivo; salvarEstadoWorldTrigger(); atualizarTokenNPCWorldTrigger(indice); renderizarPainelWTSeNecessario(); mostrarPopup(` ${n.nome}: Chameleon ${n.chameleonAtivo?'ativado':'desativado'}.`);
 }
+let wtNpcTriggersAberto=null;
 function usarTriggerNPCWorldTrigger(indice){
   const n=obterSquadNPCsWorldTrigger()[indice]; if(!n)return;
-  const nomes=(n.triggers_ativos||[]).join(', ')||'nenhum';
-  mostrarPopup(` ${n.nome}: ${nomes}`);
+  wtNpcTriggersAberto = wtNpcTriggersAberto===indice ? null : indice;
+  renderizarPainelWTSeNecessario();
 }
+function usarTriggerDoNPCWT(indice,nome){
+  const n=obterSquadNPCsWorldTrigger()[indice]; if(!n)return;
+  if(!npcTemTriggerWT(n,nome)) return mostrarPopup('Esse NPC não possui esse Trigger equipado.');
+  const base=normalizarIdTokenWT(obterMeuNickWT());
+  armarUsoTriggerWT(nome,`token_${base}_npc_${indice+1}`,n.nome);
+}
+window.usarTriggerDoNPCWT=usarTriggerDoNPCWT;
 function normalizarIdTokenWT(valor){ return String(valor||'jogador').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'') || 'jogador'; }
 function obterPosicaoFormacaoNPCWT(indice, baseX, baseY){
   const offsets=[[0,0],[6,0],[0,6],[6,6]];
@@ -751,6 +764,7 @@ function renderizarPainelWorldTrigger() {
  ${ehMestreDaCampanhaAtual() ? `<label class="wt-visao-mestre-linha"><input id="wt-visao-limitada" type="checkbox" ${typeof visaoLimitadaAtiva==='function'&&visaoLimitadaAtiva()?'checked':''} onchange="alternarVisaoLimitadaCampanha(this.checked)"> Visão limitada</label>
  <button type="button" aria-pressed="${typeof VISAO_TOKEN!=='undefined'&&VISAO_TOKEN.preview?'true':'false'}" onclick="alternarPreviaVisaoPlayer()">Prévia do player</button>` : ''}
  </div>
+ ${renderizarPartidaWT()}
  ${renderizarControlesMapaTaticoWT()}
  ${renderizarTriggersAtivosNoMapa()}
  ${renderizarEfeitosTriggerWT()}
@@ -829,7 +843,9 @@ function aplicarVisibilidadeTokenWT(token) {
   if (!token || !worldTriggerAtivo()) return;
   const oculto = !tokenVisivelParaMim(token);
   token.style.visibility = oculto ? 'hidden' : 'visible';
-  token.style.opacity = oculto ? '0' : '1';
+  const eliminado = agenteEliminadoWT(token.dataset.tokenId);
+  token.style.opacity = oculto ? '0' : (eliminado ? '0.35' : '1');
+  token.style.filter = eliminado ? 'grayscale(1)' : '';
   token.style.pointerEvents = oculto ? 'none' : 'auto';
 }
 
@@ -885,6 +901,9 @@ window.MAMUS_WT_MODULE = {
     worldTriggerEstado.mapaTatico = normalizarMapaTaticoWT(mapaTatico);
     worldTriggerEstado.ultimaSincronizacaoTatica = Date.now();
     renderizarObstaculosMapaWT();
+    aplicarPartidaNosTokensWT();
+    if (ehMestreDaCampanhaAtual()) persistirMapaTaticoSupabaseWT();
+    renderizarPainelWTSeNecessario();
     agendarRecalculoVisibilidadeWT();
   },
   onFichaUpdated: (dados) => {
@@ -924,11 +943,12 @@ const USOS_TRIGGER_WT = {
 let wtUsoArmado = null; // {nome, forma, pontos:[]}
 let wtEfeitosMapa = []; // [{id,nome,forma,x,y,x2,y2,autor,ownerUserId}]
 
-function armarUsoTriggerWT(nome) {
+function armarUsoTriggerWT(nome, origemTokenId, autorNome) {
   const uso = USOS_TRIGGER_WT[String(nome).toLowerCase()];
   if (!uso) return mostrarPopup(`${nome}: uso no mapa ainda não mapeado.`);
+  if (String(nome).toLowerCase()==='bail out') return executarBailOutWT(origemTokenId || obterMeuTokenWT()?.dataset?.tokenId || obterMeuTokenWT()?.id);
   if (!document.getElementById('vtt-mapa-scaler')) return mostrarPopup('Publique/abre o mapa primeiro para usar o Trigger nele.');
-  wtUsoArmado = { nome, forma: uso.forma, pontos: [] };
+  wtUsoArmado = { nome, forma: uso.forma, pontos: [], origemTokenId: origemTokenId||'', autorNome: autorNome||'' };
   mostrarPopup(`${nome} — ${uso.rotulo}: ${uso.instrucao}.`);
   renderizarPainelWTSeNecessario();
 }
@@ -936,7 +956,8 @@ function cancelarUsoTriggerWT() { wtUsoArmado = null; renderizarPainelWTSeNecess
 window.cancelarUsoTriggerWT = cancelarUsoTriggerWT;
 
 function origemUsoTriggerWT() {
-  const meu = obterMeuTokenWT();
+  const origemEl = wtUsoArmado?.origemTokenId ? document.getElementById(wtUsoArmado.origemTokenId) : null;
+  const meu = origemEl || obterMeuTokenWT();
   const p = meu ? obterCoordenadasTokenWT(meu) : null;
   return p && Number.isFinite(p.x) ? { x:p.x, y:p.y } : { x:50, y:50 };
 }
@@ -954,16 +975,19 @@ document.addEventListener('click', (event) => {
   wtUsoArmado.pontos.push(ponto);
   const precisa = wtUsoArmado.forma === 'segmento' ? 2 : 1;
   if (wtUsoArmado.pontos.length < precisa) { mostrarPopup(`${wtUsoArmado.nome}: clique no segundo ponto.`); return; }
-  const { nome, forma, pontos } = wtUsoArmado;
-  wtUsoArmado = null;
+  const armado = wtUsoArmado;
+  const { nome, forma, pontos } = armado;
   const origem = forma === 'segmento' ? pontos[0] : origemUsoTriggerWT();
   const destino = forma === 'segmento' ? pontos[1] : pontos[0];
-  registrarEfeitoTriggerWT({ nome, forma, x:origem.x, y:origem.y, x2:destino.x, y2:destino.y });
+  const validacao = validarECobrarUsoTriggerWT(nome, armado, origem, destino, pontos);
+  if (!validacao.ok) { wtUsoArmado.pontos = []; mostrarPopup(validacao.motivo); return; }
+  wtUsoArmado = null;
+  registrarEfeitoTriggerWT({ nome, forma, x:origem.x, y:origem.y, x2:destino.x, y2:destino.y, autor: armado.autorNome || obterMeuNickWT() });
 }, true);
 
 async function registrarEfeitoTriggerWT(efeito) {
   const id = 'wt_efeito_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
-  const registro = { ...efeito, id, autor: obterMeuNickWT(), ownerUserId: window.usuarioAtualId || '' };
+  const registro = { ...efeito, id, autor: efeito.autor || obterMeuNickWT(), ownerUserId: window.usuarioAtualId || '' };
   wtEfeitosMapa.push(registro);
   renderizarEfeitosNoMapaWT(); renderizarPainelWTSeNecessario();
   mostrarPopup(`${efeito.nome} marcado no mapa para a campanha.`);
@@ -1049,4 +1073,487 @@ function renderizarEfeitosTriggerWT() {
   if (!visiveis.length) return armado;
   return armado + `<div class="wt-efeitos-lista"><strong>Efeitos no mapa</strong>${visiveis.map(e =>
     `<span class="wt-efeito-item">${escaparHTML(e.nome)} · ${escaparHTML(e.autor||'')} <button type="button" aria-label="Apagar efeito ${escaparHTML(e.nome)}" onclick="removerEfeitoTriggerWT('${escaparHTML(e.id)}')">×</button></span>`).join('')}</div>`;
+}
+
+// --- PARTIDA RANK WARS: turno/Trion, alcance, NPC, placar/Bail Out,
+// movimento limitado. Estado vive em dados_taticos.partida (mesma
+// linha do mapa tatico): broadcast wt_mapa_tatico + persistencia na
+// coluna existente, sem SQL novo. Mestre espectador comanda turno,
+// config, spawn e placar manual; custo/movimento valem para todos.
+const WT_PARTIDA_PADRAO = {
+  movimentoCasas: 6,
+  alcances: { atacante: 2, armeiro: 8, sniper: 20, opcional: 6, especial: 0 }
+};
+function normalizarPartidaWT(src) {
+  if (!src || typeof src !== 'object') return null;
+  const cfg = src.config && typeof src.config === 'object' ? src.config : {};
+  const alc = cfg.alcances && typeof cfg.alcances === 'object' ? cfg.alcances : {};
+  const num = (v, d, min, max) => { const n = Number(v); return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : d; };
+  const agentes = {};
+  Object.entries(src.agentes && typeof src.agentes === 'object' ? src.agentes : {}).forEach(([id, a]) => {
+    if (!a || typeof a !== 'object') return;
+    agentes[String(id)] = {
+      nome: String(a.nome || ''), squad: String(a.squad || ''),
+      trionMax: num(a.trionMax, 30, 1, 1000),
+      trionAtual: num(a.trionAtual, num(a.trionMax, 30, 1, 1000), 0, 1000),
+      movimentoGasto: num(a.movimentoGasto, 0, 0, 999),
+      gastoTurno: num(a.gastoTurno, 0, 0, 999),
+      eliminado: !!a.eliminado
+    };
+  });
+  const placar = {};
+  Object.entries(src.placar && typeof src.placar === 'object' ? src.placar : {}).forEach(([sq, v]) => {
+    placar[String(sq)] = { pontos: num(v?.pontos, 0, 0, 9999) };
+  });
+  return {
+    ativa: !!src.ativa, encerrada: !!src.encerrada,
+    turno: Math.max(1, Math.trunc(num(src.turno, 1, 1, 9999))),
+    vencedor: String(src.vencedor || ''),
+    firstBlood: !!src.firstBlood,
+    config: {
+      movimentoCasas: num(cfg.movimentoCasas, WT_PARTIDA_PADRAO.movimentoCasas, 1, 40),
+      movimentoLivre: !!cfg.movimentoLivre,
+      alcances: {
+        atacante: num(alc.atacante, 2, 0, 60), armeiro: num(alc.armeiro, 8, 0, 60),
+        sniper: num(alc.sniper, 20, 0, 80), opcional: num(alc.opcional, 6, 0, 60),
+        especial: 0
+      }
+    },
+    agentes, placar,
+    spawns: (Array.isArray(src.spawns) ? src.spawns : []).slice(0, 8)
+      .filter(sp => sp && Number.isFinite(Number(sp.x)) && Number.isFinite(Number(sp.y)))
+      .map((sp, i) => ({ id: String(sp.id || 'spawn_' + i), nome: String(sp.nome || 'Spawn ' + (i + 1)), x: num(sp.x, 50, 0, 100), y: num(sp.y, 50, 0, 100) })),
+    log: (Array.isArray(src.log) ? src.log : []).slice(-40).map(String)
+  };
+}
+function obterPartidaWT() {
+  const mapa = obterMapaTaticoWT();
+  if (mapa.partida && !mapa.partida.config) mapa.partida = normalizarPartidaWT(mapa.partida);
+  return mapa.partida || null;
+}
+function garantirPartidaWT() {
+  const mapa = obterMapaTaticoWT();
+  if (!mapa.partida) mapa.partida = normalizarPartidaWT({ ativa: false, turno: 1, config: {}, agentes: {}, placar: {}, spawns: [], log: [] });
+  return mapa.partida;
+}
+function logPartidaWT(texto) {
+  const partida = garantirPartidaWT();
+  partida.log.push(`T${partida.turno} · ${texto}`);
+  partida.log = partida.log.slice(-40);
+}
+function sincronizarPartidaWT() {
+  salvarEstadoWorldTrigger();
+  aplicarPartidaNosTokensWT();
+  renderizarPainelWTSeNecessario();
+  transmitirMapaTaticoWT();
+}
+function agenteEliminadoWT(tokenId) {
+  if (!tokenId) return false;
+  return !!obterPartidaWT()?.agentes?.[String(tokenId)]?.eliminado;
+}
+function tokensAgentesWT() {
+  return Array.from(document.querySelectorAll('.vtt-token')).filter(t => {
+    const tipo = t.dataset.tokenTipo || '';
+    return tipo !== 'wt_efeito' && tipo !== 'bestiario' && !String(t.dataset.tokenId || '').startsWith('tts-guid:');
+  });
+}
+function garantirAgenteWT(token) {
+  const partida = garantirPartidaWT();
+  const id = String(token?.dataset?.tokenId || token?.id || '');
+  if (!id) return null;
+  if (!partida.agentes[id]) {
+    const trionFicha = Number(token?.dataset?.tokenTrion);
+    const max = Number.isFinite(trionFicha) && trionFicha > 0 ? trionFicha : 30;
+    partida.agentes[id] = {
+      nome: String(token?.dataset?.tokenNome || 'Agente'),
+      squad: String(token?.dataset?.tokenSquad || ''),
+      trionMax: max, trionAtual: max, movimentoGasto: 0, gastoTurno: 0, eliminado: false
+    };
+  }
+  const agente = partida.agentes[id];
+  agente.nome = String(token?.dataset?.tokenNome || agente.nome);
+  if (token?.dataset?.tokenSquad) agente.squad = String(token.dataset.tokenSquad);
+  return agente;
+}
+function sincronizarAgentesWT() {
+  const partida = garantirPartidaWT();
+  tokensAgentesWT().forEach(t => garantirAgenteWT(t));
+  Object.values(partida.agentes).forEach(a => {
+    if (a.squad && !partida.placar[a.squad]) partida.placar[a.squad] = { pontos: 0 };
+  });
+  return partida;
+}
+function aplicarPartidaNosTokensWT() {
+  const partida = obterPartidaWT();
+  if (!partida) return;
+  tokensAgentesWT().forEach(t => {
+    const agente = partida.agentes[String(t.dataset.tokenId)];
+    if (!agente) return;
+    t.dataset.tokenTrion = String(agente.trionAtual);
+    const reg = worldTriggerEstado.tokens?.[t.dataset.tokenId];
+    if (reg) reg.trion = agente.trionAtual;
+    aplicarVisibilidadeTokenWT(t);
+  });
+  agendarRecalculoVisibilidadeWT();
+}
+function custoTriggerWT(nome) {
+  const t = obterDefinicaoTriggerWT(nome);
+  const bruto = t?.custo ?? t?.custoBase ?? 1;
+  if (typeof bruto === 'number') return bruto;
+  const m = String(bruto).match(/\d+/);
+  return m ? Number(m[0]) : 0; // faixa 2-3 cobra o minimo
+}
+function categoriaTriggerWT(nome) {
+  const cfg = obterConfiguracaoSistemaAtualWT() || {};
+  const a = cfg.arsenal || {};
+  const busca = lista => (lista || []).some(t => String(t.nome || '').toLowerCase() === String(nome).toLowerCase());
+  if (busca(a.atacantes)) return 'atacante';
+  if (busca(a.armeiros)) return 'armeiro';
+  if (busca(a.snipers)) return 'sniper';
+  if (busca(a.opcionais)) return String(nome).toLowerCase() === 'bail out' ? 'especial' : 'opcional';
+  const def = obterDefinicaoTriggerWT(nome);
+  const cat = String(def?.categoria || '').toLowerCase();
+  if (cat.includes('atacante')) return 'atacante';
+  if (cat.includes('sniper')) return 'sniper';
+  if (cat.includes('artilheiro') || cat.includes('armeiro')) return 'armeiro';
+  if (cat.includes('especial')) return 'especial';
+  return 'opcional';
+}
+function alcanceTriggerWT(nome) {
+  const partida = obterPartidaWT();
+  const alcances = partida?.config?.alcances || WT_PARTIDA_PADRAO.alcances;
+  return Number(alcances[categoriaTriggerWT(nome)]) || 0;
+}
+function rotuloCustoAlcanceWT(nome) {
+  return `custo ${custoTriggerWT(nome)} · alcance ${alcanceTriggerWT(nome)}c`;
+}
+function distanciaCasasWT(a, b) {
+  const d = obterDimensoesGradeWT();
+  const grid = Math.max(10, Number(MAMUS_STATE.tabletop.gridSize) || 45);
+  const largura = d?.largura || 1000, altura = d?.altura || 1000;
+  return Math.hypot((b.x - a.x) / 100 * largura / grid, (b.y - a.y) / 100 * altura / grid);
+}
+function validarECobrarUsoTriggerWT(nome, armado, origem, destino, pontos) {
+  const partida = obterPartidaWT();
+  if (!partida?.ativa) return { ok: true }; // fora de partida: desenho livre como antes
+  if (partida.encerrada) return { ok: false, motivo: 'Partida encerrada. Mestre reinicia para jogar de novo.' };
+  const tokenId = armado?.origemTokenId || obterMeuTokenWT()?.dataset?.tokenId || obterMeuTokenWT()?.id || '';
+  const tokenEl = tokenId ? document.getElementById(tokenId) : obterMeuTokenWT();
+  const agente = tokenEl ? garantirAgenteWT(tokenEl) : null;
+  if (!agente) return { ok: false, motivo: 'Adicione seu token no mapa antes de usar Trigger na partida.' };
+  if (agente.eliminado) return { ok: false, motivo: `${agente.nome} já fez Bail Out e está fora da partida.` };
+  const custo = custoTriggerWT(nome);
+  if (custo > 5) return { ok: false, motivo: `${nome} custa ${custo}, acima do limite de 5 por ação.` };
+  const alcance = alcanceTriggerWT(nome);
+  const alvos = (pontos && pontos.length ? pontos : [destino]);
+  const origemAgente = tokenEl ? obterCoordenadasTokenWT(tokenEl) : origem;
+  const distancia = Math.max(...alvos.map(p => distanciaCasasWT(origemAgente, p)));
+  if (alcance > 0 && distancia > alcance + 0.01) {
+    return { ok: false, motivo: `${nome} alcança ${alcance} casas (${categoriaTriggerWT(nome)}); alvo a ${distancia.toFixed(1)} casas. Clique mais perto.` };
+  }
+  if (agente.trionAtual < custo) {
+    return { ok: false, motivo: `${agente.nome} tem ${agente.trionAtual} de Trion; ${nome} custa ${custo}.` };
+  }
+  agente.trionAtual -= custo;
+  agente.gastoTurno += custo;
+  logPartidaWT(`${agente.nome} usou ${nome} (-${custo} Trion, restam ${agente.trionAtual}).`);
+  sincronizarPartidaWT();
+  return { ok: true, custo };
+}
+function iniciarPartidaWT() {
+  if (!ehMestreDaCampanhaAtual()) return mostrarPopup('Só o mestre inicia a partida.');
+  const partida = sincronizarAgentesWT();
+  if (!Object.keys(partida.agentes).length) return mostrarPopup('Nenhum token no mapa. Players adicionam token primeiro.');
+  partida.ativa = true; partida.encerrada = false; partida.vencedor = ''; partida.turno = 1; partida.firstBlood = false;
+  Object.values(partida.agentes).forEach(a => { a.trionAtual = a.trionMax; a.movimentoGasto = 0; a.gastoTurno = 0; a.eliminado = false; });
+  Object.keys(partida.placar).forEach(sq => { partida.placar[sq].pontos = 0; });
+  logPartidaWT('Partida iniciada pelo mestre.');
+  sincronizarPartidaWT();
+  mostrarPopup('Partida Rank Wars iniciada: turno 1.');
+}
+window.iniciarPartidaWT = iniciarPartidaWT;
+function passarTurnoWT() {
+  if (!ehMestreDaCampanhaAtual()) return mostrarPopup('Só o mestre passa o turno.');
+  const partida = sincronizarAgentesWT();
+  if (!partida.ativa || partida.encerrada) return mostrarPopup('Partida não está ativa.');
+  const resumo = [];
+  tokensAgentesWT().forEach(token => {
+    const agente = garantirAgenteWT(token);
+    if (!agente || agente.eliminado) return;
+    let custoManutencao = 0;
+    if (token.dataset.tokenBagworm === 'true') custoManutencao += 1;
+    if (token.dataset.tokenChameleon === 'true') custoManutencao += 2;
+    if (custoManutencao > 0) {
+      if (agente.trionAtual >= custoManutencao) {
+        agente.trionAtual -= custoManutencao;
+        agente.gastoTurno += custoManutencao;
+      } else {
+        // Sem Trion pra manter: desliga o que nao consegue pagar.
+        if (token.dataset.tokenChameleon === 'true' && agente.trionAtual < 2) {
+          token.dataset.tokenChameleon = 'false'; custoManutencao -= 2;
+          resumo.push(`${agente.nome} sem Trion: Chameleon caiu`);
+        }
+        if (token.dataset.tokenBagworm === 'true' && agente.trionAtual < custoManutencao) {
+          token.dataset.tokenBagworm = 'false'; custoManutencao -= 1;
+          resumo.push(`${agente.nome} sem Trion: Bagworm caiu`);
+        }
+        agente.trionAtual = Math.max(0, agente.trionAtual - custoManutencao);
+        agente.gastoTurno += custoManutencao;
+      }
+      const reg = worldTriggerEstado.tokens?.[token.dataset.tokenId];
+      if (reg) { reg.bagworm = token.dataset.tokenBagworm === 'true'; reg.chameleon = token.dataset.tokenChameleon === 'true'; }
+      if (typeof transmitirMovimentoToken === 'function') transmitirMovimentoToken(token, parseFloat(token.style.left) || 0, parseFloat(token.style.top) || 0);
+    }
+    // Regeneracao +1; eficiencia (gasto <=2) +1 extra; sobrecarga (gasto >=5) -1.
+    let regen = 1;
+    if (agente.gastoTurno <= 2) regen += 1;
+    if (agente.gastoTurno >= 5) regen -= 1;
+    agente.trionAtual = Math.min(agente.trionMax, agente.trionAtual + regen);
+    resumo.push(`${agente.nome} ${agente.trionAtual}/${agente.trionMax} Trion`);
+    agente.movimentoGasto = 0;
+    agente.gastoTurno = 0;
+  });
+  partida.turno += 1;
+  logPartidaWT(`Turno ${partida.turno}: ${resumo.join(' · ')}`);
+  sincronizarPartidaWT();
+  mostrarPopup(`Turno ${partida.turno} — Trion e movimento renovados.`);
+}
+window.passarTurnoWT = passarTurnoWT;
+function reiniciarPartidaWT() {
+  if (!ehMestreDaCampanhaAtual()) return mostrarPopup('Só o mestre reinicia a partida.');
+  const partida = sincronizarAgentesWT();
+  partida.ativa = false; partida.encerrada = false; partida.vencedor = ''; partida.turno = 1; partida.firstBlood = false;
+  Object.values(partida.agentes).forEach(a => { a.trionAtual = a.trionMax; a.movimentoGasto = 0; a.gastoTurno = 0; a.eliminado = false; });
+  Object.keys(partida.placar).forEach(sq => { partida.placar[sq].pontos = 0; });
+  partida.log = [];
+  logPartidaWT('Partida reiniciada pelo mestre.');
+  sincronizarPartidaWT();
+  mostrarPopup('Partida reiniciada. Inicie quando os squads estiverem prontos.');
+}
+window.reiniciarPartidaWT = reiniciarPartidaWT;
+function ajustarConfigPartidaWT(campo, valor) {
+  if (!ehMestreDaCampanhaAtual()) return;
+  const partida = garantirPartidaWT();
+  const n = Number(valor);
+  if (campo === 'movimentoLivre') partida.config.movimentoLivre = !!valor;
+  else if (campo === 'movimentoCasas' && Number.isFinite(n)) partida.config.movimentoCasas = Math.max(1, Math.min(40, n));
+  else if (campo.startsWith('alcance_') && Number.isFinite(n)) partida.config.alcances[campo.slice(8)] = Math.max(0, Math.min(80, n));
+  sincronizarPartidaWT();
+}
+window.ajustarConfigPartidaWT = ajustarConfigPartidaWT;
+const WT_PONTOS_RANK = { abate: 1, assistencia: 0.5, controle: 1, execucao: 1, limpa: 1, firstBlood: 1 };
+function pontuarSquadWT(squad, tipo) {
+  if (!ehMestreDaCampanhaAtual()) return mostrarPopup('Só o mestre pontua no placar.');
+  const partida = sincronizarAgentesWT();
+  if (!squad || !(tipo in WT_PONTOS_RANK)) return;
+  if (tipo === 'firstBlood' && partida.firstBlood) return mostrarPopup('First blood já foi marcado nesta partida.');
+  if (!partida.placar[squad]) partida.placar[squad] = { pontos: 0 };
+  partida.placar[squad].pontos += WT_PONTOS_RANK[tipo];
+  if (tipo === 'firstBlood') partida.firstBlood = true;
+  logPartidaWT(`${squad} +${WT_PONTOS_RANK[tipo]} (${tipo}). Placar: ${partida.placar[squad].pontos}.`);
+  sincronizarPartidaWT();
+}
+window.pontuarSquadWT = pontuarSquadWT;
+function executarBailOutWT(tokenId) {
+  const partida = obterPartidaWT();
+  const token = tokenId ? document.getElementById(tokenId) : obterMeuTokenWT();
+  if (!token) return mostrarPopup('Token não encontrado para Bail Out.');
+  const id = String(token.dataset.tokenId || token.id);
+  const meu = String(obterMeuTokenWT()?.dataset?.tokenId || '') === id
+    || String(token.dataset.tokenOwnerNick || '').trim().toLowerCase() === obterMeuNickWT().trim().toLowerCase();
+  if (!meu && !ehMestreDaCampanhaAtual()) return mostrarPopup('Só o dono do agente (ou o mestre) faz Bail Out dele.');
+  if (!partida?.ativa) return mostrarPopup('Bail Out de verdade vale com a partida ativa. Mestre inicia a partida primeiro.');
+  const agente = garantirAgenteWT(token);
+  if (agente.eliminado) return mostrarPopup(`${agente.nome} já fez Bail Out.`);
+  agente.eliminado = true;
+  logPartidaWT(`${agente.nome} (${agente.squad || 'sem squad'}) fez Bail Out e saiu da partida.`);
+  mostrarPopup(`${agente.nome} fez Bail Out e saiu da partida.`);
+  verificarFimPartidaWT();
+  sincronizarPartidaWT();
+}
+window.executarBailOutWT = executarBailOutWT;
+function verificarFimPartidaWT() {
+  const partida = obterPartidaWT();
+  if (!partida?.ativa || partida.encerrada) return;
+  const vivosPorSquad = {};
+  Object.values(partida.agentes).forEach(a => {
+    if (!a.eliminado && a.squad) vivosPorSquad[a.squad] = (vivosPorSquad[a.squad] || 0) + 1;
+  });
+  const squadsVivos = Object.keys(vivosPorSquad);
+  const totalSquads = new Set(Object.values(partida.agentes).map(a => a.squad).filter(Boolean)).size;
+  if (totalSquads >= 2 && squadsVivos.length === 1) {
+    const vencedor = squadsVivos[0];
+    partida.encerrada = true; partida.vencedor = vencedor;
+    if (!partida.placar[vencedor]) partida.placar[vencedor] = { pontos: 0 };
+    partida.placar[vencedor].pontos += 2;
+    logPartidaWT(`${vencedor} é a última equipe de pé: +2. Fim da partida.`);
+    mostrarPopup(`Fim da partida: ${vencedor} venceu (+2 última equipe).`);
+  } else if (totalSquads >= 2 && squadsVivos.length === 0) {
+    partida.encerrada = true; partida.vencedor = 'Empate';
+    logPartidaWT('Nenhuma equipe de pé: empate.');
+  }
+}
+// Movimento: orcamento em casas por turno + colisao com parede.
+// Retorna posicao aceita (pode ser parcial) e cobra o gasto.
+let wtUltimoAvisoMovimento = 0;
+function validarMovimentoWT(token, de, para) {
+  const partida = obterPartidaWT();
+  if (!worldTriggerAtivo() || !partida?.ativa || partida.encerrada || partida.config.movimentoLivre) return { ok: true, x: para.x, y: para.y };
+  if (ehMestreDaCampanhaAtual() && String(token?.dataset?.tokenOwnerNick || '').trim().toLowerCase() !== obterMeuNickWT().trim().toLowerCase()
+      && token?.dataset?.tokenTipo !== 'npc_squad') return { ok: true, x: para.x, y: para.y }; // mestre reposiciona inimigo/NPC alheio livre
+  const agente = garantirAgenteWT(token);
+  if (!agente) return { ok: true, x: para.x, y: para.y };
+  if (agente.eliminado) return { ok: false, x: de.x, y: de.y, motivo: 'Agente eliminado não se move.' };
+  const restante = Math.max(0, partida.config.movimentoCasas - agente.movimentoGasto);
+  let destino = { x: para.x, y: para.y };
+  let distancia = distanciaCasasWT(de, destino);
+  let motivo = '';
+  if (distancia > restante) {
+    if (restante <= 0.01) {
+      motivo = `${agente.nome} já gastou o movimento do turno (${partida.config.movimentoCasas} casas).`;
+      return { ok: false, x: de.x, y: de.y, motivo };
+    }
+    const fracao = restante / distancia;
+    destino = { x: de.x + (para.x - de.x) * fracao, y: de.y + (para.y - de.y) * fracao };
+    distancia = restante;
+    motivo = `Movimento do turno esgotado (${partida.config.movimentoCasas} casas).`;
+  }
+  // Colisao: amostra o caminho; para antes da primeira parede.
+  const passos = Math.max(1, Math.ceil(distancia * 4));
+  for (let i = 1; i <= passos; i++) {
+    const px = de.x + (destino.x - de.x) * (i / passos);
+    const py = de.y + (destino.y - de.y) * (i / passos);
+    const cel = obterCelulaMapaWT(px, py);
+    if (cel && existeParedeWT(cel.cx, cel.cy)) {
+      const fracao = (i - 1) / passos;
+      destino = { x: de.x + (destino.x - de.x) * fracao, y: de.y + (destino.y - de.y) * fracao };
+      distancia = distanciaCasasWT(de, destino);
+      motivo = 'Parede no caminho: token parou antes dela.';
+      break;
+    }
+  }
+  agente.movimentoGasto += distancia;
+  if (motivo && Date.now() - wtUltimoAvisoMovimento > 2500) {
+    wtUltimoAvisoMovimento = Date.now();
+    mostrarPopup(motivo);
+    renderizarPainelWTSeNecessario();
+  }
+  return { ok: true, x: destino.x, y: destino.y, motivo };
+}
+window.validarMovimentoWT = validarMovimentoWT;
+// Spawn: mestre clica no mapa para marcar pontos; aplicar distribui
+// cada squad (ordem alfabetica) num spawn, agentes em formacao.
+let wtArmandoSpawn = false;
+function armarSpawnWT() {
+  if (!ehMestreDaCampanhaAtual()) return;
+  wtArmandoSpawn = true;
+  mostrarPopup('Clique no mapa para marcar o ponto de spawn.');
+}
+window.armarSpawnWT = armarSpawnWT;
+document.addEventListener('click', (event) => {
+  if (!wtArmandoSpawn || !worldTriggerAtivo()) return;
+  const scaler = event.target.closest?.('#vtt-mapa-scaler');
+  if (!scaler || event.target.closest('.vtt-token')) return;
+  const rect = scaler.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  event.preventDefault(); event.stopPropagation();
+  wtArmandoSpawn = false;
+  const partida = garantirPartidaWT();
+  const n = partida.spawns.length + 1;
+  partida.spawns.push({ id: 'spawn_' + Date.now().toString(36), nome: 'Spawn ' + n,
+    x: Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100)),
+    y: Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100)) });
+  logPartidaWT(`Mestre marcou Spawn ${n}.`);
+  sincronizarPartidaWT();
+}, true);
+function removerSpawnWT(id) {
+  if (!ehMestreDaCampanhaAtual()) return;
+  const partida = garantirPartidaWT();
+  partida.spawns = partida.spawns.filter(sp => sp.id !== id);
+  sincronizarPartidaWT();
+}
+window.removerSpawnWT = removerSpawnWT;
+function aplicarSpawnsWT() {
+  if (!ehMestreDaCampanhaAtual()) return;
+  const partida = sincronizarAgentesWT();
+  if (!partida.spawns.length) return mostrarPopup('Marque pelo menos um spawn no mapa primeiro.');
+  const squads = [...new Set(Object.values(partida.agentes).map(a => a.squad).filter(Boolean))].sort();
+  if (!squads.length) return mostrarPopup('Nenhum squad com token no mapa.');
+  const offsets = [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4], [4, 4]];
+  tokensAgentesWT().forEach(token => {
+    const agente = garantirAgenteWT(token);
+    const indiceSquad = Math.max(0, squads.indexOf(agente.squad));
+    const spawn = partida.spawns[indiceSquad % partida.spawns.length];
+    const irmaos = tokensAgentesWT().filter(t => garantirAgenteWT(t)?.squad === agente.squad);
+    const ordem = Math.max(0, irmaos.indexOf(token));
+    const o = offsets[ordem % offsets.length];
+    const x = Math.max(2, Math.min(98, spawn.x + o[0]));
+    const y = Math.max(2, Math.min(98, spawn.y + o[1]));
+    if (typeof atualizarPosicaoTokenLocal === 'function') atualizarPosicaoTokenLocal(token, x, y);
+    else { token.style.left = x + '%'; token.style.top = y + '%'; token.dataset.tokenX = x; token.dataset.tokenY = y; }
+    if (typeof transmitirMovimentoToken === 'function') transmitirMovimentoToken(token, x, y);
+    if (typeof agendarPersistenciaToken === 'function') agendarPersistenciaToken(token, true);
+  });
+  logPartidaWT('Squads posicionados nos spawns.');
+  sincronizarPartidaWT();
+  mostrarPopup('Squads posicionados nos spawns.');
+}
+window.aplicarSpawnsWT = aplicarSpawnsWT;
+function rotuloTrionNPCWT(indice, npc) {
+  const partida = obterPartidaWT();
+  const base = normalizarIdTokenWT(obterMeuNickWT());
+  const agente = partida?.agentes?.[`token_${base}_npc_${indice + 1}`];
+  if (partida?.ativa && agente) {
+    const restante = Math.max(0, partida.config.movimentoCasas - agente.movimentoGasto);
+    return `Trion ${agente.trionAtual}/${agente.trionMax} · mov ${restante.toFixed(1)}c${agente.eliminado ? ' · Bail Out' : ''}`;
+  }
+  return `Trion ${npc.trion || '?'}`;
+}
+function renderizarPartidaWT() {
+  if (!worldTriggerAtivo()) return '';
+  const partida = obterPartidaWT();
+  const mestre = ehMestreDaCampanhaAtual();
+  if (!partida?.ativa && !mestre) return '';
+  const cfg = partida?.config || { movimentoCasas: 6, movimentoLivre: false, alcances: WT_PARTIDA_PADRAO.alcances };
+  const squads = Object.keys(partida?.placar || {}).sort();
+  const placar = squads.length ? `<div class="wt-placar">${squads.map(sq => `
+    <div class="wt-placar-linha"><strong>${escaparHTML(sq)}</strong><span>${partida.placar[sq].pontos} pts</span>
+    ${mestre && partida.ativa && !partida.encerrada ? `<span class="wt-placar-botoes">
+      <button type="button" title="Abate +1" onclick="pontuarSquadWT('${escaparHTML(sq)}','abate')">Abate</button>
+      <button type="button" title="Assistência +0,5" onclick="pontuarSquadWT('${escaparHTML(sq)}','assistencia')">Assist</button>
+      <button type="button" title="Controle de área +1" onclick="pontuarSquadWT('${escaparHTML(sq)}','controle')">Área</button>
+      <button type="button" title="Execução tática +1" onclick="pontuarSquadWT('${escaparHTML(sq)}','execucao')">Execução</button>
+      <button type="button" title="Eliminação limpa +1" onclick="pontuarSquadWT('${escaparHTML(sq)}','limpa')">Limpa</button>
+      ${partida.firstBlood ? '' : `<button type="button" title="First blood +1" onclick="pontuarSquadWT('${escaparHTML(sq)}','firstBlood')">First blood</button>`}
+    </span>` : ''}</div>`).join('')}</div>` : '';
+  const meuToken = obterMeuTokenWT();
+  const meuAgente = partida?.ativa && meuToken ? partida.agentes[String(meuToken.dataset.tokenId || meuToken.id)] : null;
+  const meuStatus = meuAgente ? `<span class="wt-partida-meu">Você: Trion ${meuAgente.trionAtual}/${meuAgente.trionMax} · movimento ${Math.max(0, cfg.movimentoCasas - meuAgente.movimentoGasto).toFixed(1)}/${cfg.movimentoCasas}c${meuAgente.eliminado ? ' · Bail Out' : ''}</span>` : '';
+  const agentesMestre = mestre && partida?.ativa ? `<div class="wt-agentes-lista">${Object.entries(partida.agentes).map(([id, a]) => `
+    <span class="wt-agente-item">${escaparHTML(a.nome)} (${escaparHTML(a.squad || 'sem squad')}) · Trion ${a.trionAtual}/${a.trionMax}${a.eliminado ? ' · fora' : ` <button type="button" onclick="executarBailOutWT('${escaparHTML(id)}')">Bail Out</button>`}</span>`).join('')}</div>` : '';
+  const spawns = mestre ? `<div class="wt-spawns"><strong>Spawns</strong> ${(partida?.spawns || []).map(sp => `<span class="wt-spawn-item">${escaparHTML(sp.nome)} <button type="button" aria-label="Remover ${escaparHTML(sp.nome)}" onclick="removerSpawnWT('${escaparHTML(sp.id)}')">×</button></span>`).join('') || '<small>nenhum marcado</small>'}
+    <button type="button" onclick="armarSpawnWT()">Marcar spawn no mapa</button>
+    <button type="button" onclick="aplicarSpawnsWT()">Posicionar squads</button></div>` : '';
+  const configMestre = mestre ? `<div class="wt-partida-config">
+    <label>Movimento/turno <input type="number" min="1" max="40" value="${cfg.movimentoCasas}" onchange="ajustarConfigPartidaWT('movimentoCasas',this.value)"> casas</label>
+    <label><input type="checkbox" ${cfg.movimentoLivre ? 'checked' : ''} onchange="ajustarConfigPartidaWT('movimentoLivre',this.checked)"> Movimento livre</label>
+    <label>Atacante <input type="number" min="0" max="60" value="${cfg.alcances.atacante}" onchange="ajustarConfigPartidaWT('alcance_atacante',this.value)">c</label>
+    <label>Armeiro <input type="number" min="0" max="60" value="${cfg.alcances.armeiro}" onchange="ajustarConfigPartidaWT('alcance_armeiro',this.value)">c</label>
+    <label>Sniper <input type="number" min="0" max="80" value="${cfg.alcances.sniper}" onchange="ajustarConfigPartidaWT('alcance_sniper',this.value)">c</label>
+    <label>Opcional <input type="number" min="0" max="60" value="${cfg.alcances.opcional}" onchange="ajustarConfigPartidaWT('alcance_opcional',this.value)">c</label>
+  </div>` : '';
+  const log = partida?.log?.length ? `<div class="wt-partida-log">${partida.log.slice(-6).map(l => `<div>${escaparHTML(l)}</div>`).join('')}</div>` : '';
+  return `<div class="wt-partida">
+    <div class="wt-partida-cabecalho">
+      <strong>Rank Wars</strong>
+      <span>${partida?.ativa ? (partida.encerrada ? `Encerrada · ${escaparHTML(partida.vencedor || '')}` : `Turno ${partida.turno}`) : 'Partida não iniciada'}</span>
+      ${meuStatus}
+      ${mestre ? (partida?.ativa && !partida.encerrada
+        ? `<button type="button" class="wt-partida-principal" onclick="passarTurnoWT()">Passar turno</button>
+           <button type="button" onclick="reiniciarPartidaWT()">Reiniciar</button>`
+        : `<button type="button" class="wt-partida-principal" onclick="iniciarPartidaWT()">Iniciar partida</button>
+           ${partida?.encerrada ? `<button type="button" onclick="reiniciarPartidaWT()">Reiniciar</button>` : ''}`) : ''}
+    </div>
+    ${placar}${agentesMestre}${spawns}${configMestre}${log}
+  </div>`;
 }

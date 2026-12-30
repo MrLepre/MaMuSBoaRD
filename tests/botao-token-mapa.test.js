@@ -9,7 +9,7 @@ assert(t.includes('function acaoBotaoTokenMapa')&&t.includes('abrirModalConfigTo
 assert(t.includes("meu ? 'Meu token' : 'Adicionar token'"),'com token vira Meu token');
 assert(t.includes('|| obterMeuNickWT()'),'squad automático pelo nick');
 assert(m.includes('data-mapa-mobile-acao="meu-token"'),'mobile Mais tem token');
-assert(idx.includes('design-v73'),'versão');
+assert(idx.includes('design-v74'),'versão');
 // Clique no card dentro do canvas nao pode ser roubado pelo pan:
 assert(t.includes("closest('.vtt-token, .vtt-sem-token, button"),'pointerdown ignora interativos');
 // Modal abre antes de qualquer await (feedback imediato):

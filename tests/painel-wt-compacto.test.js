@@ -24,5 +24,5 @@ if(!html2.includes("usarTriggerWorldTrigger('Kogetsu')")) throw new Error('uso t
 `,ctx);
 for(const sel of ['.wt-squad-roster-grid','.wt-npc-card','.wt-npc-info','.wt-npc-actions','.wt-mesa-painel.recolhido .wt-mesa-corpo','@media(max-width:900px)'])
   assert(css.includes(sel),'css '+sel);
-assert(idx.includes('style.css?v=design-v73')&&idx.includes('world-trigger.js?v=marco8-modules-v3'),'versoes');
+assert(idx.includes('style.css?v=design-v74')&&idx.includes('world-trigger.js?v=marco8-modules-v4'),'versoes');
 console.log('painel-wt-compacto ok');

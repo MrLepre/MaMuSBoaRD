@@ -1015,15 +1015,21 @@ function ativarArrastoToken(token) {
 
     moveuDeFato = true;
     const posAnterior = { x: Number(token.dataset.tokenX), y: Number(token.dataset.tokenY) };
-    atualizarPosicaoTokenLocal(token, pos.x, pos.y);
+    // World Trigger em partida: orcamento de movimento + parede.
+    let destinoArrasto = pos;
+    if (typeof validarMovimentoWT === 'function' && worldTriggerAtivo()) {
+      const validacao = validarMovimentoWT(token, posAnterior, pos);
+      destinoArrasto = { x: validacao.x, y: validacao.y };
+    }
+    atualizarPosicaoTokenLocal(token, destinoArrasto.x, destinoArrasto.y);
     const scalerArrasto = document.getElementById('vtt-mapa-scaler');
     if (scalerArrasto && Number.isFinite(posAnterior.x)) {
-      const dxPx = (pos.x - posAnterior.x) / 100 * (scalerArrasto.clientWidth || 1);
-      const dyPx = (pos.y - posAnterior.y) / 100 * (scalerArrasto.clientHeight || 1);
+      const dxPx = (destinoArrasto.x - posAnterior.x) / 100 * (scalerArrasto.clientWidth || 1);
+      const dyPx = (destinoArrasto.y - posAnterior.y) / 100 * (scalerArrasto.clientHeight || 1);
       if (Math.hypot(dxPx, dyPx) > 6) definirDirecaoTokenVisao(token, Math.atan2(dyPx, dxPx) * 180 / Math.PI, false);
     }
     agendarDesenhoVisaoLimitada();
-    transmitirMovimentoToken(token, pos.x, pos.y);
+    transmitirMovimentoToken(token, destinoArrasto.x, destinoArrasto.y);
 
     e.stopPropagation();
     e.preventDefault();

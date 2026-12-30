@@ -6751,3 +6751,30 @@ body.mapa-mobile #container-mapa #vtt-canvas{height:100%!important}
 .vtt-sem-token span{color:var(--ds-muted);font-size:.9rem}
 .vtt-sem-token button{min-height:44px;padding:10px 18px;border:0;border-radius:6px;background:var(--ds-primary);color:var(--ds-on-primary,#fff);font-weight:700;cursor:pointer}
 .vtt-token-destaque{outline:3px solid var(--ds-accent);outline-offset:3px}
+
+/* design-v74: partida Rank Wars WT */
+.wt-partida{display:grid;gap:8px;border-top:1px solid var(--ds-linha);padding-top:8px}
+.wt-partida-cabecalho{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wt-partida-cabecalho strong{color:var(--ds-accent);text-transform:uppercase;letter-spacing:.05em;font-size:.85rem}
+.wt-partida-cabecalho span{color:var(--ds-muted);font-size:.85rem}
+.wt-partida-cabecalho button,.wt-spawns button,.wt-placar-botoes button,.wt-agente-item button{min-height:36px;padding:6px 10px;border:1px solid var(--ds-border);border-radius:var(--ds-r-sm);background:transparent;color:var(--ds-text);font:inherit;font-size:.8rem;cursor:pointer}
+.wt-partida-cabecalho button:hover,.wt-spawns button:hover,.wt-placar-botoes button:hover{border-color:var(--ds-accent);color:var(--ds-accent)}
+.wt-partida-principal{border-color:var(--ds-accent)!important;color:var(--ds-accent)!important;font-weight:700}
+.wt-placar{display:grid;gap:4px}
+.wt-placar-linha{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wt-placar-linha strong{color:var(--ds-text)}
+.wt-placar-linha>span{color:var(--ds-accent);font-weight:700}
+.wt-placar-botoes{display:inline-flex;gap:4px;flex-wrap:wrap}
+.wt-placar-botoes button{min-height:32px;padding:3px 8px;font-size:.75rem}
+.wt-agentes-lista,.wt-spawns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;color:var(--ds-muted);font-size:.82rem}
+.wt-agente-item,.wt-spawn-item{border:1px solid var(--ds-border);border-radius:999px;padding:3px 6px 3px 10px}
+.wt-spawn-item button{min-height:28px;min-width:28px;padding:0;border:0}
+.wt-partida-config{display:flex;gap:10px;flex-wrap:wrap;color:var(--ds-muted);font-size:.8rem}
+.wt-partida-config label{display:flex;align-items:center;gap:5px;min-height:36px}
+.wt-partida-config input[type="number"]{width:56px;min-height:36px;background:var(--ds-bg);color:var(--ds-text);border:1px solid var(--ds-border);border-radius:var(--ds-r-sm);padding:4px 6px;font:inherit}
+.wt-partida-config input[type="checkbox"]{width:20px;height:20px;accent-color:var(--ds-accent)}
+.wt-partida-log{color:var(--ds-faint);font-size:.78rem;display:grid;gap:2px;max-height:110px;overflow:auto}
+.wt-npc-triggers-lista{display:flex;gap:5px;flex-wrap:wrap;width:100%;padding-top:6px}
+.wt-npc-triggers-lista button{min-height:36px;padding:5px 9px;border:1px solid var(--ds-border);border-radius:999px;background:transparent;color:var(--ds-text);font:inherit;font-size:.8rem;cursor:pointer}
+.wt-npc-triggers-lista button small{display:block;color:var(--ds-muted);font-size:.7rem}
+.wt-npc-card{flex-wrap:wrap}
