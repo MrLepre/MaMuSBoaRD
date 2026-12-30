@@ -163,7 +163,17 @@
       ajustarCanvas();
       return;
     }
-    if (acao === 'zoom-mais' || acao === 'zoom-menos' || acao === 'centralizar') {
+    if (acao === 'centralizar') {
+      fecharFolha();
+      if (document.body.classList.contains('mapa-mobile-visao-site') || !document.querySelector('[data-tts-acao="centralizar"]')) {
+        document.body.classList.add('mapa-mobile-visao-site');
+        if (global.acaoBotaoTokenMapa) global.acaoBotaoTokenMapa();
+      } else {
+        document.querySelector('[data-tts-acao="centralizar"]').click();
+      }
+      return;
+    }
+    if (acao === 'zoom-mais' || acao === 'zoom-menos') {
       var alvo = document.querySelector('[data-tts-acao="' + acao + '"]');
       if (alvo) alvo.click();
       return;
