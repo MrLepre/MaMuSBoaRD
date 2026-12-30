@@ -35,5 +35,5 @@ if(!urlMapaValida('https://rolrbrtpqbchyxmjmvzr.supabase.co/storage/v1/object/pu
 for(const s of ['comTimeoutMapa','15000','erroCarregarImagemMapa','Tentar de novo','endereço inválido'])
   assert(tt.includes(s),'mapa carregando: '+s);
 assert(!wt.includes('n.triggers_ativos.some'),'some sem default');
-assert(idx.includes('design-v76'),'versao v69');
+assert(idx.includes('design-v77'),'versao v69');
 console.log('mapa-carregando-wt ok');

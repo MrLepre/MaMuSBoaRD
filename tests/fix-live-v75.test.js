@@ -3,7 +3,7 @@ const t=fs.readFileSync('js/tabletop/tabletop.js','utf8');
 const m=fs.readFileSync('js/mapa-mobile/mapa-mobile.js','utf8');
 const css=fs.readFileSync('style.css','utf8');
 const idx=fs.readFileSync('index.html','utf8');
-assert(idx.includes('design-v76'),'versao v75');
+assert(idx.includes('design-v77'),'versao v75');
 // 1 OAuth visivel mesmo <=620px (regra antiga escondia .btn-secundario)
 assert(css.includes('#form-login .auth-oauth-botoes button{display:block!important'),'oauth visivel mobile');
 // 2 painel WT mobile sem sobreposicao

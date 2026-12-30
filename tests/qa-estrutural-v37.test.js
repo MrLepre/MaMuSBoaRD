@@ -31,5 +31,5 @@ assert(v37.includes('#cofre-lista.cofre-lista{grid-template-columns:repeat(2'),'
 assert(v37.includes('#lista-sessoes-campanha{grid-template-columns:repeat(2'),'sessoes 2 colunas');
 assert(v37.includes('#lista-diario-historico{grid-template-columns:repeat(2'),'diario 2 colunas');
 assert(!/:(#[0-9a-fA-F]{3,8})\b/.test(v37.replace(/\/\*[\s\S]*?\*\//g,'')),'sem cor fixa v37');
-assert(html.includes('style.css?v=design-v76')&&html.includes('onboarding.js?v=onboarding-v6')&&html.includes('tts.js?v=tts-v41')&&sw.includes('mamus-cache-v147'),'cache bust v37');
+assert(html.includes('style.css?v=design-v77')&&html.includes('onboarding.js?v=onboarding-v6')&&html.includes('tts.js?v=tts-v41')&&sw.includes('mamus-cache-v148'),'cache bust v37');
 console.log('qa-estrutural-v37 ok');

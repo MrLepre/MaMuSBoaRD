@@ -4,7 +4,7 @@ const css=fs.readFileSync('style.css','utf8');
 const idx=fs.readFileSync('index.html','utf8');
 let recolhido='1';
 const ctx={console,window:{},document:{getElementById:()=>null,querySelectorAll:()=>[],addEventListener:()=>{}},
-  localStorage:{getItem:k=>k==='wt-painel-recolhido'?recolhido:null,setItem:(k,v)=>{recolhido=v;}},
+  localStorage:{getItem:k=>k==='wt-hub-recolhido'?recolhido:null,setItem:(k,v)=>{recolhido=v;}},
   MAMUS_STATE:{system:{current:{nome:'World Trigger'}},character:{current:null}},
   obterCampanhaIdAtual:()=>'camp-1',escaparHTML:s=>String(s??''),mostrarPopup:()=>{},
   ehMestreDaCampanhaAtual:()=>false};
@@ -24,5 +24,14 @@ if(!html2.includes("usarTriggerWorldTrigger('Kogetsu')")) throw new Error('uso t
 `,ctx);
 for(const sel of ['.wt-squad-roster-grid','.wt-npc-card','.wt-npc-info','.wt-npc-actions','.wt-mesa-painel.recolhido .wt-mesa-corpo','@media(max-width:900px)'])
   assert(css.includes(sel),'css '+sel);
-assert(idx.includes('style.css?v=design-v76')&&idx.includes('world-trigger.js?v=marco8-modules-v4'),'versoes');
+assert(idx.includes('style.css?v=design-v77')&&idx.includes('world-trigger.js?v=marco8-modules-v5'),'versoes');
 console.log('painel-wt-compacto ok');
+
+// design-v77: hub flutuante overlay, fechado por padrao, mapa nao encolhe
+const tabletop = fs.readFileSync('js/tabletop/tabletop.js','utf8');
+assert(tabletop.indexOf('vtt-mapa-palco') < tabletop.indexOf('wt-mesa-painel-host'), 'hub dentro do palco (overlay)');
+assert(css.includes('#wt-mesa-painel-host{position:absolute'), 'hub absoluto sobre o mapa');
+assert(css.includes('max-height:52dvh'), 'mobile sheet inferior overlay');
+assert(wt.includes("localStorage.getItem('wt-hub-recolhido')!=='0'"), 'fechado por padrao');
+assert(wt.includes('Abrir hub'), 'abrir em 1 toque');
+console.log('hub-wt-flutuante ok');

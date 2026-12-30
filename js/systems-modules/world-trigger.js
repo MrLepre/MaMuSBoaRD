@@ -729,15 +729,15 @@ function sincronizarTokensSquadWorldTrigger(baseX=10,baseY=10,tamanho=45){
   });
 }
 function wtPainelRecolhido(){
-  try{ return localStorage.getItem('wt-painel-recolhido')==='1'; }catch(err){ return false; }
+  try{ return localStorage.getItem('wt-hub-recolhido')!=='0'; }catch(err){ return true; }
 }
 function alternarPainelWorldTrigger(){
   const painel=document.getElementById('wt-mesa-painel');
   if(!painel) return;
   const recolhido=painel.classList.toggle('recolhido');
-  try{ localStorage.setItem('wt-painel-recolhido',recolhido?'1':'0'); }catch(err){}
+  try{ localStorage.setItem('wt-hub-recolhido',recolhido?'1':'0'); }catch(err){}
   const btn=painel.querySelector('.wt-painel-alternar');
-  if(btn){ btn.setAttribute('aria-expanded',String(!recolhido)); btn.textContent=recolhido?'Expandir':'Recolher'; }
+  if(btn){ btn.setAttribute('aria-expanded',String(!recolhido)); btn.textContent=recolhido?'Abrir hub':'Fechar'; }
 }
 function renderizarPainelWorldTrigger() {
   if (!worldTriggerAtivo()) return '';
@@ -747,7 +747,7 @@ function renderizarPainelWorldTrigger() {
  <div class="wt-mesa-cabecalho">
  <div class="wt-mesa-titulo"><strong>World Trigger</strong><small>Campo tático</small></div>
  <span id="wt-radar-contador">0 detectados</span>
- <button type="button" class="wt-painel-alternar" aria-expanded="${!recolhido}" aria-controls="wt-mesa-corpo" onclick="alternarPainelWorldTrigger()">${recolhido?'Expandir':'Recolher'}</button>
+ <button type="button" class="wt-painel-alternar" aria-expanded="${!recolhido}" aria-controls="wt-mesa-corpo" onclick="alternarPainelWorldTrigger()">${recolhido?'Abrir hub':'Fechar'}</button>
  </div>
  <div class="wt-mesa-corpo" id="wt-mesa-corpo">
  <div class="wt-mesa-controles">

@@ -2,7 +2,7 @@ const fs=require('fs'),assert=require('assert'),vm=require('vm');
 const wt=fs.readFileSync('js/systems-modules/world-trigger.js','utf8');
 const tabletop=fs.readFileSync('js/tabletop/tabletop.js','utf8');
 const idx=fs.readFileSync('index.html','utf8');
-assert(idx.includes('design-v76')&&idx.includes('marco8-modules-v4')&&idx.includes('vtt-normal-v8'),'versoes v74');
+assert(idx.includes('design-v77')&&idx.includes('marco8-modules-v5')&&idx.includes('vtt-normal-v9'),'versoes v74');
 assert(tabletop.includes('validarMovimentoWT'),'drag valida movimento');
 
 function token(id,nome,x,y,extra={}){return{id,dataset:{tokenId:id,tokenNome:nome,tokenX:x,tokenY:y,tokenSquad:extra.squad||'',tokenOwnerNick:extra.ownerNick||nome,tokenTipo:extra.tipo||'player',tokenTrion:extra.trion??'',tokenBagworm:String(!!extra.bagworm),tokenChameleon:String(!!extra.chameleon),tokenDirecao:0,tokenAnguloVisao:90,tokenAlcanceVisao:8,tokenTriggers:'[]'},style:{left:x+'%',top:y+'%',setProperty(){}}}}

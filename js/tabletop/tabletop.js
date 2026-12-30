@@ -296,8 +296,8 @@ function exibirMapaNaTela(url, fog, mapaId) {
   const alturaMapa = MAMUS_STATE.tabletop.immersive ? 'calc(100dvh - 96px)' : 'calc(100dvh - 148px)';
 
   container.innerHTML = `
-    ${worldTriggerAtivo() ? '<div id="wt-mesa-painel-host">' + renderizarPainelWorldTrigger() + '</div>' : ''}
  <div class="vtt-mapa-palco">
+    ${worldTriggerAtivo() ? '<div id="wt-mesa-painel-host">' + renderizarPainelWorldTrigger() + '</div>' : ''}
  <div class="mapa-toolbar-vtt" id="vtt-toolbar">
  <button type="button" class="vtt-toolbar-alternar" aria-expanded="true" aria-controls="vtt-toolbar-corpo" aria-label="Recolher ferramentas do mapa" title="Ferramentas" onclick="alternarToolbarVTT()">‹</button>
  <div class="vtt-toolbar-corpo" id="vtt-toolbar-corpo">

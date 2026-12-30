@@ -6801,3 +6801,17 @@ body.mapa-mobile #container-mapa #vtt-canvas{height:100%!important}
   .wt-mesa-controles button{min-height:44px}
   .wt-visao-mestre-linha{grid-column:1/-1}
 }
+
+
+/* design-v77 — hub WT flutuante: mapa protagonista, hub recolhivel lateral/inferior */
+#wt-mesa-painel-host{position:absolute;z-index:13;top:64px;right:10px;width:min(360px,calc(100% - 20px));max-height:calc(100% - 84px);display:flex;justify-content:flex-end;pointer-events:none}
+#wt-mesa-painel-host .wt-mesa-painel{pointer-events:auto;width:100%;max-height:inherit;overflow-y:auto;overscroll-behavior:contain;margin:0;background:color-mix(in srgb,var(--ds-raised) 94%,transparent);backdrop-filter:blur(8px);box-shadow:0 10px 28px rgba(0,0,0,.4);scrollbar-width:thin;scrollbar-color:var(--ds-border-strong) transparent}
+#wt-mesa-painel-host .wt-mesa-painel.recolhido{width:auto;overflow:hidden}
+#wt-mesa-painel-host .wt-mesa-painel.recolhido .wt-mesa-titulo small{display:none}
+.wt-painel-alternar{min-height:44px;white-space:nowrap}
+@media(max-width:900px){
+  #wt-mesa-painel-host{top:auto;left:7px;right:7px;bottom:calc(64px + env(safe-area-inset-bottom));width:auto;max-height:52dvh}
+  #wt-mesa-painel-host .wt-mesa-painel{border-radius:14px}
+  #wt-mesa-painel-host .wt-mesa-painel.recolhido{margin-left:auto}
+}
+@media(prefers-reduced-motion:reduce){#wt-mesa-painel-host .wt-mesa-painel{backdrop-filter:none}}

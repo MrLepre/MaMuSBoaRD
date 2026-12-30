@@ -45,5 +45,5 @@ assert(!sob.includes('dados.loucura=num(dados.loucura)+2'), 'Loucura nao fica so
 assert(sob.includes("String(orbit)===k?'selected'"), 'orbita salva volta selecionada');
 
 const idx = fs.readFileSync('index.html', 'utf8');
-assert(idx.includes('design-v76'), 'versao v76');
+assert(idx.includes('design-v77'), 'versao v76');
 console.log('bugs-silenciosos-v76 ok');
