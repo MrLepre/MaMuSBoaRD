@@ -109,8 +109,8 @@ function pdfSintetico() {
   assert(index.includes('btn-modelos-padroes') && index.includes('painel-modelos-padroes')
     && index.includes('btn-importar-ficha-pdf') && index.includes('painel-importar-ficha-pdf')
     && index.includes('ficha-pdf-arquivo') && index.includes('for="ficha-pdf-direitos"')
-    && index.includes('modelos-padroes.js?v=modelos-padroes-v1')
-    && index.includes('importador-ficha-pdf.js?v=ficha-pdf-v1'), 'UI modelos + ficha PDF');
+    && index.includes('modelos-padroes.js?v=modelos-padroes-v2')
+    && index.includes('importador-ficha-pdf.js?v=ficha-pdf-v2'), 'UI modelos + ficha PDF');
   assert(auth.includes('btn-modelos-padroes') && auth.includes('btn-importar-ficha-pdf'), 'botoes so logado');
   assert(css.includes('.lista-modelos-padroes') && css.includes('@media(max-width:700px){.lista-modelos-padroes'), 'css modelos mobile');
   assert(sw.includes('modelos-padroes.js') && sw.includes('importador-ficha-pdf.js'), 'shell offline com modulos novos');

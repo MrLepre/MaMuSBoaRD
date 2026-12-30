@@ -52,7 +52,7 @@
 
   function sanitizarProposta(bruta, fonte) {
     const p = bruta && typeof bruta === 'object' ? bruta : {};
-    const classes = listaLimpa(p.classes, 12, (x) => campoBase(x, 'texto')).map((x) => x.nome);
+    const classes = listaLimpa(p.classes, 40, (x) => campoBase(x, 'texto')).map((x) => x.nome);
     const itens = listaLimpa(p.itens, 24, (x) => campoBase(x, 'texto')).map((x) => x.nome);
     const campos = listaLimpa(p.campos, 80, (x) => campoBase(x, x?.tipo || 'texto'));
     if (classes.length && !campos.some((c) => /^classe$/i.test(c.nome)))
@@ -105,7 +105,7 @@
    * forte (enumeração "sendo eles", definição "Nome:", lista explícita,
    * bullet em seção exata ou dicionário muito citado). Guia de 368 páginas
    * não pode virar 270 campos de sumário e frase quebrada. */
-  const TETOS = { atributos: 12, recursos: 8, pericias: 30, classes: 12, itens: 24 };
+  const TETOS = { atributos: 12, recursos: 8, pericias: 30, classes: 40, itens: 24 };
   const PALAVRA_SECAO = {
     atributos: 'atributos?|attributes?|caracter[íi]sticas',
     pericias: 'per[íi]cias?|skills?',
@@ -444,7 +444,7 @@
     // sistema, vira Classe com opcoes e nao duplica campo Arquétipo.
     if (!classesColetadas.length) {
       const idxArq = camposColecao.findIndex((c) => c.nome === 'Arquétipo' && c.tipo === 'select' && c.opcoes.length >= 2);
-      if (idxArq >= 0) { classesColetadas = camposColecao[idxArq].opcoes.slice(0, 12); camposColecao.splice(idxArq, 1); }
+      if (idxArq >= 0) { classesColetadas = camposColecao[idxArq].opcoes.slice(0, 40); camposColecao.splice(idxArq, 1); }
     }
     const coletado = {
       atributos: atributosColetados, pericias: escolher('pericias'),

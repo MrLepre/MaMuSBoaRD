@@ -48,7 +48,7 @@ assert(mm.includes('data-mapa-mobile-acao="area"') && mm.includes('data-mapa-mob
 
 // Visual tema, toque 44
 assert(css.includes('.vtt-ferramentas button.ativo') && css.includes('min-height:44px'), 'css ferramentas');
-assert(idx.includes('style.css?v=design-v75'), 'versao nova');
+assert(idx.includes('style.css?v=design-v76'), 'versao nova');
 // Toolbar overlay recolhivel nao rouba area do mapa
 assert(tt.includes('vtt-mapa-palco') && tt.includes('alternarToolbarVTT'), 'toolbar overlay recolhivel');
 assert(tt.includes('vtt-ajustes') && tt.indexOf('Grelha') > tt.indexOf('vtt-ajustes'), 'zoom/grade/grelha/token em Ajustes');

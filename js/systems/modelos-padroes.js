@@ -18,7 +18,7 @@
     const porSecao = new Map();
     const empurrar = (titulo, colunas, lista) => { if (lista.length) porSecao.set(titulo, { titulo, colunas, campos: lista }); };
     empurrar('Recursos', 3, ids(modelo.recursos));
-    empurrar('Atributos', 3, ids(modelo.atributos));
+    empurrar('Atributos', 3, [...ids(modelo.atributos), ...ids(modelo.campos.filter((c) => c.secao === 'Atributos'))]);
     empurrar('Perícias', 3, ids(modelo.pericias));
     const ordem = ['Identidade e estilo', 'Combate', 'Magias e poderes', 'Evolução e estado', 'Registro'];
     const perfil = [];
@@ -46,6 +46,12 @@
       ],
       classes: ['Bárbaro', 'Bardo', 'Bruxo', 'Clérigo', 'Druida', 'Feiticeiro', 'Guerreiro', 'Ladino', 'Mago', 'Monge', 'Paladino', 'Patrulheiro'],
       campos: [
+        campo('Mod. de Força', 'numero', 'Atributos', { calculado: true, formula: 'piso((FOR-10)/2)' }),
+        campo('Mod. de Destreza', 'numero', 'Atributos', { calculado: true, formula: 'piso((DES-10)/2)' }),
+        campo('Mod. de Constituição', 'numero', 'Atributos', { calculado: true, formula: 'piso((CON-10)/2)' }),
+        campo('Mod. de Inteligência', 'numero', 'Atributos', { calculado: true, formula: 'piso((INT-10)/2)' }),
+        campo('Mod. de Sabedoria', 'numero', 'Atributos', { calculado: true, formula: 'piso((SAB-10)/2)' }),
+        campo('Mod. de Carisma', 'numero', 'Atributos', { calculado: true, formula: 'piso((CAR-10)/2)' }),
         campo('Raça / espécie', 'texto', 'Identidade e estilo'),
         campo('Antecedente', 'texto', 'Identidade e estilo'),
         campo('Alinhamento', 'select', 'Identidade e estilo', { opcoes: ['Leal e Bom', 'Neutro e Bom', 'Caótico e Bom', 'Leal e Neutro', 'Neutro', 'Caótico e Neutro', 'Leal e Mau', 'Neutro e Mau', 'Caótico e Mau'] }),

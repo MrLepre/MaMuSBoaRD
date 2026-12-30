@@ -46,7 +46,7 @@ const edge = fs.readFileSync('supabase/functions/importar-sistema-guia/index.ts'
 const sql = fs.readFileSync('sql-sistemas-privados-campanha.sql', 'utf8');
 assert(index.includes('btn-importar-guia') && index.includes('importador-guia-arquivo')
   && index.includes('importador-guia-direitos') && index.includes('sistema-visibilidade')
-  && index.includes('importador-guia.js?v=importador-guia-v7'), 'UI do importador');
+  && index.includes('importador-guia.js?v=importador-guia-v8'), 'UI do importador');
 assert(app.includes('async function salvarSistema()'), 'salvarSistema existe (botão não é morto)');
 assert(edge.includes('AI_API_KEY') && edge.includes('IA_NAO_CONFIGURADA') && !/sk-[A-Za-z0-9]/.test(edge), 'IA sem chave no código');
 assert(sql.includes('privado_campanha') && sql.includes('eh_membro_da_campanha'), 'RLS privado por campanha');

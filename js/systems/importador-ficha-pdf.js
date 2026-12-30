@@ -346,8 +346,22 @@
     return { grupo: 'campos', nome: nomes[kNome] || nome, tipo, secao, opcoes: campoPdf.opcoes };
   }
 
+  /* Dado do sistema sai da ficha, nao de chute: titulo/campos citando
+   * d100/percentual (Cthulhu) ou outro dado explicito vencem o padrao d20.
+   * Sanidade+Sorte+Ocupacao juntas tambem denunciam percentual. */
+  function detectarDados(camposPdf, titulo) {
+    const texto = [titulo || '', ...(camposPdf || []).flatMap((c) => [c.nome, c.rotulo, c.valor])].join(' ');
+    const achados = [...new Set([...texto.matchAll(/\bd(4|6|8|10|12|20|100)\b/gi)].map((m) => 'd' + m[1]))];
+    const percentual = /\bd100\b|percentual|call of cthulhu|chamado de cthulhu/i.test(texto)
+      || (/sanidade|sanity/i.test(texto) && /sorte|luck/i.test(texto) && /ocupa|occupation/i.test(texto));
+    if (percentual && !achados.includes('d100')) achados.push('d100');
+    if (!achados.length) return ['d20'];
+    // d100 detectado nao pode ser engolido por um d20 generico citado junto
+    return achados.includes('d100') ? achados.filter((d) => d !== 'd20') : achados;
+  }
+
   function propostaDeCampos(camposPdf, titulo) {
-    const proposta = { atributos: [], recursos: [], pericias: [], campos: [], classes: [], dados: ['d20'] };
+    const proposta = { atributos: [], recursos: [], pericias: [], campos: [], classes: [], dados: detectarDados(camposPdf, titulo) };
     const vistos = new Set();
     const ignorados = [];
     const repetidos = new Map();
