@@ -4112,6 +4112,7 @@ window.abrirImagemMestre = abrirImagemMestre;
 window.fecharImagemMestre = fecharImagemMestre;
 window.alternarMovimentoMapa = alternarMovimentoMapa;
 window.alternarEdicaoMapaTaticoWT = alternarEdicaoMapaTaticoWT;
+window.alternarPainelWorldTrigger = alternarPainelWorldTrigger;
 window.definirFerramentaMapaTaticoWT = definirFerramentaMapaTaticoWT;
 window.limparMapaTaticoWT = limparMapaTaticoWT;
 window.alternarModoImersivoMapa = alternarModoImersivoMapa;

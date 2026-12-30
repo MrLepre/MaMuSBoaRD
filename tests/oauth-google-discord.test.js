@@ -9,7 +9,7 @@ assert(auth.includes('garantirPerfilOAuth')&&auth.includes("from('perfis').inser
 assert(auth.includes('ainda não foi ativado no painel'),'erro provedor nao configurado');
 assert(auth.includes("url.searchParams.set('convite'"),'callback preserva convite');
 assert(css.includes('.auth-oauth-botoes')&&css.includes('min-height:48px'),'oauth mobile touch');
-assert(index.includes('auth.js?v=oauth-v3')&&index.includes('supabase.js?v=oauth-v1')&&index.includes('design-v69'),'cache bust');
+assert(index.includes('auth.js?v=oauth-v3')&&index.includes('supabase.js?v=oauth-v1')&&index.includes('design-v70'),'cache bust');
 assert(doc.includes('https://rolrbrtpqbchyxmjmvzr.supabase.co/auth/v1/callback')&&doc.includes('Manual Linking')&&doc.includes('Nunca mandar segredo'),'guia paineis');
 assert(priv.includes('Google/Discord')&&priv.includes('não recebemos sua senha'),'privacidade oauth');
 assert(!/client_secret|GOOGLE_SECRET|DISCORD_SECRET/i.test(auth+index+sb),'sem segredo front');

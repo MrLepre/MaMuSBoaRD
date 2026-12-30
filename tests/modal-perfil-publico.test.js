@@ -6,5 +6,5 @@ assert(html.includes('perfil-publico-voltar'),'botao voltar');
 assert(js.includes("mudarAba('perfil-publico')"),'abre pagina');
 assert(app.includes("'perfil-publico'"),'aba valida');
 assert(css.includes('.painel-perfil-publico{max-width:880px'),'layout pagina');
-assert(html.includes('design-v69'));
+assert(html.includes('design-v70'));
 console.log('perfil-publico-pagina ok');

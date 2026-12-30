@@ -6674,3 +6674,56 @@ body.mapa-mobile #container-mapa #vtt-canvas{height:100%!important}
 .wt-efeitos-lista{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
 .wt-efeito-item{display:inline-flex;gap:4px;align-items:center;border:1px solid var(--ds-border);border-radius:999px;padding:2px 6px 2px 10px;font-size:.85rem}
 .wt-efeito-item button{min-width:32px;min-height:32px;border:0;background:transparent;color:inherit;font-size:1rem;cursor:pointer}
+
+/* design-v70 — painel World Trigger compacto, mapa protagonista */
+.wt-mesa-painel{margin:0 0 8px;padding:0;border:1px solid var(--ds-border);border-radius:var(--ds-r-md);background:var(--ds-raised);box-shadow:none;overflow:hidden}
+.wt-mesa-cabecalho{display:flex;align-items:center;gap:10px;margin:0;padding:8px 12px}
+.wt-mesa-titulo{display:flex;align-items:baseline;gap:8px;min-width:0}
+.wt-mesa-titulo strong{font-family:var(--ds-font-display);color:var(--ds-accent);font-size:.95rem;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.wt-mesa-titulo small{display:inline;color:var(--ds-muted);font-size:.78rem;margin:0;white-space:nowrap}
+#wt-radar-contador{margin-left:auto;font-size:.75rem;color:var(--ds-accent);border:1px solid var(--ds-border);border-radius:var(--ds-r-pill);padding:3px 9px;white-space:nowrap}
+.wt-painel-alternar{min-height:36px;padding:6px 10px;border:1px solid var(--ds-border);border-radius:var(--ds-r-sm);background:transparent;color:var(--ds-text);font:inherit;font-size:.8rem;cursor:pointer}
+.wt-painel-alternar:hover{border-color:var(--ds-accent)}
+.wt-painel-alternar:focus-visible,.wt-mesa-controles button:focus-visible,.wt-npc-actions button:focus-visible,.wt-trigger-btn:focus-visible{outline:2px solid var(--ds-focus);outline-offset:2px}
+.wt-mesa-painel.recolhido .wt-mesa-corpo{display:none}
+.wt-mesa-corpo{border-top:1px solid var(--ds-linha);padding:8px 12px 10px;display:grid;gap:8px}
+.wt-mesa-controles{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wt-mesa-controles label{display:flex;align-items:center;gap:6px;color:var(--ds-muted);font-size:.8rem}
+.wt-squad-campo input{width:96px;min-height:40px;background:var(--ds-bg);color:var(--ds-text);border:1px solid var(--ds-border);border-radius:var(--ds-r-sm);padding:6px 8px;font:inherit}
+.wt-mesa-controles button{min-height:40px;background:transparent;color:var(--ds-text);border:1px solid var(--ds-border);border-radius:var(--ds-r-sm);padding:7px 12px;cursor:pointer;font:inherit;font-size:.85rem}
+.wt-mesa-controles button:hover{border-color:var(--ds-accent);color:var(--ds-accent)}
+.wt-fov-controle{margin-left:auto}
+.wt-fov-controle input[type="range"]{width:120px;accent-color:var(--ds-accent)}
+#wt-fov-label{min-width:30px;color:var(--ds-accent);font-weight:700}
+.wt-sem-triggers{margin:0;padding:0;border:0;background:none;color:var(--ds-muted);font-size:.85rem}
+.wt-triggers-mapa{margin:0;padding:0;border:0;background:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wt-triggers-mapa>strong{color:var(--ds-muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;margin:0}
+.wt-triggers-mapa-lista{display:flex;flex-wrap:wrap;gap:6px}
+.wt-trigger-btn{min-height:40px;background:transparent;color:var(--ds-text);border:1px solid var(--ds-border);border-radius:var(--ds-r-pill);padding:6px 12px;cursor:pointer;font:inherit;font-size:.85rem}
+.wt-trigger-btn:hover,.wt-trigger-btn.ativo{border-color:var(--ds-accent);color:var(--ds-accent)}
+.wt-trigger-btn small{display:inline;color:var(--ds-muted);font-size:.75rem;margin-left:5px}
+.wt-squad-roster{display:grid;gap:6px}
+.wt-squad-roster-head{display:flex;align-items:baseline;gap:8px}
+.wt-squad-roster-head strong{font-size:.85rem;color:var(--ds-text)}
+.wt-squad-roster-head small{color:var(--ds-muted);font-size:.78rem}
+.wt-squad-roster-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--ds-linha)}
+.wt-npc-card{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 0;min-width:0}
+.wt-npc-card+.wt-npc-card{border-left:1px solid var(--ds-linha);padding-left:10px}
+.wt-npc-info{display:grid;gap:1px;min-width:0}
+.wt-npc-info strong{font-size:.9rem;color:var(--ds-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wt-npc-info small{color:var(--ds-muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wt-npc-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.wt-npc-actions button{min-height:36px;padding:6px 10px;border:1px solid var(--ds-border);border-radius:var(--ds-r-sm);background:transparent;color:var(--ds-text);font:inherit;font-size:.8rem;cursor:pointer;white-space:nowrap}
+.wt-npc-actions button:hover,.wt-npc-actions button.ativo{border-color:var(--ds-accent);color:var(--ds-accent)}
+.wt-radar-lista{display:flex;flex-wrap:wrap;gap:6px;margin:0;max-height:120px;overflow:auto}
+.wt-radar-vazio{color:var(--ds-faint);font-size:.8rem;padding:0;text-align:left}
+.wt-radar-item{border:0;background:none;padding:4px 0}
+.wt-edicao-tatica{margin:0}
+@media(max-width:900px){
+  .wt-squad-roster-grid{grid-template-columns:1fr}
+  .wt-npc-card{padding:8px 0}
+  .wt-npc-card+.wt-npc-card{border-left:0;border-top:1px solid var(--ds-linha);padding-left:0}
+  .wt-fov-controle{margin-left:0;flex:1}
+  .wt-fov-controle input[type="range"]{flex:1;width:auto}
+  .wt-mesa-titulo small{display:none}
+}

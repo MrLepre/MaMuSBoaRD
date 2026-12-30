@@ -569,8 +569,8 @@ function obterDefinicaoTriggerWT(nome){
 }
 function renderizarTriggersAtivosNoMapa(){
   const triggers=worldTriggerEstado.triggersAtivos||[];
-  if(!triggers.length) return `<div class="wt-sem-triggers"> Nenhum Trigger equipado na ficha. Abra sua ficha e selecione seus Triggers.</div>`;
-  return `<div class="wt-triggers-mapa"><strong> Triggers da sua ficha</strong><div class="wt-triggers-mapa-lista">${triggers.map(nome=>{
+  if(!triggers.length) return `<p class="wt-sem-triggers">Sem Trigger equipado — selecione na sua ficha para usar aqui.</p>`;
+  return `<div class="wt-triggers-mapa"><strong>Triggers</strong><div class="wt-triggers-mapa-lista">${triggers.map(nome=>{
     const t=obterDefinicaoTriggerWT(nome); const custo=t?.custo??t?.custoBase??'—';
     const n=escaparHTML(nome);
     if(String(nome).toLowerCase()==='bagworm') return `<button type="button" class="wt-trigger-btn ${worldTriggerEstado.bagworm?'ativo':''}" onclick="alternarBagwormWorldTrigger()"> ${n}${worldTriggerEstado.bagworm?' · ATIVO':''}</button>`;
@@ -587,10 +587,11 @@ function usarTriggerWorldTrigger(nome){
 function renderizarSquadNPCsNoMapaWT(){
   const npcs=obterSquadNPCsWorldTrigger();
   if(!npcs.length) return '';
-  return `<div class="wt-squad-roster"><div class="wt-squad-roster-head"><strong> Seu Squad — 3 NPCs</strong><small>Você controla os três agentes junto com o seu personagem.</small></div><div class="wt-squad-roster-grid">${npcs.map((n,i)=>{
+  return `<div class="wt-squad-roster"><div class="wt-squad-roster-head"><strong>Seu squad</strong><small>3 NPCs sob seu controle</small></div><div class="wt-squad-roster-grid">${npcs.map((n,i)=>{
     const bag=npcTemTriggerWT(n,'bagworm');
     const cham=npcTemTriggerWT(n,'chameleon');
-    return `<div class="wt-npc-card"><div><strong>${escaparHTML(n.nome||`NPC ${i+1}`)}</strong><small>${escaparHTML(n.funcao||'Função não definida')} · Trion ${escaparHTML(n.trion||'?')}</small></div><div class="wt-npc-actions">${bag?`<button type="button" class="${n.bagwormAtivo?'ativo':''}" onclick="alternarBagwormNPCWorldTrigger(${i})"> ${n.bagwormAtivo?'ON':'OFF'}</button>`:''}${cham?`<button type="button" class="${n.chameleonAtivo?'ativo':''}" onclick="alternarChameleonNPCWorldTrigger(${i})"> ${n.chameleonAtivo?'ON':'OFF'}</button>`:''}<button type="button" onclick="usarTriggerNPCWorldTrigger(${i})"> Triggers</button></div></div>`;
+    const qtd=(n.triggers_ativos||[]).length;
+    return `<div class="wt-npc-card"><div class="wt-npc-info"><strong>${escaparHTML(n.nome||`NPC ${i+1}`)}</strong><small>${escaparHTML(n.funcao||'Função não definida')} · Trion ${escaparHTML(n.trion||'?')}</small></div><div class="wt-npc-actions">${bag?`<button type="button" class="${n.bagwormAtivo?'ativo':''}" aria-pressed="${!!n.bagwormAtivo}" title="Bagworm do NPC" onclick="alternarBagwormNPCWorldTrigger(${i})">Bagworm ${n.bagwormAtivo?'ON':'OFF'}</button>`:''}${cham?`<button type="button" class="${n.chameleonAtivo?'ativo':''}" aria-pressed="${!!n.chameleonAtivo}" title="Chameleon do NPC" onclick="alternarChameleonNPCWorldTrigger(${i})">Chameleon ${n.chameleonAtivo?'ON':'OFF'}</button>`:''}<button type="button" onclick="usarTriggerNPCWorldTrigger(${i})">Triggers${qtd?` (${qtd})`:''}</button></div></div>`;
   }).join('')}</div></div>`;
 }
 function atualizarTokenNPCWorldTrigger(indice){
@@ -643,25 +644,41 @@ function sincronizarTokensSquadWorldTrigger(baseX=10,baseY=10,tamanho=45){
     if(canalMesa) canalMesa.send({type:'broadcast',event:'vtt_mover_token',payload:{id,nome:n.nome,x:pos.x,y:pos.y,tamanho,imagem:n.imagem||'',hpAtual:Number(n.hpMax)||50,hpMax:Number(n.hpMax)||50,campanha_id:obterCampanhaIdAtual(),squad:worldTriggerEstado.meuSquad||'',bagworm:!!n.bagwormAtivo,chameleon:!!n.chameleonAtivo,trion:n.trion||null,triggers:n.triggers_ativos||[],ownerNick:nick,ownerUserId:window.usuarioAtualId||'',tipo:'npc_squad',npcIndex:i}});
   });
 }
+function wtPainelRecolhido(){
+  try{ return localStorage.getItem('wt-painel-recolhido')==='1'; }catch(err){ return false; }
+}
+function alternarPainelWorldTrigger(){
+  const painel=document.getElementById('wt-mesa-painel');
+  if(!painel) return;
+  const recolhido=painel.classList.toggle('recolhido');
+  try{ localStorage.setItem('wt-painel-recolhido',recolhido?'1':'0'); }catch(err){}
+  const btn=painel.querySelector('.wt-painel-alternar');
+  if(btn){ btn.setAttribute('aria-expanded',String(!recolhido)); btn.textContent=recolhido?'Expandir':'Recolher'; }
+}
 function renderizarPainelWorldTrigger() {
   if (!worldTriggerAtivo()) return '';
+  const recolhido=wtPainelRecolhido();
   return `
- <div class="wt-mesa-painel" id="wt-mesa-painel">
+ <div class="wt-mesa-painel${recolhido?' recolhido':''}" id="wt-mesa-painel">
  <div class="wt-mesa-cabecalho">
- <div><strong> World Trigger</strong><small>Campo tático</small></div>
+ <div class="wt-mesa-titulo"><strong>World Trigger</strong><small>Campo tático</small></div>
  <span id="wt-radar-contador">0 detectados</span>
+ <button type="button" class="wt-painel-alternar" aria-expanded="${!recolhido}" aria-controls="wt-mesa-corpo" onclick="alternarPainelWorldTrigger()">${recolhido?'Expandir':'Recolher'}</button>
  </div>
+ <div class="wt-mesa-corpo" id="wt-mesa-corpo">
  <div class="wt-mesa-controles">
- <label>Squad <input id="wt-meu-squad" type="text" maxlength="40" placeholder="Ex.: A-01" value="${escaparHTML(worldTriggerEstado.meuSquad || '')}"></label>
- <button type="button" onclick="salvarSquadWorldTrigger()"> Squad</button>
- <button type="button" onclick="scanWorldTrigger()"> Scan</button>
- <button type="button" onclick="analysisWorldTrigger()"> Analysis</button>
-        ${renderizarControlesMapaTaticoWT()}<label class="wt-fov-controle"> FOV <input id="wt-fov-range" type="range" min="3" max="20" step="1" value="${worldTriggerEstado.campoVisaoCelulas || 8}" oninput="alterarCampoVisaoWorldTrigger(this.value)"> <span id="wt-fov-label">${worldTriggerEstado.campoVisaoCelulas || 8}c</span></label>
+ <label class="wt-squad-campo"><span>Squad</span><input id="wt-meu-squad" type="text" maxlength="40" placeholder="Ex.: A-01" value="${escaparHTML(worldTriggerEstado.meuSquad || '')}"></label>
+ <button type="button" onclick="salvarSquadWorldTrigger()">Salvar squad</button>
+ <button type="button" onclick="scanWorldTrigger()">Scan</button>
+ <button type="button" onclick="analysisWorldTrigger()">Analysis</button>
+ <label class="wt-fov-controle"><span>FOV</span><input id="wt-fov-range" type="range" min="3" max="20" step="1" value="${worldTriggerEstado.campoVisaoCelulas || 8}" oninput="alterarCampoVisaoWorldTrigger(this.value)"><span id="wt-fov-label">${worldTriggerEstado.campoVisaoCelulas || 8}c</span></label>
  </div>
-      ${renderizarTriggersAtivosNoMapa()}
-      ${renderizarEfeitosTriggerWT()}
-      ${renderizarSquadNPCsNoMapaWT()}
- <div class="wt-radar-lista" id="wt-radar-lista"><div class="wt-radar-vazio">Aguardando sinais...</div></div>
+ ${renderizarControlesMapaTaticoWT()}
+ ${renderizarTriggersAtivosNoMapa()}
+ ${renderizarEfeitosTriggerWT()}
+ ${renderizarSquadNPCsNoMapaWT()}
+ <div class="wt-radar-lista" id="wt-radar-lista"><div class="wt-radar-vazio">Nenhum sinal detectado.</div></div>
+ </div>
  </div>`;
 }
 
