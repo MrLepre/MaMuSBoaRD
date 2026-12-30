@@ -1,0 +1,13 @@
+const fs=require('fs'),assert=require('assert');
+const t=fs.readFileSync('js/tabletop/tabletop.js','utf8');
+const m=fs.readFileSync('js/mapa-mobile/mapa-mobile.js','utf8');
+const idx=fs.readFileSync('index.html','utf8');
+assert(t.includes('id="vtt-btn-meu-token"')&&t.includes('Adicionar token'),'botão visível toolbar');
+assert(t.indexOf('vtt-btn-meu-token')<t.indexOf('<details class="vtt-ajustes">'),'fora de Ajustes');
+assert(t.includes('vtt-sem-token')&&t.includes('não precisa de squad'),'estado vazio orienta sem squad');
+assert(t.includes('function acaoBotaoTokenMapa')&&t.includes('abrirModalConfigToken()'),'sem token abre criação');
+assert(t.includes("meu ? 'Meu token' : 'Adicionar token'"),'com token vira Meu token');
+assert(t.includes('|| obterMeuNickWT()'),'squad automático pelo nick');
+assert(m.includes('data-mapa-mobile-acao="meu-token"'),'mobile Mais tem token');
+assert(idx.includes('design-v72'),'versão');
+console.log('botao-token-mapa ok');

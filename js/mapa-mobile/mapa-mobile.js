@@ -142,6 +142,7 @@
       '<button type="button" data-mapa-mobile-acao="zoom-mais">+ Zoom</button>' +
       '<button type="button" data-mapa-mobile-acao="centralizar"> Centralizar</button>' +
       '<button type="button" data-mapa-mobile-acao="trocar-visao"> Mapa do site / ao vivo</button>' +
+      '<button type="button" data-mapa-mobile-acao="meu-token">Adicionar / meu token</button>' +
       '<button type="button" data-mapa-mobile-acao="area">Área de efeito</button>' +
       (mestre ? '<button type="button" data-mapa-mobile-acao="fog">Fog (caneta)</button>' : '') +
       (mestre && nomeToken.indexOf('Nenhum') !== 0
@@ -173,6 +174,7 @@
       if (global.definirFerramentaVTT) global.definirFerramentaVTT(acao);
       return;
     }
+    if (acao === 'meu-token') { fecharFolha(); document.body.classList.add('mapa-mobile-visao-site'); global.acaoBotaoTokenMapa && global.acaoBotaoTokenMapa(); return; }
     if (acao === 'imagem-token') { fecharFolha(); global.abrirGaleriaTokenTts && global.abrirGaleriaTokenTts(); return; }
     if (acao === 'trocar-mapa') { fecharFolha(); global.abrirGaleriaMapaTts && global.abrirGaleriaMapaTts(); return; }
     if (acao === 'conectar') {

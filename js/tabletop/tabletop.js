@@ -257,6 +257,7 @@ function exibirMapaNaTela(url, fog, mapaId) {
  <button type="button" data-vtt-ferramenta="ping" aria-pressed="false" title="Ping para a campanha" onclick="definirFerramentaVTT('ping')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/></svg><span>Ping</span></button>
  <button type="button" data-vtt-ferramenta="regua" aria-pressed="false" title="Régua" onclick="definirFerramentaVTT('regua')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17L17 3l4 4L7 21zM8 16l2 2M11 13l2 2M14 10l2 2"/></svg><span>Régua</span></button>
  <button type="button" data-vtt-ferramenta="area" aria-pressed="false" title="Área de efeito" onclick="definirFerramentaVTT('area')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg><span>Área</span></button>
+ <button type="button" id="vtt-btn-meu-token" title="Adicionar seu token ao mapa" onclick="acaoBotaoTokenMapa()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg><span>Adicionar token</span></button>
  ${mestreMapa ? '<button type="button" data-vtt-ferramenta="fog" aria-pressed="false" title="Caneta de fog (mestre)" onclick="definirFerramentaVTT(\'fog\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18c3-6 5 2 8-4s5 2 8-4M4 21c3-6 5 2 8-4s5 2 8-4"/></svg><span>Fog</span></button>' : ''}
  </div>
  <div id="vtt-sub-area" class="vtt-subferramentas" hidden>
@@ -321,6 +322,7 @@ function exibirMapaNaTela(url, fog, mapaId) {
  <canvas id="vtt-fog-camada" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:4;"></canvas>
  <div id="vtt-efeitos-camada" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:3;"></div>
  <div id="vtt-tokens-camada" style="position: absolute; top:0; left:0; width:100%; height:100%; pointer-events: none;z-index:5;"></div>
+ <div id="vtt-sem-token" class="vtt-sem-token" hidden><strong>Você ainda não tem token neste mapa.</strong><span>Adicione seu token para entrar na mesa — não precisa de squad nem ficha pronta.</span><button type="button" onclick="acaoBotaoTokenMapa()">Adicionar meu token</button></div>
  <div id="vtt-radar-camada" aria-hidden="true" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:6;overflow:hidden;"></div>
  <canvas id="vtt-sobreposicao-camada" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:6;"></canvas>
  </div>
@@ -336,6 +338,7 @@ function exibirMapaNaTela(url, fog, mapaId) {
   definirFormaAreaVTT(VTT_FERRAMENTAS.areaForma);
   definirModoFogVTT(VTT_FERRAMENTAS.fogModo);
   sincronizarControlesVisao();
+  atualizarBotaoTokenMapa();
   requestAnimationFrame(() => desenharVisaoLimitadaVTT());
   if (worldTriggerAtivo()) {
     const scalerTatico=document.getElementById('vtt-mapa-scaler');
@@ -427,6 +430,31 @@ function urlImagemHttpsSegura(url) {
 }
 
 // --- MODAL DE CONFIGURAÇÃO DE TOKEN ---
+function meuTokenNoMapa() {
+  const nick = (typeof obterMeuNickWT === 'function' ? obterMeuNickWT() : '').trim().toLowerCase();
+  const id = 'token_' + nick.replace(/[^a-z0-9]/g, '_');
+  return document.getElementById(id) || Array.from(document.querySelectorAll('.vtt-token')).find(t =>
+    String(t.dataset.tokenOwnerNick || t.dataset.tokenNome || '').trim().toLowerCase() === nick &&
+    (t.dataset.tokenTipo || 'player') === 'player') || null;
+}
+function atualizarBotaoTokenMapa() {
+  const btn = document.getElementById('vtt-btn-meu-token');
+  const vazio = document.getElementById('vtt-sem-token');
+  const meu = meuTokenNoMapa();
+  if (btn) {
+    btn.querySelector('span').textContent = meu ? 'Meu token' : 'Adicionar token';
+    btn.title = meu ? 'Centralizar no seu token' : 'Adicionar seu token ao mapa';
+  }
+  if (vazio) vazio.hidden = !!meu;
+}
+function acaoBotaoTokenMapa() {
+  const meu = meuTokenNoMapa();
+  if (!meu) { abrirModalConfigToken(); return; }
+  meu.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
+  meu.classList.add('vtt-token-destaque');
+  setTimeout(() => meu.classList.remove('vtt-token-destaque'), 1600);
+  mostrarPopup('Seu token está aqui. Para trocar imagem/tamanho: Ajustes → Meu Token.');
+}
 async function abrirModalConfigToken() {
   if (worldTriggerAtivo()) { await carregarTriggersDaFichaWorldTrigger(); }
   let modal = document.getElementById('modal-config-token');
@@ -536,7 +564,7 @@ function confirmarCriacaoToken() {
   const imagemBucket = document.getElementById('token-imagem-bucket')?.value || '';
   const imagemPublico = document.getElementById('token-imagem-publico')?.value !== 'false';
   if (worldTriggerAtivo()) {
-    worldTriggerEstado.meuSquad = String(document.getElementById('wt-token-squad-input')?.value || '').trim();
+    worldTriggerEstado.meuSquad = String(document.getElementById('wt-token-squad-input')?.value || '').trim() || obterMeuNickWT();
     worldTriggerEstado.bagworm = !!document.getElementById('wt-token-bagworm')?.checked && worldTriggerEstado.triggersAtivos.some(x=>String(x).toLowerCase()==='bagworm');
     worldTriggerEstado.chameleon = !!document.getElementById('wt-token-chameleon')?.checked && worldTriggerEstado.triggersAtivos.some(x=>String(x).toLowerCase()==='chameleon');
     salvarEstadoWorldTrigger();
@@ -568,6 +596,7 @@ async function executarAdicionarTokenMesa(tamanho = 45, imagem = '', hpMax = 50,
       payload: { id: tokenID, nome: userNick, x: 10, y: 10, tamanho, imagem: imagemMeta.storagePath ? '' : imagem, imagemStoragePath: imagemMeta.storagePath || '', imagemBucket: imagemMeta.bucket || '', imagemPublico: imagemMeta.publico !== false, hpAtual, hpMax, campanha_id: obterCampanhaIdAtual(), squad: worldTriggerEstado.meuSquad || '', bagworm: !!worldTriggerEstado.bagworm, chameleon: !!worldTriggerEstado.chameleon, triggers: [...worldTriggerEstado.triggersAtivos], ownerNick: userNick, ownerUserId: window.usuarioAtualId || '', tipo:'player' }
     });
   }
+  atualizarBotaoTokenMapa();
   mostrarPopup('Token posicionado na Távola!');
 }
 
@@ -726,6 +755,7 @@ async function carregarTokensCampanha(forcar = false) {
       }
     }
     MAMUS_STATE.tabletop.tokensLoadedCampaignId = campanhaId;
+    atualizarBotaoTokenMapa();
   } catch (error) {
     console.error('Erro ao carregar tokens da campanha:', error);
     mostrarPopup('Não foi possível carregar os tokens desta campanha.');

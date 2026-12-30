@@ -6744,3 +6744,10 @@ body.mapa-mobile #container-mapa #vtt-canvas{height:100%!important}
 .wt-radar-blip{position:absolute;width:14px;height:14px;transform:translate(-50%,-50%);border-radius:50%;background:var(--ds-accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--ds-accent) 35%,transparent),0 0 18px var(--ds-accent);animation:wt-radar-pulso 1.4s ease-out infinite}
 @keyframes wt-radar-pulso{0%{box-shadow:0 0 0 2px color-mix(in srgb,var(--ds-accent) 45%,transparent),0 0 10px var(--ds-accent)}100%{box-shadow:0 0 0 22px transparent,0 0 18px var(--ds-accent)}}
 @media (prefers-reduced-motion:reduce){.wt-radar-blip{animation:none}}
+
+/* design-v72: botão token visível + estado vazio */
+.vtt-sem-token{position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:7;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;max-width:min(92%,420px);padding:14px 16px;background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:8px;color:var(--ds-text);pointer-events:auto}
+.vtt-sem-token[hidden]{display:none}
+.vtt-sem-token span{color:var(--ds-muted);font-size:.9rem}
+.vtt-sem-token button{min-height:44px;padding:10px 18px;border:0;border-radius:6px;background:var(--ds-primary);color:var(--ds-on-primary,#fff);font-weight:700;cursor:pointer}
+.vtt-token-destaque{outline:3px solid var(--ds-accent);outline-offset:3px}
