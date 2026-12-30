@@ -216,16 +216,35 @@ function tokenEstaNoCampoDeVisaoComLoSWT(alvo) {
   if (!alvo || !worldTriggerAtivo()) return false;
   const alvoPos = obterCoordenadasTokenWT(alvo);
   const alvoCel = alvoPos ? obterCelulaMapaWT(alvoPos.x, alvoPos.y) : null;
-  if (!alvoCel) return false;
-  const aliados = obterTokensDoMeuSquadWT().slice();
-  const meu = obterMeuTokenWT();
-  if (!aliados.length && meu) aliados.push(meu);
-  const raio = Math.max(3, Math.min(20, Number(worldTriggerEstado.campoVisaoCelulas)||8));
-  return aliados.some(aliado => {
+  // Origens: meu token + squad (DOM tem direcao/angulo/alcance do token).
+  let origens = (typeof tokensOrigemVisao === 'function') ? tokensOrigemVisao() : [];
+  if (!origens.length) {
+    const aliados = obterTokensDoMeuSquadWT().slice();
+    const meu = obterMeuTokenWT();
+    if (!aliados.length && meu) aliados.push(meu);
+    origens = aliados;
+  }
+  const dims = (typeof dimensoesVisaoMapa === 'function') ? dimensoesVisaoMapa() : null;
+  return origens.some(aliado => {
     const p = obterCoordenadasTokenWT(aliado);
-    const c = p ? obterCelulaMapaWT(p.x, p.y) : null;
-    if (!c || calcularDistanciaCelulasWT(c, alvoCel) > raio) return false;
-    return !linhaVisadaBloqueadaWT(c, alvoCel);
+    if (!p) return false;
+    const visao = (typeof visaoDoToken === 'function') ? visaoDoToken(aliado)
+      : { direcao: 0, angulo: 360, alcance: worldTriggerEstado.campoVisaoCelulas || 8 };
+    let dentro;
+    if (dims && typeof pontoDentroVisaoToken === 'function') {
+      dentro = pontoDentroVisaoToken({ x: p.x, y: p.y, ...visao }, alvoPos, dims);
+    } else {
+      // Sem mapa desenhado (teste/registro): cone em coordenadas de celula.
+      const c = obterCelulaMapaWT(p.x, p.y);
+      if (!c || !alvoCel) return false;
+      dentro = pontoDentroVisaoToken(
+        { x: c.cx, y: c.cy, ...visao }, { x: alvoCel.cx, y: alvoCel.cy },
+        { largura: 100, altura: 100, grid: 1 });
+    }
+    if (!dentro) return false;
+    const c = obterCelulaMapaWT(p.x, p.y);
+    if (c && alvoCel && linhaVisadaBloqueadaWT(c, alvoCel)) return false;
+    return true;
   });
 }
 
@@ -373,44 +392,102 @@ function tokenFoiEscaneadoWT(token) {
 
 function tokenEstaOcultoNoRadar(token) {
   if (!worldTriggerAtivo()) return false;
-  if (ehMestreDaCampanhaAtual()) return false;
-  // Bagworm remove do radar. Chameleon só pode ser encontrado pelo Scan.
-  if (token?.dataset) {
-    if (token.dataset.tokenChameleon === 'true') return false;
-    if (token.dataset.tokenBagworm === 'true') return true;
-    return false;
+  if (ehMestreDaCampanhaAtual() && !(typeof VISAO_TOKEN !== 'undefined' && VISAO_TOKEN.preview)) return false;
+  // Regra Marcelo: Bagworm NAO aparece no radar. Chameleon aparece no
+  // radar (pulso), mesmo invisivel no campo de visao.
+  if (token?.dataset) return token.dataset.tokenBagworm === 'true';
+  return !!token?.bagworm;
+}
+
+// Radar em pulso: sinal aparece na posicao do ultimo pulso e some
+// entre pulsos (nada de posicao continua perfeita). Aliado e mestre
+// veem sempre; inimigo so durante o pulso, e Bagworm nunca.
+const WT_RADAR_PULSO = { cicloMs: 7000, visivelMs: 3000, inicio: Date.now(), posicoes: {}, ativo: null, timer: null };
+function radarPulsoAtivoWT(agora = Date.now()) {
+  return ((agora - WT_RADAR_PULSO.inicio) % WT_RADAR_PULSO.cicloMs) < WT_RADAR_PULSO.visivelMs;
+}
+function capturarPulsoRadarWT() {
+  const posicoes = {};
+  Object.values(worldTriggerEstado.tokens || {}).forEach(t => {
+    if (t && Number.isFinite(Number(t.x)) && Number.isFinite(Number(t.y))) {
+      posicoes[t.id] = { x: Number(t.x), y: Number(t.y) };
+    }
+  });
+  WT_RADAR_PULSO.posicoes = posicoes;
+}
+function garantirTimerRadarWT() {
+  if (WT_RADAR_PULSO.timer || typeof setInterval !== 'function') return;
+  WT_RADAR_PULSO.ativo = radarPulsoAtivoWT();
+  if (WT_RADAR_PULSO.ativo) capturarPulsoRadarWT();
+  WT_RADAR_PULSO.timer = setInterval(() => {
+    if (!worldTriggerAtivo() || !document.getElementById('wt-radar-lista')) return;
+    const ativo = radarPulsoAtivoWT();
+    if (ativo !== WT_RADAR_PULSO.ativo) {
+      WT_RADAR_PULSO.ativo = ativo;
+      if (ativo) capturarPulsoRadarWT();
+      atualizarRadarWorldTrigger();
+      renderizarBlipsRadarWT();
+    }
+  }, 400);
+}
+function sinalRadarVisivelWT(token) {
+  if (!token || tokenEstaOcultoNoRadar(token)) return false;
+  if (ehMestreDaCampanhaAtual() && !(typeof VISAO_TOKEN !== 'undefined' && VISAO_TOKEN.preview)) return true;
+  if (ehTokenDoMeuSquad(token)) return true;
+  const nome = String(token?.dataset?.tokenNome || token?.nome || '').trim().toLowerCase();
+  if (nome && nome === obterMeuNickWT().trim().toLowerCase()) return true;
+  return radarPulsoAtivoWT();
+}
+function renderizarBlipsRadarWT() {
+  const camada = document.getElementById('vtt-radar-camada');
+  if (!camada) return;
+  if (!worldTriggerAtivo() || (ehMestreDaCampanhaAtual() && !(typeof VISAO_TOKEN !== 'undefined' && VISAO_TOKEN.preview))) {
+    camada.innerHTML = ''; return;
   }
-  if (token?.chameleon) return false;
-  if (token?.bagworm) return true;
-  return false;
+  if (!radarPulsoAtivoWT()) { camada.innerHTML = ''; return; }
+  const blips = Object.values(worldTriggerEstado.tokens || {})
+    .filter(t => t && !ehTokenDoMeuSquad(t) && sinalRadarVisivelWT(t))
+    .map(t => {
+      const pos = WT_RADAR_PULSO.posicoes[t.id] || { x: Number(t.x), y: Number(t.y) };
+      if (!Number.isFinite(pos.x) || !Number.isFinite(pos.y)) return '';
+      return `<span class="wt-radar-blip" style="left:${pos.x}%;top:${pos.y}%" aria-hidden="true"></span>`;
+    }).join('');
+  camada.innerHTML = blips;
 }
 
 function tokenVisivelParaMim(token) {
-  if (!worldTriggerAtivo() || ehMestreDaCampanhaAtual()) return true;
-  const nome = String(token?.dataset?.tokenNome || token?.nome || '').trim().toLowerCase();
-  if (nome === obterMeuNickWT().trim().toLowerCase()) return true;
-  if (ehTokenDoMeuSquad(token)) return true;
-
-  // Chameleon é invisibilidade total: FOV normal não o revela. Só o Scan.
+  if (!worldTriggerAtivo()) return true;
+  const previa = typeof VISAO_TOKEN !== 'undefined' && VISAO_TOKEN.preview;
+  if (ehMestreDaCampanhaAtual() && !previa) return true;
+  if (previa && VISAO_TOKEN.previewTokenId) {
+    if (String(token?.dataset?.tokenId || token?.id || '') === VISAO_TOKEN.previewTokenId) return true;
+    const alvoPrevia = document.getElementById(VISAO_TOKEN.previewTokenId);
+    const squadPrevia = normalizarSquadWT(alvoPrevia?.dataset?.tokenSquad);
+    if (squadPrevia && normalizarSquadWT(token?.dataset?.tokenSquad ?? token?.squad) === squadPrevia) return true;
+  } else {
+    const nome = String(token?.dataset?.tokenNome || token?.nome || '').trim().toLowerCase();
+    if (nome === obterMeuNickWT().trim().toLowerCase()) return true;
+    if (ehTokenDoMeuSquad(token)) return true;
+  }
+  // Chameleon: invisivel no campo de visao; so Scan revela o token.
+  // (No radar ele pulsa normalmente, ver sinalRadarVisivelWT.)
   if ((token?.dataset?.tokenChameleon === 'true') || token?.chameleon) {
     return tokenFoiEscaneadoWT(token);
   }
-
-  // Bagworm remove do radar, mas não vence a visão direta: dentro do FOV ele
-  // aparece normalmente; fora do FOV permanece oculto.
-  if ((token?.dataset?.tokenBagworm === 'true') || token?.bagworm) {
-    return tokenEstaNoCampoDeVisaoWT(token) || tokenFoiEscaneadoWT(token);
-  }
-
-  // O campo de visão passa a ser a regra normal para inimigos.
-  return tokenEstaNoCampoDeVisaoComLoSWT(token);
+  // Visao limitada desligada pelo mestre: mapa aberto (Chameleon segue oculto).
+  if (typeof visaoLimitadaAtiva === 'function' && !visaoLimitadaAtiva()) return true;
+  // Bagworm: fora do radar, mas visivel normalmente dentro do cone.
+  return tokenEstaNoCampoDeVisaoComLoSWT(token) || tokenFoiEscaneadoWT(token);
 }
 
 function atualizarVisibilidadeTodosTokensWT() {
   if (!worldTriggerAtivo()) return;
+  garantirTimerRadarWT();
   document.querySelectorAll('.vtt-token').forEach(token => aplicarVisibilidadeTokenWT(token));
   atualizarRadarWorldTrigger();
   renderizarFovWorldTrigger();
+  renderizarBlipsRadarWT();
+  renderizarEfeitosNoMapaWT();
 }
 
 function agendarRecalculoVisibilidadeWT() {
@@ -426,12 +503,9 @@ function atualizarRadarWorldTrigger() {
   const painel = document.getElementById('wt-radar-lista');
   const contador = document.getElementById('wt-radar-contador');
   if (!painel) return;
+  garantirTimerRadarWT();
   const elementos = Object.values(worldTriggerEstado.tokens || {});
-  const visiveis = elementos.filter(t => {
-    if (!t) return false;
-    if (ehMestreDaCampanhaAtual()) return true;
-    return !tokenEstaOcultoNoRadar(t);
-  });
+  const visiveis = elementos.filter(t => t && sinalRadarVisivelWT(t));
   if (contador) contador.textContent = `${visiveis.length} detectado${visiveis.length === 1 ? '' : 's'}`;
   if (!visiveis.length) {
     painel.innerHTML = '<div class="wt-radar-vazio">Nenhum sinal detectado.</div>';
@@ -439,36 +513,32 @@ function atualizarRadarWorldTrigger() {
   }
   painel.innerHTML = visiveis.map(t => {
     const aliado = ehTokenDoMeuSquad(t);
-    const escNome = escaparHTML(t.nome || 'Agente');
-    const escSquad = escaparHTML(t.squad || 'Sem Squad');
-    const tipo = aliado ? 'Aliado' : 'Sinal inimigo';
     const scan = worldTriggerEstado.scans[t.id];
-    const info = obterNivelInformacaoWT(t);
-    const fov = !aliado && tokenEstaNoCampoDeVisaoComLoSWT(t);
-    const modo = aliado ? 'Aliado' : (info==='analisado' ? 'Analysis' : info==='identificado' ? 'Visão exata' : info==='aproximado' ? 'Posição aproximada' : info==='detectado' ? 'Detectado' : 'Desconhecido');
-    const detalhe = scan ? `Trion ${scan.trion ?? '?'} · ${scan.padrao || 'posição aproximada'}` : (fov ? 'Posição exata' : 'Posição aproximada · radar');
-    return `<div class="wt-radar-item"><strong>${tipo}</strong><span>${escNome} · ${escSquad}</span><small>${escaparHTML(detalhe)}${fov && alvoTemCoberturaWT(t) ? ' ·  cobertura' : ''}</small></div>`;
+    const fov = !aliado && tokenEstaNoCampoDeVisaoComLoSWT(t)
+      && !(t.chameleon && !scan);
+    const identificado = aliado || !!scan || fov || ehMestreDaCampanhaAtual();
+    const nome = identificado ? escaparHTML(t.nome || 'Agente') : 'Sinal inimigo';
+    const squad = identificado ? escaparHTML(t.squad || 'Sem Squad') : 'identidade oculta';
+    const tipo = aliado ? 'Aliado' : 'Sinal inimigo';
+    const detalhe = aliado ? 'Squad'
+      : scan ? `Trion ${scan.trion ?? '?'} · ${scan.padrao || 'posição aproximada'}`
+      : fov ? 'Posição exata · campo de visão'
+      : 'Pulso do radar · posição do último pulso';
+    return `<div class="wt-radar-item"><strong>${tipo}</strong><span>${nome} · ${squad}</span><small>${escaparHTML(detalhe)}${fov && alvoTemCoberturaWT(t) ? ' · cobertura' : ''}</small></div>`;
   }).join('');
 }
 
 function renderizarFovWorldTrigger() {
   const camada = document.getElementById('vtt-fov-camada');
-  if (!camada || !worldTriggerAtivo()) return;
-  if (ehMestreDaCampanhaAtual()) {
-    camada.innerHTML = '<div class="wt-fov-mestre"> Visão tática do Mestre</div>';
-    return;
+  if (!worldTriggerAtivo()) { if (camada) camada.innerHTML = ''; return; }
+  if (camada) {
+    const previa = typeof VISAO_TOKEN !== 'undefined' && VISAO_TOKEN.preview;
+    camada.innerHTML = (ehMestreDaCampanhaAtual() && !previa)
+      ? '<div class="wt-fov-mestre">Visão tática do Mestre</div>' : '';
   }
-  const raio = obterRaioCampoVisaoWT();
-  const aliados = obterTokensDoMeuSquadWT();
-  const domTokens = Array.from(document.querySelectorAll('.vtt-token'));
-  const pontos = aliados.map(t => ({x:Number(t.x), y:Number(t.y)})).filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
-  if (!pontos.length) {
-    const meu = domTokens.find(t => String(t.dataset.tokenNome || '').trim().toLowerCase() === obterMeuNickWT().trim().toLowerCase());
-    const p = obterCoordenadasTokenWT(meu);
-    if (p) pontos.push(p);
-  }
-  camada.innerHTML = pontos.map(p => `<div class="wt-fov-circulo" style="left:${p.x}%;top:${p.y}%;width:${raio*2}%;height:${raio*2}%;"></div>`).join('');
+  if (typeof desenharVisaoLimitadaVTT === 'function') desenharVisaoLimitadaVTT();
   renderizarObstaculosMapaWT();
+  renderizarBlipsRadarWT();
 }
 
 function normalizarSquadNPCsFichaWT(dados){
@@ -632,6 +702,7 @@ function obterPosicaoFormacaoNPCWT(indice, baseX, baseY){
 }
 function sincronizarTokensSquadWorldTrigger(baseX=10,baseY=10,tamanho=45){
   if(!worldTriggerAtivo()) return;
+  garantirSquadProprioWT();
   const fichaNpcs=Array.isArray(MAMUS_STATE.character.current?.wt_squad_npcs)?MAMUS_STATE.character.current.wt_squad_npcs:[];
   if(fichaNpcs.length!==3) return;
   const npcs=obterSquadNPCsWorldTrigger(); if(npcs.length!==3)return;
@@ -671,7 +742,14 @@ function renderizarPainelWorldTrigger() {
  <button type="button" onclick="salvarSquadWorldTrigger()">Salvar squad</button>
  <button type="button" onclick="scanWorldTrigger()">Scan</button>
  <button type="button" onclick="analysisWorldTrigger()">Analysis</button>
- <label class="wt-fov-controle"><span>FOV</span><input id="wt-fov-range" type="range" min="3" max="20" step="1" value="${worldTriggerEstado.campoVisaoCelulas || 8}" oninput="alterarCampoVisaoWorldTrigger(this.value)"><span id="wt-fov-label">${worldTriggerEstado.campoVisaoCelulas || 8}c</span></label>
+ <label class="wt-fov-controle"><span>Alcance</span><input id="wt-fov-range" type="range" min="3" max="20" step="1" value="${worldTriggerEstado.campoVisaoCelulas || 8}" oninput="alterarCampoVisaoWorldTrigger(this.value)"><span id="wt-fov-label">${worldTriggerEstado.campoVisaoCelulas || 8}c</span></label>
+ <span class="wt-visao-girar" role="group" aria-label="Girar campo de visão">
+ <button type="button" aria-label="Girar para a esquerda" title="Girar para a esquerda (Q)" onclick="girarTokenVisao(-15)">&#8634;</button>
+ <button type="button" aria-label="Girar para a direita" title="Girar para a direita (E)" onclick="girarTokenVisao(15)">&#8635;</button>
+ </span>
+ <label class="wt-fov-controle"><span>Ângulo</span><input id="wt-visao-angulo" type="range" min="30" max="360" step="15" value="90" oninput="definirAnguloVisaoToken(this.value);document.getElementById('wt-visao-angulo-label').textContent=this.value+'°'" aria-label="Ângulo do campo de visão"><span id="wt-visao-angulo-label">90°</span></label>
+ ${ehMestreDaCampanhaAtual() ? `<label class="wt-visao-mestre-linha"><input id="wt-visao-limitada" type="checkbox" ${typeof visaoLimitadaAtiva==='function'&&visaoLimitadaAtiva()?'checked':''} onchange="alternarVisaoLimitadaCampanha(this.checked)"> Visão limitada</label>
+ <button type="button" aria-pressed="${typeof VISAO_TOKEN!=='undefined'&&VISAO_TOKEN.preview?'true':'false'}" onclick="alternarPreviaVisaoPlayer()">Prévia do player</button>` : ''}
  </div>
  ${renderizarControlesMapaTaticoWT()}
  ${renderizarTriggersAtivosNoMapa()}
@@ -696,6 +774,7 @@ function alterarCampoVisaoWorldTrigger(valor) {
   const label = document.getElementById('wt-fov-label');
   if (label) label.textContent = `${worldTriggerEstado.campoVisaoCelulas}c`;
   salvarEstadoWorldTrigger();
+  if (typeof definirAlcanceVisaoToken === 'function') definirAlcanceVisaoToken(worldTriggerEstado.campoVisaoCelulas);
   atualizarVisibilidadeTodosTokensWT();
 }
 
@@ -719,8 +798,18 @@ function alternarChameleonWorldTrigger() {
   mostrarPopup(worldTriggerEstado.chameleon ? 'Chameleon ativado: você ficou invisível.' : 'Chameleon desativado.');
 }
 
+// Competitivo sessao unica: squad proprio nasce do nick, sem burocracia.
+// Visao/radar sao do player+squad dele, nunca do grupo todo.
+function garantirSquadProprioWT() {
+  if (!worldTriggerEstado.meuSquad) {
+    worldTriggerEstado.meuSquad = obterMeuNickWT();
+    salvarEstadoWorldTrigger();
+  }
+  return worldTriggerEstado.meuSquad;
+}
 function atualizarEstadoTokenProprioWT() {
   if (!worldTriggerAtivo()) return;
+  garantirSquadProprioWT();
   const nick = obterMeuNickWT().trim().toLowerCase();
   document.querySelectorAll('.vtt-token').forEach(token => {
     const nome = String(token.dataset.tokenNome || '').trim().toLowerCase();
@@ -746,7 +835,9 @@ function aplicarVisibilidadeTokenWT(token) {
 
 function registrarTokenNoRadarWT(id, nome, x, y, squad, bagworm, chameleon, trionAtual = null, triggers = []) {
   if (!worldTriggerAtivo()) return;
-  worldTriggerEstado.tokens[id] = { id, nome, x, y, squad: squad || '', bagworm: !!bagworm, chameleon: !!chameleon, trion: trionAtual, triggers: Array.isArray(triggers) ? triggers : [] };
+  const elVisao = document.getElementById(id);
+  const visaoReg = (typeof visaoDoToken === 'function' && elVisao) ? visaoDoToken(elVisao) : {};
+  worldTriggerEstado.tokens[id] = { id, nome, x, y, squad: squad || '', bagworm: !!bagworm, chameleon: !!chameleon, trion: trionAtual, triggers: Array.isArray(triggers) ? triggers : [], direcao: visaoReg.direcao, anguloVisao: visaoReg.angulo, alcanceVisao: visaoReg.alcance };
   agendarRecalculoVisibilidadeWT();
 }
 
@@ -925,10 +1016,19 @@ function carregarEfeitosTriggerWT(linhas) {
 }
 window.carregarEfeitosTriggerWT = carregarEfeitosTriggerWT;
 
+function efeitoVisivelParaMimWT(e) {
+  if (!e) return false;
+  const previa = typeof VISAO_TOKEN !== 'undefined' && VISAO_TOKEN.preview;
+  if (ehMestreDaCampanhaAtual() && !previa) return true;
+  if (!previa && String(e.autor || '').trim().toLowerCase() === obterMeuNickWT().trim().toLowerCase()) return true;
+  if (typeof visaoLimitadaAtiva === 'function' && !visaoLimitadaAtiva()) return true;
+  if (typeof pontoVisivelParaMim !== 'function') return true;
+  return pontoVisivelParaMim(Number(e.x), Number(e.y)) || pontoVisivelParaMim(Number(e.x2), Number(e.y2));
+}
 function renderizarEfeitosNoMapaWT() {
   const camada = document.getElementById('vtt-efeitos-camada');
   if (!camada) return;
-  const formas = wtEfeitosMapa.map(e => {
+  const formas = wtEfeitosMapa.filter(efeitoVisivelParaMimWT).map(e => {
     const n = escaparHTML(e.nome || 'Trigger');
     if (e.forma === 'area') return `<circle class="wt-efeito-area" cx="${e.x2}" cy="${e.y2}" r="8"/><text class="wt-efeito-rotulo" x="${e.x2}" y="${Math.max(2,e.y2-9)}">${n}</text>`;
     if (e.forma === 'marcador') return `<circle class="wt-efeito-marcador" cx="${e.x2}" cy="${e.y2}" r="2.2"/><text class="wt-efeito-rotulo" x="${e.x2}" y="${Math.max(2,e.y2-3.5)}">${n}</text>`;
@@ -945,6 +1045,8 @@ window.renderizarEfeitosNoMapaWT = renderizarEfeitosNoMapaWT;
 function renderizarEfeitosTriggerWT() {
   const armado = wtUsoArmado ? `<div class="wt-uso-armado">${escaparHTML(wtUsoArmado.nome)} armado: clique no mapa. <button type="button" onclick="cancelarUsoTriggerWT()">Cancelar</button></div>` : '';
   if (!wtEfeitosMapa.length) return armado;
-  return armado + `<div class="wt-efeitos-lista"><strong>Efeitos no mapa</strong>${wtEfeitosMapa.map(e =>
+  const visiveis = wtEfeitosMapa.filter(efeitoVisivelParaMimWT);
+  if (!visiveis.length) return armado;
+  return armado + `<div class="wt-efeitos-lista"><strong>Efeitos no mapa</strong>${visiveis.map(e =>
     `<span class="wt-efeito-item">${escaparHTML(e.nome)} · ${escaparHTML(e.autor||'')} <button type="button" aria-label="Apagar efeito ${escaparHTML(e.nome)}" onclick="removerEfeitoTriggerWT('${escaparHTML(e.id)}')">×</button></span>`).join('')}</div>`;
 }

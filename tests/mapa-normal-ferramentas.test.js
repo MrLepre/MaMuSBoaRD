@@ -25,7 +25,7 @@ assert(!tt.includes('MaMuSBoaRD-fog-pincel') && !tt.includes('setCustomObject'),
 
 // Persistencia + fallback sem SQL
 assert(sql.includes('add column if not exists fog jsonb'), 'sql fog');
-assert(tt.includes("select('id,url_mapa,fog')") && tt.includes("select('id,url_mapa')"), 'fallback sem coluna fog');
+assert(tt.includes("select('id,url_mapa,fog,visao_limitada')") && tt.includes("select('id,url_mapa')"), 'fallback sem coluna fog/visao');
 assert(tt.includes("update({ fog: VTT_FERRAMENTAS.fogTracos })"), 'salva fog');
 assert(tt.includes('sql-mapa-normal-fog.sql'), 'aviso honesto sem SQL');
 
@@ -48,7 +48,7 @@ assert(mm.includes('data-mapa-mobile-acao="area"') && mm.includes('data-mapa-mob
 
 // Visual tema, toque 44
 assert(css.includes('.vtt-ferramentas button.ativo') && css.includes('min-height:44px'), 'css ferramentas');
-assert(idx.includes('style.css?v=design-v70'), 'versao nova');
+assert(idx.includes('style.css?v=design-v71'), 'versao nova');
 // Toolbar overlay recolhivel nao rouba area do mapa
 assert(tt.includes('vtt-mapa-palco') && tt.includes('alternarToolbarVTT'), 'toolbar overlay recolhivel');
 assert(tt.includes('vtt-ajustes') && tt.indexOf('Grelha') > tt.indexOf('vtt-ajustes'), 'zoom/grade/grelha/token em Ajustes');

@@ -159,12 +159,12 @@ async function carregarMapaAtual() {
   try {
     ({ data, error } = await comTimeoutMapa(supabaseClient
       .from('mapas')
-      .select('id,url_mapa,fog')
+      .select('id,url_mapa,fog,visao_limitada')
       .eq('campanha_id', campanhaId)
       .limit(1)
       .maybeSingle(), 15000, 'A consulta do mapa demorou demais (15s). Confira a conexão e tente de novo.'));
   } catch (e) { data = null; error = e; }
-  if (error && /fog/.test(error.message || '')) {
+  if (error && /fog|visao_limitada/.test(error.message || '')) {
     // sql-mapa-normal-fog.sql ainda nao aplicado: mapa carrega sem fog.
     try {
       ({ data, error } = await comTimeoutMapa(supabaseClient
@@ -199,6 +199,7 @@ async function carregarMapaAtual() {
     return;
   }
   if (data?.url_mapa) {
+    if (typeof data.visao_limitada === 'boolean') VISAO_TOKEN.ligado = data.visao_limitada;
     exibirMapaNaTela(data.url_mapa, data.fog, data.id);
     setTimeout(() => carregarTokensCampanha(true), 80);
     return;
@@ -293,6 +294,18 @@ function exibirMapaNaTela(url, fog, mapaId) {
  <button type="button" onclick="alternarGridVTT()">Grelha</button>
  <button type="button" onclick="abrirModalConfigToken()">Meu Token</button>
  </div>
+ <div class="vtt-visao-controles" aria-label="Campo de visão do token">
+ <strong>Campo de visão</strong>
+ <div class="vtt-visao-linha">
+ <button type="button" class="vtt-visao-girar" aria-label="Girar token para a esquerda" title="Girar para a esquerda (Q)" onclick="girarTokenVisao(-15)">&#8634;</button>
+ <button type="button" class="vtt-visao-girar" aria-label="Girar token para a direita" title="Girar para a direita (E)" onclick="girarTokenVisao(15)">&#8635;</button>
+ <small>arrastar também gira</small>
+ </div>
+ <label class="mapa-controle-slider"><span>Ângulo:</span><input id="vtt-visao-angulo" type="range" min="30" max="360" step="15" value="90" oninput="definirAnguloVisaoToken(this.value)" aria-label="Ângulo do campo de visão"><span id="vtt-visao-angulo-label" class="mapa-slider-valor">90°</span></label>
+ <label class="mapa-controle-slider"><span>Alcance:</span><input id="vtt-visao-alcance" type="range" min="2" max="20" step="1" value="8" oninput="definirAlcanceVisaoToken(this.value)" aria-label="Alcance do campo de visão em casas"><span id="vtt-visao-alcance-label" class="mapa-slider-valor">8c</span></label>
+ ${mestreMapa ? `<label class="vtt-visao-mestre-linha"><input id="vtt-visao-limitada" type="checkbox" onchange="alternarVisaoLimitadaCampanha(this.checked)"> Visão limitada nesta campanha</label>
+ <button type="button" id="vtt-visao-previa" aria-pressed="false" onclick="alternarPreviaVisaoPlayer()">Prévia do player</button>` : ''}
+ </div>
  </div>
  </details>
  </div>
@@ -300,13 +313,15 @@ function exibirMapaNaTela(url, fog, mapaId) {
     
  <div id="vtt-canvas" class="vtt-wrapper" style="overflow: hidden; position: relative; width: 100%; height: ${alturaMapa}; border: 1px solid var(--ds-border); border-radius: 6px; background: var(--ds-sunken); display: flex; justify-content: center; align-items: center; touch-action: none; cursor: grab; transition: height 0.3s ease;">
  <div id="vtt-mapa-scaler" style="position: relative; width: 100%; transform: translate(${MAMUS_STATE.tabletop.panX}px, ${MAMUS_STATE.tabletop.panY}px) scale(${MAMUS_STATE.tabletop.zoom / 100}); transform-origin: center center; transition: transform 0.05s ease-out; display: flex; justify-content: center; align-items: center;">
- <img src="${escaparHTML(url)}" class="vtt-mapa-img" alt="Mapa Tático" decoding="async" fetchpriority="high" onerror="erroCarregarImagemMapa(this)" onload="renderizarObstaculosMapaWT(); renderizarFovWorldTrigger(); desenharFogVTT(); desenharSobreposicaoVTT();" style="width: 100%; display: block; height: auto; pointer-events: none;">
+ <img src="${escaparHTML(url)}" class="vtt-mapa-img" alt="Mapa Tático" decoding="async" fetchpriority="high" onerror="erroCarregarImagemMapa(this)" onload="renderizarObstaculosMapaWT(); renderizarFovWorldTrigger(); desenharFogVTT(); desenharSobreposicaoVTT(); desenharVisaoLimitadaVTT();" style="width: 100%; display: block; height: auto; pointer-events: none;">
+ <canvas id="vtt-visao-camada" class="vtt-visao-camada" aria-hidden="true" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:4;"></canvas>
  <div id="vtt-fov-camada" class="wt-fov-camada" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:2;"></div>
  <div id="vtt-obstaculos-camada" class="wt-obstaculos-camada" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:3;"></div>
  <div id="vtt-grid-camada" class="vtt-grid ${MAMUS_STATE.tabletop.gridAtivo ? 'ativo' : ''}" style="background-size: ${MAMUS_STATE.tabletop.gridSize}px ${MAMUS_STATE.tabletop.gridSize}px; position: absolute; top:0; left:0; width:100%; height:100%; pointer-events: none;"></div>
  <canvas id="vtt-fog-camada" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:4;"></canvas>
  <div id="vtt-efeitos-camada" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:3;"></div>
  <div id="vtt-tokens-camada" style="position: absolute; top:0; left:0; width:100%; height:100%; pointer-events: none;z-index:5;"></div>
+ <div id="vtt-radar-camada" aria-hidden="true" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:6;overflow:hidden;"></div>
  <canvas id="vtt-sobreposicao-camada" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:6;"></canvas>
  </div>
  </div>
@@ -320,6 +335,8 @@ function exibirMapaNaTela(url, fog, mapaId) {
   definirFerramentaVTT(VTT_FERRAMENTAS.ferramenta);
   definirFormaAreaVTT(VTT_FERRAMENTAS.areaForma);
   definirModoFogVTT(VTT_FERRAMENTAS.fogModo);
+  sincronizarControlesVisao();
+  requestAnimationFrame(() => desenharVisaoLimitadaVTT());
   if (worldTriggerAtivo()) {
     const scalerTatico=document.getElementById('vtt-mapa-scaler');
     if(scalerTatico && !scalerTatico.dataset.taticaListener){ scalerTatico.dataset.taticaListener='true'; scalerTatico.addEventListener('click', editarCelulaMapaTaticoWT, true); }
@@ -382,6 +399,7 @@ function darPingNoMapa(event) {
 }
 
 function criarEfeitoPing(x, y, nick) {
+  if (!pontoVisivelParaMim(x, y)) return;
   tocarSom('ping');
   vibrarPadrao([12]);
   const scaler = document.getElementById('vtt-mapa-scaler');
@@ -620,6 +638,9 @@ function tokenParaPersistencia(token) {
     owner_nick: token.dataset.tokenOwnerNick || '',
     tipo: token.dataset.tokenTipo || '',
     npc_index: token.dataset.tokenNpcIndex !== '' ? Number(token.dataset.tokenNpcIndex) : null,
+    direcao: Number(token.dataset.tokenDirecao) || 0,
+    angulo_visao: Number(token.dataset.tokenAnguloVisao) || 90,
+    alcance_visao: Number(token.dataset.tokenAlcanceVisao) || 8,
     atualizado_em: new Date().toISOString()
   };
 }
@@ -628,7 +649,13 @@ async function salvarTokenNoSupabase(token) {
   if (!supabaseClient || !token || !obterCampanhaIdAtual()) return;
   const registro = tokenParaPersistencia(token);
   if (!registro) return;
-  const { error } = await supabaseClient.from('vtt_tokens').upsert(registro, { onConflict: 'campanha_id,id' });
+  let { error } = await supabaseClient.from('vtt_tokens').upsert(registro, { onConflict: 'campanha_id,id' });
+  if (error && /direcao|angulo_visao|alcance_visao/.test(error.message || '')) {
+    // sql-campo-visao-tokens.sql ainda nao aplicado: salva sem as colunas
+    // novas (direcao vale na sessao/realtime) em vez de perder o token.
+    const { direcao, angulo_visao, alcance_visao, ...semVisao } = registro;
+    ({ error } = await supabaseClient.from('vtt_tokens').upsert(semVisao, { onConflict: 'campanha_id,id' }));
+  }
   if (error) console.error('Erro ao persistir token:', error);
 }
 
@@ -690,7 +717,8 @@ async function carregarTokensCampanha(forcar = false) {
           ownerNick: t.owner_nick || '', tipo: t.tipo || '', npcIndex: t.npc_index,
           squad: t.squad || '', bagworm: !!t.bagworm, chameleon: !!t.chameleon,
           trion: t.trion ?? null, triggers: Array.isArray(t.triggers) ? t.triggers : [],
-          imagemStoragePath: t.imagem_storage_path || '', imagemBucket: t.imagem_bucket || '', imagemPublico: t.imagem_publico !== false
+          imagemStoragePath: t.imagem_storage_path || '', imagemBucket: t.imagem_bucket || '', imagemPublico: t.imagem_publico !== false,
+          direcao: t.direcao, anguloVisao: t.angulo_visao, alcanceVisao: t.alcance_visao
         }
       );
       if (token && t.imagem_storage_path) {
@@ -745,6 +773,15 @@ function criarElementoToken(id, nome, x, y, tamanho = 45, imagem = '', hpAtual =
   token.dataset.tokenOwnerUserId = metadados.ownerUserId ?? token.dataset.tokenOwnerUserId ?? window.usuarioAtualId ?? '';
   token.dataset.tokenTipo = metadados.tipo ?? token.dataset.tokenTipo ?? '';
   token.dataset.tokenNpcIndex = metadados.npcIndex != null ? String(metadados.npcIndex) : (token.dataset.tokenNpcIndex || '');
+  const visaoToken = normalizarVisaoToken({
+    direcao: metadados.direcao !== undefined && metadados.direcao !== null ? metadados.direcao : token.dataset.tokenDirecao,
+    angulo: metadados.anguloVisao !== undefined && metadados.anguloVisao !== null ? metadados.anguloVisao : token.dataset.tokenAnguloVisao,
+    alcance: metadados.alcanceVisao !== undefined && metadados.alcanceVisao !== null ? metadados.alcanceVisao : token.dataset.tokenAlcanceVisao
+  });
+  token.dataset.tokenDirecao = visaoToken.direcao;
+  token.dataset.tokenAnguloVisao = visaoToken.angulo;
+  token.dataset.tokenAlcanceVisao = visaoToken.alcance;
+  token.style.setProperty('--fov-dir', `${visaoToken.direcao}deg`);
 
   token.style.width = `${tamanho}px`;
   token.style.height = `${tamanho}px`;
@@ -786,8 +823,15 @@ function criarElementoToken(id, nome, x, y, tamanho = 45, imagem = '', hpAtual =
     hpTag.style.cssText = 'position: absolute; bottom: -16px; left: 50%; transform: translateX(-50%); background: var(--ds-sunken); border: 1px solid #4a3d24; color: var(--ds-accent); font-size: 0.6rem; padding: 1px 4px; border-radius: 4px; white-space: nowrap; pointer-events: none; font-family: sans-serif; font-weight: bold;';
     token.appendChild(hpTag);
   }
+  if (!token.querySelector('.vtt-token-direcao')) {
+    const seta = document.createElement('span');
+    seta.className = 'vtt-token-direcao';
+    seta.setAttribute('aria-hidden', 'true');
+    token.appendChild(seta);
+  }
   hpTag.innerText = `${hpAtual}/${hpMax}`;
   hpTag.style.color = hpAtual <= (hpMax * 0.25) ? 'var(--ds-primary)' : (hpAtual <= (hpMax * 0.5) ? '#ffab40' : 'var(--ds-accent)');
+  if (!worldTriggerAtivo()) atualizarVisibilidadeTokensVisao();
   if (worldTriggerAtivo()) {
     registrarTokenNoRadarWT(id, nome, x, y, token.dataset.tokenSquad, token.dataset.tokenBagworm === 'true', token.dataset.tokenChameleon === 'true', token.dataset.tokenTrion || null, JSON.parse(token.dataset.tokenTriggers || '[]'));
     aplicarVisibilidadeTokenWT(token);
@@ -880,7 +924,10 @@ function transmitirMovimentoToken(token, x, y) {
       ownerNick: token.dataset.tokenOwnerNick || '',
       ownerUserId: token.dataset.tokenOwnerUserId || '',
       tipo: token.dataset.tokenTipo || '',
-      npcIndex: token.dataset.tokenNpcIndex !== '' ? Number(token.dataset.tokenNpcIndex) : null
+      npcIndex: token.dataset.tokenNpcIndex !== '' ? Number(token.dataset.tokenNpcIndex) : null,
+      direcao: Number(token.dataset.tokenDirecao) || 0,
+      anguloVisao: Number(token.dataset.tokenAnguloVisao) || 90,
+      alcanceVisao: Number(token.dataset.tokenAlcanceVisao) || 8
     }
   });
 }
@@ -926,7 +973,15 @@ function ativarArrastoToken(token) {
     if (!pos) return;
 
     moveuDeFato = true;
+    const posAnterior = { x: Number(token.dataset.tokenX), y: Number(token.dataset.tokenY) };
     atualizarPosicaoTokenLocal(token, pos.x, pos.y);
+    const scalerArrasto = document.getElementById('vtt-mapa-scaler');
+    if (scalerArrasto && Number.isFinite(posAnterior.x)) {
+      const dxPx = (pos.x - posAnterior.x) / 100 * (scalerArrasto.clientWidth || 1);
+      const dyPx = (pos.y - posAnterior.y) / 100 * (scalerArrasto.clientHeight || 1);
+      if (Math.hypot(dxPx, dyPx) > 6) definirDirecaoTokenVisao(token, Math.atan2(dyPx, dxPx) * 180 / Math.PI, false);
+    }
+    agendarDesenhoVisaoLimitada();
     transmitirMovimentoToken(token, pos.x, pos.y);
 
     e.stopPropagation();
@@ -1055,6 +1110,289 @@ function mostrarPopup(texto) {
 }
 
 
+
+
+// --- CAMPO DE VISAO DOS TOKENS ---
+// Cada token enxerga um cone: direcao (graus, 0 = direita, sentido
+// horario na tela), angulo (30-360, padrao 90) e alcance em casas
+// (padrao 8). Com a visao limitada ligada (padrao no World Trigger,
+// desligado nos outros sistemas ate o mestre ligar), o player so ve
+// mapa/tokens/efeitos dentro do cone do token dele (e do squad, no
+// WT); fora fica escuro. Mestre ve tudo e tem previa do player.
+const VISAO_TOKEN = { ligado: null, preview: false, previewTokenId: null };
+let visaoDesenhoAgendado = false;
+
+function visaoLimitadaAtiva() {
+  if (VISAO_TOKEN.ligado !== null) return !!VISAO_TOKEN.ligado;
+  return typeof worldTriggerAtivo === 'function' && worldTriggerAtivo();
+}
+function normalizarVisaoToken(v) {
+  v = v || {};
+  let direcao = Number(v.direcao);
+  if (!Number.isFinite(direcao)) direcao = 0;
+  direcao = ((direcao % 360) + 360) % 360;
+  let angulo = Number(v.angulo);
+  if (!Number.isFinite(angulo) || angulo <= 0) angulo = 90;
+  angulo = Math.max(30, Math.min(360, angulo));
+  let alcance = Number(v.alcance);
+  if (!Number.isFinite(alcance) || alcance <= 0) {
+    alcance = (typeof worldTriggerEstado !== 'undefined' && Number(worldTriggerEstado.campoVisaoCelulas)) || 8;
+  }
+  alcance = Math.max(2, Math.min(20, alcance));
+  return { direcao, angulo, alcance };
+}
+function visaoDoToken(token) {
+  if (!token) return normalizarVisaoToken(null);
+  if (token.dataset) return normalizarVisaoToken({
+    direcao: token.dataset.tokenDirecao, angulo: token.dataset.tokenAnguloVisao, alcance: token.dataset.tokenAlcanceVisao
+  });
+  return normalizarVisaoToken({ direcao: token.direcao, angulo: token.anguloVisao ?? token.angulo_visao, alcance: token.alcanceVisao ?? token.alcance_visao });
+}
+function diferencaAngularVisao(a, b) {
+  let d = Math.abs(((a - b) % 360 + 360) % 360);
+  return d > 180 ? 360 - d : d;
+}
+// origem/ponto em % do mapa; dims em px do scaler + tamanho da casa.
+function pontoDentroVisaoToken(origem, ponto, dims) {
+  if (!origem || !ponto || !dims?.largura || !dims?.altura) return false;
+  const visao = normalizarVisaoToken(origem);
+  const dxPx = (Number(ponto.x) - Number(origem.x)) / 100 * dims.largura;
+  const dyPx = (Number(ponto.y) - Number(origem.y)) / 100 * dims.altura;
+  const distCasas = Math.hypot(dxPx, dyPx) / Math.max(1, dims.grid || 45);
+  if (distCasas > visao.alcance) return false;
+  if (distCasas < 0.6 || visao.angulo >= 360) return true;
+  const anguloPonto = Math.atan2(dyPx, dxPx) * 180 / Math.PI;
+  return diferencaAngularVisao(anguloPonto, visao.direcao) <= visao.angulo / 2;
+}
+function dimensoesVisaoMapa() {
+  const scaler = document.getElementById('vtt-mapa-scaler');
+  if (!scaler) return null;
+  const largura = scaler.clientWidth, altura = scaler.clientHeight;
+  if (!largura || !altura) return null;
+  return { largura, altura, grid: MAMUS_STATE.tabletop.gridSize || 45 };
+}
+function tokenEhMeuVisao(token) {
+  const nick = (typeof obterMeuNickWT === 'function' ? obterMeuNickWT() : '').trim().toLowerCase();
+  if (nick && String(token?.dataset?.tokenNome || '').trim().toLowerCase() === nick) return true;
+  if (nick && String(token?.dataset?.tokenOwnerNick || '').trim().toLowerCase() === nick) return true;
+  return !!(window.usuarioAtualId && token?.dataset?.tokenOwnerUserId && token.dataset.tokenOwnerUserId === window.usuarioAtualId);
+}
+// Tokens cujos cones o player usa: o dele e, no WT, os do squad dele.
+function tokensOrigemVisao() {
+  const tokens = Array.from(document.querySelectorAll('.vtt-token'));
+  if (VISAO_TOKEN.preview && VISAO_TOKEN.previewTokenId) {
+    const alvo = tokens.find(t => t.dataset.tokenId === VISAO_TOKEN.previewTokenId);
+    if (alvo) return [alvo];
+  }
+  const meus = tokens.filter(tokenEhMeuVisao);
+  if (typeof worldTriggerAtivo === 'function' && worldTriggerAtivo()
+      && typeof ehTokenDoMeuSquad === 'function') {
+    tokens.forEach(t => { if (!meus.includes(t) && ehTokenDoMeuSquad(t)) meus.push(t); });
+  }
+  return meus;
+}
+function pontoVisivelParaMim(x, y) {
+  if (!visaoLimitadaAtiva()) return true;
+  if (ehMestreDaCampanhaAtual() && !VISAO_TOKEN.preview) return true;
+  const dims = dimensoesVisaoMapa();
+  if (!dims) return true;
+  return tokensOrigemVisao().some(t => pontoDentroVisaoToken(
+    { x: Number(t.dataset.tokenX), y: Number(t.dataset.tokenY), ...visaoDoToken(t) }, { x, y }, dims));
+}
+function tokenSelecionadoVisao() {
+  const sel = MAMUS_STATE.tabletop.lastInteractedToken;
+  if (sel && document.contains(sel) && (ehMestreDaCampanhaAtual() || tokenEhMeuVisao(sel))) return sel;
+  return tokensOrigemVisao()[0] || null;
+}
+function definirDirecaoTokenVisao(token, direcao, persistir = true) {
+  if (!token) return;
+  const visao = normalizarVisaoToken({ ...visaoDoToken(token), direcao });
+  token.dataset.tokenDirecao = visao.direcao;
+  token.style.setProperty('--fov-dir', `${visao.direcao}deg`);
+  if (persistir) {
+    transmitirMovimentoToken(token, Number(token.dataset.tokenX) || 0, Number(token.dataset.tokenY) || 0);
+    agendarPersistenciaToken(token, true);
+  }
+  agendarDesenhoVisaoLimitada();
+  if (typeof agendarRecalculoVisibilidadeWT === 'function') agendarRecalculoVisibilidadeWT();
+}
+function aplicarVisaoNoTokenSelecionado(campo, valor) {
+  const token = tokenSelecionadoVisao();
+  if (!token) return mostrarPopup('Coloque seu token no mapa primeiro para ajustar o campo de visão.');
+  const visao = normalizarVisaoToken({ ...visaoDoToken(token), [campo]: valor });
+  token.dataset.tokenDirecao = visao.direcao;
+  token.dataset.tokenAnguloVisao = visao.angulo;
+  token.dataset.tokenAlcanceVisao = visao.alcance;
+  token.style.setProperty('--fov-dir', `${visao.direcao}deg`);
+  transmitirMovimentoToken(token, Number(token.dataset.tokenX) || 0, Number(token.dataset.tokenY) || 0);
+  agendarPersistenciaToken(token, false);
+  sincronizarControlesVisao();
+  agendarDesenhoVisaoLimitada();
+  if (typeof agendarRecalculoVisibilidadeWT === 'function') agendarRecalculoVisibilidadeWT();
+}
+function girarTokenVisao(delta) {
+  const token = tokenSelecionadoVisao();
+  if (!token) return mostrarPopup('Coloque seu token no mapa primeiro para girar.');
+  definirDirecaoTokenVisao(token, visaoDoToken(token).direcao + Number(delta || 0));
+}
+window.girarTokenVisao = girarTokenVisao;
+function definirAnguloVisaoToken(valor) { aplicarVisaoNoTokenSelecionado('angulo', Number(valor)); }
+window.definirAnguloVisaoToken = definirAnguloVisaoToken;
+function definirAlcanceVisaoToken(valor) {
+  aplicarVisaoNoTokenSelecionado('alcance', Number(valor));
+  if (typeof worldTriggerAtivo === 'function' && worldTriggerAtivo()) {
+    worldTriggerEstado.campoVisaoCelulas = Math.max(3, Math.min(20, Number(valor) || 8));
+    salvarEstadoWorldTrigger();
+    const label = document.getElementById('wt-fov-label');
+    if (label) label.textContent = `${worldTriggerEstado.campoVisaoCelulas}c`;
+    const range = document.getElementById('wt-fov-range');
+    if (range) range.value = worldTriggerEstado.campoVisaoCelulas;
+  }
+}
+window.definirAlcanceVisaoToken = definirAlcanceVisaoToken;
+function sincronizarControlesVisao() {
+  const token = tokenSelecionadoVisao();
+  const visao = visaoDoToken(token);
+  const ang = document.getElementById('vtt-visao-angulo');
+  const angLabel = document.getElementById('vtt-visao-angulo-label');
+  const alc = document.getElementById('vtt-visao-alcance');
+  const alcLabel = document.getElementById('vtt-visao-alcance-label');
+  if (ang) ang.value = visao.angulo;
+  if (angLabel) angLabel.textContent = `${Math.round(visao.angulo)}°`;
+  if (alc) alc.value = visao.alcance;
+  if (alcLabel) alcLabel.textContent = `${Math.round(visao.alcance)}c`;
+  const ligada = document.getElementById('vtt-visao-limitada');
+  if (ligada) ligada.checked = visaoLimitadaAtiva();
+  const previa = document.getElementById('vtt-visao-previa');
+  if (previa) previa.setAttribute('aria-pressed', String(!!VISAO_TOKEN.preview));
+}
+async function alternarVisaoLimitadaCampanha(ligado) {
+  if (!ehMestreDaCampanhaAtual()) return;
+  VISAO_TOKEN.ligado = !!ligado;
+  if (!ligado) VISAO_TOKEN.preview = false;
+  transmitirVTT('vtt_visao_config', { ligado: !!ligado });
+  if (supabaseClient && obterCampanhaIdAtual()) {
+    const { error } = await supabaseClient.from('mapas')
+      .update({ visao_limitada: !!ligado }).eq('campanha_id', obterCampanhaIdAtual());
+    if (error && /visao_limitada/.test(error.message || '')) {
+      mostrarPopup('Visão limitada vale agora para quem está online; persistir exige aplicar sql-campo-visao-tokens.sql.');
+    } else if (error) mostrarPopup('Não salvou a visão limitada: ' + error.message);
+  }
+  mostrarPopup(ligado ? 'Visão limitada ligada: player só vê dentro do cone do token.' : 'Visão limitada desligada: todo mundo vê o mapa inteiro.');
+  sincronizarControlesVisao();
+  desenharVisaoLimitadaVTT();
+  if (typeof atualizarVisibilidadeTodosTokensWT === 'function') atualizarVisibilidadeTodosTokensWT();
+  atualizarVisibilidadeTokensVisao();
+}
+window.alternarVisaoLimitadaCampanha = alternarVisaoLimitadaCampanha;
+function aplicarConfigVisaoRecebida(cfg) {
+  if (typeof cfg?.ligado !== 'boolean') return;
+  VISAO_TOKEN.ligado = cfg.ligado;
+  if (!cfg.ligado) VISAO_TOKEN.preview = false;
+  sincronizarControlesVisao();
+  desenharVisaoLimitadaVTT();
+  if (typeof atualizarVisibilidadeTodosTokensWT === 'function') atualizarVisibilidadeTodosTokensWT();
+  atualizarVisibilidadeTokensVisao();
+}
+window.aplicarConfigVisaoRecebida = aplicarConfigVisaoRecebida;
+function alternarPreviaVisaoPlayer() {
+  if (!ehMestreDaCampanhaAtual()) return;
+  if (!VISAO_TOKEN.preview) {
+    const sel = MAMUS_STATE.tabletop.lastInteractedToken;
+    const candidatos = Array.from(document.querySelectorAll('.vtt-token'))
+      .filter(t => String(t.dataset.tokenOwnerNick || '').trim().toLowerCase() !== obterMeuNickWT().trim().toLowerCase());
+    const alvo = (sel && document.contains(sel) && candidatos.includes(sel)) ? sel : candidatos[0];
+    if (!alvo) return mostrarPopup('Nenhum token de player no mapa para prévia.');
+    VISAO_TOKEN.previewTokenId = alvo.dataset.tokenId;
+    VISAO_TOKEN.preview = true;
+    mostrarPopup(`Prévia do player: vendo como ${alvo.dataset.tokenNome || 'player'}.`);
+  } else {
+    VISAO_TOKEN.preview = false;
+    VISAO_TOKEN.previewTokenId = null;
+    mostrarPopup('Prévia desligada: visão do mestre.');
+  }
+  sincronizarControlesVisao();
+  desenharVisaoLimitadaVTT();
+  if (typeof atualizarVisibilidadeTodosTokensWT === 'function') atualizarVisibilidadeTodosTokensWT();
+  atualizarVisibilidadeTokensVisao();
+}
+window.alternarPreviaVisaoPlayer = alternarPreviaVisaoPlayer;
+// Fora do WT: token fora do cone some para o player (o WT tem a
+// regra propria com squad/Bagworm/Chameleon/scan).
+function atualizarVisibilidadeTokensVisao() {
+  if (typeof worldTriggerAtivo === 'function' && worldTriggerAtivo()) return;
+  document.querySelectorAll('.vtt-token').forEach(token => {
+    const meu = tokenEhMeuVisao(token);
+    const visivel = meu || pontoVisivelParaMim(Number(token.dataset.tokenX), Number(token.dataset.tokenY));
+    token.style.visibility = visivel ? 'visible' : 'hidden';
+    token.style.opacity = visivel ? '1' : '0';
+    token.style.pointerEvents = visivel ? 'auto' : 'none';
+  });
+}
+function agendarDesenhoVisaoLimitada() {
+  if (visaoDesenhoAgendado) return;
+  visaoDesenhoAgendado = true;
+  requestAnimationFrame(() => {
+    visaoDesenhoAgendado = false;
+    desenharVisaoLimitadaVTT();
+    atualizarVisibilidadeTokensVisao();
+  });
+}
+function desenharVisaoLimitadaVTT() {
+  const canvas = prepararCanvasVTT('vtt-visao-camada');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!visaoLimitadaAtiva()) return;
+  const dims = dimensoesVisaoMapa();
+  if (!dims) return;
+  const escalaX = canvas.width / dims.largura, escalaY = canvas.height / dims.altura;
+  const origens = (ehMestreDaCampanhaAtual() && !VISAO_TOKEN.preview)
+    ? Array.from(document.querySelectorAll('.vtt-token'))
+    : tokensOrigemVisao();
+  const cones = origens.map(t => ({
+    x: Number(t.dataset.tokenX) / 100 * canvas.width,
+    y: Number(t.dataset.tokenY) / 100 * canvas.height,
+    ...visaoDoToken(t)
+  })).filter(c => Number.isFinite(c.x) && Number.isFinite(c.y));
+  const tracarCone = (c) => {
+    const raio = c.alcance * dims.grid * escalaX;
+    ctx.beginPath();
+    ctx.moveTo(c.x, c.y);
+    if (c.angulo >= 360) ctx.arc(c.x, c.y, raio, 0, Math.PI * 2);
+    else ctx.arc(c.x, c.y, raio, (c.direcao - c.angulo / 2) * Math.PI / 180, (c.direcao + c.angulo / 2) * Math.PI / 180);
+    ctx.closePath();
+  };
+  if (ehMestreDaCampanhaAtual() && !VISAO_TOKEN.preview) {
+    // Mestre ve tudo: cone so como contorno translucido.
+    const cor = getComputedStyle(document.documentElement).getPropertyValue('--ds-accent').trim() || '#c5a059';
+    ctx.strokeStyle = cor; ctx.globalAlpha = 0.35; ctx.lineWidth = 1.5;
+    cones.forEach(c => { tracarCone(c); ctx.stroke(); });
+    ctx.globalAlpha = 1;
+    return;
+  }
+  // Player (ou previa): escuro fora do cone, recorte dentro.
+  ctx.fillStyle = 'rgba(2,6,12,0.92)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.globalCompositeOperation = 'destination-out';
+  cones.forEach(c => {
+    tracarCone(c); ctx.fill();
+    ctx.beginPath(); ctx.arc(c.x, c.y, dims.grid * 0.9 * escalaX, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.globalCompositeOperation = 'source-over';
+  const cor = getComputedStyle(document.documentElement).getPropertyValue('--ds-accent').trim() || '#c5a059';
+  ctx.strokeStyle = cor; ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5;
+  cones.forEach(c => { tracarCone(c); ctx.stroke(); });
+  ctx.globalAlpha = 1;
+}
+window.desenharVisaoLimitadaVTT = desenharVisaoLimitadaVTT;
+document.addEventListener('keydown', (event) => {
+  if (event.repeat || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return;
+  if (!document.getElementById('vtt-canvas')) return;
+  const tecla = String(event.key || '').toLowerCase();
+  if (tecla === 'q') girarTokenVisao(-15);
+  else if (tecla === 'e') girarTokenVisao(15);
+});
 
 // --- FERRAMENTAS DO MAPA NORMAL (VTT do site, sem Tabletop) ---
 // Mover/Ping/Régua/Área para todos; caneta de fog só mestre.

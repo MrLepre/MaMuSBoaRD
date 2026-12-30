@@ -233,6 +233,10 @@
           Math.trunc(numero(data.ano, 1, 99999, 1)),
           Math.trunc(numero(data.dia_do_ano, 1, 365, 1)));
       })
+      .on('broadcast', { event: 'vtt_visao_config' }, (message) => {
+        if (!isCurrentCampaign(message)) return;
+        call('aplicarConfigVisaoRecebida', { ligado: message.payload.ligado === true });
+      })
       .on('broadcast', { event: 'vtt_mover_token' }, (message) => {
         if (!isCurrentCampaign(message)) return;
         const data = message.payload;
@@ -269,7 +273,10 @@
               ? data.triggers.slice(0, 20).map(t => texto(t, 60)).filter(Boolean) : [],
             imagemStoragePath,
             imagemBucket,
-            imagemPublico: data.imagemPublico !== false
+            imagemPublico: data.imagemPublico !== false,
+            direcao: numero(data.direcao, 0, 360, 0),
+            anguloVisao: numero(data.anguloVisao, 30, 360, 90),
+            alcanceVisao: numero(data.alcanceVisao, 2, 20, 8)
           }
         );
         const token = document.getElementById(id);
